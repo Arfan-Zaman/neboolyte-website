@@ -70,10 +70,6 @@ const tiers = [["Pro", s.pro], ["Business", s.business], ["Enterprise", s.enterp
     const fit = FIT[localStorage.getItem("nb-goal") || ""];
     if (fit) document.querySelector(`.tier[data-plan="${fit}"]:not(.off)`)?.classList.add("on");
   } catch {}
-  document.querySelectorAll<HTMLElement>(".panel").forEach((p) => p.addEventListener("pointermove", (e) => {
-    const r = p.getBoundingClientRect();
-    p.style.setProperty("--mx", `${e.clientX - r.left}px`); p.style.setProperty("--my", `${e.clientY - r.top}px`);
-  }));
 </script>
 
 <style>

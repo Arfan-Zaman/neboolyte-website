@@ -26,12 +26,6 @@ import { services } from "../../data/services";
   </section>
 </Base>
 
-<script>
-  document.querySelectorAll<HTMLElement>(".panel").forEach((p) => p.addEventListener("pointermove", (e) => {
-    const r = p.getBoundingClientRect();
-    p.style.setProperty("--mx", `${e.clientX - r.left}px`); p.style.setProperty("--my", `${e.clientY - r.top}px`);
-  }));
-</script>
 
 <style>
   .head { padding-block: clamp(56px, 10vh, 120px) clamp(24px, 4vh, 48px); display: grid; gap: 22px; }
