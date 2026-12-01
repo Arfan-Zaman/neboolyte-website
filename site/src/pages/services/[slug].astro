@@ -14,7 +14,8 @@ const tiers = [["Pro", s.pro], ["Business", s.business], ["Enterprise", s.enterp
 ---
 <Base title={`${s.name} · Neboolyte`} description={s.lede}>
   <section class="head">
-    <div class="glow" aria-hidden="true"></div>
+    <img class="art" src={`/scenes/${s.slug}.jpg`} alt="" width="1600" height="900" fetchpriority="high" />
+    <div class="veil" aria-hidden="true"></div>
     <div class="wrap">
       <a class="kicker back" href="/services">All services</a>
       <div class="title"><Icon name={s.icon} size={44} /><h1 class="display">{s.title[0]}<span class="accent">{s.title[1]}</span>{s.title[2]}</h1></div>
@@ -73,8 +74,17 @@ const tiers = [["Pro", s.pro], ["Business", s.business], ["Enterprise", s.enterp
 </script>
 
 <style>
-  .head { position: relative; overflow: hidden; padding-block: clamp(56px, 10vh, 120px) clamp(40px, 6vh, 72px); }
-  .glow { position: absolute; inset: -40% -10% auto 40%; height: 120%; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.12), transparent 70%); pointer-events: none; }
+  .head { position: relative; overflow: hidden; min-height: min(72vh, 680px); display: grid; align-items: center; padding-block: clamp(56px, 10vh, 120px) clamp(40px, 6vh, 72px); }
+  /* The service's 3D scene sits behind the heading and melts into the page on the left and at the bottom. */
+  .art { position: absolute; top: 0; right: 0; width: min(60%, 980px); height: 100%; object-fit: cover; object-position: center;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 42%), linear-gradient(0deg, transparent 0%, #000 26%); mask-composite: intersect;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%), linear-gradient(0deg, transparent 0%, #000 26%); -webkit-mask-composite: source-in;
+    animation: drift 18s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1.03); } to { transform: scale(1.1) translateX(-1.5%); } }
+  .veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--ground) 0%, var(--ground) 38%, rgba(10, 15, 22, 0.7) 52%, rgba(10, 15, 22, 0.1) 72%, rgba(10, 15, 22, 0) 100%); }
+  .head .display, .head .lede, .head .kicker { text-shadow: 0 0 2px rgba(6, 9, 14, 0.95), 0 2px 18px rgba(6, 9, 14, 0.95), 0 0 46px rgba(6, 9, 14, 0.9); }
+  @media (prefers-reduced-motion: reduce) { .art { animation: none; } }
+  @media (max-width: 860px) { .art { width: 100%; opacity: 0.55; } .veil { background: linear-gradient(0deg, var(--ground) 0%, rgba(10, 15, 22, 0.8) 55%, rgba(10, 15, 22, 0.45) 100%); } }
   .head .wrap { position: relative; display: grid; gap: 22px; }
   .back { text-decoration: none; justify-self: start; }
   .back:hover { color: var(--lemon); }

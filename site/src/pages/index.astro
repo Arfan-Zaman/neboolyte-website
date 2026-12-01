@@ -76,6 +76,9 @@ const call = [
 
   <!-- 3. We build -->
   <Scene id="s3" n={3} video="3-build" label="What we build" align="right" len={320}>
+    <div class="peek" aria-hidden="true">
+      {services.map((s) => <img data-peek={s.slug} src={`/scenes/${s.slug}.jpg`} alt="" width="1600" height="900" loading="lazy" />)}
+    </div>
     <div class="col">
       <div class="stack" data-in="0,2">
         <span class="kicker">We build</span>
@@ -84,7 +87,7 @@ const call = [
       <ul class="services">
         {services.map((s, i) => (
           <li data-at={(0.08 + i * 0.1).toFixed(3)}>
-            <a class="panel svc" href={`/services/${s.slug}`}>
+            <a class="panel svc" href={`/services/${s.slug}`} data-peek-for={s.slug}>
               <Icon name={s.icon} size={26} />
               <span><b>{s.name}</b><small>{s.short}</small></span>
             </a>
@@ -131,6 +134,8 @@ const call = [
   </Scene>
 
   <section class="book" id="book">
+    <img class="book-art" src="/scenes/every-business.jpg" alt="" width="1600" height="900" loading="lazy" />
+    <div class="book-veil" aria-hidden="true"></div>
     <div class="wrap">
       <span class="kicker">One small step</span>
       <h2 class="display wide">Thirty minutes. Your business, looked at properly.</h2>
@@ -186,6 +191,17 @@ const call = [
   }));
   try { const pl = localStorage.getItem("nb-plan"); if (pl) { plans.forEach((x) => x.classList.toggle("fit", x.dataset.plan === pl)); chosen.textContent = `You picked ${pl}. We will start the call there.`; chosen.hidden = false; } } catch {}
 
+  // Scene 3: pointing at (or tabbing to) a service brings its own colour scene up over the film.
+  const peeks = new Map([...document.querySelectorAll<HTMLElement>("[data-peek]")].map((i) => [i.dataset.peek!, i]));
+  document.querySelectorAll<HTMLElement>("[data-peek-for]").forEach((a) => {
+    const img = peeks.get(a.dataset.peekFor!);
+    if (!img) return;
+    const on = () => { peeks.forEach((i) => i.classList.toggle("show", i === img)); };
+    const off = () => img.classList.remove("show");
+    a.addEventListener("pointerenter", on); a.addEventListener("focus", on);
+    a.addEventListener("pointerleave", off); a.addEventListener("blur", off);
+  });
+
   // Clicking a business in the roster "scans" it: the panel lights and stays lit.
   document.querySelectorAll<HTMLElement>(".tag").forEach((t) => t.addEventListener("click", () => t.classList.toggle("picked")));
 
@@ -194,7 +210,13 @@ const call = [
 </script>
 
 <style>
-  .col { display: grid; gap: 26px; max-width: 620px; min-width: 0; }
+  .col { position: relative; z-index: 1; display: grid; gap: 26px; max-width: 620px; min-width: 0; }
+  /* Scene 3: a service's colour scene fades up on the open side of the film while its panel is pointed at. */
+  .peek { position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0; pointer-events: none; }
+  .peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 420ms var(--ease-out), transform 900ms var(--ease-out);
+    mask-image: linear-gradient(90deg, #000 0%, #000 44%, transparent 66%); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 44%, transparent 66%); }
+  .peek img:global(.show) { opacity: 1; transform: none; }
+  @media (max-width: 760px) { .peek { display: none; } }
   .col.second { position: absolute; left: var(--gutter); right: var(--gutter); top: 50%; translate: 0 -50%; }
   :global(html:not(.story)) .col.second { position: static; translate: none; margin-top: 48px; }
   /* Centre scenes: heading at the top, the row of panels along the bottom, the film clear in between. */
@@ -257,7 +279,12 @@ const call = [
   .plan:global(.fit)::after { opacity: 1; width: 54px; }
   .plan:global(.fit) .btn { background: var(--lemon); color: var(--ground); box-shadow: none; }
 
-  .book { padding-block: clamp(96px, 16vh, 180px); border-top: 1px solid var(--line); }
+  .book { position: relative; overflow: hidden; padding-block: clamp(96px, 16vh, 180px); border-top: 1px solid var(--line); }
+  .book-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6;
+    mask-image: linear-gradient(90deg, transparent 18%, #000 78%); -webkit-mask-image: linear-gradient(90deg, transparent 18%, #000 78%); }
+  .book-veil { position: absolute; inset: 0; background: linear-gradient(90deg, var(--ground) 0%, rgba(10, 15, 22, 0.9) 38%, rgba(10, 15, 22, 0.35) 100%), linear-gradient(0deg, var(--ground) 0%, transparent 30%, transparent 70%, var(--ground) 100%); }
+  .book .wrap { position: relative; }
+  .book .display, .book .lede, .book .kicker { text-shadow: 0 0 2px rgba(6, 9, 14, 0.95), 0 2px 18px rgba(6, 9, 14, 0.95), 0 0 46px rgba(6, 9, 14, 0.9); }
   .book .wrap { display: grid; gap: 24px; }
   .contact { font-family: var(--f-mono); font-size: 0.86rem; color: var(--chrome); user-select: all; }
 
