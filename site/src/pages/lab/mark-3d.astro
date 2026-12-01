@@ -70,7 +70,10 @@
 
       const chromeMat = new THREE.MeshPhysicalMaterial({ color: 0xd3d9e1, metalness: 1, roughness: 0.17, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.5 });
       const darkMat = new THREE.MeshPhysicalMaterial({ color: 0x2a3442, metalness: 1, roughness: 0.32, envMapIntensity: 0.8 });
-      const lemonMat = new THREE.MeshBasicMaterial({ color: 0xdfff3c, toneMapped: false });   // exact brand lemon, unaffected by lighting
+      // Exact brand lemon from emission (black base, no tone mapping), with a clear glassy coat for highlights.
+      const lemonMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xdfff3c, emissiveIntensity: 1, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.55, toneMapped: false });
+      // The light channel that runs the length of the band.
+      const channelMat = new THREE.MeshBasicMaterial({ color: 0xdfff3c, toneMapped: false });
 
       const mark = new THREE.Group();
       const cap = (p: THREE.Vector3, r: number, mat: THREE.Material) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), mat); m.position.copy(p); mark.add(m); };
@@ -81,10 +84,18 @@
       cap(band.a, R, chromeMat); cap(band.b, R, chromeMat);
 
       // Detail: a fine dark inlay line running along the outside face of the band.
-      const inlay = sweep(GAP[1] + 0.004, GAP[0] + 1 - 0.004, R * 0.2);
-      const inlayMesh = new THREE.Mesh(inlay.geo, darkMat);
-      inlayMesh.position.z = R * 1.72;   // sits proud of the band face (before flattening)
+      const inlay = sweep(GAP[1] + 0.022, GAP[0] + 1 - 0.022, R * 0.085);
+      const inlayMesh = new THREE.Mesh(inlay.geo, channelMat);
+      inlayMesh.position.z = R * 1.86;   // sits proud of the band face (before flattening)
       mark.add(inlayMesh);
+      for (const e of [inlay.a, inlay.b]) { const m = new THREE.Mesh(new THREE.SphereGeometry(R * 0.085, 20, 12), channelMat); m.position.set(e.x, e.y, e.z + R * 1.86); mark.add(m); }
+
+      // Dark collars where the lemon piece plugs into the chrome.
+      for (const [u, du] of [[GAP[1], 0.004], [GAP[0] + 1, -0.004]] as const) {
+        const at = P(u + du), ahead = P(u + du * 2);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 1.03, R * 0.13, 20, 60), darkMat);
+        ring.position.copy(at); ring.lookAt(ahead); mark.add(ring);
+      }
 
       // The lemon piece that completes the loop.
       const light = sweep(LIGHT[0], LIGHT[1], R * 0.86, 120);
@@ -104,13 +115,19 @@
       // Soft halo around the lemon piece (cheaper and more controllable than full-screen bloom).
       const gc = document.createElement("canvas"); gc.width = gc.height = 256;
       const g2 = gc.getContext("2d")!; const grad = g2.createRadialGradient(128, 128, 0, 128, 128, 128);
-      grad.addColorStop(0, "rgba(223,255,60,0.55)"); grad.addColorStop(0.35, "rgba(223,255,60,0.16)"); grad.addColorStop(1, "rgba(223,255,60,0)");
+      grad.addColorStop(0, "rgba(223,255,60,0.30)"); grad.addColorStop(0.4, "rgba(223,255,60,0.09)"); grad.addColorStop(1, "rgba(223,255,60,0)");
       g2.fillStyle = grad; g2.fillRect(0, 0, 256, 256);
       const haloMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
-      for (let i = 0; i <= 4; i++) {
-        const p = P(LIGHT[0] + ((LIGHT[1] - LIGHT[0]) * i) / 4);
-        const sp = new THREE.Sprite(haloMat); sp.position.set(p.x, p.y, p.z * FLAT); sp.scale.setScalar(1.5); rig.add(sp);
+      for (let i = 0; i <= 10; i++) {
+        const p = P(LIGHT[0] + ((LIGHT[1] - LIGHT[0]) * i) / 10);
+        const sp = new THREE.Sprite(haloMat); sp.position.set(p.x, p.y, p.z * FLAT); sp.scale.setScalar(1.15); rig.add(sp);
       }
+      // A bright pulse that travels the light channel: the "light running through the loop".
+      const pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloMat.map, color: 0xf6ffc4, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      pulse.scale.setScalar(0.62); rig.add(pulse);
+      const C0 = GAP[1] + 0.03, C1 = GAP[0] + 1 - 0.03;
+      const placePulse = (k: number) => { const p = P(C0 + (C1 - C0) * k); pulse.position.set(p.x, p.y, (p.z + R * 1.9) * FLAT); };
+      placePulse(0.36);
       const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-3, 4, 6); scene.add(key);
       const rim = new THREE.DirectionalLight(0x9fb4d0, 0.7); rim.position.set(4, -2, -4); scene.add(rim);
 
@@ -134,6 +151,7 @@
           rig.rotation.y = base.y + Math.sin(t * 0.35) * 0.22;
           rig.rotation.x = base.x + Math.sin(t * 0.27) * 0.06;
           haloMat.opacity = 0.85 + Math.sin(t * 1.6) * 0.15;
+          placePulse((t * 0.16) % 1);
           requestAnimationFrame(frame);
         }
         renderer.render(scene, camera);
