@@ -1,0 +1,87 @@
+---
+// The Neboolyte mark. Renders the finished loop on the server, so it is complete without JavaScript.
+// With `intro`, two separate rings travel together and become the loop, then the light starts running.
+import { VIEW, STROKE, lobePath, loopPath } from "../motion/infinity-geometry.js";
+
+interface Props { intro?: boolean; speed?: number; class?: string; label?: string; }
+const { intro = false, speed = 4, class: cls = "", label } = Astro.props;
+const id = "m" + Math.random().toString(36).slice(2, 8);
+const loop = loopPath();
+---
+<svg
+  class:list={["mark", cls]}
+  viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
+  data-mark
+  data-intro={intro ? "" : undefined}
+  style={`--lap:${speed}s`}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  <defs>
+    <linearGradient id={`${id}c`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={VIEW.w} y2={VIEW.h}>
+      <stop offset="0" stop-color="#7F8A99" />
+      <stop offset="0.25" stop-color="#EEF2F6" />
+      <stop offset="0.5" stop-color="#8D97A5" />
+      <stop offset="0.75" stop-color="#EEF2F6" />
+      <stop offset="1" stop-color="#7F8A99" />
+    </linearGradient>
+    <filter id={`${id}g`} x="-30%" y="-60%" width="160%" height="220%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+  </defs>
+  <g fill="none" stroke={`url(#${id}c)`} stroke-width={STROKE} stroke-linejoin="round">
+    <path data-lobe="-1" d={lobePath(-1, 1)} />
+    <path data-lobe="1" d={lobePath(1, 1)} />
+  </g>
+  <g class="light" fill="none" stroke-linecap="round">
+    <path d={loop} pathLength="1" class="run tail" stroke="#DFFF3C" stroke-width={STROKE} />
+    <path d={loop} pathLength="1" class="run glow" stroke="#DFFF3C" stroke-width={STROKE} filter={`url(#${id}g)`} />
+    <path d={loop} pathLength="1" class="run core" stroke="#F6FFC4" stroke-width={STROKE * 0.42} />
+  </g>
+</svg>
+
+<style>
+  .mark { overflow: visible; width: 100%; height: auto; }
+  .light { transition: opacity 600ms ease-out; }
+  .mark[data-forming] .light { opacity: 0; transition: none; }
+  /* All three share one head position (0.30 along the dash pattern), so plain 0 to -1 keyframes keep them aligned. */
+  .run { animation: lap var(--lap, 4s) linear infinite; }
+  .tail { stroke-dasharray: 0.3 0.7; opacity: 0.22; }
+  .glow { stroke-dasharray: 0 0.18 0.12 0.7; }
+  .core { stroke-dasharray: 0 0.23 0.07 0.7; }
+  @keyframes lap { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .run { animation: none; }
+  }
+</style>
+
+<script>
+  import gsap from "gsap";
+  import { lobePath } from "../motion/infinity-geometry.js";
+
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Rings travel together and become one loop. Returns the tween so callers can replay it.
+  export function formMark(svg: SVGSVGElement, delay = 0.15) {
+    const lobes = [...svg.querySelectorAll<SVGPathElement>("[data-lobe]")];
+    const state = { p: 0 };
+    const draw = () => lobes.forEach((l) => l.setAttribute("d", lobePath(Number(l.dataset.lobe), state.p)));
+    svg.setAttribute("data-forming", "");
+    draw();
+    return gsap.to(state, {
+      p: 1, duration: 1.5, delay, ease: "power3.inOut", onUpdate: draw,
+      onComplete: () => svg.removeAttribute("data-forming"),
+    });
+  }
+
+  if (!still) {
+    document.querySelectorAll<SVGSVGElement>("svg[data-mark][data-intro]").forEach((svg) => formMark(svg));
+    document.querySelectorAll<HTMLElement>("[data-replay-mark]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const svg = document.querySelector<SVGSVGElement>(b.dataset.replayMark!);
+        if (svg) formMark(svg, 0);
+      })
+    );
+  }
+</script>
