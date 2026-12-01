@@ -68,7 +68,7 @@ const phases = [
 <style>
   .sprint { padding: clamp(20px, 3vw, 34px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .dayrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .day { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.09em; font-size: clamp(2rem, 6vw, 4.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  .day { font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; font-size: clamp(2rem, 6vw, 4.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
   input[type="range"] { width: 100%; accent-color: var(--lemon); height: 28px; }
   .track { display: flex; gap: 4px; }
   .track i { display: block; border-top: 6px solid var(--line); padding-top: 8px; font-style: normal; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chrome-dim); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -76,7 +76,7 @@ const phases = [
   .phases { display: grid; grid-template-columns: minmax(0, 1fr); }
   .phase { grid-area: 1 / 1; display: grid; gap: 14px; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s 220ms; }
   .phase.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-  .phase h3 { font-size: clamp(1.1rem, 2.4vw, 1.7rem); text-transform: lowercase; max-width: 26ch; }
+  .phase h3 { font-size: clamp(1.1rem, 2.4vw, 1.7rem); max-width: 26ch; }
   .phase ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; color: var(--chrome); }
   .phase li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; }
   .phase li::before { content: ""; width: 9px; height: 9px; margin-top: 0.45em; background: var(--lemon); }

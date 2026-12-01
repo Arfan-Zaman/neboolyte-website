@@ -1,32 +1,28 @@
 ---
 import Base from "../layouts/Base.astro";
-import Scene from "../components/Scene.astro";
 import Icon from "../components/Icon.astro";
 import { goals } from "../data/goals";
 import { packages } from "../data/packages";
 import { services } from "../data/services";
-import { contact } from "../data/contact";
 
-const first = goals[0];
-const stops = ["You choose", "We learn you", "We build", "Yesko answers", "It keeps running"];
-const roster = [
-  { name: "Monsoor Motors", logo: "/brand/monsoor-motors-white.svg", kind: "Car dealership" },
-  { name: "Brightwater Dental", kind: "Dental clinic" },
-  { name: "Kestrel Plumbing Co.", kind: "Plumber" },
-  { name: "Slow Tuesday Coffee", kind: "Cafe" },
-  { name: "Marlo & Fern", kind: "Hair salon" },
-  { name: "Ironbark Strength", kind: "Gym" },
-  { name: "Halden Reyes Legal", kind: "Law office" },
-  { name: "Petal & Post", kind: "Florist" },
-  { name: "Quay Street Property", kind: "Real estate" },
+// The word that finishes "One team for your ...", one per service, in the same order as services.ts.
+const words = ["website.", "search ranking.", "social channels.", "ads.", "automation.", "AI agents.", "own system.", "reporting."];
+const films = [
+  { src: "1-forge", step: "01", title: "It starts with you", text: "You tell us what you need more of." },
+  { src: "2-learn", step: "02", title: "We learn your business", text: "How you work, who you serve, where enquiries get lost." },
+  { src: "3-build", step: "03", title: "We build it", text: "Website, channels, automations and agents, made to fit." },
+  { src: "4-yesko", step: "04", title: "Yesko answers", text: "Every call picked up, every booking written down." },
+  { src: "5-running", step: "05", title: "It keeps running", text: "We measure, report in plain English and improve it." },
 ];
-const tick = (words: string[]) => [...words, ...words, ...words, ...words];
-const wall = [
-  { img: "logo", label: "The loop", href: "#s1", span: "w2 h2" },
-  { img: "every-business", label: "Every industry", href: "#s2", span: "w2" },
-  ...services.map((s, i) => ({ img: s.slug, label: s.name, href: `/services/${s.slug}`, span: i === 1 || i === 6 ? "h2" : "" })),
-  { img: "we-build", label: "Built for you", href: "#s3", span: "w2" },
-  { img: "keeps-running", label: "Always on", href: "#s5", span: "" },
+const roster = [
+  { name: "Monsoor Motors", logo: "/brand/monsoor-motors-white.svg", kind: "Car dealerships" },
+  { name: "Brightwater Dental", kind: "Dental clinics" },
+  { name: "Kestrel Plumbing Co.", kind: "Trades" },
+  { name: "Slow Tuesday Coffee", kind: "Cafes" },
+  { name: "Marlo & Fern", kind: "Salons" },
+  { name: "Ironbark Strength", kind: "Gyms" },
+  { name: "Halden Reyes Legal", kind: "Law offices" },
+  { name: "Quay Street Property", kind: "Real estate" },
 ];
 const call = [
   { who: "caller", text: "Hi, any chance of an appointment on Thursday?" },
@@ -34,301 +30,314 @@ const call = [
   { who: "caller", text: "2 pm, please." },
   { who: "yesko", text: "Booked for Thursday at 2:00 pm. A text is on its way." },
 ];
+const baseLede = "Websites, search, content, automation, AI agents and custom systems. One team that learns your business first.";
 ---
-<Base title="Neboolyte" description="A technology company. We learn your business, then build everything digital it needs to grow.">
-  <nav class="thread" aria-label="Story">
-    <span class="rail"></span><span class="fill"></span><span class="bead"></span>
-    {stops.map((s, i) => <a data-node href={`#s${i + 1}`} style={`top:${(i / (stops.length - 1)) * 100}%`} aria-label={s}><span>{s}</span></a>)}
-  </nav>
+<Base title="Neboolyte · We learn your business, then build everything digital it needs" description="Neboolyte is a technology company for every industry. Websites, search, content, automation, AI agents and custom systems, built around how your business works.">
 
-  <!-- 1. You choose -->
-  <Scene id="s1" n={1} video="1-forge" label="Neboolyte: choose what you need" len={280}>
-    <div class="col" data-in="0,0.62">
-      <div class="ask">
-        <span class="kicker" id="ask-label">What do you need more of?</span>
-        <div class="chips" role="group" aria-labelledby="ask-label">
-          {goals.map((g, i) => <button class="chip" type="button" id={`goal-${g.id}`} data-goal={g.id} aria-pressed={i === 0 ? "true" : "false"}>{g.chip}</button>)}
+  <!-- 1. Hero: the loop -->
+  <section class="hero" data-shape="mark" data-side="r" data-scale="0.86" data-y-small="0.27" data-dim-small="0.95">
+    <div class="wrap hero-in">
+      <span class="kicker" data-rise>Technology company</span>
+      <h1 class="display" data-lines>
+        <span class="ln" style="--i:0"><span>We learn your business.</span></span>
+        <span class="ln" style="--i:1"><span>Then we build</span></span>
+        <span class="ln" style="--i:2"><span class="accent">everything digital.</span></span>
+      </h1>
+      <p class="lede" id="hero-lede" data-rise style="--i:4" data-base={baseLede}>{baseLede}</p>
+      <div class="need" data-rise style="--i:5">
+        <span class="label">I need more</span>
+        {goals.map((g) => <button type="button" class="chip" data-goal={g.id} data-sub={g.sub} aria-pressed="false">{g.chip}</button>)}
+      </div>
+      <div class="cta" data-rise style="--i:6">
+        <a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a>
+        <a class="btn ghost" href="#build">See what we build</a>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+  </section>
+
+  <!-- 2. What we build: the line redraws itself for each service -->
+  <section class="pin" id="build" data-shapes={services.map((s) => s.slug).join(",")} data-side="r" data-y="0.43" data-scale="0.84" data-y-small="0.26" data-dim-small="0.9" style={`--n:${services.length}`}>
+    <div class="pin-stage">
+      <div class="wrap pin-in">
+        <div class="pin-copy">
+          <span class="kicker">What we build</span>
+          <h2 class="display">One team for your <span class="words">{words.map((w, i) => <span class:list={["word", { on: i === 0 }]} aria-hidden={i === 0 ? undefined : "true"}>{w}</span>)}</span></h2>
+          <div class="steps">
+            {services.map((s, i) => (
+              <div class:list={["step", { on: i === 0 }]}>
+                <p class="lede">{s.lede}</p>
+                <a class="more" href={`/services/${s.slug}`}>See {s.name.toLowerCase()} <Icon name="arrow" size={16} /></a>
+              </div>
+            ))}
+          </div>
+          <div class="ticks" aria-hidden="true">
+            <span class="count"><b id="pin-count">01</b> / {String(services.length).padStart(2, "0")}</span>
+            <span class="track">{services.map((_, i) => <i class:list={{ on: i === 0 }}></i>)}</span>
+          </div>
+        </div>
+        <div class="shots" aria-hidden="true">
+          {services.map((s, i) => <img class:list={["shot", { on: i === 0 }]} src={`/scenes/${s.slug}-s.jpg`} alt="" loading="lazy" width="480" height="270" />)}
         </div>
       </div>
-      <h1 class="display" id="hl" aria-live="polite">{first.pre}<span class="accent">{first.hot}</span>{first.post}</h1>
-      <p class="lede" id="sub">{first.sub}</p>
-      <div class="cta">
-        <a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a>
-        <a class="btn ghost" href="#s2">Scroll the story</a>
-      </div>
     </div>
-    <div class="col second" data-in="0.66,2">
-      <span class="kicker">Neboolyte</span>
-      <h2 class="display">A technology company for your growth.</h2>
-      <p class="lede">We learn your business, then build every digital thing it needs.</p>
-    </div>
-    <span class="chapter" aria-hidden="true">01<small>/ 05</small></span>
-  </Scene>
+  </section>
 
-  <div class="ticker " aria-hidden="true"><div class="run">{tick(["we learn you", "then we build", "every industry", "no templates"]).map((w) => <span>{w}</span>)}</div></div>
-
-  <!-- 2. We learn you -->
-  <Scene id="s2" n={2} video="2-learn" label="Every kind of business" align="centre" len={300}>
-    <div class="col centre">
-      <div data-in="0,2" class="stack">
-        <span class="kicker">We learn you</span>
-        <h2 class="display wide">Every kind of business. We learn yours first.</h2>
+  <!-- 3. How it works: five films, moved sideways by the scroll -->
+  <section class="reel" id="how" data-shape="wave" data-side="c" data-dim="0.4" data-scale="1.5" data-y="0.84">
+    <div class="reel-stage">
+      <div class="wrap reel-head">
+        <span class="kicker">How it works</span>
+        <h2 class="display">Five steps. <span class="accent">One line</span> through all of them.</h2>
       </div>
-      <ul class="roster">
-        {roster.map((r, i) => (
-          <li class="panel tag" tabindex="0" data-at={(0.1 + i * 0.085).toFixed(3)}>
-            {r.logo ? <img src={r.logo} alt={r.name} height="18" /> : <b>{r.name}</b>}
-            <small>{r.kind}</small>
-          </li>
-        ))}
-      </ul>
-      <span class="sticker">examples · only Monsoor Motors is real</span>
-    </div>
-    <span class="chapter" aria-hidden="true">02<small>/ 05</small></span>
-  </Scene>
-
-  <div class="ticker dark rev" aria-hidden="true"><div class="run">{tick(["websites", "search", "social", "ads", "automation", "ai agents", "custom systems", "reporting"]).map((w) => <span>{w}</span>)}</div></div>
-
-  <!-- 3. We build -->
-  <Scene id="s3" n={3} video="3-build" label="What we build" align="right" len={320}>
-    <div class="col">
-      <div class="stack" data-in="0,2">
-        <span class="kicker">We build</span>
-        <h2 class="display">Everything digital. One team.</h2>
-      </div>
-      <ul class="services">
-        {services.map((s, i) => (
-          <li data-at={(0.08 + i * 0.1).toFixed(3)}>
-            <a class="panel svc" href={`/services/${s.slug}`}>
-              <Icon name={s.icon} size={26} />
-              <span><b>{s.name}</b><small>{s.short}</small></span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <span class="chapter" aria-hidden="true">03<small>/ 05</small></span>
-  </Scene>
-
-  <div class="ticker " aria-hidden="true"><div class="run">{tick(["meet yesko", "every call answered", "every booking made", "day and night"]).map((w) => <span>{w}</span>)}</div></div>
-
-  <!-- 4. Yesko answers -->
-  <Scene id="s4" n={4} video="4-yesko" label="Yesko, our AI front office" brand="yesko" len={320}>
-    <div class="col yesko">
-      <div class="stack" data-in="0,2">
-        <span class="kicker">A Neboolyte product</span>
-        <img class="yesko-logo" src="/brand/yesko-logo.svg" alt="Yesko" />
-        <p class="lede">Every call answered. Every booking made.</p>
-      </div>
-      <ol class="call" aria-label="Sample call">
-        <li class="time" data-at="0.14">Call · 8:47 pm · answered in two rings</li>
-        {call.map((c, i) => <li class:list={["bubble", c.who]} data-at={(0.24 + i * 0.14).toFixed(2)}>{c.text}</li>)}
-      </ol>
-      <span class="sticker" data-in="0.14,2">sample call</span>
-    </div>
-    <span class="chapter" aria-hidden="true">04<small>/ 05</small></span>
-  </Scene>
-
-  <div class="ticker dark rev" aria-hidden="true"><div class="run">{tick(["it keeps running", "pick your size", "prices on the page", "90 day sprint"]).map((w) => <span>{w}</span>)}</div></div>
-
-  <!-- 5. It keeps running -->
-  <Scene id="s5" n={5} video="5-running" label="Packages" align="centre" len={300}>
-    <div class="col centre">
-      <div class="stack" data-in="0,2">
-        <span class="kicker">It keeps running</span>
-        <h2 class="display wide">Pick your size. We run it.</h2>
-      </div>
-      <div class="plans">
-        {packages.map((p, i) => (
-          <article class="panel plan" data-plan={p.id} data-at={(0.16 + i * 0.14).toFixed(2)}>
-            <header><h3>{p.id}</h3><p>{p.who}</p></header>
-            <div class="price">{p.price}<small>{p.unit}</small>{p.draft && <span class="sticker lemon">draft price</span>}</div>
-            <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
-            <a class="btn ghost" href={`/book?plan=${p.id}`}>Choose {p.id}</a>
+      <div class="reel-track" id="reel-track">
+        {films.map((f) => (
+          <article class="film">
+            <div class="frame"><video muted loop playsinline preload="none" poster={`/video/${f.src}.jpg`} src={`/video/${f.src}.mp4`}></video></div>
+            <div class="cap"><b>{f.step}</b><div><h3>{f.title}</h3><p>{f.text}</p></div></div>
           </article>
         ))}
       </div>
     </div>
-    <span class="chapter" aria-hidden="true">05<small>/ 05</small></span>
-  </Scene>
+  </section>
 
-  <div class="ticker" aria-hidden="true"><div class="run">{tick(["everything we make", "real 3d", "made for you", "tap anything"]).map((w) => <span>{w}</span>)}</div></div>
-
-  <section class="wall" id="wall">
-    <div class="wrap wall-head">
-      <span class="kicker">The wall</span>
-      <h2 class="display wide">Everything we make. Tap anything.</h2>
+  <!-- 4. Every industry -->
+  <section class="ind" data-shape="globe" data-side="r" data-scale="0.95" data-y-small="0.3" data-dim-small="0.5">
+    <div class="wrap ind-top">
+      <span class="kicker" data-rise>Every industry</span>
+      <h2 class="display" data-rise style="--i:1">Not built for one industry. <span class="accent">We learn yours.</span></h2>
+      <p class="lede" data-rise style="--i:2">Before anything is built we sit with how your business runs: who calls, what they ask, where the work piles up.</p>
     </div>
+  </section>
+  <section class="rows" data-shape="wave" data-side="c" data-dim="0.3" data-scale="1.5" data-y="0.5">
     <div class="wrap">
-      <ul class="bento">
-        {wall.map((w) => (
-          <li class={w.span}>
-            <a class="panel tile" href={w.href}>
-              <img src={`/scenes/${w.img}.jpg`} alt="" width="1600" height="900" loading="lazy" />
-              <b>{w.label}</b>
-            </a>
+      <ul class="list">
+        {roster.map((r, i) => (
+          <li data-rise style={`--i:${i % 2}`}>
+            <span class="kind">{r.kind}</span>
+            <span class="who">{r.logo ? <img src={r.logo} alt={r.name} height="22" /> : r.name}</span>
           </li>
         ))}
       </ul>
+      <p class="label note">Business names are illustrative examples of who we build for.</p>
     </div>
   </section>
 
-  <section class="book" id="book">
-    <div class="wrap">
-      <span class="kicker">One small step</span>
-      <h2 class="display wide">Thirty minutes. Your business, looked at properly.</h2>
-      <p class="lede">We review what you have and say what we would build first. Useful even if you never hire us.</p>
-      <div class="cta">
-        <a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a>
-        {contact.email && <span class="contact">{contact.email}</span>}
+  <!-- 5. Yesko -->
+  <section class="yk" data-shape="ai-agents" data-side="l" data-y-small="0.22" data-dim-small="0.6">
+    <div class="wrap yk-in">
+      <div class="yk-copy">
+        <span class="kicker" data-rise>Our own product</span>
+        <img class="yk-logo" src="/brand/yesko-logo.svg" alt="Yesko" height="34" data-rise style="--i:1" />
+        <h2 class="display" data-rise style="--i:2">A receptionist that <span class="accent">never misses a call.</span></h2>
+        <p class="lede" data-rise style="--i:3">Yesko answers the phone, books the job and sends the confirmation text. Day and night.</p>
+        <a class="btn ghost" href="/yesko" data-rise style="--i:4">Meet Yesko <Icon name="arrow" size={18} /></a>
       </div>
-      <p class="lede" id="chosen" hidden></p>
+      <div class="panel talk">
+        <span class="sticker">Sample call</span>
+        {call.map((c, i) => <p class:list={["bubble", c.who]} data-rise style={`--i:${i * 4}`}><b>{c.who === "yesko" ? "Yesko" : "Caller"}</b>{c.text}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Packages -->
+  <section class="pk" id="packages" data-shape="reporting" data-side="c" data-dim="0.16" data-scale="1.7" data-dim-small="1">
+    <div class="wrap pk-in">
+      <span class="kicker" data-rise>Packages</span>
+      <h2 class="display" data-rise style="--i:1">Three ways in. <span class="accent">One team behind each.</span></h2>
+      <div class="cols-3 plans">
+        {packages.map((p, i) => (
+          <a class="panel plan" href={`/book?plan=${p.id}`} data-plan={p.id} data-rise style={`--i:${i + 2}`}>
+            <span class="plan-top"><b>{p.id}</b>{p.draft && <span class="sticker">Draft price</span>}</span>
+            <span class="price">{p.price}<small> {p.unit}</small></span>
+            <span class="who">{p.who}</span>
+            <ul>{p.lines.slice(0, 4).map((l) => <li>{l}</li>)}</ul>
+            <span class="more">Start with {p.id} <Icon name="arrow" size={16} /></span>
+          </a>
+        ))}
+      </div>
+      <a class="more wide" href="/packages" data-rise>Compare everything in each package <Icon name="arrow" size={16} /></a>
+    </div>
+  </section>
+
+  <!-- 7. Close: the line becomes the loop again -->
+  <section class="end" data-shape="mark" data-side="c" data-follow data-y="0.3" data-scale="0.95" data-dim-small="0.95" data-y-small="0.26">
+    <div class="wrap end-in">
+      <h2 class="display" data-lines>
+        <span class="ln"><span>Thirty minutes.</span></span>
+        <span class="ln" style="--i:1"><span class="accent">No pitch.</span></span>
+      </h2>
+      <p class="lede" data-rise style="--i:2">We look at what you have and say what we would build first. Useful even if you never hire us.</p>
+      <a class="btn" href="/book" data-rise style="--i:3">Book a growth call <Icon name="arrow" size={18} /></a>
     </div>
   </section>
 </Base>
 
-<script type="application/json" id="goal-data" set:html={JSON.stringify(goals)} />
-
 <script>
-  import { startStory } from "../motion/story";
+  const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
 
-  type Goal = { id: string; pre: string; hot: string; post: string; sub: string; fit: string };
-  const goals: Goal[] = JSON.parse(document.getElementById("goal-data")!.textContent!);
-  const hl = document.getElementById("hl")!, sub = document.getElementById("sub")!;
-  const chips = [...document.querySelectorAll<HTMLButtonElement>(".chip")];
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Hero: pick what you need more of. The line under the headline answers, and the choice follows you to the booking page.
+  const lede = document.getElementById("hero-lede")!, chips = [...document.querySelectorAll<HTMLButtonElement>(".chip")];
+  const choose = (id: string | null) => {
+    const hit = chips.find((c) => c.dataset.goal === id);
+    chips.forEach((c) => c.setAttribute("aria-pressed", String(c === hit)));
+    lede.classList.add("swap");
+    setTimeout(() => { lede.textContent = hit ? hit.dataset.sub! : lede.dataset.base!; lede.classList.remove("swap"); }, quiet() ? 0 : 180);
+    try { hit ? localStorage.setItem("nb-goal", id!) : localStorage.removeItem("nb-goal"); } catch {}
+  };
+  chips.forEach((c) => c.addEventListener("click", () => choose(c.getAttribute("aria-pressed") === "true" ? null : c.dataset.goal!)));
+  try { const saved = localStorage.getItem("nb-goal"); if (saved) choose(saved); } catch {}
 
-  // The choice made on the first screen carries through to the packages.
-  function setGoal(id: string, animate = true) {
-    const g = goals.find((x) => x.id === id);
-    if (!g) return;
-    chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.goal === id)));
-    hl.replaceChildren(g.pre, Object.assign(document.createElement("span"), { className: "accent", textContent: g.hot }), g.post);
-    sub.textContent = g.sub;
-    document.querySelectorAll<HTMLElement>(".plan").forEach((p) => p.classList.toggle("fit", p.dataset.plan === g.fit));
-    try { localStorage.setItem("nb-goal", id); } catch {}
-    if (animate && !still) for (const el of [hl, sub]) el.animate(
-      [{ opacity: 0, transform: "translateY(10px)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
-      { duration: 420, easing: "cubic-bezier(0.2,0.8,0.2,1)" });
-  }
-  chips.forEach((c) => c.addEventListener("click", () => setGoal(c.dataset.goal!)));
-  let saved = goals[0].id;
-  try { saved = localStorage.getItem("nb-goal") || saved; } catch {}
-  setGoal(saved, false);
+  // What we build: the scroll position inside the pinned section picks the service.
+  const pin = document.querySelector<HTMLElement>(".pin")!, n = Number(getComputedStyle(pin).getPropertyValue("--n"));
+  const sets = [".word", ".step", ".shot", ".track i"].map((s) => [...pin.querySelectorAll<HTMLElement>(s)]), count = document.getElementById("pin-count")!;
+  let at = 0;
+  const step = () => {
+    const r = pin.getBoundingClientRect(), run = r.height - innerHeight, i = Math.min(n - 1, Math.max(0, Math.floor((-r.top / Math.max(1, run)) * n)));
+    if (i === at) return; at = i;
+    sets.forEach((set, k) => set.forEach((el, j) => { el.classList.toggle("on", j === i); if (k === 0) el.classList.toggle("gone", j < i); if (k === 3) el.classList.toggle("done", j < i); }));
+    count.textContent = String(i + 1).padStart(2, "0");
+  };
 
-  // Pointer light on panels.
-  // Clicking a package chooses it: it lights up, the others step back, and the booking line names it.
-  const plans = [...document.querySelectorAll<HTMLElement>(".plan")];
-  const chosen = document.getElementById("chosen")!;
-  plans.forEach((p) => p.addEventListener("click", () => {
-    plans.forEach((x) => x.classList.toggle("fit", x === p));
-    chosen.textContent = `You picked ${p.dataset.plan}. We will start the call there.`;
-    chosen.hidden = false;
-    try { localStorage.setItem("nb-plan", p.dataset.plan!); } catch {}
-  }));
-  try { const pl = localStorage.getItem("nb-plan"); if (pl) { plans.forEach((x) => x.classList.toggle("fit", x.dataset.plan === pl)); chosen.textContent = `You picked ${pl}. We will start the call there.`; chosen.hidden = false; } } catch {}
+  // How it works: the films travel sideways while the section is pinned. On phones they are a normal swipe row.
+  const reel = document.querySelector<HTMLElement>(".reel")!, track = document.getElementById("reel-track")!;
+  let span = 0;
+  const sizeReel = () => { const side = matchMedia("(min-width: 861px)").matches && !quiet(); reel.classList.toggle("side", side); span = side ? Math.max(0, track.scrollWidth - innerWidth) : 0; reel.style.height = side ? `${innerHeight + span}px` : ""; if (!side) track.style.transform = ""; };
+  const slide = () => { if (!span) return; const p = Math.min(1, Math.max(0, -reel.getBoundingClientRect().top / span)); track.style.transform = `translate3d(${-p * span}px,0,0)`; };
+  const onScroll = () => { step(); slide(); };
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", () => { sizeReel(); onScroll(); });
+  sizeReel(); onScroll();
 
-  // Clicking a business in the roster "scans" it: the panel lights and stays lit.
-  document.querySelectorAll<HTMLElement>(".tag").forEach((t) => t.addEventListener("click", () => t.classList.toggle("picked")));
+  // Films only play while they are on screen.
+  const vio = new IntersectionObserver((list) => { for (const e of list) { const v = e.target as HTMLVideoElement; if (e.isIntersecting && !quiet()) v.play().catch(() => {}); else v.pause(); } }, { threshold: 0.35 });
+  document.querySelectorAll("video").forEach((v) => vio.observe(v));
 
-  startStory();
+  // Remember the package someone starts from.
+  document.querySelectorAll<HTMLElement>("[data-plan]").forEach((a) => a.addEventListener("click", () => { try { localStorage.setItem("nb-plan", a.dataset.plan!); } catch {} }));
 </script>
 
 <style>
-  .col { position: relative; z-index: 1; display: grid; gap: 26px; max-width: 620px; min-width: 0; }
-  .col.second { position: absolute; left: var(--gutter); right: var(--gutter); top: 50%; translate: 0 -50%; }
-  :global(html:not(.story)) .col.second { position: static; translate: none; margin-top: 48px; }
-  /* Centre scenes: heading at the top, the row of panels along the bottom, the film clear in between. */
-  .col.centre { max-width: none; width: 100%; height: 100%; grid-template-rows: 1fr auto auto; gap: 14px; }
-  .col.centre > .stack { align-self: start; }
-  .col.centre > .sticker { justify-self: start; }
-  .stack { display: grid; gap: 18px; }
-  .display.wide { max-width: 22ch; font-size: clamp(1.7rem, 3.8vw, 3.3rem); }
-  .ask { display: grid; gap: 14px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { font: 700 0.86rem var(--f-display); letter-spacing: -0.06em; text-transform: lowercase; color: var(--text); background: color-mix(in srgb, var(--surface) 95%, transparent); border: 1px solid var(--line); border-radius: 0; padding: 9px 18px; cursor: pointer; backdrop-filter: blur(10px);
-    transition: border-color var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-out); }
-  .chip:hover { border-color: var(--chrome-dim); color: var(--text); }
-  .chip:active { transform: scale(0.96); }
-  .chip { border-width: 2px !important; border-color: var(--chrome) !important; }
-  .chip[aria-pressed="true"] { background: var(--lemon) !important; border-color: var(--lemon) !important; color: var(--ground); box-shadow: 4px 4px 0 var(--text); }
-  #hl { min-height: 2.9em; }
-  #sub { min-height: 2.9em; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .note { font-family: var(--f-mono); font-size: 0.76rem; letter-spacing: 0.04em; color: var(--chrome); }
+  section { position: relative; }
+  .more { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; transition: border-color var(--t-med), gap var(--t-med) var(--ease-out); }
+  .more:hover, a:hover > .more { border-color: var(--lemon); gap: 14px; }
 
-  /* Things that switch on as the story reaches them. Without the engine they are simply on. */
-  :global(html.story) [data-at] { opacity: 0.45; transition: opacity var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out), border-color var(--t-med); }
-  :global(html.story) [data-at]:global(.on) { opacity: 1; }
+  /* 1. Hero */
+  .hero { min-height: 100svh; display: grid; align-items: center; padding-block: 120px 90px; }
+  .hero-in { display: grid; gap: 24px; width: 100%; }
+  .hero .display { max-width: none; font-size: clamp(2.4rem, 5vw, 4.5rem); }
+  .hero .lede { max-width: 38ch; min-height: 3.2em; transition: opacity 180ms, transform 180ms; }
+  .hero .lede.swap { opacity: 0; transform: translateY(6px); }
+  .need { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .need .label { margin-right: 6px; }
+  .chip { font: 500 0.9rem var(--f-sans); color: var(--chrome); background: rgba(19, 27, 38, 0.5); border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 16px; min-height: 40px; cursor: pointer; transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast), transform var(--t-fast) var(--ease-out); }
+  .chip:hover { color: var(--text); border-color: var(--chrome-dim); }
+  .chip:active { transform: scale(0.95); }
+  .chip[aria-pressed="true"] { background: var(--lemon); border-color: var(--lemon); color: var(--ground); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+  .cue { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; display: grid; justify-items: center; gap: 8px; font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--chrome-dim); }
+  .cue i { width: 1px; height: 38px; background: linear-gradient(var(--lemon), transparent); transform-origin: top; animation: cue 2.2s var(--ease-in-out) infinite; }
+  @keyframes cue { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 
-  .roster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
-  .tag { cursor: pointer; padding: 12px 12px; display: grid; gap: 5px; align-content: center; min-height: 70px; }
-  .tag b { font-weight: 560; font-size: 0.82rem; letter-spacing: -0.01em; line-height: 1.15; }
-  .tag img { height: 18px; width: auto; }
-  .tag small { font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); }
+  /* 2. What we build */
+  .pin { height: calc(100svh + var(--n) * 62svh); }
+  .pin-stage { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
+  .pin-in { width: 100%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .pin-copy { display: grid; gap: 22px; }
+  .pin .display { max-width: 13ch; font-size: clamp(2.3rem, 4.9vw, 4.4rem); }
+  .words { display: grid; overflow: hidden; padding-bottom: 0.12em; }
+  .word { grid-area: 1 / 1; color: var(--lemon); transform: translateY(110%); opacity: 0; transition: transform 700ms var(--ease-out), opacity 400ms; white-space: nowrap; }
+  .word.on { transform: none; opacity: 1; }
+  .word.gone { transform: translateY(-110%); }
+  .steps { display: grid; }
+  .step { grid-area: 1 / 1; display: grid; gap: 18px; justify-items: start; opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity 400ms, transform 600ms var(--ease-out); }
+  .step.on { opacity: 1; transform: none; pointer-events: auto; transition-delay: 120ms; }
+  .ticks { display: flex; align-items: center; gap: 18px; margin-top: 10px; font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.14em; color: var(--chrome-dim); }
+  .ticks b { color: var(--lemon); font-weight: 400; }
+  .track { display: flex; gap: 6px; }
+  .track i { width: 26px; height: 2px; background: var(--line); transition: background var(--t-med), width var(--t-med) var(--ease-out); }
+  .track i.done { background: var(--chrome-dim); }
+  .track i.on { background: var(--lemon); width: 46px; box-shadow: 0 0 10px rgba(223, 255, 60, 0.7); }
+  .shots { display: grid; position: absolute; right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); bottom: 34px; width: min(22vw, 250px); }
+  .shot { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--line-2); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(18px) scale(0.96); transition: opacity 500ms, transform 800ms var(--ease-out); }
+  .shot.on { opacity: 1; transform: none; }
 
-  .services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .svc { padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; text-decoration: none; height: 100%; }
-  .svc span { display: grid; gap: 1px; min-width: 0; }
-  .svc b { font-weight: 560; font-size: 0.95rem; letter-spacing: -0.01em; }
-  .svc small { color: var(--chrome); font-size: 0.84rem; line-height: 1.3; }
-  :global(html.story) .services li[data-at]:not(:global(.on)) { transform: translateX(14px); }
+  /* 3. How it works */
+  .reel-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 4vh, 40px); align-content: center; padding-block: 110px 60px; }
+  .reel { overflow-x: clip; }
+  .reel.side .reel-stage { position: sticky; top: 0; height: 100svh; padding-block: 96px 40px; }
+  .reel-head { display: grid; gap: 16px; width: 100%; }
+  .reel .display { max-width: 20ch; font-size: clamp(1.9rem, 3.6vw, 3.2rem); }
+  .reel-track { display: flex; gap: clamp(16px, 2.4vw, 32px); padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); will-change: transform; }
+  .reel:not(.side) .reel-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
+  .film { flex: 0 0 min(78vw, 720px); scroll-snap-align: center; display: grid; gap: 16px; }
+  .reel.side .film { flex-basis: min(52vw, 86svh, 760px); }
+  .frame { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); aspect-ratio: 16 / 9; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); transition: transform 600ms var(--ease-out), border-color var(--t-med); }
+  .film:hover .frame { transform: translateY(-6px) scale(1.01); border-color: color-mix(in srgb, var(--lemon) 45%, transparent); }
+  .frame video { width: 100%; height: 100%; object-fit: cover; }
+  .cap { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
+  .cap b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); padding-top: 6px; }
+  .cap h3 { font-size: 1.3rem; }
+  .cap p { color: var(--chrome); margin-top: 4px; }
 
-  /* Yesko keeps its own colours. */
-  .yesko { --accent: #CCFF00; }
-  .yesko > .sticker { justify-self: start; }
-  .yesko-logo { width: min(340px, 70%); height: auto; }
-  .call { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 420px; }
-  .call .time { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.06em; color: #D5DDD6; }
-  .bubble { padding: 10px 14px; font-size: 0.95rem; line-height: 1.35; max-width: 88%; border-radius: 0; background: #151A18; border: 1px solid #26302B; color: #F2F5F0; }
-  .bubble { border-width: 2px !important; }
-  .bubble.yesko { justify-self: end; border-radius: 0; background: #CCFF00; border-color: #CCFF00; color: #0C0F0E; font-weight: 560; box-shadow: 4px 4px 0 #FF2E93; }
-  :global(html.story) .bubble[data-at]:not(:global(.on)), :global(html.story) .time[data-at]:not(:global(.on)) { opacity: 0; transform: translateY(10px); }
+  /* 4. Every industry */
+  .ind { min-height: 92svh; display: grid; align-items: center; padding-block: 100px 40px; }
+  .ind-top { display: grid; gap: 22px; width: 100%; }
+  .ind .display { max-width: 15ch; }
+  .rows { padding-bottom: clamp(70px, 12vh, 140px); }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 72px); }
+  .list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line-2); transition: padding var(--t-med) var(--ease-out), border-color var(--t-med); }
+  .list li:hover { padding-left: 12px; border-color: var(--lemon); }
+  .kind { font-size: clamp(1.25rem, 2.2vw, 1.8rem); font-weight: 400; letter-spacing: -0.025em; }
+  .who { color: var(--chrome-dim); font-size: 0.9rem; text-align: right; }
+  .who img { height: 22px; width: auto; opacity: 0.9; }
+  .note { margin-top: 22px; }
 
-  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  .plan { padding: 22px 20px; display: grid; gap: 12px; align-content: start; cursor: pointer; }
-  .tag:global(.picked) { border-color: var(--lemon); background: color-mix(in srgb, var(--lemon) 10%, var(--surface)); }
-  .tag:global(.picked)::after { opacity: 1; width: 54px; }
-  :global(html.story) .tag[data-at]:global(.picked) { opacity: 1; }
-  .plan h3 { font-size: 1.25rem; text-transform: lowercase; }
-  .plan header p { color: var(--chrome); font-size: 0.85rem; margin-top: 4px; }
-  .price { font-family: var(--f-display); font-size: 1.55rem; font-weight: 800; letter-spacing: -0.08em; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .price small { font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); font-weight: 400; }
-  .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 0.9rem; color: var(--text); }
-  .plan li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
-  .plan li::before { content: ""; width: 8px; height: 2px; margin-top: 0.62em; background: var(--lemon); }
-  .plan .btn { justify-self: start; padding: 9px 16px; font-size: 0.86rem; }
-  .plan:global(.fit) { border-color: var(--lemon); box-shadow: 8px 8px 0 var(--lemon); background: color-mix(in srgb, var(--lemon) 7%, var(--surface)); }
-  .plan:global(.fit)::after { opacity: 1; width: 54px; }
-  .plan:global(.fit) .btn { background: var(--lemon); color: var(--ground); box-shadow: none; }
+  /* 5. Yesko */
+  .yk { --accent: #CCFF00; min-height: 100svh; display: grid; align-items: center; padding-block: 90px; }
+  .yk-in { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .yk-copy { grid-column: 2; display: grid; gap: 20px; justify-items: start; }
+  .yk-logo { height: 34px; width: auto; }
+  .yk .display { font-size: clamp(2rem, 4vw, 3.5rem); max-width: 14ch; }
+  .talk { grid-column: 2; padding: 22px; display: grid; gap: 10px; max-width: 520px; }
+  .bubble { max-width: 86%; padding: 11px 15px; border-radius: 14px 14px 14px 4px; background: rgba(34, 48, 65, 0.7); font-size: 0.95rem; line-height: 1.45; }
+  .bubble b { display: block; font: 400 0.64rem var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); margin-bottom: 2px; }
+  .bubble.yesko { justify-self: end; border-radius: 14px 14px 4px 14px; background: color-mix(in srgb, var(--accent) 16%, rgba(19, 27, 38, 0.8)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  .bubble.yesko b { color: var(--accent); }
 
-  .wall { padding-block: clamp(72px, 12vh, 140px); }
-  .wall-head { display: grid; gap: 18px; margin-bottom: 34px; }
-  .bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 17vw, 230px); grid-auto-flow: dense; gap: 14px; }
-  .bento :global(.w2) { grid-column: span 2; } .bento :global(.h2) { grid-row: span 2; }
-  .tile { display: block; position: relative; height: 100%; overflow: hidden; padding: 0; }
-  .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-out), filter 300ms; filter: saturate(0.9) brightness(0.85); }
-  .tile:hover img, .tile:focus-visible img { transform: scale(1.07); filter: none; }
-  .tile b { position: absolute; left: 0; bottom: 0; background: var(--ground); color: var(--text); font-family: var(--f-display); font-weight: 700; letter-spacing: -0.07em; text-transform: lowercase; font-size: 0.95rem; padding: 8px 12px; border-top: 2px solid var(--chrome); border-right: 2px solid var(--chrome); transition: background 120ms, color 120ms, border-color 120ms; }
-  .tile:hover b, .tile:focus-visible b { background: var(--lemon); color: var(--ground); border-color: var(--lemon); }
-  @media (max-width: 860px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 38vw; } }
+  /* 6. Packages */
+  .pk { padding-block: clamp(80px, 14vh, 160px); }
+  .pk-in { display: grid; gap: 24px; }
+  .pk .display { max-width: 18ch; font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 14px; }
+  .plan { display: grid; gap: 14px; align-content: start; padding: 28px 26px; text-decoration: none; }
+  .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .plan-top b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--lemon); }
+  .price { font-size: clamp(1.9rem, 3vw, 2.5rem); font-weight: 380; letter-spacing: -0.04em; line-height: 1; }
+  .price small { font-size: 0.9rem; letter-spacing: 0; color: var(--chrome-dim); }
+  .plan .who { text-align: left; font-size: 0.95rem; color: var(--chrome); }
+  .plan ul { list-style: none; margin: 4px 0 8px; padding: 14px 0 0; border-top: 1px solid var(--line-2); display: grid; gap: 9px; color: var(--chrome); font-size: 0.93rem; }
+  .plan li { padding-left: 16px; position: relative; }
+  .plan li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: var(--lemon); }
+  .plan .more { justify-self: start; }
+  .more.wide { justify-self: start; margin-top: 8px; }
 
-  .book { position: relative; overflow: hidden; padding-block: clamp(96px, 16vh, 180px); border-top: 1px solid var(--line); }
-  .book .wrap { position: relative; }
-  .book .display, .book .lede, .book .kicker { text-shadow: 0 0 2px rgba(6, 9, 14, 0.95), 0 2px 18px rgba(6, 9, 14, 0.95), 0 0 46px rgba(6, 9, 14, 0.9); }
-  .book .wrap { display: grid; gap: 24px; }
-  .contact { font-family: var(--f-mono); font-size: 0.86rem; color: var(--chrome); user-select: all; }
+  /* 7. Close */
+  .end { min-height: 100svh; display: grid; align-items: end; padding-block: 0 clamp(70px, 12vh, 130px); }
+  .end-in { display: grid; gap: 22px; justify-items: center; text-align: center; padding-top: 56svh; }
+  .end .display { max-width: none; font-size: clamp(2.6rem, 6.4vw, 5.6rem); }
+  .end .lede { max-width: 44ch; }
 
-  @media (max-width: 1100px) { .roster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 760px) {
-    .services { grid-template-columns: 1fr; }
-    .svc small { display: none; }
-    .roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .col.centre { height: auto; grid-template-rows: none; }
-    .tag { min-height: 0; padding: 8px 9px; }
-    .tag small { display: none; }
-    .tag b { font-size: 0.72rem; }
-    .plans { grid-template-columns: 1fr; }
-    .plan ul { display: none; }
+  @media (max-width: 860px) {
+    .hero { align-items: end; padding-block: 50svh 70px; }
+    .cue { display: none; }
+    .pin-stage { align-items: end; padding-bottom: 34px; }
+    .pin-in { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .shots { display: none; }
+    .word { white-space: normal; }
+    .ind { align-items: end; min-height: 86svh; }
+    .list { grid-template-columns: minmax(0, 1fr); }
+    .yk { padding-top: 44svh; align-items: start; }
+    .yk-in { grid-template-columns: minmax(0, 1fr); }
+    .yk-copy, .talk { grid-column: 1; }
+    .end-in { padding-top: 52svh; }
   }
 </style>

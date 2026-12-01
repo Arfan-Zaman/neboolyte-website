@@ -1,21 +1,22 @@
-@import "@fontsource-variable/lexend-mega";
-@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-/* Tokens. One accent only: neon lemon. Main button is the only filled lemon shape per screen. */
+/* Calm, dark and light on its feet: thin type, soft glass, one neon-lemon accent,
+   and a field of particles behind everything that reshapes as the page scrolls (src/motion/particles.ts). */
 :root {
   --ground: #0A0F16;
   --surface: #131B26;
   --line: #223041;
+  --line-2: rgba(201, 207, 216, 0.16);
   --chrome: #C9CFD8;
-  --chrome-dim: #A6B0BD;   /* secondary text: light enough to read on the dark ground (about 8:1) */
-  --edge: #5E6B7C;         /* quiet outlines and inactive marks */
+  --chrome-dim: #A6B0BD;
+  --edge: #5E6B7C;
   --text: #EEF2F6;
   --lemon: #DFFF3C;
   --lemon-hot: #F6FFC4;
 
-  --f-display: "Lexend Mega Variable", "Arial Black", Impact, system-ui, sans-serif;
-  --f-sans: "Public Sans Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-display: "Geist Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-sans: "Geist Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
   --f-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -24,206 +25,140 @@
   --t-med: 320ms;
   --t-slow: 640ms;
 
+  --r: 16px;
   --gutter: clamp(20px, 4vw, 48px);
   --max: 1200px;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--ground); }
+html.lenis, html.lenis body { height: auto; }
 body {
-  margin: 0;
-  background: var(--ground);
-  color: var(--text);
-  font-family: var(--f-sans);
-  font-size: 17px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+  margin: 0; color: var(--text); font-family: var(--f-sans); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1100px 620px at 78% -8%, rgba(54, 92, 128, 0.34), transparent 70%),
+    radial-gradient(900px 700px at 0% 38%, rgba(30, 52, 78, 0.28), transparent 70%),
+    var(--ground);
+  background-attachment: fixed;
 }
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.075em; line-height: 0.98; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 420; letter-spacing: -0.035em; line-height: 1.08; text-wrap: balance; overflow-wrap: anywhere; min-width: 0; }
 a { color: inherit; }
 img, svg, video { max-width: 100%; display: block; }
-:focus-visible { outline: 2px solid var(--lemon); outline-offset: 3px; border-radius: 0; }
+:focus-visible { outline: 2px solid var(--lemon); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--lemon); color: var(--ground); }
+
+/* The particle field sits behind the page; everything else rides above it. */
+#field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main, footer { position: relative; z-index: 1; }
 
 .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
-.label { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--chrome-dim); }
-.lemon { color: var(--lemon); }
+.label { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); }
+.lemon, .accent { color: var(--accent, var(--lemon)); }
 
+.kicker { display: inline-flex; align-items: center; gap: 10px; justify-self: start; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent, var(--lemon)); }
+.kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
+.display { font-size: clamp(2.3rem, 5.2vw, 4.5rem); font-weight: 380; letter-spacing: -0.04em; line-height: 1.04; max-width: 16ch; }
+.lede { font-size: clamp(1.02rem, 1.35vw, 1.2rem); color: var(--chrome); max-width: 40ch; line-height: 1.55; }
+
+/* Buttons: a pill with a small round arrow seat, which slides on hover. */
 .btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  font: 600 0.95rem var(--f-sans); letter-spacing: -0.01em;
-  padding: 12px 22px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
-  background: var(--lemon); color: var(--ground);
-  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
+  display: inline-flex; align-items: center; gap: 10px; font: 520 0.95rem var(--f-sans); letter-spacing: -0.01em;
+  padding: 12px 22px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none; background: var(--lemon); color: var(--ground);
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out), background var(--t-med), translate 180ms var(--ease-out);
 }
-.btn:hover { box-shadow: 0 0 0 4px rgba(223, 255, 60, 0.16), 0 10px 40px rgba(223, 255, 60, 0.22); }
-.btn:active { transform: scale(0.97); }
-.btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
-.btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--chrome-dim); }
+.btn:hover { box-shadow: 0 0 0 5px rgba(223, 255, 60, 0.14), 0 12px 44px rgba(223, 255, 60, 0.25); }
+.btn:active { transform: scale(0.96); }
+.btn svg { transition: transform var(--t-med) var(--ease-out); }
+.btn:hover svg { transform: translateX(3px); }
+.btn.ghost { background: rgba(19, 27, 38, 0.5); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--chrome-dim), 0 10px 36px rgba(0, 0, 0, 0.35); }
+.btn.small { padding: 9px 16px; font-size: 0.86rem; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-}
-
-/* ---------- Shape language, taken from the logo ----------
-   A small corner and a large corner echo the small loop and the large loop.
-   The lemon tab on the edge is the piece that completes it; it lights when the panel is active. */
+/* Panels: soft glass, a light that follows the pointer, a lemon edge when chosen. */
 .panel {
-  position: relative; background: color-mix(in srgb, var(--surface) 95%, transparent);
-  border: 1px solid var(--line); border-radius: 0;
+  position: relative; border-radius: var(--r); border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, rgba(22, 31, 44, 0.72), rgba(12, 18, 27, 0.66));
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  transition: border-color var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out), background var(--t-med);
+  transition: border-color var(--t-med) var(--ease-out), transform 240ms var(--ease-out), box-shadow var(--t-med) var(--ease-out);
 }
-.panel::after {
-  content: ""; position: absolute; top: -2px; right: 30px; width: 38px; height: 3px; border-radius: 0;
-  background: var(--accent, var(--lemon)); box-shadow: 0 0 0 3px var(--ground), 0 0 14px color-mix(in srgb, var(--accent, var(--lemon)) 70%, transparent);
-  opacity: 0.22; transition: opacity var(--t-med) var(--ease-out), width var(--t-med) var(--ease-out);
-}
-.panel.on, .panel:hover, .panel:focus-within { border-color: color-mix(in srgb, var(--accent, var(--lemon)) 45%, var(--line)); }
-.panel.on::after, .panel:hover::after, .panel:focus-within::after { opacity: 1; width: 54px; }
-/* Pointer light: a soft glow follows the cursor across a panel. */
 .panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--t-med);
-  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent, var(--lemon)) 14%, transparent), transparent 70%); }
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent, var(--lemon)) 13%, transparent), transparent 70%); }
 .panel:hover::before { opacity: 1; }
+.panel:hover, .panel:focus-within { border-color: color-mix(in srgb, var(--accent, var(--lemon)) 42%, var(--line)); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42); }
+.panel.on { border-color: rgba(238, 242, 246, 0.4); }
+.panel.fit, .panel.picked { border-color: var(--accent, var(--lemon)); box-shadow: 0 0 0 1px var(--accent, var(--lemon)), 0 18px 60px color-mix(in srgb, var(--accent, var(--lemon)) 16%, transparent); }
 
-/* Buttons and chips use the same two corners, never a pill. */
-.btn { border-radius: 0; }
-.btn.ghost { border-radius: 0; }
+.sticker { display: inline-block; max-width: 100%; font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 10px; }
+.sticker.lemon { color: var(--lemon); border-color: color-mix(in srgb, var(--lemon) 45%, transparent); }
+.chapter, .thread { display: none; }
 
-.kicker { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome); }
-.kicker::before { content: ""; width: 22px; height: 2px; background: var(--accent, var(--lemon)); }
-.display { font-size: clamp(2.5rem, 6vw, 5.4rem); font-weight: 520; letter-spacing: -0.04em; line-height: 1; max-width: 12ch; }
-.lede { font-size: clamp(1.02rem, 1.5vw, 1.25rem); color: var(--chrome); max-width: 34ch; line-height: 1.45; }
-.accent { color: var(--accent, var(--lemon)); }
-
-/* ---------- The thread: one line down the page, a stop for each scene ---------- */
-.thread { position: fixed; left: clamp(10px, 2.2vw, 30px); top: 50%; transform: translateY(-50%); height: min(46vh, 360px); width: 14px; z-index: 15; pointer-events: none; }
-.thread .rail, .thread .fill { position: absolute; left: 6px; top: 0; width: 2px; height: 100%; border-radius: 0; }
-.thread .rail { background: var(--line); }
-.thread .fill { background: var(--lemon); transform-origin: top; transform: scaleY(0); box-shadow: 0 0 10px rgba(223, 255, 60, 0.6); }
-.thread .bead { position: absolute; left: 2px; top: 0; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--lemon-hot); box-shadow: 0 0 14px 3px rgba(223, 255, 60, 0.75); }
-.thread [data-node] { position: absolute; left: 1px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ground); border: 2px solid var(--edge); pointer-events: auto; transition: border-color var(--t-med), box-shadow var(--t-med); }
-.thread [data-node].on { border-color: var(--lemon); box-shadow: 0 0 10px rgba(223, 255, 60, 0.6); }
-.thread [data-node] span { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome); opacity: 0; transition: opacity var(--t-fast); }
-.thread [data-node]:hover span, .thread [data-node]:focus-visible span { opacity: 1; }
-html:not(.story) .thread { display: none; }
-@media (max-width: 760px) { .thread { display: none; } }
-
-/* Scene content that waits for its moment only hides when the story engine is running. */
-html.story [data-in] { will-change: opacity, transform; }
-
-/* Text laid over a film always gets a dark halo, so it reads whatever is moving behind it. */
-.scene .display, .scene .lede, .scene .kicker, .scene .note { text-shadow: 0 0 2px rgba(6, 9, 14, 0.95), 0 2px 18px rgba(6, 9, 14, 0.95), 0 0 46px rgba(6, 9, 14, 0.9); }
-.scene .lede { color: var(--text); }
-.scene .note { color: var(--chrome); }
+/* ---------- Rise: things arrive as they scroll into view. Only hidden once the script is running. ---------- */
+html.js [data-rise] { opacity: 0; transform: translateY(26px); filter: blur(8px); transition: opacity 800ms var(--ease-out), transform 900ms var(--ease-out), filter 800ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
+html.js [data-rise].in { opacity: 1; transform: none; filter: none; }
+/* Headline lines slide up out of a mask. */
+.ln { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.ln > span { display: block; }
+html.js [data-lines] .ln > span { transform: translateY(105%); transition: transform 1000ms var(--ease-out); transition-delay: calc(var(--i, 0) * 110ms); }
+html.js [data-lines].in .ln > span { transform: none; }
 
 /* ---------- Touch response (src/motion/fx.ts) ---------- */
 .fx-ring { position: fixed; z-index: 60; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
-  border: 2px solid var(--lemon); box-shadow: 0 0 18px rgba(223, 255, 60, 0.7), inset 0 0 10px rgba(223, 255, 60, 0.5);
-  animation: fx-ring 620ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-.fx-ring.big { animation-duration: 900ms; --grow: 22; }
-@keyframes fx-ring { from { transform: scale(0.4); opacity: 1; } to { transform: scale(var(--grow, 9)); opacity: 0; border-width: 0.5px; } }
-.fx-spark { position: fixed; z-index: 61; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 0; pointer-events: none;
-  background: var(--lemon-hot); box-shadow: 0 0 8px rgba(223, 255, 60, 0.9); animation: fx-spark 560ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-@keyframes fx-spark { to { transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(0.2); opacity: 0; } }
-
-html.fx .panel { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0); transform-style: preserve-3d;
-  transition: transform 220ms var(--ease-out), border-color var(--t-med) var(--ease-out), background var(--t-med), box-shadow var(--t-med); }
-html.fx .panel:hover { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px color-mix(in srgb, var(--accent, var(--lemon)) 22%, transparent); }
-html.fx .panel.pressed { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.975); transition-duration: 90ms; }
-/* A band of light sweeps across a panel when it is clicked. */
-.panel > .scanline { display: none; }
-html.fx .panel.scan { animation: fx-flash 520ms var(--ease-out); }
-html.fx .panel.scan::before { opacity: 1; background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--accent, var(--lemon)) 38%, transparent) 50%, transparent 70%); background-size: 260% 100%; animation: fx-sweep 620ms var(--ease-out); }
+  border: 1.5px solid var(--lemon); box-shadow: 0 0 18px rgba(223, 255, 60, 0.5); animation: fx-ring 700ms var(--ease-out) forwards; }
+.fx-ring.big { animation-duration: 950ms; --grow: 20; }
+@keyframes fx-ring { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(var(--grow, 9)); opacity: 0; border-width: 0.5px; } }
+.fx-spark { position: fixed; z-index: 61; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; pointer-events: none;
+  background: var(--lemon-hot); box-shadow: 0 0 8px rgba(223, 255, 60, 0.9); animation: fx-spark 620ms var(--ease-out) forwards; }
+@keyframes fx-spark { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+html.fx .panel { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+html.fx .panel.pressed { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.985); transition-duration: 90ms; }
+html.fx .panel.scan::before { opacity: 1; background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--accent, var(--lemon)) 30%, transparent) 50%, transparent 70%); background-size: 260% 100%; animation: fx-sweep 700ms var(--ease-out); }
 @keyframes fx-sweep { from { background-position: 120% 0; } to { background-position: -60% 0; } }
-@keyframes fx-flash { 0% { border-color: var(--accent, var(--lemon)); box-shadow: 0 0 0 1px var(--accent, var(--lemon)), 0 0 34px color-mix(in srgb, var(--accent, var(--lemon)) 45%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
-
-html.fx .btn { transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out), translate 180ms var(--ease-out); }
-html.fx .btn:active { transform: scale(0.94); }
-html.fx .chip:active { transform: scale(0.92); }
-html.fx .chip[aria-pressed="true"] { animation: fx-flash 520ms var(--ease-out); }
-
-/* =====================================================================
-   Gen Z brutalist layer (direction from the ui-ux-pro-max skill: scroll storytelling + brutalism).
-   Loud wide type, square corners, thick visible borders, hard offset shadows, tickers and stickers.
-   The palette is unchanged: blue-black, chrome, one neon lemon.
-   ===================================================================== */
-.display { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.085em; line-height: 0.94; font-size: clamp(2.2rem, 5.6vw, 5rem); max-width: 13ch; text-transform: lowercase; }
-.lede { font-size: clamp(1.02rem, 1.4vw, 1.2rem); font-weight: 500; }
-.kicker { background: var(--lemon); color: var(--ground) !important; padding: 5px 10px; font-weight: 500; letter-spacing: 0.1em; text-shadow: none !important; justify-self: start; }
-.kicker::before { display: none; }
-.scene .kicker { box-shadow: 4px 4px 0 var(--ground); }
-
-.panel { border: 2px solid var(--chrome); background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
-.panel::after { top: -2px; right: -2px; width: 44px; height: 8px; border-radius: 0; box-shadow: none; opacity: 0; }
-/* Lemon is kept for what the visitor is pointing at or has chosen; panels the story has merely reached stay chrome. */
-.panel:hover, .panel:focus-within, .panel.fit, .panel.picked { border-color: var(--lemon); box-shadow: 7px 7px 0 var(--lemon); }
-.panel:hover::after, .panel:focus-within::after, .panel.fit::after, .panel.picked::after { width: 44px; opacity: 1; }
-.panel.on { border-color: var(--text); }
-html.fx .panel:hover { box-shadow: 7px 7px 0 var(--lemon); }
-html.fx .panel { transition: transform 160ms var(--ease-out), border-color 120ms, box-shadow 120ms; }
-
-.btn { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; text-transform: lowercase; border: 2px solid var(--ground); box-shadow: 5px 5px 0 var(--text); padding: 13px 22px; }
-.btn:hover { box-shadow: 8px 8px 0 var(--text); transform: translate(-2px, -2px); }
-.btn:active, html.fx .btn:active { box-shadow: 1px 1px 0 var(--text); transform: translate(3px, 3px); }
-.btn.ghost { border: 2px solid var(--text); box-shadow: 5px 5px 0 var(--lemon); background: var(--ground); }
-.btn.ghost:hover { box-shadow: 8px 8px 0 var(--lemon); }
-
-/* Stickers: small rotated labels that say the quiet part out loud. */
-.sticker { display: inline-block; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; background: var(--text); color: var(--ground); padding: 4px 9px; rotate: -3deg; box-shadow: 3px 3px 0 var(--lemon); white-space: nowrap; }
-.sticker.lemon { background: var(--lemon); box-shadow: 3px 3px 0 var(--text); rotate: 2.5deg; }
-
-/* Ticker: a band of running words between scenes. */
-.ticker { position: relative; z-index: 5; overflow: hidden; border-block: 2px solid var(--ground); background: var(--lemon); color: var(--ground); font-family: var(--f-display); font-weight: 800; letter-spacing: -0.07em; text-transform: lowercase; font-size: clamp(1.2rem, 2.6vw, 2.2rem); line-height: 1; padding-block: 14px; white-space: nowrap; }
-.ticker.dark { background: var(--ground); color: var(--text); border-color: var(--chrome); }
-.ticker .run { display: inline-flex; gap: 0; animation: ticker 26s linear infinite; }
-.ticker.rev .run { animation-direction: reverse; }
-.ticker:hover .run { animation-play-state: paused; }
-.ticker span { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; }
-.ticker span::after { content: ""; width: 0.55em; height: 0.55em; background: currentColor; rotate: 45deg; }
-@keyframes ticker { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .ticker .run { animation: none; } }
-
-/* Big chapter numerals in the corner of each scene. */
-.chapter { position: absolute; right: var(--gutter); top: 92px; z-index: 2; font-family: var(--f-display); font-weight: 800; letter-spacing: -0.1em; font-size: clamp(2.4rem, 6vw, 5.4rem); line-height: 0.8; color: transparent; -webkit-text-stroke: 2px var(--chrome); opacity: 0.55; pointer-events: none; }
-.chapter small { font-size: 0.28em; letter-spacing: 0; -webkit-text-stroke: 0; color: var(--chrome); font-family: var(--f-mono); font-weight: 400; margin-left: 8px; }
-@media (max-width: 760px) { .chapter { display: none; } }
-
-.thread .fill, .thread .rail { border-radius: 0; width: 3px; }
-.thread [data-node] { border-radius: 0; rotate: 45deg; }
-.thread [data-node] span { rotate: -45deg; transform-origin: left center; translate: 6px -14px; background: var(--ground); padding: 3px 6px; border: 1px solid var(--chrome); }
-.top { border-bottom: 2px solid var(--chrome) !important; }
 
 /* ---------- Shared inner-page pieces ---------- */
-.page-head { position: relative; overflow: hidden; min-height: min(64vh, 620px); display: grid; align-items: center; padding-block: clamp(56px, 10vh, 120px) clamp(40px, 6vh, 72px); border-bottom: 2px solid var(--chrome); }
+.page-head { position: relative; overflow: hidden; min-height: min(64vh, 620px); display: grid; align-items: center; padding-block: clamp(120px, 18vh, 190px) clamp(40px, 6vh, 72px); border-bottom: 1px solid var(--line-2); }
 .page-head > .wrap { position: relative; display: grid; gap: 22px; width: 100%; }
+.page-head > .wrap > * { min-width: 0; }
 .page-head .art { position: absolute; top: 0; right: 0; width: min(60%, 980px); height: 100%; object-fit: cover;
   mask-image: linear-gradient(90deg, transparent 0%, #000 42%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%); }
 .page-head .veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--ground) 0%, var(--ground) 38%, rgba(10, 15, 22, 0.7) 52%, rgba(10, 15, 22, 0.1) 72%, rgba(10, 15, 22, 0) 100%); }
 .page-head .display, .page-head .lede { text-shadow: 0 0 2px rgba(6, 9, 14, 0.95), 0 2px 18px rgba(6, 9, 14, 0.95), 0 0 46px rgba(6, 9, 14, 0.9); }
-.sec { padding-block: clamp(44px, 8vh, 90px); display: grid; gap: 26px; }
-.sec > h2 { font-size: clamp(1.5rem, 3.2vw, 2.6rem); text-transform: lowercase; max-width: 22ch; }
+.sec { padding-block: clamp(44px, 8vh, 90px); display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr); }
+.sec > * { min-width: 0; }
+.sec > h2 { font-size: clamp(1.6rem, 3.2vw, 2.7rem); max-width: 24ch; }
 .cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.block { padding: 24px 22px; display: grid; gap: 12px; align-content: start; }
-.block h3 { font-size: 1.1rem; text-transform: lowercase; }
-.block p, .prose p { color: var(--chrome); line-height: 1.55; max-width: 62ch; }
-.block .num { font-family: var(--f-display); font-weight: 800; font-size: 2.2rem; letter-spacing: -0.1em; color: transparent; -webkit-text-stroke: 2px var(--lemon); line-height: 1; }
+.block { padding: 26px 24px; display: grid; gap: 12px; align-content: start; }
+.block h3 { font-size: 1.2rem; }
+.block p, .prose p { color: var(--chrome); line-height: 1.6; max-width: 62ch; }
+.block .num { font-family: var(--f-mono); font-size: 0.8rem; letter-spacing: 0.14em; color: var(--lemon); line-height: 1; }
 .prose { display: grid; gap: 14px; }
-@media (max-width: 860px) { .cols-3, .cols-2 { grid-template-columns: 1fr; } .page-head .art { width: 100%; opacity: 0.5; } .page-head .veil { background: linear-gradient(0deg, var(--ground) 0%, rgba(10, 15, 22, 0.8) 55%, rgba(10, 15, 22, 0.45) 100%); } }
+@media (min-width: 861px) { .sec.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sec.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .cols-3, .cols-2 { grid-template-columns: minmax(0, 1fr); }
+  .page-head .art { width: 100%; opacity: 0.5; }
+  .page-head .veil { background: linear-gradient(0deg, var(--ground) 0%, rgba(10, 15, 22, 0.8) 55%, rgba(10, 15, 22, 0.45) 100%); }
+}
 
-/* The footer switch: calm everything down. */
+/* Reduced motion, from the system setting or the footer switch. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html.js [data-rise], html.js [data-lines] .ln > span { opacity: 1; transform: none; filter: none; }
+}
 html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
 html.calm .fx-ring, html.calm .fx-spark { display: none; }
 html.calm .panel { transform: none !important; }
+html.calm [data-rise], html.calm [data-lines] .ln > span { opacity: 1 !important; transform: none !important; filter: none !important; }
 
-/* Wide display type must never push a page sideways on a phone. */
-h1, h2, h3, .display { overflow-wrap: anywhere; min-width: 0; }
-.sec { grid-template-columns: minmax(0, 1fr); }
-.sec > *, .page-head > .wrap > * { min-width: 0; }
-@media (min-width: 861px) { .sec.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sec.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 860px) { .cols-3, .cols-2 { grid-template-columns: minmax(0, 1fr); } .sec > h2 { font-size: clamp(1.25rem, 6vw, 1.9rem); } }
+/* The header floats, so the first block of every inner page starts below it. */
+main > section:first-child:not(.hero):not(.page-head) { padding-top: clamp(120px, 18vh, 170px) !important; }
 
-.sticker { max-width: 100%; }
-@media (max-width: 520px) { .sticker { white-space: normal; } }
+/* Ticker: a quiet band of running words. */
+.ticker { position: relative; overflow: hidden; border-block: 1px solid var(--line-2); color: var(--chrome); font-family: var(--f-display); font-weight: 380; letter-spacing: -0.03em; font-size: clamp(1.1rem, 2.2vw, 1.8rem); line-height: 1; padding-block: 18px; white-space: nowrap; }
+.ticker .run { display: inline-flex; animation: ticker 34s linear infinite; }
+.ticker.rev .run { animation-direction: reverse; }
+.ticker:hover .run { animation-play-state: paused; }
+.ticker span { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; }
+.ticker span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent, var(--lemon)); }
+@keyframes ticker { to { transform: translateX(-50%); } }

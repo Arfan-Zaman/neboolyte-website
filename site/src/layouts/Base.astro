@@ -14,14 +14,41 @@ const { title, description } = Astro.props;
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      try { if (localStorage.getItem("nb-calm") === "1") document.documentElement.classList.add("calm"); } catch {}
+    </script>
   </head>
   <body>
+    <canvas id="field" aria-hidden="true"></canvas>
     <Header />
     <main><slot /></main>
     <Footer />
     <script>
+      import Lenis from "lenis";
       import { startFx } from "../motion/fx";
+      import { startLine } from "../motion/line3d";
+
+      const root = document.documentElement;
+      const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("calm");
       startFx();
+      startLine(document.getElementById("field") as HTMLCanvasElement);
+
+      // Weighted, smooth scrolling for mouse and trackpad. Touch keeps its native feel.
+      if (!quiet && matchMedia("(pointer: fine)").matches) {
+        const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95 });
+        const tick = (t: number) => { lenis.raf(t); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      }
+
+      // Things rise into place as they come into view.
+      const io = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+      document.querySelectorAll("[data-rise], [data-lines]").forEach((el) => io.observe(el));
+
+      // The header's top edge fills as the page is read.
+      const bar = document.querySelector<HTMLElement>("[data-progress]");
+      const onScroll = () => { const max = document.documentElement.scrollHeight - innerHeight; bar?.style.setProperty("--sp", String(max > 0 ? Math.min(1, scrollY / max) : 0)); root.classList.toggle("scrolled", scrollY > 24); };
+      addEventListener("scroll", onScroll, { passive: true }); onScroll();
     </script>
   </body>
 </html>

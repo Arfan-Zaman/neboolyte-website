@@ -84,20 +84,20 @@ const faqs = [
 <style>
   .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .plan { padding: 26px 22px; display: grid; gap: 14px; align-content: start; cursor: pointer; }
-  .plan h3 { font-size: 1.5rem; text-transform: lowercase; }
+  .plan h3 { font-size: 1.5rem; }
   .plan header p { color: var(--chrome); margin-top: 6px; }
-  .price { font-family: var(--f-display); font-size: 1.9rem; font-weight: 800; letter-spacing: -0.08em; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .price { font-family: var(--f-display); font-size: 1.9rem; font-weight: 500; letter-spacing: -0.03em; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .price small, .setup { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); font-weight: 400; }
   .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--text); }
   .plan li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
   .plan li::before { content: ""; width: 8px; height: 8px; margin-top: 0.5em; background: var(--lemon); }
   .plan .btn { justify-self: start; }
   .plan:global(.fit) { background: color-mix(in srgb, var(--lemon) 7%, var(--surface)); }
-  .plan:global(.fit) .btn { background: var(--lemon); color: var(--ground); border-color: var(--ground); box-shadow: 5px 5px 0 var(--text); }
-  .scroll { overflow-x: auto; border: 2px solid var(--chrome); }
+  .plan:global(.fit) .btn { background: var(--lemon); color: var(--ground); border-color: var(--ground); box-shadow: 0 0 0 1px var(--text), 0 14px 40px rgba(0, 0, 0, 0.35); }
+  .scroll { overflow-x: auto; border: 1px solid var(--line-2); }
   table { border-collapse: collapse; width: 100%; min-width: 720px; }
   th, td { text-align: left; padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; }
-  thead th { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.08em; text-transform: lowercase; border-top: 0; background: var(--surface); border-bottom: 2px solid var(--chrome); }
+  thead th { font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; border-top: 0; background: var(--surface); border-bottom: 1px solid var(--line-2); }
   tbody th { color: var(--chrome); font-weight: 500; width: 24%; }
   tbody tr:hover { background: var(--surface); }
   td.no { color: var(--chrome-dim); }
@@ -109,7 +109,7 @@ const faqs = [
   .ticks li::before { content: ""; width: 9px; height: 9px; margin-top: 0.45em; background: var(--lemon); }
   .block .sticker { justify-self: start; }
   .faqs { display: grid; gap: 10px; }
-  details summary { cursor: pointer; padding: 18px 20px; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.07em; text-transform: lowercase; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  details summary { cursor: pointer; padding: 18px 20px; font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
   details summary::-webkit-details-marker { display: none; }
   details summary::after { content: "+"; color: var(--lemon); font-family: var(--f-mono); }
   details[open] summary::after { content: "–"; }

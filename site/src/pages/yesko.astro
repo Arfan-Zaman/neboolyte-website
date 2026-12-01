@@ -54,13 +54,13 @@ const editions = ["Trades", "Clinics", "Property", "Hospitality"];
   .yk .page-head .art { width: min(66%, 1080px); }
   .logo { width: min(460px, 78%); height: auto; }
   .cta { display: flex; flex-wrap: wrap; gap: 14px; }
-  .yk :global(.btn) { box-shadow: 5px 5px 0 #FF2E93; }
-  .yk :global(.btn:hover) { box-shadow: 8px 8px 0 #FF2E93; }
-  .yk :global(.panel:hover) { box-shadow: 7px 7px 0 #FF2E93; }
-  .yk :global(.sticker) { box-shadow: 3px 3px 0 #FF2E93; }
+  .yk :global(.btn) { box-shadow: 0 0 0 1px #FF2E93, 0 14px 40px rgba(0, 0, 0, 0.35); }
+  .yk :global(.btn:hover) { box-shadow: 0 0 0 1px #FF2E93, 0 14px 40px rgba(0, 0, 0, 0.35); }
+  .yk :global(.panel:hover) { box-shadow: 0 0 0 1px #FF2E93, 0 14px 40px rgba(0, 0, 0, 0.35); }
+  .yk :global(.sticker) { box-shadow: 0 0 0 1px #FF2E93, 0 14px 40px rgba(0, 0, 0, 0.35); }
   .demo-box { padding: clamp(18px, 3vw, 30px); }
   .eds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .eds li { padding: 22px 18px; font-family: var(--f-display); font-weight: 800; letter-spacing: -0.08em; text-transform: lowercase; }
+  .eds li { padding: 22px 18px; font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; }
   .fine { color: var(--chrome); max-width: 60ch; }
   .sec > .sticker { justify-self: start; }
   @media (max-width: 860px) { .eds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
