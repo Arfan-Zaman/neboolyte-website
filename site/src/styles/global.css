@@ -194,3 +194,36 @@ html.fx .panel { transition: transform 160ms var(--ease-out), border-color 120ms
 .thread [data-node] { border-radius: 0; rotate: 45deg; }
 .thread [data-node] span { rotate: -45deg; transform-origin: left center; translate: 6px -14px; background: var(--ground); padding: 3px 6px; border: 1px solid var(--chrome); }
 .top { border-bottom: 2px solid var(--chrome) !important; }
+
+/* ---------- Shared inner-page pieces ---------- */
+.page-head { position: relative; overflow: hidden; min-height: min(64vh, 620px); display: grid; align-items: center; padding-block: clamp(56px, 10vh, 120px) clamp(40px, 6vh, 72px); border-bottom: 2px solid var(--chrome); }
+.page-head > .wrap { position: relative; display: grid; gap: 22px; width: 100%; }
+.page-head .art { position: absolute; top: 0; right: 0; width: min(60%, 980px); height: 100%; object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 42%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%); }
+.page-head .veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--ground) 0%, var(--ground) 38%, rgba(10, 15, 22, 0.7) 52%, rgba(10, 15, 22, 0.1) 72%, rgba(10, 15, 22, 0) 100%); }
+.page-head .display, .page-head .lede { text-shadow: 0 0 2px rgba(6, 9, 14, 0.95), 0 2px 18px rgba(6, 9, 14, 0.95), 0 0 46px rgba(6, 9, 14, 0.9); }
+.sec { padding-block: clamp(44px, 8vh, 90px); display: grid; gap: 26px; }
+.sec > h2 { font-size: clamp(1.5rem, 3.2vw, 2.6rem); text-transform: lowercase; max-width: 22ch; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.block { padding: 24px 22px; display: grid; gap: 12px; align-content: start; }
+.block h3 { font-size: 1.1rem; text-transform: lowercase; }
+.block p, .prose p { color: var(--chrome); line-height: 1.55; max-width: 62ch; }
+.block .num { font-family: var(--f-display); font-weight: 800; font-size: 2.2rem; letter-spacing: -0.1em; color: transparent; -webkit-text-stroke: 2px var(--lemon); line-height: 1; }
+.prose { display: grid; gap: 14px; }
+@media (max-width: 860px) { .cols-3, .cols-2 { grid-template-columns: 1fr; } .page-head .art { width: 100%; opacity: 0.5; } .page-head .veil { background: linear-gradient(0deg, var(--ground) 0%, rgba(10, 15, 22, 0.8) 55%, rgba(10, 15, 22, 0.45) 100%); } }
+
+/* The footer switch: calm everything down. */
+html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
+html.calm .fx-ring, html.calm .fx-spark { display: none; }
+html.calm .panel { transform: none !important; }
+
+/* Wide display type must never push a page sideways on a phone. */
+h1, h2, h3, .display { overflow-wrap: anywhere; min-width: 0; }
+.sec { grid-template-columns: minmax(0, 1fr); }
+.sec > *, .page-head > .wrap > * { min-width: 0; }
+@media (min-width: 861px) { .sec.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sec.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .cols-3, .cols-2 { grid-template-columns: minmax(0, 1fr); } .sec > h2 { font-size: clamp(1.25rem, 6vw, 1.9rem); } }
+
+.sticker { max-width: 100%; }
+@media (max-width: 520px) { .sticker { white-space: normal; } }

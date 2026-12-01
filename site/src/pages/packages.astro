@@ -1,0 +1,118 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { packages, compare, addons, terms } from "../data/packages";
+const faqs = [
+  ["Can I change package later?", "Yes. After the first 90 days you can move up, move down or stop, month to month."],
+  ["What does the set-up fee cover?", "The first build: your website, listing clean-up and the first automation. It means the monthly price only covers running and improving things."],
+  ["Do I own what you build?", "Your website, content and accounts are yours. Custom systems on Enterprise are scoped with you, including who owns the code."],
+  ["What if I only need one thing?", "Tell us on the call. A single service can be added to Pro or Business, and one-off projects are quoted separately."],
+];
+---
+<Base title="Packages · Neboolyte" description="Three packages with prices on the page. Pick by the size of your business.">
+  <section class="page-head">
+    <img class="art" src="/scenes/keeps-running.jpg" alt="" width="1600" height="900" fetchpriority="high" />
+    <div class="veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="kicker">Packages</span>
+      <h1 class="display">Pick your <span class="accent">size</span>.</h1>
+      <p class="lede">Three packages, prices on the page. Each one includes everything in the one before.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="plans">
+      {packages.map((p) => (
+        <article class="panel plan" data-plan={p.id}>
+          <header><h3>{p.id}</h3><p>{p.who}</p></header>
+          <div class="price">{p.price}<small>{p.unit}</small>{p.draft && <span class="sticker lemon">draft price</span>}</div>
+          <small class="setup">{p.setup}{" · draft"}</small>
+          <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
+          <a class="btn ghost" href={`/book?plan=${p.id}`}>Choose {p.id}</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Side by side</span>
+    <h2>Everything, compared.</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th></th>{packages.map((p) => <th>{p.id}</th>)}</tr></thead>
+        <tbody>
+          {compare.map(([name, ...cells]) => (
+            <tr><th>{name}</th>{cells.map((c) => <td class:list={{ no: c === "Not included" || c === "Add-on" }}>{c}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap sec cols-2">
+    <div class="panel block">
+      <span class="kicker">Add-ons</span>
+      <ul class="rows">{addons.map(([n, p]) => <li><span>{n}</span><b>{p}</b></li>)}</ul>
+      <span class="sticker">draft prices</span>
+    </div>
+    <div class="panel block">
+      <span class="kicker">The terms, plainly</span>
+      <ul class="ticks">{terms.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Questions</span>
+    <div class="faqs">
+      {faqs.map(([q, a]) => <details class="panel"><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+    <div><a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a></div>
+  </section>
+</Base>
+
+<script>
+  // Carry the visitor's choice from the home page, and let a click choose here too.
+  const plans = [...document.querySelectorAll<HTMLElement>(".plan")];
+  const FIT: Record<string, string> = { calls: "Pro", bookings: "Business", reviews: "Business", time: "Enterprise" };
+  let pick = "";
+  try { pick = localStorage.getItem("nb-plan") || FIT[localStorage.getItem("nb-goal") || ""] || ""; } catch {}
+  const mark = (id: string) => plans.forEach((p) => p.classList.toggle("fit", p.dataset.plan === id));
+  if (pick) mark(pick);
+  plans.forEach((p) => p.addEventListener("click", () => { mark(p.dataset.plan!); try { localStorage.setItem("nb-plan", p.dataset.plan!); } catch {} }));
+</script>
+
+<style>
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .plan { padding: 26px 22px; display: grid; gap: 14px; align-content: start; cursor: pointer; }
+  .plan h3 { font-size: 1.5rem; text-transform: lowercase; }
+  .plan header p { color: var(--chrome); margin-top: 6px; }
+  .price { font-family: var(--f-display); font-size: 1.9rem; font-weight: 800; letter-spacing: -0.08em; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .price small, .setup { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); font-weight: 400; }
+  .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--text); }
+  .plan li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
+  .plan li::before { content: ""; width: 8px; height: 8px; margin-top: 0.5em; background: var(--lemon); }
+  .plan .btn { justify-self: start; }
+  .plan:global(.fit) { background: color-mix(in srgb, var(--lemon) 7%, var(--surface)); }
+  .plan:global(.fit) .btn { background: var(--lemon); color: var(--ground); border-color: var(--ground); box-shadow: 5px 5px 0 var(--text); }
+  .scroll { overflow-x: auto; border: 2px solid var(--chrome); }
+  table { border-collapse: collapse; width: 100%; min-width: 720px; }
+  th, td { text-align: left; padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  thead th { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.08em; text-transform: lowercase; border-top: 0; background: var(--surface); border-bottom: 2px solid var(--chrome); }
+  tbody th { color: var(--chrome); font-weight: 500; width: 24%; }
+  tbody tr:hover { background: var(--surface); }
+  td.no { color: var(--chrome-dim); }
+  .rows, .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .rows li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .rows b { font-family: var(--f-mono); font-weight: 400; color: var(--lemon); white-space: nowrap; }
+  .ticks { gap: 10px; }
+  .ticks li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; }
+  .ticks li::before { content: ""; width: 9px; height: 9px; margin-top: 0.45em; background: var(--lemon); }
+  .block .sticker { justify-self: start; }
+  .faqs { display: grid; gap: 10px; }
+  details summary { cursor: pointer; padding: 18px 20px; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.07em; text-transform: lowercase; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; color: var(--lemon); font-family: var(--f-mono); }
+  details[open] summary::after { content: "–"; }
+  details p { padding: 0 20px 20px; color: var(--chrome); max-width: 70ch; }
+  @media (max-width: 860px) { .plans { grid-template-columns: 1fr; } }
+</style>

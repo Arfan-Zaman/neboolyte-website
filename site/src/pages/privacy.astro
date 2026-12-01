@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+const items = [["What we collect", "Only what you give us in the booking form: your name, business name and a phone number or email."], ["Why", "To arrange and prepare for your call. Nothing else."], ["Who sees it", "Our own team. We do not sell or share your details."], ["How long we keep it", "Until you ask us to delete it, or when we no longer need it to work with you."], ["Your rights", "You can ask to see, correct or delete what we hold by emailing hello@neboolyte.com."]];
+---
+<Base title="Privacy · Neboolyte" description="How Neboolyte handles your details. Draft.">
+  <section class="wrap sec top">
+    <span class="kicker">Privacy</span>
+    <h1 class="display">Your details, <span class="accent">plainly</span>.</h1>
+    <span class="sticker lemon">draft · not yet reviewed by a lawyer</span>
+    <p class="lede">This page shows what the final version will cover. It is not a legal document yet.</p>
+  </section>
+  <section class="wrap sec">
+    <dl class="list">{items.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+</Base>
+
+<style>
+  .top { padding-top: clamp(64px, 12vh, 140px); }
+  .top .sticker { justify-self: start; }
+  .list { margin: 0; display: grid; border-top: 2px solid var(--chrome); }
+  .list div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  dt { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.08em; text-transform: lowercase; }
+  dd { margin: 0; color: var(--chrome); max-width: 62ch; }
+  @media (max-width: 700px) { .list div { grid-template-columns: 1fr; gap: 6px; } }
+</style>

@@ -1,0 +1,84 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+const phases = [
+  { from: 1, to: 7, name: "Learn", line: "We learn your business before we touch anything.", items: ["Sit with you and map how customers find, call and book.", "Audit your website, listing, ads and follow-up.", "Agree the two or three numbers that matter."] },
+  { from: 8, to: 30, name: "Build", line: "We build what your package includes, one piece at a time.", items: ["Website, listing and search work go live first.", "Automations and agents are tested with you before launch.", "Tracking goes in, so every enquiry is counted."] },
+  { from: 31, to: 90, name: "Run", line: "We run it, test one change at a time, and report plainly.", items: ["A report on schedule, in plain English.", "One clear next step in every report.", "At day 90 you decide: continue, change or stop."] },
+];
+---
+<Base title="How we work · Neboolyte" description="We learn your business first, then build, then run it. A 90-day sprint with a clear exit.">
+  <section class="page-head">
+    <img class="art" src="/scenes/every-business.jpg" alt="" width="1600" height="900" fetchpriority="high" />
+    <div class="veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="kicker">How we work</span>
+      <h1 class="display">We learn you. <span class="accent">Then</span> we build.</h1>
+      <p class="lede">No templates. Every business gets understood first, in any industry.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">The 90-day sprint</span>
+    <h2>Drag through the first 90 days.</h2>
+    <div class="panel sprint">
+      <div class="dayrow"><b class="day">Day <span id="daynum">1</span></b><span class="sticker lemon" id="phasename">Learn</span></div>
+      <input type="range" id="day" min="1" max="90" value="1" aria-label="Day of the sprint" />
+      <div class="track" aria-hidden="true">{phases.map((p) => <i style={`flex:${p.to - p.from + 1}`} data-phase={p.name}><span>{p.name} · days {p.from} to {p.to}</span></i>)}</div>
+      <div class="phases">
+        {phases.map((p) => (
+          <article class="phase" data-phase={p.name} data-from={p.from} data-to={p.to}>
+            <h3>{p.line}</h3>
+            <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">What a report looks like</span>
+    <h2>Three numbers and one next step.</h2>
+    <div class="cols-3">
+      <div class="panel block"><span class="num">42</span><h3>Enquiries</h3><p>Everyone who called, messaged or filled in a form.</p></div>
+      <div class="panel block"><span class="num">17</span><h3>Bookings</h3><p>Enquiries that turned into a job or appointment.</p></div>
+      <div class="panel block"><span class="num">6</span><h3>New reviews</h3><p>Reviews collected, with each one replied to.</p></div>
+    </div>
+    <span class="sticker">sample numbers</span>
+    <div><a class="btn" href="/book">Start with a call <Icon name="arrow" size={18} /></a></div>
+  </section>
+</Base>
+
+<script>
+  const range = document.getElementById("day") as HTMLInputElement;
+  const num = document.getElementById("daynum")!, name = document.getElementById("phasename")!;
+  const phases = [...document.querySelectorAll<HTMLElement>(".phase")], bars = [...document.querySelectorAll<HTMLElement>(".track i")];
+  function show() {
+    const d = Number(range.value); num.textContent = String(d);
+    for (const p of phases) {
+      const on = d >= Number(p.dataset.from) && d <= Number(p.dataset.to);
+      p.classList.toggle("on", on);
+      if (on) name.textContent = p.dataset.phase!;
+    }
+    bars.forEach((b) => b.classList.toggle("on", b.dataset.phase === name.textContent));
+  }
+  range.addEventListener("input", show); show();
+</script>
+
+<style>
+  .sprint { padding: clamp(20px, 3vw, 34px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .dayrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .day { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.09em; font-size: clamp(2rem, 6vw, 4.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--lemon); height: 28px; }
+  .track { display: flex; gap: 4px; }
+  .track i { display: block; border-top: 6px solid var(--line); padding-top: 8px; font-style: normal; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chrome-dim); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .track i.on { border-color: var(--lemon); color: var(--text); }
+  .phases { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .phase { grid-area: 1 / 1; display: grid; gap: 14px; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s 220ms; }
+  .phase.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .phase h3 { font-size: clamp(1.1rem, 2.4vw, 1.7rem); text-transform: lowercase; max-width: 26ch; }
+  .phase ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; color: var(--chrome); }
+  .phase li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; }
+  .phase li::before { content: ""; width: 9px; height: 9px; margin-top: 0.45em; background: var(--lemon); }
+  .sec > .sticker { justify-self: start; }
+</style>

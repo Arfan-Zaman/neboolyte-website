@@ -52,7 +52,7 @@ const call = [
       <h1 class="display" id="hl" aria-live="polite">{first.pre}<span class="accent">{first.hot}</span>{first.post}</h1>
       <p class="lede" id="sub">{first.sub}</p>
       <div class="cta">
-        <a class="btn" href="#book">Book a growth call <Icon name="arrow" size={18} /></a>
+        <a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a>
         <a class="btn ghost" href="#s2">Scroll the story</a>
       </div>
     </div>
@@ -143,7 +143,7 @@ const call = [
             <header><h3>{p.id}</h3><p>{p.who}</p></header>
             <div class="price">{p.price}<small>{p.unit}</small>{p.draft && <span class="sticker lemon">draft price</span>}</div>
             <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
-            <a class="btn ghost" href="#book">Choose {p.id}</a>
+            <a class="btn ghost" href={`/book?plan=${p.id}`}>Choose {p.id}</a>
           </article>
         ))}
       </div>
@@ -178,11 +178,10 @@ const call = [
       <h2 class="display wide">Thirty minutes. Your business, looked at properly.</h2>
       <p class="lede">We review what you have and say what we would build first. Useful even if you never hire us.</p>
       <div class="cta">
-        <button class="btn" type="button" id="bookbtn">Book a growth call <Icon name="arrow" size={18} /></button>
+        <a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a>
         <span class="contact">hello@neboolyte.com</span>
       </div>
       <p class="lede" id="chosen" hidden></p>
-      <p class="note" id="booknote" hidden>Preview build: the booking calendar opens here on the live site.</p>
     </div>
   </section>
 </Base>
@@ -231,7 +230,6 @@ const call = [
   // Clicking a business in the roster "scans" it: the panel lights and stays lit.
   document.querySelectorAll<HTMLElement>(".tag").forEach((t) => t.addEventListener("click", () => t.classList.toggle("picked")));
 
-  document.getElementById("bookbtn")!.addEventListener("click", () => { document.getElementById("booknote")!.hidden = false; });
   startStory();
 </script>
 

@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+---
+<Base title="About · Neboolyte" description="Neboolyte is a technology company that builds the digital side of a business, in any industry.">
+  <section class="page-head">
+    <img class="art" src="/scenes/logo.jpg" alt="" width="1600" height="900" fetchpriority="high" />
+    <div class="veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="kicker">About</span>
+      <h1 class="display">A technology company for <span class="accent">growth</span>.</h1>
+      <p class="lede">We build every digital thing a business needs, and we build products of our own.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">The mark</span>
+    <h2>One loop, two sizes, one missing piece.</h2>
+    <div class="cols-3">
+      <div class="panel block"><span class="num">01</span><h3>Small to large</h3><p>The loop starts small and grows. That is the point of the work: a business that gets bigger.</p></div>
+      <div class="panel block"><span class="num">02</span><h3>It never stops</h3><p>A loop has no end. What we build keeps answering, following up and reporting after hours.</p></div>
+      <div class="panel block"><span class="num">03</span><h3>The lemon piece</h3><p>The loop is open until one piece completes it. That piece is us, fitted to your business.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">The name</span>
+    <div class="prose">
+      <p>Neboolyte joins two ideas. A nebula is where new stars form. The ending "-lyte" belongs to rare minerals and metals. Together: something rare, forged where things begin.</p>
+      <p>The double "o" in the middle of the name became the loop.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec cols-2">
+    <a class="panel block link" href="/how-we-work"><span class="kicker">Method</span><h3>We learn you, then we build</h3><p>Every industry is different, so nothing starts from a template.</p><span class="go">How we work <Icon name="arrow" size={16} /></span></a>
+    <a class="panel block link" href="/yesko"><span class="kicker">Product</span><h3>Yesko, our AI front office</h3><p>A receptionist that answers every call and books the job, for any business with a phone.</p><span class="go">Meet Yesko <Icon name="arrow" size={16} /></span></a>
+  </section>
+
+  <section class="wrap sec">
+    <div><a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a></div>
+  </section>
+</Base>
+
+<style>
+  .link { text-decoration: none; }
+  .go { display: inline-flex; gap: 8px; align-items: center; color: var(--lemon); font-family: var(--f-display); font-weight: 700; letter-spacing: -0.07em; text-transform: lowercase; font-size: 0.9rem; margin-top: 6px; }
+</style>

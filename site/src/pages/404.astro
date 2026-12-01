@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Not found · Neboolyte" description="That page is not here.">
+  <section class="wrap sec lost">
+    <span class="kicker">404</span>
+    <h1 class="display">This loop goes <span class="accent">nowhere</span>.</h1>
+    <p class="lede">That page does not exist. These do.</p>
+    <div class="cta"><a class="btn" href="/">Home</a><a class="btn ghost" href="/services">Services</a><a class="btn ghost" href="/packages">Packages</a></div>
+  </section>
+</Base>
+<style>
+  .lost { min-height: 62vh; align-content: center; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; }
+</style>

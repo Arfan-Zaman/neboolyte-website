@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import ServiceDemo from "../components/ServiceDemo.astro";
+const does = [
+  ["Answers", "Picks up every call in a couple of rings, day or night, in a natural voice."],
+  ["Books", "Checks your calendar and books the job while the caller is still on the line."],
+  ["Confirms", "Sends the caller a text, and tells you what was booked and why any call was lost."],
+];
+const editions = ["Trades", "Clinics", "Property", "Hospitality"];
+---
+<Base title="Yesko · AI front office by Neboolyte" description="Yesko answers every call and books the job. An AI front office for any business with a phone.">
+  <div class="yk">
+    <section class="page-head">
+      <img class="art" src="/video/4-yesko.jpg" alt="" width="1920" height="1080" fetchpriority="high" />
+      <div class="veil" aria-hidden="true"></div>
+      <div class="wrap">
+        <span class="kicker">A Neboolyte product</span>
+        <h1><img class="logo" src="/brand/yesko-logo.svg" alt="Yesko" /></h1>
+        <p class="lede">Every call answered. Every booking made.</p>
+        <div class="cta"><a class="btn" href="/book?plan=Business">Get Yesko <Icon name="arrow" size={18} /></a><a class="btn ghost" href="#hear">Hear a call</a></div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="run">{[..."0123"].flatMap(() => ["every call answered", "every booking made", "day and night", "any business with a phone"]).map((w) => <span>{w}</span>)}</div></div>
+
+    <section class="wrap sec">
+      <span class="kicker">What it does</span>
+      <div class="cols-3">
+        {does.map(([t, d], i) => <div class="panel block"><span class="num">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
+      </div>
+    </section>
+
+    <section class="wrap sec" id="hear">
+      <span class="kicker">Hear a call</span>
+      <h2>A Thursday night, 8:47 pm.</h2>
+      <div class="panel demo-box"><ServiceDemo slug="ai-agents" /></div>
+      <span class="sticker">sample call · live line at launch</span>
+    </section>
+
+    <section class="wrap sec">
+      <span class="kicker">Editions</span>
+      <h2>One engine, tuned to your trade.</h2>
+      <ul class="eds">{editions.map((e) => <li class="panel">Yesko for {e}</li>)}</ul>
+      <p class="fine">Yesko is included in the Neboolyte Business package with 200 call minutes, and can be added to Pro.</p>
+      <div><a class="btn" href="/packages">See the packages <Icon name="arrow" size={18} /></a></div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* Yesko keeps its own locked colours on its own page. */
+  .yk { --lemon: #CCFF00; --lemon-hot: #EAFF8A; --accent: #CCFF00; --ground: #0C0F0E; --surface: #151A18; --line: #26302B; background: #0C0F0E; }
+  .yk .page-head .art { width: min(66%, 1080px); }
+  .logo { width: min(460px, 78%); height: auto; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; }
+  .yk :global(.btn) { box-shadow: 5px 5px 0 #FF2E93; }
+  .yk :global(.btn:hover) { box-shadow: 8px 8px 0 #FF2E93; }
+  .yk :global(.panel:hover) { box-shadow: 7px 7px 0 #FF2E93; }
+  .yk :global(.sticker) { box-shadow: 3px 3px 0 #FF2E93; }
+  .demo-box { padding: clamp(18px, 3vw, 30px); }
+  .eds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .eds li { padding: 22px 18px; font-family: var(--f-display); font-weight: 800; letter-spacing: -0.08em; text-transform: lowercase; }
+  .fine { color: var(--chrome); max-width: 60ch; }
+  .sec > .sticker { justify-self: start; }
+  @media (max-width: 860px) { .eds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

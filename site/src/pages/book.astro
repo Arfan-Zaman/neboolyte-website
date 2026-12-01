@@ -1,0 +1,90 @@
+---
+import Base from "../layouts/Base.astro";
+import { goals } from "../data/goals";
+const next = ["We read what you sent before the call.", "Thirty minutes on a video call, looking at your business together.", "You get a short written plan, whether or not you hire us."];
+---
+<Base title="Book a growth call · Neboolyte" description="Thirty minutes, looking at your business properly. Useful even if you never hire us.">
+  <section class="wrap sec top">
+    <span class="kicker">One small step</span>
+    <h1 class="display">Thirty <span class="accent">minutes</span>. No pitch.</h1>
+    <p class="lede">We look at what you have and say what we would build first.</p>
+  </section>
+
+  <section class="wrap sec grid">
+    <form class="panel form" id="bookform" novalidate>
+      <div class="field"><label for="bk-name">Your name</label><input id="bk-name" name="name" autocomplete="name" required /></div>
+      <div class="field"><label for="bk-biz">Business name</label><input id="bk-biz" name="business" autocomplete="organization" required /></div>
+      <fieldset class="field">
+        <legend>What do you need more of?</legend>
+        <div class="opts">{goals.map((g) => <label class="opt"><input type="radio" name="goal" value={g.id} /><span>{g.chip}</span></label>)}</div>
+      </fieldset>
+      <div class="field"><label for="bk-contact">Best phone or email</label><input id="bk-contact" name="contact" autocomplete="email" required /><small>We only use this to arrange the call.</small></div>
+      <input type="hidden" name="plan" id="bk-plan" />
+      <p class="err" id="bk-err" role="alert" hidden></p>
+      <button class="btn" type="submit">Ask for a call</button>
+      <p class="plan-note" id="bk-plannote" hidden></p>
+    </form>
+    <div class="side">
+      <span class="kicker">What happens next</span>
+      <ol class="next">{next.map((n, i) => <li><b>0{i + 1}</b><span>{n}</span></li>)}</ol>
+      <div class="panel done" id="bk-done" hidden>
+        <h2>Got it.</h2>
+        <p id="bk-summary"></p>
+        <span class="sticker lemon">preview build · nothing was sent</span>
+        <p class="fine">On the live site this form will reach us. For now, email <b>hello@neboolyte.com</b>.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById("bookform") as HTMLFormElement;
+  const err = document.getElementById("bk-err")!, done = document.getElementById("bk-done")!, summary = document.getElementById("bk-summary")!;
+  const planField = document.getElementById("bk-plan") as HTMLInputElement, planNote = document.getElementById("bk-plannote")!;
+  // Arrive with what the visitor already chose.
+  try {
+    const goal = localStorage.getItem("nb-goal");
+    if (goal) form.querySelector<HTMLInputElement>(`input[name="goal"][value="${goal}"]`)?.setAttribute("checked", "");
+    const plan = new URLSearchParams(location.search).get("plan") || localStorage.getItem("nb-plan") || "";
+    if (["Pro", "Business", "Enterprise"].includes(plan)) { planField.value = plan; planNote.textContent = `You picked ${plan}. We will start the call there.`; planNote.hidden = false; }
+  } catch {}
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = new FormData(form), name = String(d.get("name") || "").trim(), biz = String(d.get("business") || "").trim(), contact = String(d.get("contact") || "").trim();
+    const missing = [!name && "your name", !biz && "your business name", !contact && "a phone number or email"].filter(Boolean);
+    if (missing.length) { err.textContent = `Please add ${missing.join(" and ")}.`; err.hidden = false; (form.querySelector(":invalid") as HTMLElement | null)?.focus(); return; }
+    err.hidden = true;
+    summary.textContent = `Thanks, ${name}. We would call about ${biz}${planField.value ? `, starting from ${planField.value}` : ""}.`;
+    done.hidden = false; done.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+</script>
+
+<style>
+  .top { padding-top: clamp(64px, 12vh, 140px); padding-bottom: 0; }
+  .grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important; gap: clamp(24px, 5vw, 64px) !important; align-items: start; }
+  .form { padding: clamp(20px, 3vw, 32px); display: grid; gap: 20px; }
+  .form:hover { box-shadow: none; border-color: var(--chrome); }
+  .field { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+  label, legend { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.07em; text-transform: lowercase; font-size: 0.95rem; padding: 0; }
+  input:not([type="radio"]) { font: 500 1rem var(--f-sans); color: var(--text); background: var(--ground); border: 2px solid var(--chrome); padding: 13px 14px; min-height: 48px; }
+  input:not([type="radio"]):focus { outline: none; border-color: var(--lemon); box-shadow: 5px 5px 0 var(--lemon); }
+  .field small { color: var(--chrome-dim); font-size: 0.82rem; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { position: relative; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; inset: 0; }
+  .opt span { display: block; padding: 11px 16px; border: 2px solid var(--chrome); min-height: 44px; }
+  .opt input:checked + span { background: var(--lemon); border-color: var(--lemon); color: var(--ground); box-shadow: 4px 4px 0 var(--text); }
+  .opt input:focus-visible + span { outline: 2px solid var(--lemon); outline-offset: 3px; }
+  .err { color: #FFB4A8; font-weight: 600; }
+  .form .btn { justify-self: start; }
+  .plan-note { color: var(--lemon); font-family: var(--f-mono); font-size: 0.8rem; }
+  .side { display: grid; gap: 22px; align-content: start; }
+  .next { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 2px solid var(--chrome); }
+  .next li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+  .next b { font-family: var(--f-mono); font-weight: 400; color: var(--lemon); }
+  .done { padding: 24px 22px; display: grid; gap: 12px; border-color: var(--lemon); box-shadow: 7px 7px 0 var(--lemon); }
+  .done h2 { text-transform: lowercase; font-size: 1.8rem; }
+  .done .sticker { justify-self: start; }
+  .fine { color: var(--chrome); }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr) !important; } }
+</style>
