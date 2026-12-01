@@ -1,4 +1,5 @@
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/lexend-mega";
+@import "@fontsource-variable/public-sans";
 @import "@fontsource-variable/geist-mono";
 
 /* Tokens. One accent only: neon lemon. Main button is the only filled lemon shape per screen. */
@@ -13,7 +14,8 @@
   --lemon: #DFFF3C;
   --lemon-hot: #F6FFC4;
 
-  --f-sans: "Geist Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-display: "Lexend Mega Variable", "Arial Black", Impact, system-ui, sans-serif;
+  --f-sans: "Public Sans Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
   --f-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -39,10 +41,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font-weight: 520; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.075em; line-height: 0.98; text-wrap: balance; }
 a { color: inherit; }
 img, svg, video { max-width: 100%; display: block; }
-:focus-visible { outline: 2px solid var(--lemon); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--lemon); outline-offset: 3px; border-radius: 0; }
 
 .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
 .label { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--chrome-dim); }
@@ -69,12 +71,12 @@ img, svg, video { max-width: 100%; display: block; }
    The lemon tab on the edge is the piece that completes it; it lights when the panel is active. */
 .panel {
   position: relative; background: color-mix(in srgb, var(--surface) 95%, transparent);
-  border: 1px solid var(--line); border-radius: 4px 24px 4px 24px;
+  border: 1px solid var(--line); border-radius: 0;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   transition: border-color var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out), background var(--t-med);
 }
 .panel::after {
-  content: ""; position: absolute; top: -2px; right: 30px; width: 38px; height: 3px; border-radius: 2px;
+  content: ""; position: absolute; top: -2px; right: 30px; width: 38px; height: 3px; border-radius: 0;
   background: var(--accent, var(--lemon)); box-shadow: 0 0 0 3px var(--ground), 0 0 14px color-mix(in srgb, var(--accent, var(--lemon)) 70%, transparent);
   opacity: 0.22; transition: opacity var(--t-med) var(--ease-out), width var(--t-med) var(--ease-out);
 }
@@ -86,8 +88,8 @@ img, svg, video { max-width: 100%; display: block; }
 .panel:hover::before { opacity: 1; }
 
 /* Buttons and chips use the same two corners, never a pill. */
-.btn { border-radius: 3px 16px 3px 16px; }
-.btn.ghost { border-radius: 3px 16px 3px 16px; }
+.btn { border-radius: 0; }
+.btn.ghost { border-radius: 0; }
 
 .kicker { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome); }
 .kicker::before { content: ""; width: 22px; height: 2px; background: var(--accent, var(--lemon)); }
@@ -97,7 +99,7 @@ img, svg, video { max-width: 100%; display: block; }
 
 /* ---------- The thread: one line down the page, a stop for each scene ---------- */
 .thread { position: fixed; left: clamp(10px, 2.2vw, 30px); top: 50%; transform: translateY(-50%); height: min(46vh, 360px); width: 14px; z-index: 15; pointer-events: none; }
-.thread .rail, .thread .fill { position: absolute; left: 6px; top: 0; width: 2px; height: 100%; border-radius: 2px; }
+.thread .rail, .thread .fill { position: absolute; left: 6px; top: 0; width: 2px; height: 100%; border-radius: 0; }
 .thread .rail { background: var(--line); }
 .thread .fill { background: var(--lemon); transform-origin: top; transform: scaleY(0); box-shadow: 0 0 10px rgba(223, 255, 60, 0.6); }
 .thread .bead { position: absolute; left: 2px; top: 0; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--lemon-hot); box-shadow: 0 0 14px 3px rgba(223, 255, 60, 0.75); }
@@ -122,7 +124,7 @@ html.story [data-in] { will-change: opacity, transform; }
   animation: fx-ring 620ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 .fx-ring.big { animation-duration: 900ms; --grow: 22; }
 @keyframes fx-ring { from { transform: scale(0.4); opacity: 1; } to { transform: scale(var(--grow, 9)); opacity: 0; border-width: 0.5px; } }
-.fx-spark { position: fixed; z-index: 61; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 1px 3px 1px 3px; pointer-events: none;
+.fx-spark { position: fixed; z-index: 61; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 0; pointer-events: none;
   background: var(--lemon-hot); box-shadow: 0 0 8px rgba(223, 255, 60, 0.9); animation: fx-spark 560ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 @keyframes fx-spark { to { transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(0.2); opacity: 0; } }
 
@@ -141,3 +143,54 @@ html.fx .btn { transition: transform var(--t-fast) var(--ease-out), box-shadow v
 html.fx .btn:active { transform: scale(0.94); }
 html.fx .chip:active { transform: scale(0.92); }
 html.fx .chip[aria-pressed="true"] { animation: fx-flash 520ms var(--ease-out); }
+
+/* =====================================================================
+   Gen Z brutalist layer (direction from the ui-ux-pro-max skill: scroll storytelling + brutalism).
+   Loud wide type, square corners, thick visible borders, hard offset shadows, tickers and stickers.
+   The palette is unchanged: blue-black, chrome, one neon lemon.
+   ===================================================================== */
+.display { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.085em; line-height: 0.94; font-size: clamp(2.2rem, 5.6vw, 5rem); max-width: 13ch; text-transform: lowercase; }
+.lede { font-size: clamp(1.02rem, 1.4vw, 1.2rem); font-weight: 500; }
+.kicker { background: var(--lemon); color: var(--ground) !important; padding: 5px 10px; font-weight: 500; letter-spacing: 0.1em; text-shadow: none !important; justify-self: start; }
+.kicker::before { display: none; }
+.scene .kicker { box-shadow: 4px 4px 0 var(--ground); }
+
+.panel { border: 2px solid var(--chrome); background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.panel::after { top: -2px; right: -2px; width: 44px; height: 8px; border-radius: 0; box-shadow: none; opacity: 0; }
+/* Lemon is kept for what the visitor is pointing at or has chosen; panels the story has merely reached stay chrome. */
+.panel:hover, .panel:focus-within, .panel.fit, .panel.picked { border-color: var(--lemon); box-shadow: 7px 7px 0 var(--lemon); }
+.panel:hover::after, .panel:focus-within::after, .panel.fit::after, .panel.picked::after { width: 44px; opacity: 1; }
+.panel.on { border-color: var(--text); }
+html.fx .panel:hover { box-shadow: 7px 7px 0 var(--lemon); }
+html.fx .panel { transition: transform 160ms var(--ease-out), border-color 120ms, box-shadow 120ms; }
+
+.btn { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; text-transform: lowercase; border: 2px solid var(--ground); box-shadow: 5px 5px 0 var(--text); padding: 13px 22px; }
+.btn:hover { box-shadow: 8px 8px 0 var(--text); transform: translate(-2px, -2px); }
+.btn:active, html.fx .btn:active { box-shadow: 1px 1px 0 var(--text); transform: translate(3px, 3px); }
+.btn.ghost { border: 2px solid var(--text); box-shadow: 5px 5px 0 var(--lemon); background: var(--ground); }
+.btn.ghost:hover { box-shadow: 8px 8px 0 var(--lemon); }
+
+/* Stickers: small rotated labels that say the quiet part out loud. */
+.sticker { display: inline-block; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; background: var(--text); color: var(--ground); padding: 4px 9px; rotate: -3deg; box-shadow: 3px 3px 0 var(--lemon); white-space: nowrap; }
+.sticker.lemon { background: var(--lemon); box-shadow: 3px 3px 0 var(--text); rotate: 2.5deg; }
+
+/* Ticker: a band of running words between scenes. */
+.ticker { position: relative; z-index: 5; overflow: hidden; border-block: 2px solid var(--ground); background: var(--lemon); color: var(--ground); font-family: var(--f-display); font-weight: 800; letter-spacing: -0.07em; text-transform: lowercase; font-size: clamp(1.2rem, 2.6vw, 2.2rem); line-height: 1; padding-block: 14px; white-space: nowrap; }
+.ticker.dark { background: var(--ground); color: var(--text); border-color: var(--chrome); }
+.ticker .run { display: inline-flex; gap: 0; animation: ticker 26s linear infinite; }
+.ticker.rev .run { animation-direction: reverse; }
+.ticker:hover .run { animation-play-state: paused; }
+.ticker span { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; }
+.ticker span::after { content: ""; width: 0.55em; height: 0.55em; background: currentColor; rotate: 45deg; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker .run { animation: none; } }
+
+/* Big chapter numerals in the corner of each scene. */
+.chapter { position: absolute; right: var(--gutter); top: 92px; z-index: 2; font-family: var(--f-display); font-weight: 800; letter-spacing: -0.1em; font-size: clamp(2.4rem, 6vw, 5.4rem); line-height: 0.8; color: transparent; -webkit-text-stroke: 2px var(--chrome); opacity: 0.55; pointer-events: none; }
+.chapter small { font-size: 0.28em; letter-spacing: 0; -webkit-text-stroke: 0; color: var(--chrome); font-family: var(--f-mono); font-weight: 400; margin-left: 8px; }
+@media (max-width: 760px) { .chapter { display: none; } }
+
+.thread .fill, .thread .rail { border-radius: 0; width: 3px; }
+.thread [data-node] { border-radius: 0; rotate: 45deg; }
+.thread [data-node] span { rotate: -45deg; transform-origin: left center; translate: 6px -14px; background: var(--ground); padding: 3px 6px; border: 1px solid var(--chrome); }
+.top { border-bottom: 2px solid var(--chrome) !important; }

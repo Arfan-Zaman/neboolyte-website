@@ -18,9 +18,9 @@ import InfinityMark from "./InfinityMark.astro";
 <style>
   .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--ground) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 64px; }
-  .wm { display: inline-flex; align-items: center; font-weight: 600; font-size: 1.3rem; letter-spacing: -0.04em; text-decoration: none; line-height: 1; }
+  .wm { display: inline-flex; align-items: center; font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.09em; text-decoration: none; line-height: 1; }
   .wm :global(.wm-mark) { width: 1.5em; margin: 0.08em 0.06em 0; }
-  nav { display: flex; align-items: center; gap: 28px; font-size: 0.92rem; color: var(--chrome); }
+  nav { display: flex; align-items: center; gap: 28px; font-family: var(--f-display); font-weight: 600; letter-spacing: -0.07em; text-transform: lowercase; font-size: 0.86rem; color: var(--text); }
   nav a:not(.btn) { text-decoration: none; transition: color var(--t-fast); }
   nav a:not(.btn):hover { color: var(--text); }
   .btn.small { padding: 8px 16px; font-size: 0.86rem; }

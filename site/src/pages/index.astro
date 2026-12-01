@@ -19,6 +19,14 @@ const roster = [
   { name: "Petal & Post", kind: "Florist" },
   { name: "Quay Street Property", kind: "Real estate" },
 ];
+const tick = (words: string[]) => [...words, ...words, ...words, ...words];
+const wall = [
+  { img: "logo", label: "The loop", href: "#s1", span: "w2 h2" },
+  { img: "every-business", label: "Every industry", href: "#s2", span: "w2" },
+  ...services.map((s, i) => ({ img: s.slug, label: s.name, href: `/services/${s.slug}`, span: i === 1 || i === 6 ? "h2" : "" })),
+  { img: "we-build", label: "Built for you", href: "#s3", span: "w2" },
+  { img: "keeps-running", label: "Always on", href: "#s5", span: "" },
+];
 const call = [
   { who: "caller", text: "Hi, any chance of an appointment on Thursday?" },
   { who: "yesko", text: "Yes. I have 10:30 am or 2:00 pm. Which suits you?" },
@@ -53,7 +61,10 @@ const call = [
       <h2 class="display">A technology company for your growth.</h2>
       <p class="lede">We learn your business, then build every digital thing it needs.</p>
     </div>
+    <span class="chapter" aria-hidden="true">01<small>/ 05</small></span>
   </Scene>
+
+  <div class="ticker " aria-hidden="true"><div class="run">{tick(["we learn you", "then we build", "every industry", "no templates"]).map((w) => <span>{w}</span>)}</div></div>
 
   <!-- 2. We learn you -->
   <Scene id="s2" n={2} video="2-learn" label="Every kind of business" align="centre" len={300}>
@@ -70,9 +81,12 @@ const call = [
           </li>
         ))}
       </ul>
-      <small class="note">Illustrative examples. Monsoor Motors is a real business; the other names are invented.</small>
+      <span class="sticker">examples · only Monsoor Motors is real</span>
     </div>
+    <span class="chapter" aria-hidden="true">02<small>/ 05</small></span>
   </Scene>
+
+  <div class="ticker dark rev" aria-hidden="true"><div class="run">{tick(["websites", "search", "social", "ads", "automation", "ai agents", "custom systems", "reporting"]).map((w) => <span>{w}</span>)}</div></div>
 
   <!-- 3. We build -->
   <Scene id="s3" n={3} video="3-build" label="What we build" align="right" len={320}>
@@ -92,7 +106,10 @@ const call = [
         ))}
       </ul>
     </div>
+    <span class="chapter" aria-hidden="true">03<small>/ 05</small></span>
   </Scene>
+
+  <div class="ticker " aria-hidden="true"><div class="run">{tick(["meet yesko", "every call answered", "every booking made", "day and night"]).map((w) => <span>{w}</span>)}</div></div>
 
   <!-- 4. Yesko answers -->
   <Scene id="s4" n={4} video="4-yesko" label="Yesko, our AI front office" brand="yesko" len={320}>
@@ -106,9 +123,12 @@ const call = [
         <li class="time" data-at="0.14">Call · 8:47 pm · answered in two rings</li>
         {call.map((c, i) => <li class:list={["bubble", c.who]} data-at={(0.24 + i * 0.14).toFixed(2)}>{c.text}</li>)}
       </ol>
-      <small class="note" data-in="0.14,2">Sample conversation. Yesko works for any business with a phone.</small>
+      <span class="sticker" data-in="0.14,2">sample call</span>
     </div>
+    <span class="chapter" aria-hidden="true">04<small>/ 05</small></span>
   </Scene>
+
+  <div class="ticker dark rev" aria-hidden="true"><div class="run">{tick(["it keeps running", "pick your size", "prices on the page", "90 day sprint"]).map((w) => <span>{w}</span>)}</div></div>
 
   <!-- 5. It keeps running -->
   <Scene id="s5" n={5} video="5-running" label="Packages" align="centre" len={300}>
@@ -121,14 +141,36 @@ const call = [
         {packages.map((p, i) => (
           <article class="panel plan" data-plan={p.id} data-at={(0.16 + i * 0.14).toFixed(2)}>
             <header><h3>{p.id}</h3><p>{p.who}</p></header>
-            <div class="price">{p.price}<small>{p.unit}{p.draft ? " · draft" : ""}</small></div>
+            <div class="price">{p.price}<small>{p.unit}</small>{p.draft && <span class="sticker lemon">draft price</span>}</div>
             <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
             <a class="btn ghost" href="#book">Choose {p.id}</a>
           </article>
         ))}
       </div>
     </div>
+    <span class="chapter" aria-hidden="true">05<small>/ 05</small></span>
   </Scene>
+
+  <div class="ticker" aria-hidden="true"><div class="run">{tick(["everything we make", "real 3d", "made for you", "tap anything"]).map((w) => <span>{w}</span>)}</div></div>
+
+  <section class="wall" id="wall">
+    <div class="wrap wall-head">
+      <span class="kicker">The wall</span>
+      <h2 class="display wide">Everything we make. Tap anything.</h2>
+    </div>
+    <div class="wrap">
+      <ul class="bento">
+        {wall.map((w) => (
+          <li class={w.span}>
+            <a class="panel tile" href={w.href}>
+              <img src={`/scenes/${w.img}.jpg`} alt="" width="1600" height="900" loading="lazy" />
+              <b>{w.label}</b>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
   <section class="book" id="book">
     <div class="wrap">
@@ -200,16 +242,18 @@ const call = [
   /* Centre scenes: heading at the top, the row of panels along the bottom, the film clear in between. */
   .col.centre { max-width: none; width: 100%; height: 100%; grid-template-rows: 1fr auto auto; gap: 14px; }
   .col.centre > .stack { align-self: start; }
+  .col.centre > .sticker { justify-self: start; }
   .stack { display: grid; gap: 18px; }
-  .display.wide { max-width: 20ch; font-size: clamp(2rem, 4.6vw, 4rem); }
+  .display.wide { max-width: 22ch; font-size: clamp(1.7rem, 3.8vw, 3.3rem); }
   .ask { display: grid; gap: 14px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { font: 500 0.92rem var(--f-sans); color: var(--text); background: color-mix(in srgb, var(--surface) 95%, transparent); border: 1px solid var(--line); border-radius: 3px 14px 3px 14px; padding: 9px 18px; cursor: pointer; backdrop-filter: blur(10px);
+  .chip { font: 700 0.86rem var(--f-display); letter-spacing: -0.06em; text-transform: lowercase; color: var(--text); background: color-mix(in srgb, var(--surface) 95%, transparent); border: 1px solid var(--line); border-radius: 0; padding: 9px 18px; cursor: pointer; backdrop-filter: blur(10px);
     transition: border-color var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-out); }
   .chip:hover { border-color: var(--chrome-dim); color: var(--text); }
   .chip:active { transform: scale(0.96); }
-  .chip[aria-pressed="true"] { border-color: var(--lemon); color: var(--lemon); box-shadow: 0 0 0 3px rgba(223, 255, 60, 0.1); }
-  #hl { min-height: 2.05em; }
+  .chip { border-width: 2px !important; border-color: var(--chrome) !important; }
+  .chip[aria-pressed="true"] { background: var(--lemon) !important; border-color: var(--lemon) !important; color: var(--ground); box-shadow: 4px 4px 0 var(--text); }
+  #hl { min-height: 2.9em; }
   #sub { min-height: 2.9em; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .note { font-family: var(--f-mono); font-size: 0.76rem; letter-spacing: 0.04em; color: var(--chrome); }
@@ -236,8 +280,9 @@ const call = [
   .yesko-logo { width: min(340px, 70%); height: auto; }
   .call { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 420px; }
   .call .time { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.06em; color: #D5DDD6; }
-  .bubble { padding: 10px 14px; font-size: 0.95rem; line-height: 1.35; max-width: 88%; border-radius: 4px 16px 16px 16px; background: #151A18; border: 1px solid #26302B; color: #F2F5F0; }
-  .bubble.yesko { justify-self: end; border-radius: 16px 4px 16px 16px; background: #CCFF00; border-color: #CCFF00; color: #0C0F0E; font-weight: 560; box-shadow: 4px 4px 0 #FF2E93; }
+  .bubble { padding: 10px 14px; font-size: 0.95rem; line-height: 1.35; max-width: 88%; border-radius: 0; background: #151A18; border: 1px solid #26302B; color: #F2F5F0; }
+  .bubble { border-width: 2px !important; }
+  .bubble.yesko { justify-self: end; border-radius: 0; background: #CCFF00; border-color: #CCFF00; color: #0C0F0E; font-weight: 560; box-shadow: 4px 4px 0 #FF2E93; }
   :global(html.story) .bubble[data-at]:not(:global(.on)), :global(html.story) .time[data-at]:not(:global(.on)) { opacity: 0; transform: translateY(10px); }
 
   .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
@@ -245,17 +290,28 @@ const call = [
   .tag:global(.picked) { border-color: var(--lemon); background: color-mix(in srgb, var(--lemon) 10%, var(--surface)); }
   .tag:global(.picked)::after { opacity: 1; width: 54px; }
   :global(html.story) .tag[data-at]:global(.picked) { opacity: 1; }
-  .plan h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
+  .plan h3 { font-size: 1.25rem; text-transform: lowercase; }
   .plan header p { color: var(--chrome); font-size: 0.85rem; margin-top: 4px; }
-  .price { font-size: 1.7rem; font-weight: 560; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  .price small { font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); margin-left: 8px; font-weight: 400; }
+  .price { font-family: var(--f-display); font-size: 1.55rem; font-weight: 800; letter-spacing: -0.08em; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .price small { font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); font-weight: 400; }
   .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 0.9rem; color: var(--text); }
   .plan li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
   .plan li::before { content: ""; width: 8px; height: 2px; margin-top: 0.62em; background: var(--lemon); }
   .plan .btn { justify-self: start; padding: 9px 16px; font-size: 0.86rem; }
-  .plan:global(.fit) { border-color: var(--lemon); }
+  .plan:global(.fit) { border-color: var(--lemon); box-shadow: 8px 8px 0 var(--lemon); background: color-mix(in srgb, var(--lemon) 7%, var(--surface)); }
   .plan:global(.fit)::after { opacity: 1; width: 54px; }
   .plan:global(.fit) .btn { background: var(--lemon); color: var(--ground); box-shadow: none; }
+
+  .wall { padding-block: clamp(72px, 12vh, 140px); }
+  .wall-head { display: grid; gap: 18px; margin-bottom: 34px; }
+  .bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 17vw, 230px); grid-auto-flow: dense; gap: 14px; }
+  .bento :global(.w2) { grid-column: span 2; } .bento :global(.h2) { grid-row: span 2; }
+  .tile { display: block; position: relative; height: 100%; overflow: hidden; padding: 0; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-out), filter 300ms; filter: saturate(0.9) brightness(0.85); }
+  .tile:hover img, .tile:focus-visible img { transform: scale(1.07); filter: none; }
+  .tile b { position: absolute; left: 0; bottom: 0; background: var(--ground); color: var(--text); font-family: var(--f-display); font-weight: 700; letter-spacing: -0.07em; text-transform: lowercase; font-size: 0.95rem; padding: 8px 12px; border-top: 2px solid var(--chrome); border-right: 2px solid var(--chrome); transition: background 120ms, color 120ms, border-color 120ms; }
+  .tile:hover b, .tile:focus-visible b { background: var(--lemon); color: var(--ground); border-color: var(--lemon); }
+  @media (max-width: 860px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 38vw; } }
 
   .book { position: relative; overflow: hidden; padding-block: clamp(96px, 16vh, 180px); border-top: 1px solid var(--line); }
   .book .wrap { position: relative; }
