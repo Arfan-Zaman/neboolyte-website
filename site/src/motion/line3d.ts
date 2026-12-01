@@ -54,7 +54,7 @@ const draw: Record<string, [number, number, number, () => void]> = {
     for (let i = 0; i <= 260; i++) { const a = (i / 260) * TAU * 3, r = 0.8 * (1 - i / 262); L(Math.cos(a) * r, 0.05 + Math.sin(a) * r); }
     const z = 0.38; L(0.84, -0.78, z); L(0.62, -0.8, z); L(0.84, -0.78, z); L(0.86, -0.56, z);
   }],
-  automation: [0.1, 0, 0.018, () => chain([[-0.74, 0, -0.2], [0, -0.56, 0.2], [0.74, 0, -0.2], [0, 0.56, 0.2]], 0.2, true)],
+  automation: [0, 0, 0.018, () => chain([[-0.74, 0, -0.2], [0, -0.56, 0.2], [0.74, 0, -0.2], [0, 0.56, 0.2]], 0.2, true)],
   "ai-agents": [0.45, 0.35, 0.016, () => {
     const R = 0.74; for (const f of [0, 1.047, 2.094]) for (let i = 0; i <= 120; i++) { const a = (i / 120) * TAU; L(Math.cos(f) * R * Math.sin(a), -R * Math.cos(a), Math.sin(f) * R * Math.sin(a)); }
     L(0, -0.16); A(0, 0, 0.16, -Math.PI / 2, Math.PI * 1.5);
