@@ -64,6 +64,7 @@ const next = ["We read what you sent before the call.", "Thirty minutes on a vid
   .grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important; gap: clamp(24px, 5vw, 64px) !important; align-items: start; }
   .form { padding: clamp(20px, 3vw, 32px); display: grid; gap: 20px; }
   .form:hover { box-shadow: none; border-color: var(--chrome); }
+  :global(html.fx) .form { transform: none !important; }   /* a form should hold still while someone types in it */
   .field { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
   label, legend { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.07em; text-transform: lowercase; font-size: 0.95rem; padding: 0; }
   input:not([type="radio"]) { font: 500 1rem var(--f-sans); color: var(--text); background: var(--ground); border: 2px solid var(--chrome); padding: 13px 14px; min-height: 48px; }
