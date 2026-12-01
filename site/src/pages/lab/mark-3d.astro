@@ -1,6 +1,6 @@
 ---
-// Lab page: the Neboolyte mark as a real 3D object. Used for logo renders and, later, the hero.
-// ?still=1 stops the slow turn (for clean renders). ?view=front|hero picks the camera angle.
+// Lab page: the Neboolyte mark as a 3D object, full screen. Also used for logo renders.
+// ?still=1 stops all motion (clean renders). ?view=front|hero picks the camera angle. ?intro=1 plays the rings joining.
 ---
 <!doctype html>
 <html lang="en-AU">
@@ -10,154 +10,20 @@
     <title>Neboolyte mark 3D</title>
     <style>
       html, body { margin: 0; height: 100%; background: #0A0F16; overflow: hidden; }
-      body { background: radial-gradient(ellipse 60% 55% at 58% 46%, #16202d 0%, #0A0F16 70%); }
       canvas { display: block; width: 100vw; height: 100vh; }
     </style>
   </head>
   <body>
     <canvas id="c"></canvas>
     <script>
-      import * as THREE from "three";
-      import { markPoint, VIEW, GAP, LIGHT } from "../../motion/mark-f.js";
-
+      import { createMark3D } from "../../motion/mark3d";
       const q = new URLSearchParams(location.search);
-      const still = q.has("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const view = q.get("view") || "hero";
-
-      const canvas = document.getElementById("c") as HTMLCanvasElement;
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.0;
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0a0f16);
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      // A dark studio: chrome only looks like chrome when it has darkness and a few soft lights to reflect.
-      const studio = new THREE.Scene();
-      studio.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x18212c, side: THREE.BackSide })));
-      const panel = (w: number, h: number, pos: [number, number, number], color: number, power: number) => {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }));
-        m.position.set(...pos); m.lookAt(0, 0, 0); studio.add(m);
-      };
-      panel(16, 6, [0, 12, 6], 0xffffff, 3.6);      // overhead softbox
-      panel(3, 14, [-13, 1, 5], 0xbcd0ea, 2.2);     // cool strip, left
-      panel(2.5, 10, [13, -2, 3], 0xe8edf3, 1.4);   // thin strip, right
-      panel(10, 2, [0, -11, 6], 0x8fa2ba, 0.9);     // low fill
-      panel(18, 9, [0, 1, 15], 0xdde3ea, 0.9);     // broad front fill, gives the band its silver body
-      panel(4, 3, [9, 8, 7], 0xdfff3c, 1.6);        // a hint of lemon in the reflections
-      scene.environment = pmrem.fromScene(studio, 0.04).texture;
-
-      const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
-      camera.position.set(0, 0, 8.6);
-
-      // ---- Geometry: a band swept along the loop, with real over/under depth at the crossing ----
-      const S = 1 / 40;          // viewBox units to world units
-      const R = 0.185;           // band half-width
-      const DEPTH = 0.36;        // how far the strands separate where they cross
-      const FLAT = 0.52;         // band thickness relative to its width
-      const TAU = Math.PI * 2;
-
-      const P = (u: number) => {
-        const [x, y] = markPoint(((u % 1) + 1) % 1);
-        return new THREE.Vector3((x - VIEW.cx) * S, -(y - VIEW.cy) * S, (Math.sin(u * TAU) * DEPTH) / FLAT);
-      };
-      const sweep = (u0: number, u1: number, radius: number, n = 420) => {
-        const pts = Array.from({ length: n + 1 }, (_, i) => P(u0 + ((u1 - u0) * i) / n));
-        const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-        return { geo: new THREE.TubeGeometry(curve, n * 2, radius, 40, false), a: pts[0], b: pts[n] };
-      };
-
-      const chromeMat = new THREE.MeshPhysicalMaterial({ color: 0xd3d9e1, metalness: 1, roughness: 0.17, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.5 });
-      const darkMat = new THREE.MeshPhysicalMaterial({ color: 0x2a3442, metalness: 1, roughness: 0.32, envMapIntensity: 0.8 });
-      // Exact brand lemon from emission (black base, no tone mapping), with a clear glassy coat for highlights.
-      const lemonMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xdfff3c, emissiveIntensity: 1, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.55, toneMapped: false });
-      // The light channel that runs the length of the band.
-      const channelMat = new THREE.MeshBasicMaterial({ color: 0xdfff3c, toneMapped: false });
-
-      const mark = new THREE.Group();
-      const cap = (p: THREE.Vector3, r: number, mat: THREE.Material) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), mat); m.position.copy(p); mark.add(m); };
-
-      // Chrome band: everything except the gap.
-      const band = sweep(GAP[1], GAP[0] + 1, R);
-      mark.add(new THREE.Mesh(band.geo, chromeMat));
-      cap(band.a, R, chromeMat); cap(band.b, R, chromeMat);
-
-      // Detail: a fine dark inlay line running along the outside face of the band.
-      const inlay = sweep(GAP[1] + 0.022, GAP[0] + 1 - 0.022, R * 0.085);
-      const inlayMesh = new THREE.Mesh(inlay.geo, channelMat);
-      inlayMesh.position.z = R * 1.86;   // sits proud of the band face (before flattening)
-      mark.add(inlayMesh);
-      for (const e of [inlay.a, inlay.b]) { const m = new THREE.Mesh(new THREE.SphereGeometry(R * 0.085, 20, 12), channelMat); m.position.set(e.x, e.y, e.z + R * 1.86); mark.add(m); }
-
-      // Dark collars where the lemon piece plugs into the chrome.
-      for (const [u, du] of [[GAP[1], 0.004], [GAP[0] + 1, -0.004]] as const) {
-        const at = P(u + du), ahead = P(u + du * 2);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 1.03, R * 0.13, 20, 60), darkMat);
-        ring.position.copy(at); ring.lookAt(ahead); mark.add(ring);
-      }
-
-      // The lemon piece that completes the loop.
-      const light = sweep(LIGHT[0], LIGHT[1], R * 0.86, 120);
-      mark.add(new THREE.Mesh(light.geo, lemonMat));
-      cap(light.a, R * 0.86, lemonMat); cap(light.b, R * 0.86, lemonMat);
-
-      mark.scale.z = FLAT;        // flatten the round sweep into a band
-      const rig = new THREE.Group();
-      rig.add(mark);
-      scene.add(rig);
-
-      // The lemon piece lights the chrome around it.
-      const mid = P((LIGHT[0] + LIGHT[1]) / 2);
-      const glow = new THREE.PointLight(0xdfff3c, 7, 3.4, 2);
-      glow.position.set(mid.x, mid.y, 0.5);
-      rig.add(glow);
-      // Soft halo around the lemon piece (cheaper and more controllable than full-screen bloom).
-      const gc = document.createElement("canvas"); gc.width = gc.height = 256;
-      const g2 = gc.getContext("2d")!; const grad = g2.createRadialGradient(128, 128, 0, 128, 128, 128);
-      grad.addColorStop(0, "rgba(223,255,60,0.30)"); grad.addColorStop(0.4, "rgba(223,255,60,0.09)"); grad.addColorStop(1, "rgba(223,255,60,0)");
-      g2.fillStyle = grad; g2.fillRect(0, 0, 256, 256);
-      const haloMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
-      for (let i = 0; i <= 10; i++) {
-        const p = P(LIGHT[0] + ((LIGHT[1] - LIGHT[0]) * i) / 10);
-        const sp = new THREE.Sprite(haloMat); sp.position.set(p.x, p.y, p.z * FLAT); sp.scale.setScalar(1.15); rig.add(sp);
-      }
-      // A bright pulse that travels the light channel: the "light running through the loop".
-      const pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloMat.map, color: 0xf6ffc4, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-      pulse.scale.setScalar(0.62); rig.add(pulse);
-      const C0 = GAP[1] + 0.03, C1 = GAP[0] + 1 - 0.03;
-      const placePulse = (k: number) => { const p = P(C0 + (C1 - C0) * k); pulse.position.set(p.x, p.y, (p.z + R * 1.9) * FLAT); };
-      placePulse(0.36);
-      const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-3, 4, 6); scene.add(key);
-      const rim = new THREE.DirectionalLight(0x9fb4d0, 0.7); rim.position.set(4, -2, -4); scene.add(rim);
-
-      const base = view === "front" ? { x: 0, y: 0 } : { x: -0.42, y: 0.34 };
-      rig.rotation.set(base.x, base.y, view === "front" ? 0 : -0.04);
-
-      function size() {
-        const w = innerWidth, h = innerHeight;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.position.z = camera.aspect < 1.5 ? 8.6 * (1.5 / camera.aspect) : 8.6;   // keep the mark in frame on narrow screens
-        camera.updateProjectionMatrix();
-      }
-      size();
-      addEventListener("resize", () => { size(); renderer.render(scene, camera); });
-
-      let t0 = performance.now();
-      function frame(now: number) {
-        if (!still) {
-          const t = (now - t0) / 1000;
-          rig.rotation.y = base.y + Math.sin(t * 0.35) * 0.22;
-          rig.rotation.x = base.x + Math.sin(t * 0.27) * 0.06;
-          haloMat.opacity = 0.85 + Math.sin(t * 1.6) * 0.15;
-          placePulse((t * 0.16) % 1);
-          requestAnimationFrame(frame);
-        }
-        renderer.render(scene, camera);
-      }
-      frame(t0);
-      (window as any).__ready = true;
+      createMark3D(document.getElementById("c") as HTMLCanvasElement, {
+        still: q.has("still") || matchMedia("(prefers-reduced-motion: reduce)").matches,
+        intro: q.has("intro"),
+        view: q.get("view") === "front" ? "front" : "hero",
+        background: 0x0a0f16,
+      });
     </script>
   </body>
 </html>
