@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
-const items = [["What we collect", "Only what you give us in the booking form: your name, business name and a phone number or email."], ["Why", "To arrange and prepare for your call. Nothing else."], ["Who sees it", "Our own team. We do not sell or share your details."], ["How long we keep it", "Until you ask us to delete it, or when we no longer need it to work with you."], ["Your rights", "You can ask to see, correct or delete what we hold by emailing hello@neboolyte.com."]];
+import { contact } from "../data/contact";
+const items = [["What we collect", "Only what you give us in the booking form: your name, business name and a phone number or email."], ["Why", "To arrange and prepare for your call. Nothing else."], ["Who sees it", "Our own team. The form is delivered to our inbox by a form service, which only passes it on. We do not sell your details."], ["How long we keep it", "Until you ask us to delete it, or when we no longer need it to work with you."], ["Your rights", contact.email ? `You can ask to see, correct or delete what we hold by emailing ${contact.email}.` : "You can ask us to show, correct or delete what we hold."]];
 ---
 <Base title="Privacy · Neboolyte" description="How Neboolyte handles your details. Draft.">
   <section class="wrap sec top">

@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { goals } from "../data/goals";
+import { contact, live } from "../data/contact";
 const next = ["We read what you sent before the call.", "Thirty minutes on a video call, looking at your business together.", "You get a short written plan, whether or not you hire us."];
 ---
 <Base title="Book a growth call · Neboolyte" description="Thirty minutes, looking at your business properly. Useful even if you never hire us.">
@@ -11,7 +12,7 @@ const next = ["We read what you sent before the call.", "Thirty minutes on a vid
   </section>
 
   <section class="wrap sec grid">
-    <form class="panel form" id="bookform" novalidate>
+    <form class="panel form" id="bookform" novalidate data-endpoint={contact.endpoint} data-key={contact.key} data-email={contact.email}>
       <div class="field"><label for="bk-name">Your name</label><input id="bk-name" name="name" autocomplete="name" required /></div>
       <div class="field"><label for="bk-biz">Business name</label><input id="bk-biz" name="business" autocomplete="organization" required /></div>
       <fieldset class="field">
@@ -20,8 +21,9 @@ const next = ["We read what you sent before the call.", "Thirty minutes on a vid
       </fieldset>
       <div class="field"><label for="bk-contact">Best phone or email</label><input id="bk-contact" name="contact" autocomplete="email" required /><small>We only use this to arrange the call.</small></div>
       <input type="hidden" name="plan" id="bk-plan" />
+      <div class="trap" aria-hidden="true"><label for="bk-web">Leave this empty</label><input id="bk-web" name="website" tabindex="-1" autocomplete="off" /></div>
       <p class="err" id="bk-err" role="alert" hidden></p>
-      <button class="btn" type="submit">Ask for a call</button>
+      <button class="btn" type="submit" id="bk-send">Ask for a call</button>
       <p class="plan-note" id="bk-plannote" hidden></p>
     </form>
     <div class="side">
@@ -30,8 +32,9 @@ const next = ["We read what you sent before the call.", "Thirty minutes on a vid
       <div class="panel done" id="bk-done" hidden>
         <h2>Got it.</h2>
         <p id="bk-summary"></p>
-        <span class="sticker lemon">preview build · nothing was sent</span>
-        <p class="fine">On the live site this form will reach us. For now, email <b>hello@neboolyte.com</b>.</p>
+        {live
+          ? <p class="fine">Your request is with us. We reply within one business day to arrange a time.</p>
+          : <><span class="sticker lemon">preview build · nothing was sent</span><p class="fine">This form is not connected yet, so your details went nowhere.</p></>}
       </div>
     </div>
   </section>
@@ -48,14 +51,56 @@ const next = ["We read what you sent before the call.", "Thirty minutes on a vid
     const plan = new URLSearchParams(location.search).get("plan") || localStorage.getItem("nb-plan") || "";
     if (["Pro", "Business", "Enterprise"].includes(plan)) { planField.value = plan; planNote.textContent = `You picked ${plan}. We will start the call there.`; planNote.hidden = false; }
   } catch {}
-  form.addEventListener("submit", (e) => {
+  const send = document.getElementById("bk-send") as HTMLButtonElement;
+  const { endpoint = "", key = "", email = "" } = form.dataset;
+  const goalNames: Record<string, string> = {};
+  form.querySelectorAll<HTMLInputElement>('input[name="goal"]').forEach((r) => { goalNames[r.value] = r.nextElementSibling?.textContent?.trim() || r.value; });
+  const fail = (msg: string, focus?: string) => { err.textContent = msg; err.hidden = false; if (focus) (form.elements.namedItem(focus) as HTMLElement | null)?.focus(); };
+  let busy = false;
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const d = new FormData(form), name = String(d.get("name") || "").trim(), biz = String(d.get("business") || "").trim(), contact = String(d.get("contact") || "").trim();
-    const missing = [!name && "your name", !biz && "your business name", !contact && "a phone number or email"].filter(Boolean);
-    if (missing.length) { err.textContent = `Please add ${missing.join(" and ")}.`; err.hidden = false; (form.querySelector(":invalid") as HTMLElement | null)?.focus(); return; }
+    if (busy) return;
+    const d = new FormData(form), val = (k: string) => String(d.get(k) || "").trim();
+    const name = val("name"), biz = val("business"), reach = val("contact"), goal = val("goal"), plan = planField.value;
+    const missing = [!name && "your name", !biz && "your business name", !reach && "a phone number or email"].filter(Boolean) as string[];
+    if (missing.length) return fail(`Please add ${missing.join(" and ")}.`, !name ? "name" : !biz ? "business" : "contact");
+    // We can only call back if this is something we can actually reach.
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reach), isPhone = reach.replace(/\D/g, "").length >= 8;
+    if (!isEmail && !isPhone) return fail("That does not look like a phone number or an email. Please check it.", "contact");
     err.hidden = true;
-    summary.textContent = `Thanks, ${name}. We would call about ${biz}${planField.value ? `, starting from ${planField.value}` : ""}.`;
-    done.hidden = false; done.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    const show = () => {
+      summary.textContent = `Thanks, ${name}. We will call about ${biz}${plan ? `, starting from ${plan}` : ""}.`;
+      done.hidden = false; done.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    if (val("website")) return show();     // filled by a bot, never by a person: accept quietly, send nothing
+    if (!endpoint) return show();           // preview mode: the panel says nothing was sent
+
+    busy = true; send.disabled = true; const label = send.textContent; send.textContent = "Sending…";
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          ...(key ? { access_key: key } : {}),
+          subject: `Growth call request: ${biz}`,
+          from_name: "Neboolyte website",
+          name, business: biz, contact: reach,
+          ...(isEmail ? { email: reach } : {}),
+          wants_more: goal ? goalNames[goal] : "Not chosen",
+          package: plan || "Not chosen",
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || body.success === false) throw new Error(String(res.status));
+      form.reset(); show();
+      send.textContent = "Sent"; // stays off: one request is enough
+    } catch {
+      busy = false; send.disabled = false; send.textContent = label;
+      fail(`It did not send, so we have not received it. Please try again${email ? `, or email ${email}` : ""}.`);
+    }
   });
 </script>
 
@@ -77,6 +122,8 @@ const next = ["We read what you sent before the call.", "Thirty minutes on a vid
   .opt input:checked + span { background: var(--lemon); border-color: var(--lemon); color: var(--ground); box-shadow: 4px 4px 0 var(--text); }
   .opt input:focus-visible + span { outline: 2px solid var(--lemon); outline-offset: 3px; }
   .err { color: #FFB4A8; font-weight: 600; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .form .btn:disabled { opacity: 0.6; cursor: default; }
   .form .btn { justify-self: start; }
   .plan-note { color: var(--lemon); font-family: var(--f-mono); font-size: 0.8rem; }
   .side { display: grid; gap: 22px; align-content: start; }

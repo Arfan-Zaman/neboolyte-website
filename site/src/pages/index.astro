@@ -5,6 +5,7 @@ import Icon from "../components/Icon.astro";
 import { goals } from "../data/goals";
 import { packages } from "../data/packages";
 import { services } from "../data/services";
+import { contact } from "../data/contact";
 
 const first = goals[0];
 const stops = ["You choose", "We learn you", "We build", "Yesko answers", "It keeps running"];
@@ -179,7 +180,7 @@ const call = [
       <p class="lede">We review what you have and say what we would build first. Useful even if you never hire us.</p>
       <div class="cta">
         <a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a>
-        <span class="contact">hello@neboolyte.com</span>
+        {contact.email && <span class="contact">{contact.email}</span>}
       </div>
       <p class="lede" id="chosen" hidden></p>
     </div>
