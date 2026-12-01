@@ -1,0 +1,40 @@
+---
+// One scene of the scroll story: a pinned full-screen film that the visitor scrubs by scrolling,
+// with the scene's content laid over it. Content elements can carry data-in="from,to" (0..1 of the
+// scene's scroll) to say when they are on screen; without JavaScript everything simply shows.
+interface Props { id: string; n: number; video: string; label: string; brand?: "neboolyte" | "yesko"; len?: number; align?: "left" | "right" | "centre"; }
+const { id, n, video, label, brand = "neboolyte", len = 300, align = "left" } = Astro.props;
+---
+<section class:list={["scene", `brand-${brand}`, `align-${align}`]} id={id} data-scene={n} style={`--len:${len}vh`} aria-label={label}>
+  <div class="stage">
+    <div class="frame">
+      <video muted playsinline preload={n === 1 ? "auto" : "metadata"} poster={`/video/${video}.jpg`} src={`/video/${video}.mp4`} tabindex="-1" aria-hidden="true"></video>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="wrap overlay"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .scene { position: relative; height: var(--len); }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--ground); }
+  /* The film always covers the screen and stays 16:9, whatever the window shape. */
+  .frame { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78svh); height: max(100svh, 56.25vw); transform: translate(-50%, -50%); }
+  .frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shade { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(10, 15, 22, 0.86) 0%, rgba(10, 15, 22, 0.55) 34%, rgba(10, 15, 22, 0) 62%),
+                linear-gradient(0deg, rgba(10, 15, 22, 0.8) 0%, rgba(10, 15, 22, 0) 30%); }
+  .align-right .shade { background: linear-gradient(270deg, rgba(10, 15, 22, 0.88) 0%, rgba(10, 15, 22, 0.55) 36%, rgba(10, 15, 22, 0) 64%), linear-gradient(0deg, rgba(10, 15, 22, 0.8) 0%, rgba(10, 15, 22, 0) 30%); }
+  .align-centre .shade { background: linear-gradient(0deg, rgba(10, 15, 22, 0.94) 0%, rgba(10, 15, 22, 0.72) 42%, rgba(10, 15, 22, 0.2) 100%); }
+  .brand-yesko .stage { background: #0C0F0E; }
+  .brand-yesko .shade { background: linear-gradient(90deg, rgba(12, 15, 14, 0.9) 0%, rgba(12, 15, 14, 0.5) 36%, rgba(12, 15, 14, 0) 60%); }
+  .overlay { position: relative; height: 100%; display: grid; align-content: center; padding-block: 96px 56px; }
+  .align-right .overlay { justify-items: end; }
+  .align-centre .overlay { align-content: stretch; }
+  @media (max-width: 760px) {
+    .shade, .align-right .shade { background: linear-gradient(0deg, rgba(10, 15, 22, 0.94) 0%, rgba(10, 15, 22, 0.7) 48%, rgba(10, 15, 22, 0.15) 100%); }
+    .overlay { align-content: end; }
+    .align-right .overlay { justify-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .scene { height: auto; } .stage { position: relative; min-height: 100svh; height: auto; } }
+</style>

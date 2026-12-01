@@ -1,0 +1,22 @@
+---
+// Neboolyte icons share the logo's grammar: one chrome line, plus a single lemon stroke on the part that does the work.
+interface Props { name: keyof typeof ICONS; size?: number; }
+const ICONS = {
+  website: ['<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M3 9h18"/>', '<path d="M7 13h6M7 16h3"/>'],
+  search: ['<circle cx="10.5" cy="10.5" r="6"/>', '<path d="M15 15l5 5"/>'],
+  social: ['<path d="M5 5h14v10H10l-5 4z"/>', '<path d="M9 9h6M9 12h3"/>'],
+  ads: ['<path d="M4 10v4l9 4V6z"/><path d="M13 9a3 3 0 0 1 0 6"/>', '<path d="M17 7l2-2M18 12h3M17 17l2 2"/>'],
+  automation: ['<rect x="3" y="4" width="6" height="6" rx="1"/><rect x="15" y="14" width="6" height="6" rx="1"/>', '<path d="M9 7h4a3 3 0 0 1 3 3v4"/>'],
+  agent: ['<path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M12 18v3M9 21h6"/>', '<path d="M6 11a6 6 0 0 0 12 0"/>'],
+  system: ['<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>', '<rect x="13" y="3" width="8" height="8" rx="1"/>'],
+  report: ['<path d="M4 20V4M4 20h16"/>', '<path d="M8 16l4-5 3 3 4-6"/>'],
+  call: ['<path d="M6 4h3l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v3a2 2 0 0 1-2 2"/>', '<path d="M18 20A15 15 0 0 1 4 6a2 2 0 0 1 2-2"/>'],
+  arrow: ['', '<path d="M5 12h14M13 6l6 6-6 6"/>'],
+} as const;
+const { name, size = 24 } = Astro.props;
+const [base, accent] = ICONS[name];
+---
+<svg class="nb-icon" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g stroke="var(--chrome)" set:html={base} />
+  <g stroke="var(--accent, var(--lemon))" set:html={accent} />
+</svg>

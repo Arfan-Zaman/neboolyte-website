@@ -62,3 +62,50 @@ img, svg, video { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Shape language, taken from the logo ----------
+   A small corner and a large corner echo the small loop and the large loop.
+   The lemon tab on the edge is the piece that completes it; it lights when the panel is active. */
+.panel {
+  position: relative; background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border: 1px solid var(--line); border-radius: 4px 24px 4px 24px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: border-color var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out), background var(--t-med);
+}
+.panel::after {
+  content: ""; position: absolute; top: -2px; right: 30px; width: 38px; height: 3px; border-radius: 2px;
+  background: var(--accent, var(--lemon)); box-shadow: 0 0 0 3px var(--ground), 0 0 14px color-mix(in srgb, var(--accent, var(--lemon)) 70%, transparent);
+  opacity: 0.22; transition: opacity var(--t-med) var(--ease-out), width var(--t-med) var(--ease-out);
+}
+.panel.on, .panel:hover, .panel:focus-within { border-color: color-mix(in srgb, var(--accent, var(--lemon)) 45%, var(--line)); }
+.panel.on::after, .panel:hover::after, .panel:focus-within::after { opacity: 1; width: 54px; }
+/* Pointer light: a soft glow follows the cursor across a panel. */
+.panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--t-med);
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent, var(--lemon)) 14%, transparent), transparent 70%); }
+.panel:hover::before { opacity: 1; }
+
+/* Buttons and chips use the same two corners, never a pill. */
+.btn { border-radius: 3px 16px 3px 16px; }
+.btn.ghost { border-radius: 3px 16px 3px 16px; }
+
+.kicker { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome); }
+.kicker::before { content: ""; width: 22px; height: 2px; background: var(--accent, var(--lemon)); }
+.display { font-size: clamp(2.5rem, 6vw, 5.4rem); font-weight: 520; letter-spacing: -0.04em; line-height: 1; max-width: 12ch; }
+.lede { font-size: clamp(1.02rem, 1.5vw, 1.25rem); color: var(--chrome); max-width: 34ch; line-height: 1.45; }
+.accent { color: var(--accent, var(--lemon)); }
+
+/* ---------- The thread: one line down the page, a stop for each scene ---------- */
+.thread { position: fixed; left: clamp(10px, 2.2vw, 30px); top: 50%; transform: translateY(-50%); height: min(46vh, 360px); width: 14px; z-index: 15; pointer-events: none; }
+.thread .rail, .thread .fill { position: absolute; left: 6px; top: 0; width: 2px; height: 100%; border-radius: 2px; }
+.thread .rail { background: var(--line); }
+.thread .fill { background: var(--lemon); transform-origin: top; transform: scaleY(0); box-shadow: 0 0 10px rgba(223, 255, 60, 0.6); }
+.thread .bead { position: absolute; left: 2px; top: 0; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--lemon-hot); box-shadow: 0 0 14px 3px rgba(223, 255, 60, 0.75); }
+.thread [data-node] { position: absolute; left: 1px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ground); border: 2px solid var(--chrome-dim); pointer-events: auto; transition: border-color var(--t-med), box-shadow var(--t-med); }
+.thread [data-node].on { border-color: var(--lemon); box-shadow: 0 0 10px rgba(223, 255, 60, 0.6); }
+.thread [data-node] span { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome); opacity: 0; transition: opacity var(--t-fast); }
+.thread [data-node]:hover span, .thread [data-node]:focus-visible span { opacity: 1; }
+html:not(.story) .thread { display: none; }
+@media (max-width: 760px) { .thread { display: none; } }
+
+/* Scene content that waits for its moment only hides when the story engine is running. */
+html.story [data-in] { will-change: opacity, transform; }

@@ -1,124 +1,270 @@
 ---
 import Base from "../layouts/Base.astro";
-import InfinityMark from "../components/InfinityMark.astro";
+import Scene from "../components/Scene.astro";
+import Icon from "../components/Icon.astro";
 import { goals } from "../data/goals";
+import { packages } from "../data/packages";
+
 const first = goals[0];
+const stops = ["You choose", "We learn you", "We build", "Yesko answers", "It keeps running"];
+const roster = [
+  { name: "Monsoor Motors", logo: "/brand/monsoor-motors-white.svg", kind: "Car dealership" },
+  { name: "Brightwater Dental", kind: "Dental clinic" },
+  { name: "Kestrel Plumbing Co.", kind: "Plumber" },
+  { name: "Slow Tuesday Coffee", kind: "Cafe" },
+  { name: "Marlo & Fern", kind: "Hair salon" },
+  { name: "Ironbark Strength", kind: "Gym" },
+  { name: "Halden Reyes Legal", kind: "Law office" },
+  { name: "Petal & Post", kind: "Florist" },
+  { name: "Quay Street Property", kind: "Real estate" },
+];
+const services = [
+  { icon: "website", name: "Websites", line: "Fast, clear, built to be found." },
+  { icon: "search", name: "Search and AI visibility", line: "Google, maps and AI answers." },
+  { icon: "social", name: "Social and content", line: "Posts and video, every week." },
+  { icon: "ads", name: "Ads", line: "Spend that follows results." },
+  { icon: "automation", name: "Automation", line: "Follow-ups that send themselves." },
+  { icon: "agent", name: "AI agents", line: "Answer, book and reply, day and night." },
+  { icon: "system", name: "Custom systems", line: "Software shaped to how you work." },
+  { icon: "report", name: "Reporting", line: "Plain numbers, every fortnight." },
+] as const;
+const call = [
+  { who: "caller", text: "Hi, any chance of an appointment on Thursday?" },
+  { who: "yesko", text: "Yes. I have 10:30 am or 2:00 pm. Which suits you?" },
+  { who: "caller", text: "2 pm, please." },
+  { who: "yesko", text: "Booked for Thursday at 2:00 pm. A text is on its way." },
+];
 ---
-<Base title="Neboolyte" description="One managed plan that brings customers in, answers every call and follows up every enquiry.">
-  <section class="hero" id="top">
-    <div class="grid-bg" aria-hidden="true"></div>
-    <div class="wrap layout">
-      <div class="copy">
-        <div class="ask">
-          <span class="label" id="ask-label">What do you need more of?</span>
-          <div class="chips" role="group" aria-labelledby="ask-label">
-            {goals.map((g, i) => (
-              <button class="chip" type="button" id={`goal-${g.id}`} data-goal={g.id} aria-pressed={i === 0 ? "true" : "false"}>{g.chip}</button>
-            ))}
-          </div>
+<Base title="Neboolyte" description="A technology company. We learn your business, then build everything digital it needs to grow.">
+  <nav class="thread" aria-label="Story">
+    <span class="rail"></span><span class="fill"></span><span class="bead"></span>
+    {stops.map((s, i) => <a data-node href={`#s${i + 1}`} style={`top:${(i / (stops.length - 1)) * 100}%`} aria-label={s}><span>{s}</span></a>)}
+  </nav>
+
+  <!-- 1. You choose -->
+  <Scene id="s1" n={1} video="1-forge" label="Neboolyte: choose what you need" len={280}>
+    <div class="col" data-in="0,0.62">
+      <div class="ask">
+        <span class="kicker" id="ask-label">What do you need more of?</span>
+        <div class="chips" role="group" aria-labelledby="ask-label">
+          {goals.map((g, i) => <button class="chip" type="button" id={`goal-${g.id}`} data-goal={g.id} aria-pressed={i === 0 ? "true" : "false"}>{g.chip}</button>)}
         </div>
-        <h1 id="hl" aria-live="polite">{first.pre}<span class="lemon">{first.hot}</span>{first.post}</h1>
-        <p class="sub" id="sub">{first.sub}</p>
-        <div class="cta">
-          <a class="btn" href="#book">Book a growth call</a>
-          <a class="btn ghost" href="#how">See how it works</a>
-        </div>
-        <p class="fit label">Usually fits <b id="fit">{first.fit}</b> · prices on the page</p>
       </div>
-      <div class="stage">
-        <div class="halo" aria-hidden="true"></div>
-        <div class="mark3d">
-          <InfinityMark class="hero-fallback" />
-          <canvas id="hero-mark" role="img" aria-label="A small ring and a large ring join into one chrome loop, completed by a glowing piece"></canvas>
-        </div>
-        <div class="who label" aria-hidden="true"><span>Your business</span><span>Neboolyte</span></div>
+      <h1 class="display" id="hl" aria-live="polite">{first.pre}<span class="accent">{first.hot}</span>{first.post}</h1>
+      <p class="lede" id="sub">{first.sub}</p>
+      <div class="cta">
+        <a class="btn" href="#book">Book a growth call <Icon name="arrow" size={18} /></a>
+        <a class="btn ghost" href="#s2">Scroll the story</a>
       </div>
     </div>
-  </section>
+    <div class="col second" data-in="0.66,2">
+      <span class="kicker">Neboolyte</span>
+      <h2 class="display">A technology company for your growth.</h2>
+      <p class="lede">We learn your business, then build every digital thing it needs.</p>
+    </div>
+  </Scene>
 
-  <section class="next wrap">
-    <span class="label">Preview build · screen 1 of 5</span>
-    <p>Next to build: the customer scene, the live demo, packages and booking.</p>
+  <!-- 2. We learn you -->
+  <Scene id="s2" n={2} video="2-learn" label="Every kind of business" align="centre" len={300}>
+    <div class="col centre">
+      <div data-in="0,2" class="stack">
+        <span class="kicker">We learn you</span>
+        <h2 class="display wide">Every kind of business. We learn yours first.</h2>
+      </div>
+      <ul class="roster">
+        {roster.map((r, i) => (
+          <li class="panel tag" data-at={(0.1 + i * 0.085).toFixed(3)}>
+            {r.logo ? <img src={r.logo} alt={r.name} height="18" /> : <b>{r.name}</b>}
+            <small>{r.kind}</small>
+          </li>
+        ))}
+      </ul>
+      <small class="note">Illustrative examples. Monsoor Motors is a real business; the other names are invented.</small>
+    </div>
+  </Scene>
+
+  <!-- 3. We build -->
+  <Scene id="s3" n={3} video="3-build" label="What we build" align="right" len={320}>
+    <div class="col">
+      <div class="stack" data-in="0,2">
+        <span class="kicker">We build</span>
+        <h2 class="display">Everything digital. One team.</h2>
+      </div>
+      <ul class="services">
+        {services.map((s, i) => (
+          <li class="panel svc" data-at={(0.08 + i * 0.1).toFixed(3)}>
+            <Icon name={s.icon} size={26} />
+            <span><b>{s.name}</b><small>{s.line}</small></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Scene>
+
+  <!-- 4. Yesko answers -->
+  <Scene id="s4" n={4} video="4-yesko" label="Yesko, our AI front office" brand="yesko" len={320}>
+    <div class="col yesko">
+      <div class="stack" data-in="0,2">
+        <span class="kicker">A Neboolyte product</span>
+        <img class="yesko-logo" src="/brand/yesko-logo.svg" alt="Yesko" />
+        <p class="lede">Every call answered. Every booking made.</p>
+      </div>
+      <ol class="call" aria-label="Sample call">
+        <li class="time" data-at="0.14">Call · 8:47 pm · answered in two rings</li>
+        {call.map((c, i) => <li class:list={["bubble", c.who]} data-at={(0.24 + i * 0.14).toFixed(2)}>{c.text}</li>)}
+      </ol>
+      <small class="note" data-in="0.14,2">Sample conversation. Yesko works for any business with a phone.</small>
+    </div>
+  </Scene>
+
+  <!-- 5. It keeps running -->
+  <Scene id="s5" n={5} video="5-running" label="Packages" align="centre" len={300}>
+    <div class="col centre">
+      <div class="stack" data-in="0,2">
+        <span class="kicker">It keeps running</span>
+        <h2 class="display wide">Pick your size. We run it.</h2>
+      </div>
+      <div class="plans">
+        {packages.map((p, i) => (
+          <article class="panel plan" data-plan={p.id} data-at={(0.16 + i * 0.14).toFixed(2)}>
+            <header><h3>{p.id}</h3><p>{p.who}</p></header>
+            <div class="price">{p.price}<small>{p.unit}{p.draft ? " · draft" : ""}</small></div>
+            <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
+            <a class="btn ghost" href="#book">Choose {p.id}</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </Scene>
+
+  <section class="book" id="book">
+    <div class="wrap">
+      <span class="kicker">One small step</span>
+      <h2 class="display wide">Thirty minutes. Your business, looked at properly.</h2>
+      <p class="lede">We review what you have and say what we would build first. Useful even if you never hire us.</p>
+      <div class="cta">
+        <button class="btn" type="button" id="bookbtn">Book a growth call <Icon name="arrow" size={18} /></button>
+        <span class="contact">hello@neboolyte.com</span>
+      </div>
+      <p class="note" id="booknote" hidden>Preview build: the booking calendar opens here on the live site.</p>
+    </div>
   </section>
 </Base>
 
 <script type="application/json" id="goal-data" set:html={JSON.stringify(goals)} />
 
 <script>
+  import { startStory } from "../motion/story";
+
   type Goal = { id: string; pre: string; hot: string; post: string; sub: string; fit: string };
   const goals: Goal[] = JSON.parse(document.getElementById("goal-data")!.textContent!);
-  const hl = document.getElementById("hl")!;
-  const sub = document.getElementById("sub")!;
-  const fit = document.getElementById("fit")!;
+  const hl = document.getElementById("hl")!, sub = document.getElementById("sub")!;
   const chips = [...document.querySelectorAll<HTMLButtonElement>(".chip")];
-  let mark3d: { boost(): void } | null = null;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // The choice made on the first screen carries through to the packages.
   function setGoal(id: string, animate = true) {
     const g = goals.find((x) => x.id === id);
     if (!g) return;
     chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.goal === id)));
-    hl.replaceChildren(g.pre, Object.assign(document.createElement("span"), { className: "lemon", textContent: g.hot }), g.post);
+    hl.replaceChildren(g.pre, Object.assign(document.createElement("span"), { className: "accent", textContent: g.hot }), g.post);
     sub.textContent = g.sub;
-    fit.textContent = g.fit;
+    document.querySelectorAll<HTMLElement>(".plan").forEach((p) => p.classList.toggle("fit", p.dataset.plan === g.fit));
     try { localStorage.setItem("nb-goal", id); } catch {}
-    if (animate && !still) {
-      for (const el of [hl, sub]) {
-        el.animate(
-          [{ opacity: 0, transform: "translateY(10px)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
-          { duration: 420, easing: "cubic-bezier(0.2,0.8,0.2,1)" }
-        );
-      }
-      // The light answers the choice: one fast lap, then back to its normal pace.
-      mark3d?.boost();
-    }
+    if (animate && !still) for (const el of [hl, sub]) el.animate(
+      [{ opacity: 0, transform: "translateY(10px)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+      { duration: 420, easing: "cubic-bezier(0.2,0.8,0.2,1)" });
   }
-
   chips.forEach((c) => c.addEventListener("click", () => setGoal(c.dataset.goal!)));
-  // The 3D mark loads after the page is readable; the flat mark shows until it is ready.
-  const canvas = document.getElementById("hero-mark") as HTMLCanvasElement;
-  const start = () => import("../motion/mark3d").then(({ createMark3D }) => {
-    try {
-      mark3d = createMark3D(canvas, { intro: !still, still, onReady: () => canvas.parentElement!.classList.add("ready") });
-    } catch { /* no WebGL: the flat mark stays */ }
-  });
-  "requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 600 }) : setTimeout(start, 80);
+  let saved = goals[0].id;
+  try { saved = localStorage.getItem("nb-goal") || saved; } catch {}
+  setGoal(saved, false);
 
-  try { const saved = localStorage.getItem("nb-goal"); if (saved && saved !== goals[0].id) setGoal(saved, false); } catch {}
+  // Pointer light on panels.
+  document.querySelectorAll<HTMLElement>(".panel").forEach((p) => p.addEventListener("pointermove", (e) => {
+    const r = p.getBoundingClientRect();
+    p.style.setProperty("--mx", `${e.clientX - r.left}px`); p.style.setProperty("--my", `${e.clientY - r.top}px`);
+  }));
+
+  document.getElementById("bookbtn")!.addEventListener("click", () => { document.getElementById("booknote")!.hidden = false; });
+  startStory();
 </script>
 
 <style>
-  .hero { position: relative; overflow: hidden; padding-block: clamp(48px, 9vh, 112px) clamp(56px, 10vh, 120px); }
-  .grid-bg { position: absolute; inset: 0; pointer-events: none;
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 64px 64px; opacity: 0.35;
-    mask-image: radial-gradient(ellipse 70% 70% at 72% 45%, #000 0%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 72% 45%, #000 0%, transparent 75%); }
-  .layout { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
-  .copy { display: grid; gap: 26px; min-width: 0; }
-  .ask { display: grid; gap: 12px; }
+  .col { display: grid; gap: 26px; max-width: 620px; min-width: 0; }
+  .col.second { position: absolute; left: var(--gutter); right: var(--gutter); top: 50%; translate: 0 -50%; }
+  :global(html:not(.story)) .col.second { position: static; translate: none; margin-top: 48px; }
+  /* Centre scenes: heading at the top, the row of panels along the bottom, the film clear in between. */
+  .col.centre { max-width: none; width: 100%; height: 100%; grid-template-rows: 1fr auto auto; gap: 14px; }
+  .col.centre > .stack { align-self: start; }
+  .stack { display: grid; gap: 18px; }
+  .display.wide { max-width: 20ch; font-size: clamp(2rem, 4.6vw, 4rem); }
+  .ask { display: grid; gap: 14px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { font: 500 0.92rem var(--f-sans); color: var(--chrome); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer;
+  .chip { font: 500 0.92rem var(--f-sans); color: var(--chrome); background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); border-radius: 3px 14px 3px 14px; padding: 9px 18px; cursor: pointer; backdrop-filter: blur(10px);
     transition: border-color var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-out); }
   .chip:hover { border-color: var(--chrome-dim); color: var(--text); }
   .chip:active { transform: scale(0.96); }
   .chip[aria-pressed="true"] { border-color: var(--lemon); color: var(--lemon); box-shadow: 0 0 0 3px rgba(223, 255, 60, 0.1); }
-  h1 { font-size: clamp(2.6rem, 6.2vw, 5.2rem); max-width: 11ch; min-height: 2.1em; }
-  .sub { font-size: clamp(1.02rem, 1.5vw, 1.2rem); color: var(--chrome); max-width: 40ch; min-height: 3.2em; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
-  .fit b { color: var(--lemon); font-weight: 500; }
-  .stage { position: relative; display: grid; gap: 18px; justify-items: stretch; min-width: 0; }
-  .halo { position: absolute; inset: -30% -20%; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.13), transparent 70%); pointer-events: none; }
-  .mark3d { position: relative; aspect-ratio: 16 / 10; margin-inline: -6%; }
-  .mark3d :global(.hero-fallback) { position: absolute; inset: 0; margin: auto; width: 74%; transition: opacity 400ms ease-out; }
-  .mark3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease-out; }
-  .mark3d.ready canvas { opacity: 1; }
-  .mark3d.ready :global(.hero-fallback) { opacity: 0; }
-  .who { position: relative; display: flex; justify-content: space-between; padding-inline: 4% 10%; }
-  .next { padding-block: 40px 80px; display: grid; gap: 8px; border-top: 1px solid var(--line); color: var(--chrome-dim); }
-  @media (max-width: 860px) {
-    .layout { grid-template-columns: 1fr; }
-    .stage { order: -1; max-width: 420px; }
-    h1 { min-height: 0; }
+  #hl { min-height: 2.05em; }
+  #sub { min-height: 2.9em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--chrome-dim); }
+
+  /* Things that switch on as the story reaches them. Without the engine they are simply on. */
+  :global(html.story) [data-at] { opacity: 0.28; transition: opacity var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out), border-color var(--t-med); }
+  :global(html.story) [data-at]:global(.on) { opacity: 1; }
+
+  .roster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+  .tag { padding: 12px 12px; display: grid; gap: 5px; align-content: center; min-height: 70px; }
+  .tag b { font-weight: 560; font-size: 0.82rem; letter-spacing: -0.01em; line-height: 1.15; }
+  .tag img { height: 18px; width: auto; }
+  .tag small { font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); }
+
+  .services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .svc { padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+  .svc span { display: grid; gap: 1px; min-width: 0; }
+  .svc b { font-weight: 560; font-size: 0.95rem; letter-spacing: -0.01em; }
+  .svc small { color: var(--chrome); font-size: 0.8rem; line-height: 1.3; }
+  :global(html.story) .svc[data-at]:not(:global(.on)) { transform: translateX(14px); }
+
+  /* Yesko keeps its own colours. */
+  .yesko { --accent: #CCFF00; }
+  .yesko-logo { width: min(340px, 70%); height: auto; }
+  .call { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 420px; }
+  .call .time { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.06em; color: #9AA59C; }
+  .bubble { padding: 10px 14px; font-size: 0.95rem; line-height: 1.35; max-width: 88%; border-radius: 4px 16px 16px 16px; background: #151A18; border: 1px solid #26302B; color: #F2F5F0; }
+  .bubble.yesko { justify-self: end; border-radius: 16px 4px 16px 16px; background: #CCFF00; border-color: #CCFF00; color: #0C0F0E; font-weight: 560; box-shadow: 4px 4px 0 #FF2E93; }
+  :global(html.story) .bubble[data-at]:not(:global(.on)), :global(html.story) .time[data-at]:not(:global(.on)) { opacity: 0; transform: translateY(10px); }
+
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .plan { padding: 22px 20px; display: grid; gap: 12px; align-content: start; }
+  .plan h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
+  .plan header p { color: var(--chrome); font-size: 0.85rem; margin-top: 4px; }
+  .price { font-size: 1.7rem; font-weight: 560; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .price small { font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); margin-left: 8px; font-weight: 400; }
+  .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 0.86rem; color: var(--chrome); }
+  .plan li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
+  .plan li::before { content: ""; width: 8px; height: 2px; margin-top: 0.62em; background: var(--lemon); }
+  .plan .btn { justify-self: start; padding: 9px 16px; font-size: 0.86rem; }
+  .plan:global(.fit) { border-color: var(--lemon); }
+  .plan:global(.fit)::after { opacity: 1; width: 54px; }
+  .plan:global(.fit) .btn { background: var(--lemon); color: var(--ground); box-shadow: none; }
+
+  .book { padding-block: clamp(96px, 16vh, 180px); border-top: 1px solid var(--line); }
+  .book .wrap { display: grid; gap: 24px; }
+  .contact { font-family: var(--f-mono); font-size: 0.86rem; color: var(--chrome); user-select: all; }
+
+  @media (max-width: 1100px) { .roster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .services { grid-template-columns: 1fr; }
+    .svc small { display: none; }
+    .roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .col.centre { height: auto; grid-template-rows: none; }
+    .tag { min-height: 0; padding: 8px 9px; }
+    .tag small { display: none; }
+    .tag b { font-size: 0.72rem; }
+    .plans { grid-template-columns: 1fr; }
+    .plan ul { display: none; }
   }
 </style>

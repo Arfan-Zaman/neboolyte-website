@@ -3,3 +3,6 @@ dist/
 .astro/
 .DS_Store
 scenes/stills/raw/
+scenes/video/4k/
+scenes/video/test/*.mp4
+scenes/video/check/
