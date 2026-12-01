@@ -21,18 +21,20 @@ const { id, n, video, label, brand = "neboolyte", len = 300, align = "left" } = 
   /* The film always covers the screen and stays 16:9, whatever the window shape. */
   .frame { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78svh); height: max(100svh, 56.25vw); transform: translate(-50%, -50%); }
   .frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* A dark scrim sits between the film and the words, heaviest exactly where the words are. */
   .shade { position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(10, 15, 22, 0.86) 0%, rgba(10, 15, 22, 0.55) 34%, rgba(10, 15, 22, 0) 62%),
-                linear-gradient(0deg, rgba(10, 15, 22, 0.8) 0%, rgba(10, 15, 22, 0) 30%); }
-  .align-right .shade { background: linear-gradient(270deg, rgba(10, 15, 22, 0.88) 0%, rgba(10, 15, 22, 0.55) 36%, rgba(10, 15, 22, 0) 64%), linear-gradient(0deg, rgba(10, 15, 22, 0.8) 0%, rgba(10, 15, 22, 0) 30%); }
-  .align-centre .shade { background: linear-gradient(0deg, rgba(10, 15, 22, 0.94) 0%, rgba(10, 15, 22, 0.72) 42%, rgba(10, 15, 22, 0.2) 100%); }
+    background: linear-gradient(90deg, rgba(8, 12, 18, 0.96) 0%, rgba(8, 12, 18, 0.9) 30%, rgba(8, 12, 18, 0.55) 48%, rgba(8, 12, 18, 0) 70%),
+                linear-gradient(0deg, rgba(8, 12, 18, 0.85) 0%, rgba(8, 12, 18, 0) 30%); }
+  .align-right .shade { background: linear-gradient(270deg, rgba(8, 12, 18, 0.97) 0%, rgba(8, 12, 18, 0.92) 34%, rgba(8, 12, 18, 0.6) 52%, rgba(8, 12, 18, 0) 72%), linear-gradient(0deg, rgba(8, 12, 18, 0.85) 0%, rgba(8, 12, 18, 0) 30%); }
+  .align-centre .shade { background: linear-gradient(180deg, rgba(8, 12, 18, 0.96) 0%, rgba(8, 12, 18, 0.88) 22%, rgba(8, 12, 18, 0) 44%),
+                                     linear-gradient(0deg, rgba(8, 12, 18, 0.98) 0%, rgba(8, 12, 18, 0.9) 34%, rgba(8, 12, 18, 0) 58%); }
   .brand-yesko .stage { background: #0C0F0E; }
-  .brand-yesko .shade { background: linear-gradient(90deg, rgba(12, 15, 14, 0.9) 0%, rgba(12, 15, 14, 0.5) 36%, rgba(12, 15, 14, 0) 60%); }
+  .brand-yesko .shade { background: linear-gradient(90deg, rgba(8, 10, 9, 0.97) 0%, rgba(8, 10, 9, 0.9) 32%, rgba(8, 10, 9, 0.5) 50%, rgba(8, 10, 9, 0) 68%); }
   .overlay { position: relative; height: 100%; display: grid; align-content: center; padding-block: 96px 56px; }
   .align-right .overlay { justify-items: end; }
   .align-centre .overlay { align-content: stretch; }
   @media (max-width: 760px) {
-    .shade, .align-right .shade { background: linear-gradient(0deg, rgba(10, 15, 22, 0.94) 0%, rgba(10, 15, 22, 0.7) 48%, rgba(10, 15, 22, 0.15) 100%); }
+    .shade, .align-right .shade, .brand-yesko .shade { background: linear-gradient(0deg, rgba(8, 12, 18, 0.98) 0%, rgba(8, 12, 18, 0.92) 50%, rgba(8, 12, 18, 0.35) 78%, rgba(8, 12, 18, 0.55) 100%); }
     .overlay { align-content: end; }
     .align-right .overlay { justify-items: start; }
   }

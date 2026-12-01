@@ -194,7 +194,7 @@ const call = [
   .display.wide { max-width: 20ch; font-size: clamp(2rem, 4.6vw, 4rem); }
   .ask { display: grid; gap: 14px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { font: 500 0.92rem var(--f-sans); color: var(--chrome); background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); border-radius: 3px 14px 3px 14px; padding: 9px 18px; cursor: pointer; backdrop-filter: blur(10px);
+  .chip { font: 500 0.92rem var(--f-sans); color: var(--text); background: color-mix(in srgb, var(--surface) 95%, transparent); border: 1px solid var(--line); border-radius: 3px 14px 3px 14px; padding: 9px 18px; cursor: pointer; backdrop-filter: blur(10px);
     transition: border-color var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-out); }
   .chip:hover { border-color: var(--chrome-dim); color: var(--text); }
   .chip:active { transform: scale(0.96); }
@@ -202,30 +202,30 @@ const call = [
   #hl { min-height: 2.05em; }
   #sub { min-height: 2.9em; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .note { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--chrome-dim); }
+  .note { font-family: var(--f-mono); font-size: 0.76rem; letter-spacing: 0.04em; color: var(--chrome); }
 
   /* Things that switch on as the story reaches them. Without the engine they are simply on. */
-  :global(html.story) [data-at] { opacity: 0.28; transition: opacity var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out), border-color var(--t-med); }
+  :global(html.story) [data-at] { opacity: 0.45; transition: opacity var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out), border-color var(--t-med); }
   :global(html.story) [data-at]:global(.on) { opacity: 1; }
 
   .roster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
   .tag { padding: 12px 12px; display: grid; gap: 5px; align-content: center; min-height: 70px; }
   .tag b { font-weight: 560; font-size: 0.82rem; letter-spacing: -0.01em; line-height: 1.15; }
   .tag img { height: 18px; width: auto; }
-  .tag small { font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); }
+  .tag small { font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); }
 
   .services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .svc { padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; text-decoration: none; height: 100%; }
   .svc span { display: grid; gap: 1px; min-width: 0; }
   .svc b { font-weight: 560; font-size: 0.95rem; letter-spacing: -0.01em; }
-  .svc small { color: var(--chrome); font-size: 0.8rem; line-height: 1.3; }
+  .svc small { color: var(--chrome); font-size: 0.84rem; line-height: 1.3; }
   :global(html.story) .services li[data-at]:not(:global(.on)) { transform: translateX(14px); }
 
   /* Yesko keeps its own colours. */
   .yesko { --accent: #CCFF00; }
   .yesko-logo { width: min(340px, 70%); height: auto; }
   .call { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 420px; }
-  .call .time { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.06em; color: #9AA59C; }
+  .call .time { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.06em; color: #D5DDD6; }
   .bubble { padding: 10px 14px; font-size: 0.95rem; line-height: 1.35; max-width: 88%; border-radius: 4px 16px 16px 16px; background: #151A18; border: 1px solid #26302B; color: #F2F5F0; }
   .bubble.yesko { justify-self: end; border-radius: 16px 4px 16px 16px; background: #CCFF00; border-color: #CCFF00; color: #0C0F0E; font-weight: 560; box-shadow: 4px 4px 0 #FF2E93; }
   :global(html.story) .bubble[data-at]:not(:global(.on)), :global(html.story) .time[data-at]:not(:global(.on)) { opacity: 0; transform: translateY(10px); }
@@ -236,7 +236,7 @@ const call = [
   .plan header p { color: var(--chrome); font-size: 0.85rem; margin-top: 4px; }
   .price { font-size: 1.7rem; font-weight: 560; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .price small { font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); margin-left: 8px; font-weight: 400; }
-  .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 0.86rem; color: var(--chrome); }
+  .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 0.9rem; color: var(--text); }
   .plan li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
   .plan li::before { content: ""; width: 8px; height: 2px; margin-top: 0.62em; background: var(--lemon); }
   .plan .btn { justify-self: start; padding: 9px 16px; font-size: 0.86rem; }

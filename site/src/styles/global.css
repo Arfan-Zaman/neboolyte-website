@@ -7,7 +7,8 @@
   --surface: #131B26;
   --line: #223041;
   --chrome: #C9CFD8;
-  --chrome-dim: #7F8A99;
+  --chrome-dim: #A6B0BD;   /* secondary text: light enough to read on the dark ground (about 8:1) */
+  --edge: #5E6B7C;         /* quiet outlines and inactive marks */
   --text: #EEF2F6;
   --lemon: #DFFF3C;
   --lemon-hot: #F6FFC4;
@@ -67,7 +68,7 @@ img, svg, video { max-width: 100%; display: block; }
    A small corner and a large corner echo the small loop and the large loop.
    The lemon tab on the edge is the piece that completes it; it lights when the panel is active. */
 .panel {
-  position: relative; background: color-mix(in srgb, var(--surface) 78%, transparent);
+  position: relative; background: color-mix(in srgb, var(--surface) 95%, transparent);
   border: 1px solid var(--line); border-radius: 4px 24px 4px 24px;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   transition: border-color var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out), background var(--t-med);
@@ -100,7 +101,7 @@ img, svg, video { max-width: 100%; display: block; }
 .thread .rail { background: var(--line); }
 .thread .fill { background: var(--lemon); transform-origin: top; transform: scaleY(0); box-shadow: 0 0 10px rgba(223, 255, 60, 0.6); }
 .thread .bead { position: absolute; left: 2px; top: 0; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--lemon-hot); box-shadow: 0 0 14px 3px rgba(223, 255, 60, 0.75); }
-.thread [data-node] { position: absolute; left: 1px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ground); border: 2px solid var(--chrome-dim); pointer-events: auto; transition: border-color var(--t-med), box-shadow var(--t-med); }
+.thread [data-node] { position: absolute; left: 1px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ground); border: 2px solid var(--edge); pointer-events: auto; transition: border-color var(--t-med), box-shadow var(--t-med); }
 .thread [data-node].on { border-color: var(--lemon); box-shadow: 0 0 10px rgba(223, 255, 60, 0.6); }
 .thread [data-node] span { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome); opacity: 0; transition: opacity var(--t-fast); }
 .thread [data-node]:hover span, .thread [data-node]:focus-visible span { opacity: 1; }
@@ -109,3 +110,8 @@ html:not(.story) .thread { display: none; }
 
 /* Scene content that waits for its moment only hides when the story engine is running. */
 html.story [data-in] { will-change: opacity, transform; }
+
+/* Text laid over a film always gets a dark halo, so it reads whatever is moving behind it. */
+.scene .display, .scene .lede, .scene .kicker, .scene .note { text-shadow: 0 0 2px rgba(6, 9, 14, 0.95), 0 2px 18px rgba(6, 9, 14, 0.95), 0 0 46px rgba(6, 9, 14, 0.9); }
+.scene .lede { color: var(--text); }
+.scene .note { color: var(--chrome); }

@@ -109,7 +109,7 @@ const days = Array.from({ length: 28 }, (_, i) => i);
 
 <style is:global>
   .demo { --t: 520ms; font-size: 0.95rem; }
-  .demo small { color: var(--chrome-dim); font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.04em; }
+  .demo small { color: var(--chrome-dim); font-family: var(--f-mono); font-size: 0.76rem; letter-spacing: 0.04em; }
   .demo .cap { display: block; margin-top: 14px; }
   .demo .side { display: grid; gap: 12px; align-content: center; justify-items: start; }
   .demo .btn { padding: 9px 16px; font-size: 0.86rem; }
@@ -165,7 +165,7 @@ const days = Array.from({ length: 28 }, (_, i) => i);
   .bars { display: grid; gap: 10px; }
   .bars > div { display: grid; grid-template-columns: 48px 1fr 150px; gap: 12px; align-items: center; }
   .bars span { font-family: var(--f-mono); font-size: 0.75rem; color: var(--chrome); }
-  .bars i { display: block; height: 16px; background: var(--chrome-dim); border-radius: 2px 8px 2px 8px; transition: width var(--t-med) var(--ease-out); min-width: 2px; }
+  .bars i { display: block; height: 16px; background: var(--edge); border-radius: 2px 8px 2px 8px; transition: width var(--t-med) var(--ease-out); min-width: 2px; }
   .bars div:last-child i { background: var(--lemon); }
   .bars b { font-family: var(--f-mono); font-weight: 400; font-size: 0.78rem; color: var(--chrome); font-variant-numeric: tabular-nums; }
   .sum { font-size: 1.15rem; } .sum b { color: var(--lemon); font-size: 1.7rem; font-variant-numeric: tabular-nums; margin-right: 6px; }
@@ -185,7 +185,7 @@ const days = Array.from({ length: 28 }, (_, i) => i);
   /* AI agents: a call plays and a slot fills. */
   .callbox { display: grid; gap: 14px; }
   .wave { display: flex; gap: 4px; align-items: center; height: 30px; }
-  .wave i { width: 4px; height: 6px; background: var(--chrome-dim); border-radius: 2px; }
+  .wave i { width: 4px; height: 6px; background: var(--edge); border-radius: 2px; }
   .d-agent.speaking .wave i { background: var(--lemon); animation: wave 700ms ease-in-out infinite; }
   .wave i:nth-child(2) { animation-delay: 90ms; } .wave i:nth-child(3) { animation-delay: 180ms; } .wave i:nth-child(4) { animation-delay: 270ms; } .wave i:nth-child(5) { animation-delay: 360ms; } .wave i:nth-child(6) { animation-delay: 450ms; } .wave i:nth-child(7) { animation-delay: 540ms; }
   @keyframes wave { 50% { height: 28px; } }
