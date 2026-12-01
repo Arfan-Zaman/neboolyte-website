@@ -1,0 +1,78 @@
+// One entry per service. Headline: at most 6 words. Everything a visitor reads about a service lives here.
+// "draft" package wording follows src/data/packages.ts and is the owner's to confirm.
+export const services = [
+  {
+    slug: "websites", icon: "website", name: "Websites", short: "Fast, clear, built to be found.",
+    title: ["A website that gets the ", "call", "."],
+    lede: "Pages that answer three questions fast: what you do, what it costs, how to book.",
+    problem: "Most business websites look fine and do nothing. Visitors cannot tell what you offer or how to reach you, so they leave.",
+    demoNote: "Press the button to watch a page come together.",
+    pro: "Up to 5 pages, hosted and kept up to date", business: "Up to 15 pages with online booking or a shop", enterprise: "Custom website or web app",
+    week: ["We map your pages around what customers actually ask.", "You see the design with your real words in it.", "Tracking goes in, so every enquiry is counted."],
+  },
+  {
+    slug: "search", icon: "search", name: "Search and AI visibility", short: "Google, maps and AI answers.",
+    title: ["Be the one they ", "find", "."],
+    lede: "Google, maps and AI assistants all decide who gets seen. We work on all three.",
+    problem: "When someone searches for what you sell, a handful of businesses get shown. An incomplete listing or a thin website keeps you out of that handful.",
+    demoNote: "Switch on each fix and watch the example listing move.",
+    pro: "Google listing managed, 5 search terms, AI search basics", business: "15 search terms, 2 articles a month, AI search checked monthly", enterprise: "Full SEO across locations, AI search tracked",
+    week: ["We audit your listing, your site and what AI assistants say about you.", "Photos, hours, services and categories are corrected.", "You get the list of search terms we will work on."],
+  },
+  {
+    slug: "social", icon: "social", name: "Social and content", short: "Posts and video, every week.",
+    title: ["Show up every ", "week", "."],
+    lede: "Planned a month ahead, made for you, and nothing goes live without your OK.",
+    problem: "Posting works when it is steady. Most owners post in bursts, then stop for months when work gets busy.",
+    demoNote: "Plan a month of posts in one press.",
+    pro: "8 posts a month on 2 channels", business: "16 posts on 3 channels and 4 short videos", enterprise: "Daily posting, video and campaigns",
+    week: ["We learn your voice from what you have already posted.", "You approve a month of posts in one sitting.", "The first posts go out on schedule."],
+  },
+  {
+    slug: "ads", icon: "ads", name: "Ads", short: "Spend that follows results.",
+    title: ["Spend where it ", "works", "."],
+    lede: "We test, measure, and move your budget toward the ad that brings enquiries.",
+    problem: "Ad money is easy to waste. Without tracking, nobody knows which ad brought the customer, so the budget never improves.",
+    demoNote: "Drag the slider to move budget between two ads.",
+    pro: "Add-on (draft: A$350 a month)", business: "One platform managed", enterprise: "Several platforms managed together",
+    week: ["Tracking is fixed first, so results can be trusted.", "Two or three ads go live on a small test budget.", "You see which one is winning, in plain numbers."],
+  },
+  {
+    slug: "automation", icon: "automation", name: "Automation", short: "Follow-ups that send themselves.",
+    title: ["Follow-ups that send ", "themselves", "."],
+    lede: "Every enquiry gets a reply in seconds, and every happy customer gets asked for a review.",
+    problem: "The first business to reply usually wins the job. Replies sent the next morning are often too late.",
+    demoNote: "Send a test enquiry and watch what happens next.",
+    pro: "Instant enquiry reply and review requests", business: "3 workflows and a CRM", enterprise: "Scoped to your business, with your tools connected",
+    week: ["We list every message you send by hand today.", "The first workflow is built and tested with you.", "It goes live, and you watch it handle a real enquiry."],
+  },
+  {
+    slug: "ai-agents", icon: "agent", name: "AI agents", short: "Answer, book and reply, day and night.",
+    title: ["Answered, day and ", "night", "."],
+    lede: "Agents that pick up the phone, chat on your website and book straight into your calendar.",
+    problem: "Calls come in after hours, on site and mid-job. Every one that reaches voicemail is a customer who may ring someone else.",
+    demoNote: "Play a sample call answered by Yesko, our AI receptionist.",
+    pro: "Chat assistant on your website", business: "Chat plus the Yesko AI receptionist, 200 call minutes", enterprise: "Custom agents and a staff knowledge assistant",
+    week: ["We collect your prices, hours and common questions.", "You call the agent yourself and correct what it says.", "It goes live on your number or your website."],
+  },
+  {
+    slug: "custom-systems", icon: "system", name: "Custom systems", short: "Software shaped to how you work.",
+    title: ["Software shaped to ", "you", "."],
+    lede: "When off-the-shelf tools do not fit, we build the system your business actually needs.",
+    problem: "Growing businesses end up running on spreadsheets and five apps that do not talk to each other. Work gets typed twice and things fall through.",
+    demoNote: "Pick the parts you need and watch a system take shape.",
+    pro: "Not included", business: "Not included", enterprise: "Included, scoped with you",
+    week: ["We sit with your team and map how work really flows.", "You get a plain plan of what to build first and why.", "A first working screen is in your hands to try."],
+  },
+  {
+    slug: "reporting", icon: "report", name: "Reporting", short: "Plain numbers, every fortnight.",
+    title: ["Plain numbers, every ", "fortnight", "."],
+    lede: "What came in, what it cost, and what we will change next. No jargon.",
+    problem: "Many owners pay for marketing and cannot say what it brought in. A report full of charts nobody explains is not an answer.",
+    demoNote: "Switch the period to redraw the sample report.",
+    pro: "Monthly report in plain English", business: "Fortnightly report and a live dashboard", enterprise: "Weekly reporting with a dedicated manager",
+    week: ["We agree the two or three numbers that matter to you.", "Tracking is set up so those numbers are real.", "Your first report arrives, with one clear next step."],
+  },
+] as const;
+
+export type Service = (typeof services)[number];

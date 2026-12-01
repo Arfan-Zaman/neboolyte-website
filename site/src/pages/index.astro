@@ -4,6 +4,7 @@ import Scene from "../components/Scene.astro";
 import Icon from "../components/Icon.astro";
 import { goals } from "../data/goals";
 import { packages } from "../data/packages";
+import { services } from "../data/services";
 
 const first = goals[0];
 const stops = ["You choose", "We learn you", "We build", "Yesko answers", "It keeps running"];
@@ -18,16 +19,6 @@ const roster = [
   { name: "Petal & Post", kind: "Florist" },
   { name: "Quay Street Property", kind: "Real estate" },
 ];
-const services = [
-  { icon: "website", name: "Websites", line: "Fast, clear, built to be found." },
-  { icon: "search", name: "Search and AI visibility", line: "Google, maps and AI answers." },
-  { icon: "social", name: "Social and content", line: "Posts and video, every week." },
-  { icon: "ads", name: "Ads", line: "Spend that follows results." },
-  { icon: "automation", name: "Automation", line: "Follow-ups that send themselves." },
-  { icon: "agent", name: "AI agents", line: "Answer, book and reply, day and night." },
-  { icon: "system", name: "Custom systems", line: "Software shaped to how you work." },
-  { icon: "report", name: "Reporting", line: "Plain numbers, every fortnight." },
-] as const;
 const call = [
   { who: "caller", text: "Hi, any chance of an appointment on Thursday?" },
   { who: "yesko", text: "Yes. I have 10:30 am or 2:00 pm. Which suits you?" },
@@ -92,9 +83,11 @@ const call = [
       </div>
       <ul class="services">
         {services.map((s, i) => (
-          <li class="panel svc" data-at={(0.08 + i * 0.1).toFixed(3)}>
-            <Icon name={s.icon} size={26} />
-            <span><b>{s.name}</b><small>{s.line}</small></span>
+          <li data-at={(0.08 + i * 0.1).toFixed(3)}>
+            <a class="panel svc" href={`/services/${s.slug}`}>
+              <Icon name={s.icon} size={26} />
+              <span><b>{s.name}</b><small>{s.short}</small></span>
+            </a>
           </li>
         ))}
       </ul>
@@ -222,11 +215,11 @@ const call = [
   .tag small { font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); }
 
   .services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .svc { padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+  .svc { padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; text-decoration: none; height: 100%; }
   .svc span { display: grid; gap: 1px; min-width: 0; }
   .svc b { font-weight: 560; font-size: 0.95rem; letter-spacing: -0.01em; }
   .svc small { color: var(--chrome); font-size: 0.8rem; line-height: 1.3; }
-  :global(html.story) .svc[data-at]:not(:global(.on)) { transform: translateX(14px); }
+  :global(html.story) .services li[data-at]:not(:global(.on)) { transform: translateX(14px); }
 
   /* Yesko keeps its own colours. */
   .yesko { --accent: #CCFF00; }

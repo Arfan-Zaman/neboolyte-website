@@ -1,0 +1,116 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import ServiceDemo from "../../components/ServiceDemo.astro";
+import { services } from "../../data/services";
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const i = services.findIndex((x) => x.slug === s.slug);
+const prev = services[(i + services.length - 1) % services.length], next = services[(i + 1) % services.length];
+const tiers = [["Pro", s.pro], ["Business", s.business], ["Enterprise", s.enterprise]] as const;
+---
+<Base title={`${s.name} · Neboolyte`} description={s.lede}>
+  <section class="head">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <a class="kicker back" href="/services">All services</a>
+      <div class="title"><Icon name={s.icon} size={44} /><h1 class="display">{s.title[0]}<span class="accent">{s.title[1]}</span>{s.title[2]}</h1></div>
+      <p class="lede">{s.lede}</p>
+    </div>
+  </section>
+
+  <section class="wrap try">
+    <div class="why">
+      <span class="kicker">The problem</span>
+      <p>{s.problem}</p>
+    </div>
+    <div class="panel on stage">
+      <div class="stage-head"><span class="kicker">Try it</span><small>{s.demoNote}</small></div>
+      <ServiceDemo slug={s.slug} />
+    </div>
+  </section>
+
+  <section class="wrap">
+    <span class="kicker">What you get</span>
+    <div class="tiers">
+      {tiers.map(([name, text]) => (
+        <article class:list={["panel tier", { off: text === "Not included" }]} data-plan={name}>
+          <h3>{name}</h3>
+          <p>{text}</p>
+        </article>
+      ))}
+    </div>
+    <a class="more" href="/#s5">Compare the full packages <Icon name="arrow" size={16} /></a>
+  </section>
+
+  <section class="wrap">
+    <span class="kicker">Week one</span>
+    <ol class="week">
+      {s.week.map((w, n) => <li><b>{n + 1}</b><span>{w}</span></li>)}
+    </ol>
+  </section>
+
+  <section class="wrap end">
+    <h2 class="display wide">Want this for your business?</h2>
+    <div class="cta"><a class="btn" href="/#book">Book a growth call <Icon name="arrow" size={18} /></a></div>
+    <nav class="pager" aria-label="More services">
+      <a class="panel" href={`/services/${prev.slug}`}><small>Previous</small><b>{prev.name}</b></a>
+      <a class="panel" href={`/services/${next.slug}`}><small>Next</small><b>{next.name}</b></a>
+    </nav>
+  </section>
+</Base>
+
+<script>
+  // Highlight the package this visitor was matched to on the home page.
+  const FIT: Record<string, string> = { calls: "Pro", bookings: "Business", reviews: "Business", time: "Enterprise" };
+  try {
+    const fit = FIT[localStorage.getItem("nb-goal") || ""];
+    if (fit) document.querySelector(`.tier[data-plan="${fit}"]:not(.off)`)?.classList.add("on");
+  } catch {}
+  document.querySelectorAll<HTMLElement>(".panel").forEach((p) => p.addEventListener("pointermove", (e) => {
+    const r = p.getBoundingClientRect();
+    p.style.setProperty("--mx", `${e.clientX - r.left}px`); p.style.setProperty("--my", `${e.clientY - r.top}px`);
+  }));
+</script>
+
+<style>
+  .head { position: relative; overflow: hidden; padding-block: clamp(56px, 10vh, 120px) clamp(40px, 6vh, 72px); }
+  .glow { position: absolute; inset: -40% -10% auto 40%; height: 120%; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.12), transparent 70%); pointer-events: none; }
+  .head .wrap { position: relative; display: grid; gap: 22px; }
+  .back { text-decoration: none; justify-self: start; }
+  .back:hover { color: var(--lemon); }
+  .title { display: grid; gap: 18px; }
+  .display { max-width: 14ch; }
+  .display.wide { max-width: 20ch; font-size: clamp(1.8rem, 4vw, 3.2rem); }
+  section.wrap { padding-block: clamp(36px, 6vh, 64px); display: grid; gap: 20px; }
+  .try { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: clamp(24px, 4vw, 56px) !important; align-items: start; }
+  .why { display: grid; gap: 14px; }
+  .why p { color: var(--chrome); font-size: 1.05rem; line-height: 1.55; }
+  .stage { padding: clamp(18px, 3vw, 30px); display: grid; gap: 22px; }
+  .stage-head { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; align-items: baseline; }
+  .stage-head small { font-family: var(--f-mono); font-size: 0.72rem; color: var(--chrome-dim); }
+  .tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tier { padding: 22px 20px; display: grid; gap: 10px; align-content: start; }
+  .tier h3 { font-size: 1.2rem; letter-spacing: -0.02em; }
+  .tier p { color: var(--chrome); line-height: 1.45; }
+  .tier.off { opacity: 0.5; }
+  .more { justify-self: start; display: inline-flex; gap: 8px; align-items: center; color: var(--chrome); text-decoration: none; font-size: 0.92rem; }
+  .more:hover { color: var(--lemon); }
+  .week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+  .week li { display: grid; gap: 12px; padding: 22px 22px 22px 0; border-right: 1px solid var(--line); margin-right: 22px; }
+  .week li:last-child { border-right: 0; margin-right: 0; }
+  .week b { font-family: var(--f-mono); font-weight: 400; color: var(--lemon); font-size: 0.8rem; }
+  .week span { font-size: 1.05rem; line-height: 1.45; }
+  .end { padding-bottom: clamp(72px, 12vh, 140px) !important; gap: 26px !important; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  .pager a { padding: 18px 20px; display: grid; gap: 4px; text-decoration: none; }
+  .pager small { font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome-dim); }
+  .pager a:last-child { text-align: right; }
+  @media (max-width: 860px) {
+    .try, .tiers, .week { grid-template-columns: 1fr; }
+    .week li { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--line); padding-right: 0; }
+  }
+</style>
