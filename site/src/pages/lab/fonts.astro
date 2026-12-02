@@ -2,28 +2,30 @@
 // Chooser: eight font pairings, each shown on the same content in the frosted-glass style.
 import "../../styles/global.css";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/space-grotesk";
-import "@fontsource/chakra-petch/600.css";
-import "@fontsource/chakra-petch/700.css";
-import "@fontsource/michroma/400.css";
-import "@fontsource/rajdhani/600.css";
-import "@fontsource/rajdhani/700.css";
-import "@fontsource-variable/exo-2";
-import "@fontsource-variable/martian-mono";
-import "@fontsource-variable/orbitron";
-import "@fontsource-variable/oxanium";
-import "@fontsource-variable/geist";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/unbounded";
+import "@fontsource-variable/syne";
+import "@fontsource/dela-gothic-one";
+import "@fontsource-variable/tilt-warp";
+import "@fontsource/zen-dots";
+import "@fontsource-variable/pixelify-sans";
+import "@fontsource-variable/doto";
+import "@fontsource-variable/climate-crisis";
+import "@fontsource/krona-one";
+import "@fontsource/bungee";
+import "@fontsource-variable/handjet";
 import "@fontsource-variable/jetbrains-mono";
 const opts = [
-  { k: "T1", name: "Chakra Petch + IBM Plex Sans", note: "Angled, cut letterforms. Looks engineered without shouting.", head: "'Chakra Petch'", body: "'IBM Plex Sans Variable'", hw: 700, stretch: "100%", track: "-0.01em", caps: false },
-  { k: "T2", name: "Oxanium + Inter", note: "Squared-off and futuristic. Reads as hardware and systems.", head: "'Oxanium Variable'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "-0.02em", caps: false },
-  { k: "T3", name: "Michroma + Inter", note: "Very wide, flat and precise, like lettering on equipment.", head: "'Michroma'", body: "'Inter Variable'", hw: 400, stretch: "100%", track: "-0.02em", caps: true, big: 0.72 },
-  { k: "T4", name: "Rajdhani + Inter", note: "Narrow, squared and technical. Fits a lot in a small space.", head: "'Rajdhani'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "0", caps: true, big: 1.18 },
-  { k: "T5", name: "Exo 2 + Exo 2", note: "Smooth technical curves. Modern, a little sporty.", head: "'Exo 2 Variable'", body: "'Exo 2 Variable'", hw: 750, stretch: "100%", track: "-0.02em", caps: false },
-  { k: "T6", name: "Martian Mono + Inter", note: "Headings in a monospaced code face. The most developer-like.", head: "'Martian Mono Variable'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "-0.06em", caps: false, big: 0.74 },
-  { k: "T7", name: "Space Grotesk + JetBrains Mono", note: "Quirky tech grotesque with code-style labels. (Shining's site uses this heading font.)", head: "'Space Grotesk Variable'", body: "'Inter Variable'", hw: 600, stretch: "100%", track: "-0.04em", caps: false },
-  { k: "T8", name: "Orbitron + Exo 2", note: "Full science-fiction. Bold, but can tip into looking like a game.", head: "'Orbitron Variable'", body: "'Exo 2 Variable'", hw: 800, stretch: "100%", track: "0", caps: true, big: 0.8 },
-  { k: "T9", name: "Geist + Geist Mono", note: "The quiet choice of software companies. Precise, neutral, very clean.", head: "'Geist Variable'", body: "'Geist Variable'", hw: 650, stretch: "100%", track: "-0.045em", caps: false },
+  { k: "F1", name: "Unbounded + Manrope", note: "Fat, rounded and wide. Loud and confident, very current.", head: "'Unbounded Variable'", body: "'Manrope Variable'", hw: 800, stretch: "100%", track: "-0.05em", caps: false, big: 0.82 },
+  { k: "F2", name: "Syne + Manrope", note: "Odd, stretched shapes with attitude. Art-school tech.", head: "'Syne Variable'", body: "'Manrope Variable'", hw: 800, stretch: "100%", track: "-0.045em", caps: false },
+  { k: "F3", name: "Dela Gothic One + Inter", note: "Chunky and heavy with a slightly retro punch.", head: "'Dela Gothic One'", body: "'Inter Variable'", hw: 400, stretch: "100%", track: "-0.03em", caps: false, big: 0.86 },
+  { k: "F4", name: "Tilt Warp + Inter", note: "Bouncy and warped, like a sign. Playful and bold.", head: "'Tilt Warp Variable'", body: "'Inter Variable'", hw: 400, stretch: "100%", track: "-0.02em", caps: false },
+  { k: "F5", name: "Zen Dots + Inter", note: "Round, wide, space-age. Funky and techy at once.", head: "'Zen Dots'", body: "'Inter Variable'", hw: 400, stretch: "100%", track: "-0.03em", caps: false, big: 0.74 },
+  { k: "F6", name: "Pixelify Sans + Inter", note: "Pixel lettering from old screens. Retro-computer fun.", head: "'Pixelify Sans Variable'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "-0.01em", caps: false, big: 1.05 },
+  { k: "F7", name: "Doto + Inter", note: "Letters made of dots, like a display board. Unusual and digital.", head: "'Doto Variable'", body: "'Inter Variable'", hw: 900, stretch: "100%", track: "0", caps: true, big: 0.95 },
+  { k: "F8", name: "Climate Crisis + Inter", note: "Extra-fat poster type. Maximum impact, use sparingly.", head: "'Climate Crisis Variable'", body: "'Inter Variable'", hw: 400, stretch: "100%", track: "-0.03em", caps: true, big: 0.62 },
+  { k: "F9", name: "Krona One + Manrope", note: "Wide, smooth and stylish. Fashion-brand energy.", head: "'Krona One'", body: "'Manrope Variable'", hw: 400, stretch: "100%", track: "-0.04em", caps: false, big: 0.72 },
+  { k: "F10", name: "Handjet + Inter", note: "Narrow dot-grid letters. Quirky, reads like a ticket printer.", head: "'Handjet Variable'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "0.01em", caps: true, big: 1.3 },
 ];
 ---
 <!doctype html>
@@ -31,7 +33,7 @@ const opts = [
   <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Font options · Neboolyte</title></head>
   <body>
     <main>
-      <span class="label">Neboolyte · pick a font pairing · technical set</span>
+      <span class="label">Neboolyte · pick a font pairing · funky set</span>
       <div class="grid">
         {opts.map((o) => (
           <section class="panel opt" style={`--h:${o.head};--b:${o.body};--hw:${o.hw};--st:${o.stretch};--tr:${o.track};--big:${o.big ?? 1}`}>
