@@ -227,3 +227,6 @@ canvas.nano { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   .x-flow li > i { grid-row: span 2; margin: 0; }
   .x-legal > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
+
+/* The hidden attribute always wins, whatever display a class sets. */
+[hidden] { display: none !important; }
