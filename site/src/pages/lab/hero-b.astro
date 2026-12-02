@@ -1,0 +1,88 @@
+---
+// Hero option B, "Ring": the eight rendered service scenes stand on a 3D ring. It turns by itself, and the visitor can drag or scroll it.
+import "@fontsource-variable/syne";
+import "@fontsource-variable/manrope";
+import "../../styles/lab.css";
+import { services } from "../../data/services";
+const words = ["website.", "search ranking.", "social channels.", "ads.", "automation.", "AI agents.", "own system.", "reporting."];
+---
+<!doctype html>
+<html lang="en-AU">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Hero B · Ring · Neboolyte</title></head>
+  <body style="--f-head: 'Syne Variable', sans-serif; --f-body: 'Manrope Variable', sans-serif;">
+    <header class="nav"><a class="wm" href="/lab">neboolyte<i>.</i></a><nav class="links"><a>Services</a><a>Yesko</a><a>Packages</a><a>About</a></nav><a class="btn sm" href="/book">Book a call</a></header>
+
+    <section class="hero" id="hero">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="head">
+        <span class="mono fade">We learn your business, then build</span>
+        <h1><span class="w"><span>One team</span></span> <span class="w"><span style="--i:1">for your</span></span><br /><span class="swap" id="swap">{words.map((w, i) => <span class:list={{ on: i === 0 }}>{w}</span>)}</span></h1>
+      </div>
+      <div class="scene" id="scene" aria-label="Services, drag to turn">
+        <div class="ring" id="ring">
+          {services.map((s, i) => (
+            <a class="card" href={`/services/${s.slug}`} style={`--a:${i * 45}deg`} data-i={i} draggable="false">
+              <img src={`/scenes/${s.slug}.jpg`} alt={s.name} draggable="false" />
+              <span><b>0{i + 1}</b>{s.name}</span>
+            </a>
+          ))}
+        </div>
+        <div class="floor" aria-hidden="true"></div>
+      </div>
+      <div class="foot">
+        <p id="lede" class="fade" style="--i:2">{services[0].lede}</p>
+        <div class="cta fade" style="--i:3"><a class="btn" href="/book">Book a growth call</a><span class="mono hint">Drag to turn</span></div>
+      </div>
+    </section>
+    <section class="after"><p>The rest of the site would follow this style.</p></section>
+    <nav class="pick" aria-label="Hero options"><a href="/lab/hero-a">A · Film</a><a href="/lab/hero-b" aria-current="page">B · Ring</a><a href="/lab/hero-c">C · Logo</a></nav>
+
+    <script define:vars={{ ledes: services.map((s) => s.lede) }}>
+      const ring = document.getElementById("ring"), scene = document.getElementById("scene"), cards = [...ring.querySelectorAll(".card")], swaps = [...document.querySelectorAll("#swap span")], lede = document.getElementById("lede");
+      requestAnimationFrame(() => document.body.classList.add("ready"));
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, STEP = 45;
+      let rot = 0, vel = calm ? 0 : -0.12, drag = false, lastX = 0, moved = 0, front = -1, lastY = scrollY, idle = 0;
+      const size = () => { const w = Math.min(innerWidth * (innerWidth < 820 ? 0.62 : 0.26), 400, innerHeight * 0.52); ring.style.setProperty("--w", w + "px"); ring.style.setProperty("--r", Math.round(w * 1.32) + "px"); };
+      const show = (i) => { if (i === front) return; front = i; cards.forEach((c, j) => c.classList.toggle("on", j === i)); swaps.forEach((s, j) => { s.classList.toggle("on", j === i); s.classList.toggle("gone", j !== i && (j === (i + 7) % 8)); }); lede.textContent = ledes[i]; };
+      const tick = () => {
+        if (!drag) { rot += vel; vel += ((calm ? 0 : -0.12) - vel) * (idle > 40 ? 0.02 : 0.06); idle++; }
+        ring.style.transform = `rotateX(-7deg) rotateY(${rot}deg)`;
+        show(((Math.round(-rot / STEP) % 8) + 8) % 8);
+        requestAnimationFrame(tick);
+      };
+      scene.addEventListener("pointerdown", (e) => { drag = true; moved = 0; lastX = e.clientX; scene.setPointerCapture(e.pointerId); scene.classList.add("grab"); });
+      scene.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); rot += dx * 0.22; vel = dx * 0.22; idle = 0; });
+      const up = () => { drag = false; scene.classList.remove("grab"); };
+      scene.addEventListener("pointerup", up); scene.addEventListener("pointercancel", up);
+      // A drag must not count as a click on the card under the pointer.
+      scene.addEventListener("click", (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+      addEventListener("scroll", () => { const d = scrollY - lastY; lastY = scrollY; if (!calm) { vel -= d * 0.03; idle = 0; } }, { passive: true });
+      addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { vel = -3.2; idle = 0; } if (e.key === "ArrowLeft") { vel = 3.2; idle = 0; } });
+      addEventListener("resize", size); size(); tick();
+    </script>
+
+    <style>
+      .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(92px, 13vh, 130px) var(--gut) 84px; overflow: hidden; }
+      .glow { position: absolute; left: 50%; top: 58%; width: min(1300px, 130vw); aspect-ratio: 2 / 1; translate: -50% -50%; background: radial-gradient(closest-side, rgba(70, 110, 150, 0.32), rgba(223, 255, 60, 0.05) 55%, transparent 75%); pointer-events: none; }
+      .head { position: relative; z-index: 2; display: grid; gap: 14px; justify-items: center; text-align: center; }
+      h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(2.2rem, 5.6vw, 5.4rem); line-height: 1; letter-spacing: -0.045em; }
+      .swap { display: inline-grid; overflow: hidden; padding-bottom: 0.14em; color: var(--lemon); vertical-align: top; }
+      .swap span { grid-area: 1 / 1; transform: translateY(110%); opacity: 0; transition: transform 650ms var(--ease), opacity 350ms; white-space: nowrap; }
+      .swap span.on { transform: none; opacity: 1; }
+      .swap span.gone { transform: translateY(-110%); }
+      .scene { position: relative; z-index: 1; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 38%; min-height: clamp(260px, 40vh, 440px); cursor: grab; touch-action: pan-y; user-select: none; }
+      .scene.grab { cursor: grabbing; }
+      .ring { position: relative; width: var(--w, 380px); aspect-ratio: 16 / 10; transform-style: preserve-3d; will-change: transform; }
+      .card { position: absolute; inset: 0; display: block; border-radius: 18px; overflow: hidden; transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); transition: border-color 400ms, box-shadow 400ms, filter 400ms; filter: brightness(0.55) saturate(0.8); }
+      .card.on { filter: none; border-color: var(--lemon); box-shadow: 0 0 0 1px var(--lemon), 0 30px 90px rgba(223, 255, 60, 0.22); }
+      .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+      .card span { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: baseline; padding: 34px 16px 13px; background: linear-gradient(transparent, rgba(6, 9, 14, 0.92)); font-family: var(--f-head); font-weight: 650; font-size: clamp(0.9rem, 1.2vw, 1.15rem); letter-spacing: -0.02em; }
+      .card b { font: 500 0.66rem ui-monospace, Menlo, monospace; letter-spacing: 0.14em; color: var(--lemon); }
+      .floor { position: absolute; left: 50%; bottom: -6%; width: min(900px, 96vw); height: 90px; translate: -50% 0; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.16), transparent 70%); pointer-events: none; }
+      .foot { position: relative; z-index: 3; text-shadow: 0 2px 18px rgba(6, 9, 14, 0.95); display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: clamp(18px, 4vh, 44px); }
+      .foot p { max-width: 44ch; min-height: 3.2em; font-size: clamp(1rem, 1.25vw, 1.15rem); }
+      .cta { display: flex; align-items: center; gap: 18px; }
+      @media (max-width: 820px) { .hint { display: none; } h1 { font-size: clamp(2rem, 9vw, 3rem); } .swap span { white-space: normal; } }
+    </style>
+  </body>
+</html>

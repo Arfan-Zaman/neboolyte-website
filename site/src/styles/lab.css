@@ -1,0 +1,38 @@
+/* Shared base for the three hero options in /lab. Each option sets its own fonts with --f-head / --f-body. */
+:root { --ground: #0A0F16; --surface: #131B26; --line: rgba(201, 207, 216, 0.16); --chrome: #C9CFD8; --dim: #A6B0BD; --text: #EEF2F6; --lemon: #DFFF3C; --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --gut: clamp(20px, 4vw, 56px); color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); }
+body { margin: 0; color: var(--text); font-family: var(--f-body); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+img, video, canvas { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--lemon); outline-offset: 3px; }
+
+.nav { position: fixed; z-index: 30; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px var(--gut); }
+.nav .wm { font-family: var(--f-head); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.04em; }
+.nav .wm i { color: var(--lemon); font-style: normal; }
+.nav .links { display: flex; gap: 28px; font-size: 0.92rem; color: var(--chrome); }
+.nav .links a:hover { color: var(--text); }
+@media (max-width: 820px) { .nav .links { display: none; } }
+
+.btn { display: inline-flex; align-items: center; gap: 10px; font: 600 0.98rem var(--f-body); padding: 14px 24px; border-radius: 999px; background: var(--lemon); color: var(--ground); border: 0; cursor: pointer; transition: transform 200ms var(--ease), box-shadow 300ms var(--ease); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 44px rgba(223, 255, 60, 0.3); }
+.btn:active { transform: scale(0.96); }
+.btn.line { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px rgba(238, 242, 246, 0.5); }
+.btn.line:hover { box-shadow: inset 0 0 0 1.5px var(--text); }
+.btn.sm { padding: 10px 18px; font-size: 0.88rem; }
+.mono { font-family: ui-monospace, "Geist Mono Variable", Menlo, monospace; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
+
+/* Switch between the options while comparing. */
+.pick { position: fixed; z-index: 40; left: 50%; bottom: 18px; translate: -50% 0; display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(10, 15, 22, 0.86); border: 1px solid var(--line); font: 600 0.8rem ui-monospace, Menlo, monospace; letter-spacing: 0.08em; }
+.pick a { padding: 8px 14px; border-radius: 999px; color: var(--chrome); white-space: nowrap; }
+.pick a[aria-current] { background: var(--lemon); color: var(--ground); }
+
+/* Words that rise out of a mask when the page opens. */
+.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.w > span { display: inline-block; transform: translateY(110%); transition: transform 1100ms var(--ease); transition-delay: calc(var(--i, 0) * 70ms + 150ms); }
+.ready .w > span { transform: none; }
+.fade { opacity: 0; transform: translateY(18px); transition: opacity 800ms var(--ease), transform 900ms var(--ease); transition-delay: calc(var(--i, 0) * 80ms + 500ms); }
+.ready .fade { opacity: 1; transform: none; }
+.after { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 80px var(--gut); color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .w > span, .fade { transition: none; transform: none; opacity: 1; } }

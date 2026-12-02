@@ -1,0 +1,29 @@
+---
+// Chooser for the three hero options.
+import "@fontsource-variable/manrope";
+import "../../styles/lab.css";
+const opts = [
+  ["a", "A · Film window", "The generated film fills the screen. As you scroll it shrinks into a framed window and the five steps rise in."],
+  ["b", "B · Ring", "Eight rendered scenes stand on a 3D ring. It turns by itself; drag it, scroll it, or use the arrow keys."],
+  ["c", "C · Logo", "The solid 3D chrome logo forms from two rings in front of giant type, follows the pointer and comes forward on scroll."],
+];
+---
+<!doctype html>
+<html lang="en-AU">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Hero options · Neboolyte</title></head>
+  <body style="--f-head: 'Manrope Variable', sans-serif; --f-body: 'Manrope Variable', sans-serif;">
+    <main>
+      <span class="mono">Neboolyte · pick a first screen</span>
+      <h1>Three hero options</h1>
+      <ul>{opts.map(([k, t, d]) => <li><a href={`/lab/hero-${k}`}><b>{t}</b><span>{d}</span></a></li>)}</ul>
+    </main>
+    <style>
+      main { max-width: 760px; margin: 0 auto; padding: 14vh var(--gut); display: grid; gap: 22px; }
+      h1 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -0.04em; font-weight: 700; }
+      ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+      li a { display: grid; gap: 6px; padding: 22px 24px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); transition: border-color 300ms, transform 300ms var(--ease); }
+      li a:hover { border-color: var(--lemon); transform: translateX(6px); }
+      b { font-size: 1.2rem; } span { color: var(--dim); }
+    </style>
+  </body>
+</html>
