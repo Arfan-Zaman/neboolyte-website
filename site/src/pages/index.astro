@@ -202,7 +202,7 @@ const call = [
     if (!quiet() || drag || target !== null || Math.abs(vel) > 0.01) spinning = requestAnimationFrame(tick);
   };
   const spin = () => { if (!spinning) spinning = requestAnimationFrame(tick); };
-  const stepTo = (d: number) => { target = (Math.round(rot / STEP) - d) * STEP; idle = 0; spin(); };
+  const stepTo = (d: number) => { const want = -(front + d) * STEP; target = want + Math.round((rot - want) / 360) * 360; vel = 0; idle = 0; spin(); };   // always exactly one scene on from the one at the front
   scene.addEventListener("pointerdown", (e) => { drag = true; moved = 0; target = null; lastX = e.clientX; scene.setPointerCapture(e.pointerId); scene.classList.add("grab"); spin(); });
   scene.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); rot += dx * 0.22; vel = dx * 0.22; idle = 0; });
   const up = () => { drag = false; scene.classList.remove("grab"); };
