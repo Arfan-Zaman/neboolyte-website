@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import { goals } from "../data/goals";
 import { packages } from "../data/packages";
 import { services } from "../data/services";
 
@@ -30,65 +29,58 @@ const call = [
   { who: "caller", text: "2 pm, please." },
   { who: "yesko", text: "Booked for Thursday at 2:00 pm. A text is on its way." },
 ];
-const baseLede = "Websites, search, content, automation, AI agents and custom systems. One team that learns your business first.";
 ---
 <Base title="Neboolyte · We learn your business, then build everything digital it needs" description="Neboolyte is a technology company for every industry. Websites, search, content, automation, AI agents and custom systems, built around how your business works.">
 
-  <!-- 1. Hero: the loop -->
-  <section class="hero" data-shape="mark" data-side="r" data-scale="0.86" data-y-small="0.27" data-dim-small="0.95">
-    <div class="wrap hero-in">
-      <span class="kicker" data-rise>Technology company</span>
-      <h1 class="display" data-lines>
-        <span class="ln" style="--i:0"><span>We learn your business.</span></span>
-        <span class="ln" style="--i:1"><span>Then we build</span></span>
-        <span class="ln" style="--i:2"><span class="accent">everything digital.</span></span>
-      </h1>
-      <p class="lede" id="hero-lede" data-rise style="--i:4" data-base={baseLede}>{baseLede}</p>
-      <div class="need" data-rise style="--i:5">
-        <span class="label">I need more</span>
-        {goals.map((g) => <button type="button" class="chip" data-goal={g.id} data-sub={g.sub} aria-pressed="false">{g.chip}</button>)}
+  <!-- 1. Hero: the solid 3D logo in front of giant lettering -->
+  <section class="stage" id="stage">
+    <div class="pin">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="big giant" aria-hidden="true"><span id="w1">We learn.</span><span id="w2" class="out">We build.</span></div>
+      <div class="obj" id="obj"><canvas id="mark" aria-hidden="true"></canvas></div>
+      <h1 class="sr">We learn your business. Then we build everything digital.</h1>
+      <div class="hero-ui">
+        <span class="corner tl label arrive">Technology company</span>
+        <span class="corner tr label arrive" style="--i:1">For every industry</span>
+        <div class="base">
+          <p class="arrive" style="--i:2">Your business is the small loop. We are the large one. The <b>lemon piece</b> is what we build to complete it.</p>
+          <div class="cta arrive" style="--i:3"><a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a><a class="btn ghost" href="#build">See what we build</a></div>
+        </div>
       </div>
-      <div class="cta" data-rise style="--i:6">
-        <a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a>
-        <a class="btn ghost" href="#build">See what we build</a>
-      </div>
+      <ol class="trio giant" id="trio" aria-hidden="true"><li><b>01</b>Learn</li><li><b>02</b>Build</li><li><b>03</b>Run</li></ol>
     </div>
-    <div class="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
   </section>
 
-  <!-- 2. What we build: the line redraws itself for each service -->
-  <section class="pin" id="build" data-shapes={services.map((s) => s.slug).join(",")} data-side="r" data-y="0.43" data-scale="0.84" data-y-small="0.26" data-dim-small="0.9" style={`--n:${services.length}`}>
-    <div class="pin-stage">
-      <div class="wrap pin-in">
-        <div class="pin-copy">
-          <span class="kicker">What we build</span>
-          <h2 class="display">One team for your <span class="words">{words.map((w, i) => <span class:list={["word", { on: i === 0 }]} aria-hidden={i === 0 ? undefined : "true"}>{w}</span>)}</span></h2>
-          <div class="steps">
-            {services.map((s, i) => (
-              <div class:list={["step", { on: i === 0 }]}>
-                <p class="lede">{s.lede}</p>
-                <a class="more" href={`/services/${s.slug}`}>See {s.name.toLowerCase()} <Icon name="arrow" size={16} /></a>
-              </div>
-            ))}
-          </div>
-          <div class="ticks" aria-hidden="true">
-            <span class="count"><b id="pin-count">01</b> / {String(services.length).padStart(2, "0")}</span>
-            <span class="track">{services.map((_, i) => <i class:list={{ on: i === 0 }}></i>)}</span>
-          </div>
-        </div>
-        <div class="shots" aria-hidden="true">
-          {services.map((s, i) => <img class:list={["shot", { on: i === 0 }]} src={`/scenes/${s.slug}-s.jpg`} alt="" loading="lazy" width="480" height="270" />)}
-        </div>
+  <!-- 2. What we build: the ring of rendered scenes -->
+  <section class="build" id="build">
+    <div class="glow low" aria-hidden="true"></div>
+    <div class="wrap build-head">
+      <span class="kicker" data-rise>What we build</span>
+      <h2 class="display" data-rise style="--i:1">One team for your <span class="swap" id="swap">{words.map((w, i) => <span class:list={{ on: i === 0 }} aria-hidden={i === 0 ? undefined : "true"}>{w}</span>)}</span></h2>
+    </div>
+    <div class="scene" id="scene" aria-label="Our services. Drag to turn, or use the arrow buttons.">
+      <div class="ring" id="ring">
+        {services.map((s, i) => (
+          <a class="card" href={`/services/${s.slug}`} style={`--a:${i * 45}deg`} data-lede={s.lede} data-name={s.name} draggable="false">
+            <img src={`/scenes/${s.slug}.jpg`} alt={s.name} draggable="false" loading="lazy" />
+            <span><b>0{i + 1}</b>{s.name}</span>
+          </a>
+        ))}
       </div>
+      <div class="floor" aria-hidden="true"></div>
+    </div>
+    <div class="wrap build-foot">
+      <div class="now"><p id="lede">{services[0].lede}</p><a class="more" id="open" href={`/services/${services[0].slug}`}>Open <span id="open-name">{services[0].name.toLowerCase()}</span> <Icon name="arrow" size={16} /></a></div>
+      <div class="turn"><button type="button" id="prev" aria-label="Previous service"><Icon name="arrow" size={18} /></button><span class="label">Drag to turn</span><button type="button" id="next" aria-label="Next service"><Icon name="arrow" size={18} /></button></div>
     </div>
   </section>
 
   <!-- 3. How it works: five films, moved sideways by the scroll -->
-  <section class="reel" id="how" data-shape="wave" data-side="c" data-dim="0.4" data-scale="1.5" data-y="0.84">
+  <section class="reel" id="how">
     <div class="reel-stage">
       <div class="wrap reel-head">
         <span class="kicker">How it works</span>
-        <h2 class="display">Five steps. <span class="accent">One line</span> through all of them.</h2>
+        <h2 class="display">Five steps. <span class="accent">Start to always-on.</span></h2>
       </div>
       <div class="reel-track" id="reel-track">
         {films.map((f) => (
@@ -102,15 +94,14 @@ const baseLede = "Websites, search, content, automation, AI agents and custom sy
   </section>
 
   <!-- 4. Every industry -->
-  <section class="ind" data-shape="globe" data-side="r" data-scale="0.95" data-y-small="0.3" data-dim-small="0.5">
-    <div class="wrap ind-top">
-      <span class="kicker" data-rise>Every industry</span>
-      <h2 class="display" data-rise style="--i:1">Not built for one industry. <span class="accent">We learn yours.</span></h2>
-      <p class="lede" data-rise style="--i:2">Before anything is built we sit with how your business runs: who calls, what they ask, where the work piles up.</p>
-    </div>
-  </section>
-  <section class="rows" data-shape="wave" data-side="c" data-dim="0.3" data-scale="1.5" data-y="0.5">
-    <div class="wrap">
+  <section class="ind">
+    <div class="wrap ind-in">
+      <div class="ind-top">
+        <span class="kicker" data-rise>Every industry</span>
+        <h2 class="display" data-rise style="--i:1">Not built for one industry. <span class="accent">We learn yours.</span></h2>
+        <p class="lede" data-rise style="--i:2">Before anything is built we sit with how your business runs: who calls, what they ask, where the work piles up.</p>
+      </div>
+      <img class="ind-art" src="/scenes/every-business.jpg" alt="" loading="lazy" data-rise style="--i:2" />
       <ul class="list">
         {roster.map((r, i) => (
           <li data-rise style={`--i:${i % 2}`}>
@@ -124,24 +115,24 @@ const baseLede = "Websites, search, content, automation, AI agents and custom sy
   </section>
 
   <!-- 5. Yesko -->
-  <section class="yk" data-shape="ai-agents" data-side="l" data-y-small="0.22" data-dim-small="0.6">
+  <section class="yk">
     <div class="wrap yk-in">
+      <div class="frame yk-film" data-rise><video muted loop playsinline preload="none" poster="/video/4-yesko.jpg" src="/video/4-yesko.mp4"></video></div>
       <div class="yk-copy">
         <span class="kicker" data-rise>Our own product</span>
-        <img class="yk-logo" src="/brand/yesko-logo.svg" alt="Yesko" height="34" data-rise style="--i:1" />
+        <img class="yk-logo" src="/brand/yesko-logo.svg" alt="Yesko" height="38" data-rise style="--i:1" />
         <h2 class="display" data-rise style="--i:2">A receptionist that <span class="accent">never misses a call.</span></h2>
-        <p class="lede" data-rise style="--i:3">Yesko answers the phone, books the job and sends the confirmation text. Day and night.</p>
+        <div class="panel talk" data-rise style="--i:3">
+          <span class="sticker">Sample call</span>
+          {call.map((c) => <p class:list={["bubble", c.who]}><b>{c.who === "yesko" ? "Yesko" : "Caller"}</b>{c.text}</p>)}
+        </div>
         <a class="btn ghost" href="/yesko" data-rise style="--i:4">Meet Yesko <Icon name="arrow" size={18} /></a>
-      </div>
-      <div class="panel talk">
-        <span class="sticker">Sample call</span>
-        {call.map((c, i) => <p class:list={["bubble", c.who]} data-rise style={`--i:${i * 4}`}><b>{c.who === "yesko" ? "Yesko" : "Caller"}</b>{c.text}</p>)}
       </div>
     </div>
   </section>
 
   <!-- 6. Packages -->
-  <section class="pk" id="packages" data-shape="reporting" data-side="c" data-dim="0.16" data-scale="1.7" data-dim-small="1">
+  <section class="pk" id="packages">
     <div class="wrap pk-in">
       <span class="kicker" data-rise>Packages</span>
       <h2 class="display" data-rise style="--i:1">Three ways in. <span class="accent">One team behind each.</span></h2>
@@ -160,53 +151,81 @@ const baseLede = "Websites, search, content, automation, AI agents and custom sy
     </div>
   </section>
 
-  <!-- 7. Close: the line becomes the loop again -->
-  <section class="end" data-shape="mark" data-side="c" data-follow data-y="0.3" data-scale="0.95" data-dim-small="0.95" data-y-small="0.26">
+  <!-- 7. Close -->
+  <section class="end">
+    <div class="glow" aria-hidden="true"></div>
     <div class="wrap end-in">
-      <h2 class="display" data-lines>
-        <span class="ln"><span>Thirty minutes.</span></span>
-        <span class="ln" style="--i:1"><span class="accent">No pitch.</span></span>
-      </h2>
-      <p class="lede" data-rise style="--i:2">We look at what you have and say what we would build first. Useful even if you never hire us.</p>
-      <a class="btn" href="/book" data-rise style="--i:3">Book a growth call <Icon name="arrow" size={18} /></a>
+      <h2 class="giant" data-rise><span>Thirty minutes.</span><span class="out lemon-out">No pitch.</span></h2>
+      <p class="lede" data-rise style="--i:1">We look at what you have and say what we would build first. Useful even if you never hire us.</p>
+      <a class="btn" href="/book" data-rise style="--i:2">Book a growth call <Icon name="arrow" size={18} /></a>
     </div>
   </section>
 </Base>
 
 <script>
+  import { createMark3D } from "../motion/mark3d";
   const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+  const clamp = (x: number) => Math.min(1, Math.max(0, x)), ease = (x: number) => x * x * (3 - 2 * x);
 
-  // Hero: pick what you need more of. The line under the headline answers, and the choice follows you to the booking page.
-  const lede = document.getElementById("hero-lede")!, chips = [...document.querySelectorAll<HTMLButtonElement>(".chip")];
-  const choose = (id: string | null) => {
-    const hit = chips.find((c) => c.dataset.goal === id);
-    chips.forEach((c) => c.setAttribute("aria-pressed", String(c === hit)));
-    lede.classList.add("swap");
-    setTimeout(() => { lede.textContent = hit ? hit.dataset.sub! : lede.dataset.base!; lede.classList.remove("swap"); }, quiet() ? 0 : 180);
-    try { hit ? localStorage.setItem("nb-goal", id!) : localStorage.removeItem("nb-goal"); } catch {}
-  };
-  chips.forEach((c) => c.addEventListener("click", () => choose(c.getAttribute("aria-pressed") === "true" ? null : c.dataset.goal!)));
-  try { const saved = localStorage.getItem("nb-goal"); if (saved) choose(saved); } catch {}
-
-  // What we build: the scroll position inside the pinned section picks the service.
-  const pin = document.querySelector<HTMLElement>(".pin")!, n = Number(getComputedStyle(pin).getPropertyValue("--n"));
-  const sets = [".word", ".step", ".shot", ".track i"].map((s) => [...pin.querySelectorAll<HTMLElement>(s)]), count = document.getElementById("pin-count")!;
-  let at = 0;
-  const step = () => {
-    const r = pin.getBoundingClientRect(), run = r.height - innerHeight, i = Math.min(n - 1, Math.max(0, Math.floor((-r.top / Math.max(1, run)) * n)));
-    if (i === at) return; at = i;
-    sets.forEach((set, k) => set.forEach((el, j) => { el.classList.toggle("on", j === i); if (k === 0) el.classList.toggle("gone", j < i); if (k === 3) el.classList.toggle("done", j < i); }));
-    count.textContent = String(i + 1).padStart(2, "0");
+  // 1. Hero. The logo forms from two rings, tilts toward the pointer, and a click sends its light around the loop.
+  const stage = document.getElementById("stage")!, obj = document.getElementById("obj")!, w1 = document.getElementById("w1")!, w2 = document.getElementById("w2")!, trio = document.getElementById("trio")!;
+  const mark = createMark3D(document.getElementById("mark") as HTMLCanvasElement, { intro: !quiet(), still: quiet(), view: "hero", background: null });
+  stage.addEventListener("pointerdown", () => mark.boost(), { passive: true });
+  const hero = () => {
+    const r = stage.getBoundingClientRect(); if (r.bottom < 0) return;
+    const p = clamp(-r.top / (r.height - innerHeight)), a = ease(p);
+    w1.style.transform = `translate3d(${-a * 34}vw, 0, 0)`; w2.style.transform = `translate3d(${a * 34}vw, 0, 0)`;   // the two lines slide apart
+    obj.style.transform = `translate3d(0, ${-a * 4}vh, 0) scale(${1 + a * 0.5}) rotate(${a * -8}deg)`;                // and the logo comes forward
+    trio.style.setProperty("--b", String(ease(clamp((p - 0.45) / 0.5))));
+    stage.style.setProperty("--fade", String(1 - clamp(p / 0.35)));
   };
 
-  // How it works: the films travel sideways while the section is pinned. On phones they are a normal swipe row.
+  // 2. The ring. It turns by itself; drag, scroll, arrow keys or the buttons turn it too. The scene at the front is the live one.
+  const ring = document.getElementById("ring")!, scene = document.getElementById("scene")!, build = document.getElementById("build")!;
+  const cards = [...ring.querySelectorAll<HTMLAnchorElement>(".card")], swaps = [...document.querySelectorAll<HTMLElement>("#swap span")];
+  const lede = document.getElementById("lede")!, open = document.getElementById("open") as HTMLAnchorElement, openName = document.getElementById("open-name")!;
+  const STEP = 360 / cards.length, drift = () => (quiet() ? 0 : -0.1);
+  let rot = 0, vel = drift(), drag = false, lastX = 0, moved = 0, front = -1, idle = 0, seen = false, target: number | null = null, spinning = 0;
+  const sizeRing = () => { const w = Math.min(innerWidth * (innerWidth < 860 ? 0.62 : 0.27), 420, innerHeight * 0.5); ring.style.setProperty("--w", `${w}px`); ring.style.setProperty("--r", `${Math.round(w * 1.32)}px`); scene.style.minHeight = `${Math.round(w * 1.14)}px`; };
+  const show = (i: number) => {
+    if (i === front) return; front = i; const c = cards[i];
+    cards.forEach((el, j) => el.classList.toggle("on", j === i));
+    swaps.forEach((s, j) => { s.classList.toggle("on", j === i); s.classList.toggle("gone", j === (i + cards.length - 1) % cards.length); });
+    lede.textContent = c.dataset.lede!; open.href = c.href; openName.textContent = c.dataset.name!.toLowerCase();
+  };
+  const tick = () => {
+    spinning = 0; if (!seen) return;
+    if (target !== null) { rot += (target - rot) * 0.12; if (Math.abs(target - rot) < 0.05) { rot = target; target = null; } }
+    else if (!drag) { rot += vel; vel += (drift() - vel) * (idle > 40 ? 0.02 : 0.06); idle++; }
+    ring.style.transform = `rotateX(-7deg) rotateY(${rot}deg)`;
+    show(((Math.round(-rot / STEP) % cards.length) + cards.length) % cards.length);
+    if (!quiet() || drag || target !== null || Math.abs(vel) > 0.01) spinning = requestAnimationFrame(tick);
+  };
+  const spin = () => { if (!spinning) spinning = requestAnimationFrame(tick); };
+  const stepTo = (d: number) => { target = (Math.round(rot / STEP) - d) * STEP; idle = 0; spin(); };
+  scene.addEventListener("pointerdown", (e) => { drag = true; moved = 0; target = null; lastX = e.clientX; scene.setPointerCapture(e.pointerId); scene.classList.add("grab"); spin(); });
+  scene.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); rot += dx * 0.22; vel = dx * 0.22; idle = 0; });
+  const up = () => { drag = false; scene.classList.remove("grab"); };
+  scene.addEventListener("pointerup", up); scene.addEventListener("pointercancel", up);
+  scene.addEventListener("click", (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);   // a drag is not a click
+  document.getElementById("prev")!.addEventListener("click", () => stepTo(-1));
+  document.getElementById("next")!.addEventListener("click", () => stepTo(1));
+  build.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") stepTo(1); if (e.key === "ArrowLeft") stepTo(-1); });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) spin(); }).observe(scene);
+
+  // 3. The films travel sideways while their section is pinned. On phones they are a normal swipe row.
   const reel = document.querySelector<HTMLElement>(".reel")!, track = document.getElementById("reel-track")!;
-  let span = 0;
+  let span = 0, lastY = scrollY;
   const sizeReel = () => { const side = matchMedia("(min-width: 861px)").matches && !quiet(); reel.classList.toggle("side", side); span = side ? Math.max(0, track.scrollWidth - innerWidth) : 0; reel.style.height = side ? `${innerHeight + span}px` : ""; if (!side) track.style.transform = ""; };
-  const slide = () => { if (!span) return; const p = Math.min(1, Math.max(0, -reel.getBoundingClientRect().top / span)); track.style.transform = `translate3d(${-p * span}px,0,0)`; };
-  const onScroll = () => { step(); slide(); };
-  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", () => { sizeReel(); onScroll(); });
-  sizeReel(); onScroll();
+  const slide = () => { if (!span) return; const p = clamp(-reel.getBoundingClientRect().top / span); track.style.transform = `translate3d(${-p * span}px,0,0)`; };
+
+  let raf = 0;
+  addEventListener("scroll", () => {
+    const d = scrollY - lastY; lastY = scrollY; if (seen && !quiet()) { vel -= d * 0.025; idle = 0; }   // scrolling nudges the ring
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero(); slide(); });
+  }, { passive: true });
+  addEventListener("resize", () => { sizeRing(); sizeReel(); hero(); slide(); });
+  sizeRing(); sizeReel(); hero(); slide(); show(0);
 
   // Films only play while they are on screen.
   const vio = new IntersectionObserver((list) => { for (const e of list) { const v = e.target as HTMLVideoElement; if (e.isIntersecting && !quiet()) v.play().catch(() => {}); else v.pause(); } }, { threshold: 0.35 });
@@ -218,52 +237,66 @@ const baseLede = "Websites, search, content, automation, AI agents and custom sy
 
 <style>
   section { position: relative; }
-  .more { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; transition: border-color var(--t-med), gap var(--t-med) var(--ease-out); }
+  .glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 55% at 50% 48%, rgba(64, 104, 146, 0.38), transparent 70%), radial-gradient(30% 26% at 62% 34%, rgba(223, 255, 60, 0.1), transparent 70%); }
+  .glow.low { background: radial-gradient(55% 45% at 50% 62%, rgba(64, 104, 146, 0.34), transparent 72%); }
+  .more { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 650; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; transition: border-color var(--t-med), gap var(--t-med) var(--ease-out); }
   .more:hover, a:hover > .more { border-color: var(--lemon); gap: 14px; }
+  .frame { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); aspect-ratio: 16 / 9; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+  .frame video { width: 100%; height: 100%; object-fit: cover; }
 
   /* 1. Hero */
-  .hero { min-height: 100svh; display: grid; align-items: center; padding-block: 120px 90px; }
-  .hero-in { display: grid; gap: 24px; width: 100%; }
-  .hero .display { max-width: none; font-size: clamp(2.4rem, 5vw, 4.5rem); }
-  .hero .lede { max-width: 38ch; min-height: 3.2em; transition: opacity 180ms, transform 180ms; }
-  .hero .lede.swap { opacity: 0; transform: translateY(6px); }
-  .need { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .need .label { margin-right: 6px; }
-  .chip { font: 500 0.9rem var(--f-sans); color: var(--chrome); background: rgba(19, 27, 38, 0.5); border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 16px; min-height: 40px; cursor: pointer; transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast), transform var(--t-fast) var(--ease-out); }
-  .chip:hover { color: var(--text); border-color: var(--chrome-dim); }
-  .chip:active { transform: scale(0.95); }
-  .chip[aria-pressed="true"] { background: var(--lemon); border-color: var(--lemon); color: var(--ground); }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-  .cue { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; display: grid; justify-items: center; gap: 8px; font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--chrome-dim); }
-  .cue i { width: 1px; height: 38px; background: linear-gradient(var(--lemon), transparent); transform-origin: top; animation: cue 2.2s var(--ease-in-out) infinite; }
-  @keyframes cue { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+  .stage { height: 220vh; }
+  .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+  .big { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 0.02em; font-size: clamp(3.2rem, 13.5vw, 15rem); white-space: nowrap; }
+  .big span { will-change: transform; animation: rise 1.3s var(--ease-out) both; }
+  .big span:nth-child(2) { animation-delay: 140ms; }
+  @keyframes rise { from { opacity: 0; translate: 0 0.35em; } to { opacity: 1; translate: 0 0; } }
+  .obj { position: relative; z-index: 2; width: min(92vw, 1050px); aspect-ratio: 16 / 9; will-change: transform; }
+  .obj canvas { width: 100%; height: 100%; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hero-ui { position: absolute; inset: 0; z-index: 3; opacity: var(--fade, 1); pointer-events: none; }
+  .hero-ui a { pointer-events: auto; }
+  .arrive { animation: arrive 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms + 900ms); }
+  @keyframes arrive { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  .corner { position: absolute; top: 100px; }
+  .tl { left: var(--gutter); } .tr { right: var(--gutter); }
+  .base { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(40px, 7vh, 80px); display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .base p { max-width: 40ch; font-size: clamp(1rem, 1.25vw, 1.15rem); }
+  .base b { color: var(--lemon); font-weight: 650; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .trio { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: clamp(50px, 9vh, 100px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-weight: 700; font-size: clamp(1.2rem, 3.4vw, 3.2rem); letter-spacing: -0.04em; line-height: 1; opacity: var(--b, 0); transform: translateY(calc((1 - var(--b, 0)) * 40px)); pointer-events: none; }
+  .trio b { display: block; font: 500 0.72rem var(--f-mono); letter-spacing: 0.18em; color: var(--lemon); margin-bottom: 8px; }
 
-  /* 2. What we build */
-  .pin { height: calc(100svh + var(--n) * 62svh); }
-  .pin-stage { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
-  .pin-in { width: 100%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-  .pin-copy { display: grid; gap: 22px; }
-  .pin .display { max-width: 13ch; font-size: clamp(2.3rem, 4.9vw, 4.4rem); }
-  .words { display: grid; overflow: hidden; padding-bottom: 0.12em; }
-  .word { grid-area: 1 / 1; color: var(--lemon); transform: translateY(110%); opacity: 0; transition: transform 700ms var(--ease-out), opacity 400ms; white-space: nowrap; }
-  .word.on { transform: none; opacity: 1; }
-  .word.gone { transform: translateY(-110%); }
-  .steps { display: grid; }
-  .step { grid-area: 1 / 1; display: grid; gap: 18px; justify-items: start; opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity 400ms, transform 600ms var(--ease-out); }
-  .step.on { opacity: 1; transform: none; pointer-events: auto; transition-delay: 120ms; }
-  .ticks { display: flex; align-items: center; gap: 18px; margin-top: 10px; font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.14em; color: var(--chrome-dim); }
-  .ticks b { color: var(--lemon); font-weight: 400; }
-  .track { display: flex; gap: 6px; }
-  .track i { width: 26px; height: 2px; background: var(--line); transition: background var(--t-med), width var(--t-med) var(--ease-out); }
-  .track i.done { background: var(--chrome-dim); }
-  .track i.on { background: var(--lemon); width: 46px; box-shadow: 0 0 10px rgba(223, 255, 60, 0.7); }
-  .shots { display: grid; position: absolute; right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); bottom: 34px; width: min(22vw, 250px); }
-  .shot { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--line-2); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(18px) scale(0.96); transition: opacity 500ms, transform 800ms var(--ease-out); }
-  .shot.on { opacity: 1; transform: none; }
+  /* 2. The ring */
+  .build { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(10px, 2vh, 24px); padding-block: clamp(96px, 13vh, 130px) clamp(40px, 7vh, 80px); overflow: hidden; }
+  .build-head { position: relative; z-index: 2; display: grid; gap: 14px; justify-items: center; text-align: center; width: 100%; }
+  .build .display { max-width: none; font-size: clamp(2.1rem, 5.2vw, 5rem); }
+  .build .kicker { justify-self: center; }
+  .swap { display: grid; overflow: hidden; padding-bottom: 0.14em; color: var(--lemon); }
+  .swap span { grid-area: 1 / 1; transform: translateY(110%); opacity: 0; transition: transform 650ms var(--ease-out), opacity 350ms; }
+  .swap span.on { transform: none; opacity: 1; }
+  .swap span.gone { transform: translateY(-110%); }
+  .scene { position: relative; z-index: 1; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 38%; min-height: clamp(260px, 42vh, 460px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .scene.grab { cursor: grabbing; }
+  .ring { position: relative; width: var(--w, 380px); aspect-ratio: 16 / 10; transform-style: preserve-3d; will-change: transform; transform: rotateX(-7deg); }
+  .card { position: absolute; inset: 0; display: block; border-radius: 18px; overflow: hidden; transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); transition: border-color 400ms, box-shadow 400ms, filter 400ms; filter: brightness(0.55) saturate(0.8); }
+  .card.on { filter: none; border-color: var(--lemon); box-shadow: 0 0 0 1px var(--lemon), 0 30px 90px rgba(223, 255, 60, 0.22); }
+  .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .card span { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: baseline; padding: 34px 16px 13px; background: linear-gradient(transparent, rgba(6, 9, 14, 0.92)); font-family: var(--f-display); font-weight: 700; font-size: clamp(0.9rem, 1.2vw, 1.15rem); letter-spacing: -0.02em; }
+  .card b { font: 500 0.66rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); }
+  .floor { position: absolute; left: 50%; bottom: -6%; width: min(900px, 96vw); height: 90px; translate: -50% 0; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.16), transparent 70%); pointer-events: none; }
+  .build-foot { position: relative; z-index: 3; width: 100%; display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .now { display: grid; gap: 14px; justify-items: start; }
+  .now p { max-width: 46ch; min-height: 3.2em; font-size: clamp(1rem, 1.25vw, 1.15rem); }
+  .turn { display: flex; align-items: center; gap: 14px; }
+  .turn button { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--text); border: 1.5px solid rgba(238, 242, 246, 0.45); cursor: pointer; transition: border-color var(--t-med), background var(--t-med), color var(--t-med), transform var(--t-fast) var(--ease-out); }
+  .turn button:hover { background: var(--lemon); border-color: var(--lemon); color: var(--ground); }
+  .turn button:active { transform: scale(0.92); }
+  #prev :global(svg) { rotate: 180deg; }
 
   /* 3. How it works */
-  .reel-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 4vh, 40px); align-content: center; padding-block: 110px 60px; }
   .reel { overflow-x: clip; }
+  .reel-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 4vh, 40px); align-content: center; padding-block: 110px 60px; }
   .reel.side .reel-stage { position: sticky; top: 0; height: 100svh; padding-block: 96px 40px; }
   .reel-head { display: grid; gap: 16px; width: 100%; }
   .reel .display { max-width: 20ch; font-size: clamp(1.9rem, 3.6vw, 3.2rem); }
@@ -271,73 +304,71 @@ const baseLede = "Websites, search, content, automation, AI agents and custom sy
   .reel:not(.side) .reel-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
   .film { flex: 0 0 min(78vw, 720px); scroll-snap-align: center; display: grid; gap: 16px; }
   .reel.side .film { flex-basis: min(52vw, 86svh, 760px); }
-  .frame { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); aspect-ratio: 16 / 9; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); transition: transform 600ms var(--ease-out), border-color var(--t-med); }
+  .film .frame { transition: transform 600ms var(--ease-out), border-color var(--t-med); }
   .film:hover .frame { transform: translateY(-6px) scale(1.01); border-color: color-mix(in srgb, var(--lemon) 45%, transparent); }
-  .frame video { width: 100%; height: 100%; object-fit: cover; }
   .cap { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
   .cap b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); padding-top: 6px; }
-  .cap h3 { font-size: 1.3rem; }
+  .cap h3 { font-size: 1.35rem; }
   .cap p { color: var(--chrome); margin-top: 4px; }
 
   /* 4. Every industry */
-  .ind { min-height: 92svh; display: grid; align-items: center; padding-block: 100px 40px; }
-  .ind-top { display: grid; gap: 22px; width: 100%; }
-  .ind .display { max-width: 15ch; }
-  .rows { padding-bottom: clamp(70px, 12vh, 140px); }
-  .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 72px); }
+  .ind { padding-block: clamp(80px, 14vh, 150px); }
+  .ind-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px) clamp(24px, 5vw, 72px); align-items: center; }
+  .ind-top { display: grid; gap: 22px; }
+  .ind .display { max-width: 13ch; }
+  .ind-art { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r); border: 1px solid var(--line-2); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+  .list { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 72px); }
   .list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line-2); transition: padding var(--t-med) var(--ease-out), border-color var(--t-med); }
   .list li:hover { padding-left: 12px; border-color: var(--lemon); }
-  .kind { font-size: clamp(1.25rem, 2.2vw, 1.8rem); font-weight: 400; letter-spacing: -0.025em; }
+  .kind { font-family: var(--f-display); font-size: clamp(1.25rem, 2.2vw, 1.9rem); font-weight: 700; letter-spacing: -0.035em; }
   .who { color: var(--chrome-dim); font-size: 0.9rem; text-align: right; }
   .who img { height: 22px; width: auto; opacity: 0.9; }
-  .note { margin-top: 22px; }
+  .note { grid-column: 1 / -1; }
 
   /* 5. Yesko */
-  .yk { --accent: #CCFF00; min-height: 100svh; display: grid; align-items: center; padding-block: 90px; }
-  .yk-in { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-  .yk-copy { grid-column: 2; display: grid; gap: 20px; justify-items: start; }
-  .yk-logo { height: 34px; width: auto; }
-  .yk .display { font-size: clamp(2rem, 4vw, 3.5rem); max-width: 14ch; }
-  .talk { grid-column: 2; padding: 22px; display: grid; gap: 10px; max-width: 520px; }
-  .bubble { max-width: 86%; padding: 11px 15px; border-radius: 14px 14px 14px 4px; background: rgba(34, 48, 65, 0.7); font-size: 0.95rem; line-height: 1.45; }
+  .yk { --accent: #CCFF00; padding-block: clamp(80px, 14vh, 150px); }
+  .yk-in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .yk-copy { display: grid; gap: 20px; justify-items: start; }
+  .yk-logo { height: 38px; width: auto; }
+  .yk .display { font-size: clamp(1.9rem, 3.6vw, 3.2rem); max-width: 14ch; }
+  .talk { padding: 20px; display: grid; gap: 10px; width: 100%; }
+  .bubble { max-width: 86%; padding: 11px 15px; border-radius: 14px 14px 14px 4px; background: rgba(34, 48, 65, 0.9); font-size: 0.95rem; line-height: 1.45; }
   .bubble b { display: block; font: 400 0.64rem var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); margin-bottom: 2px; }
-  .bubble.yesko { justify-self: end; border-radius: 14px 14px 4px 14px; background: color-mix(in srgb, var(--accent) 16%, rgba(19, 27, 38, 0.8)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  .bubble.yesko { justify-self: end; border-radius: 14px 14px 4px 14px; background: color-mix(in srgb, var(--accent) 16%, #131B26); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
   .bubble.yesko b { color: var(--accent); }
 
   /* 6. Packages */
-  .pk { padding-block: clamp(80px, 14vh, 160px); }
+  .pk { padding-block: clamp(80px, 14vh, 150px); }
   .pk-in { display: grid; gap: 24px; }
   .pk .display { max-width: 18ch; font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 14px; }
   .plan { display: grid; gap: 14px; align-content: start; padding: 28px 26px; text-decoration: none; }
   .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .plan-top b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--lemon); }
-  .price { font-size: clamp(1.9rem, 3vw, 2.5rem); font-weight: 380; letter-spacing: -0.04em; line-height: 1; }
-  .price small { font-size: 0.9rem; letter-spacing: 0; color: var(--chrome-dim); }
+  .price { font-family: var(--f-display); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+  .price small { font-family: var(--f-sans); font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--chrome-dim); }
   .plan .who { text-align: left; font-size: 0.95rem; color: var(--chrome); }
   .plan ul { list-style: none; margin: 4px 0 8px; padding: 14px 0 0; border-top: 1px solid var(--line-2); display: grid; gap: 9px; color: var(--chrome); font-size: 0.93rem; }
   .plan li { padding-left: 16px; position: relative; }
-  .plan li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: var(--lemon); }
+  .plan li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 2px; background: var(--lemon); }
   .plan .more { justify-self: start; }
   .more.wide { justify-self: start; margin-top: 8px; }
 
   /* 7. Close */
-  .end { min-height: 100svh; display: grid; align-items: end; padding-block: 0 clamp(70px, 12vh, 130px); }
-  .end-in { display: grid; gap: 22px; justify-items: center; text-align: center; padding-top: 56svh; }
-  .end .display { max-width: none; font-size: clamp(2.6rem, 6.4vw, 5.6rem); }
+  .end { min-height: 92svh; display: grid; align-items: center; padding-block: 90px; overflow: hidden; }
+  .end-in { position: relative; display: grid; gap: 26px; justify-items: center; text-align: center; }
+  .end .giant { display: grid; font-size: clamp(2.4rem, 9.4vw, 10rem); }
+  .end .lemon-out { -webkit-text-stroke-color: var(--lemon); }
   .end .lede { max-width: 44ch; }
 
   @media (max-width: 860px) {
-    .hero { align-items: end; padding-block: 50svh 70px; }
-    .cue { display: none; }
-    .pin-stage { align-items: end; padding-bottom: 34px; }
-    .pin-in { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .shots { display: none; }
-    .word { white-space: normal; }
-    .ind { align-items: end; min-height: 86svh; }
+    .big { font-size: 17vw; }
+    .corner.tr { display: none; }
+    .obj { width: 108vw; }
+    .base { bottom: 30px; }
+    .swap span { white-space: normal; }
+    .turn .label { display: none; }
+    .ind-in, .yk-in { grid-template-columns: minmax(0, 1fr); }
     .list { grid-template-columns: minmax(0, 1fr); }
-    .yk { padding-top: 44svh; align-items: start; }
-    .yk-in { grid-template-columns: minmax(0, 1fr); }
-    .yk-copy, .talk { grid-column: 1; }
-    .end-in { padding-top: 52svh; }
+    .end .giant { font-size: 12.5vw; }
   }
 </style>
