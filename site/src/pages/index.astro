@@ -3,6 +3,10 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { packages } from "../data/packages";
 import { services } from "../data/services";
+import fs from "node:fs";
+
+// A ring card plays its rendered animation when one has been made for it (public/ring/<service>.mp4); until then it shows the still.
+const clip = (slug: string) => fs.existsSync(new URL(`../../public/ring/${slug}.mp4`, import.meta.url));
 
 // The word that finishes "One team for your ...", one per service, in the same order as services.ts.
 const words = ["website.", "search ranking.", "social channels.", "ads.", "automation.", "AI agents.", "own system.", "reporting."];
@@ -62,7 +66,8 @@ const call = [
       <div class="ring" id="ring">
         {services.map((s, i) => (
           <a class="card" href={`/services/${s.slug}`} style={`--a:${i * 45}deg`} data-lede={s.lede} data-name={s.name} draggable="false">
-            <img src={`/scenes/${s.slug}.jpg`} alt={s.name} draggable="false" loading="lazy" />
+            <img src={clip(s.slug) ? `/ring/${s.slug}.jpg` : `/scenes/${s.slug}.jpg`} alt={s.name} draggable="false" loading="lazy" />
+            {clip(s.slug) && <video muted loop playsinline preload="none" src={`/ring/${s.slug}.mp4`}></video>}
             <span><b>0{i + 1}</b>{s.name}</span>
           </a>
         ))}
@@ -101,7 +106,7 @@ const call = [
         <h2 class="display" data-rise style="--i:1">Not built for one industry. <span class="accent">We learn yours.</span></h2>
         <p class="lede" data-rise style="--i:2">Before anything is built we sit with how your business runs: who calls, what they ask, where the work piles up.</p>
       </div>
-      <img class="ind-art" src="/scenes/every-business.jpg" alt="" loading="lazy" data-rise style="--i:2" />
+      <div class="frame ind-art" data-rise style="--i:2"><video muted loop playsinline preload="none" poster="/video/2-learn.jpg" src="/video/2-learn.mp4"></video></div>
       <ul class="list">
         {roster.map((r, i) => (
           <li data-rise style={`--i:${i % 2}`}>
@@ -183,14 +188,16 @@ const call = [
   // 2. The ring. It turns by itself; drag, scroll, arrow keys or the buttons turn it too. The scene at the front is the live one.
   const ring = document.getElementById("ring")!, scene = document.getElementById("scene")!, build = document.getElementById("build")!;
   const cards = [...ring.querySelectorAll<HTMLAnchorElement>(".card")], swaps = [...document.querySelectorAll<HTMLElement>("#swap span")];
+  const clips = cards.map((c) => c.querySelector("video"));
   const lede = document.getElementById("lede")!, open = document.getElementById("open") as HTMLAnchorElement, openName = document.getElementById("open-name")!;
   const STEP = 360 / cards.length, drift = () => (quiet() ? 0 : -0.1);
-  let rot = 0, vel = drift(), drag = false, lastX = 0, moved = 0, front = -1, idle = 0, seen = false, target: number | null = null, spinning = 0;
+  let rush = 0, rot = 0, vel = drift(), drag = false, lastX = 0, moved = 0, front = -1, idle = 0, seen = false, target: number | null = null, spinning = 0;
   const sizeRing = () => { const w = Math.min(innerWidth * (innerWidth < 860 ? 0.62 : 0.27), 420, innerHeight * 0.4); ring.style.setProperty("--w", `${w}px`); ring.style.setProperty("--r", `${Math.round(w * 1.32)}px`); scene.style.minHeight = `${Math.round(w * 1.2)}px`; };
   const show = (i: number) => {
     if (i === front) return; front = i; const c = cards[i];
     cards.forEach((el, j) => el.classList.toggle("on", j === i));
     swaps.forEach((s, j) => { s.classList.toggle("on", j === i); s.classList.toggle("gone", j === (i + cards.length - 1) % cards.length); });
+    clips.forEach((v, j) => { if (!v) return; if (j === i && seen && !quiet()) v.play().then(() => v.classList.add("live")).catch(() => {}); else v.pause(); });
     lede.textContent = c.dataset.lede!; open.href = c.href; openName.textContent = c.dataset.name!.toLowerCase();
   };
   const tick = () => {
@@ -198,6 +205,8 @@ const call = [
     if (target !== null) { rot += (target - rot) * 0.12; if (Math.abs(target - rot) < 0.05) { rot = target; target = null; } }
     else if (!drag) { rot += vel; vel += (drift() - vel) * (idle > 40 ? 0.02 : 0.06); idle++; }
     ring.style.transform = `rotateX(-7deg) rotateY(${rot}deg)`;
+    // The film in the front card runs on its own, and runs faster while the page is being scrolled.
+    rush *= 0.94; const live = clips[Math.max(0, front)]; if (live && !live.paused) live.playbackRate = Math.min(3, 1 + rush);
     show(((Math.round(-rot / STEP) % cards.length) + cards.length) % cards.length);
     if (!quiet() || drag || target !== null || Math.abs(vel) > 0.01) spinning = requestAnimationFrame(tick);
   };
@@ -211,7 +220,7 @@ const call = [
   document.getElementById("prev")!.addEventListener("click", () => stepTo(-1));
   document.getElementById("next")!.addEventListener("click", () => stepTo(1));
   build.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") stepTo(1); if (e.key === "ArrowLeft") stepTo(-1); });
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) spin(); }).observe(scene);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; const f = front; front = -1; show(Math.max(0, f)); if (seen) spin(); }).observe(scene);
 
   // 3. The films travel sideways while their section is pinned. On phones they are a normal swipe row.
   const reel = document.querySelector<HTMLElement>(".reel")!, track = document.getElementById("reel-track")!;
@@ -221,7 +230,7 @@ const call = [
 
   let raf = 0;
   addEventListener("scroll", () => {
-    const d = scrollY - lastY; lastY = scrollY; if (seen && !quiet()) { vel -= d * 0.025; idle = 0; }   // scrolling nudges the ring
+    const d = scrollY - lastY; lastY = scrollY; if (seen && !quiet()) { vel -= d * 0.025; idle = 0; rush = Math.min(2, rush + Math.abs(d) * 0.02); }   // scrolling nudges the ring
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero(); slide(); });
   }, { passive: true });
   addEventListener("resize", () => { sizeRing(); sizeReel(); hero(); slide(); });
@@ -229,7 +238,7 @@ const call = [
 
   // Films only play while they are on screen.
   const vio = new IntersectionObserver((list) => { for (const e of list) { const v = e.target as HTMLVideoElement; if (e.isIntersecting && !quiet()) v.play().catch(() => {}); else v.pause(); } }, { threshold: 0.35 });
-  document.querySelectorAll("video").forEach((v) => vio.observe(v));
+  document.querySelectorAll("video").forEach((v) => { if (!v.closest(".card")) vio.observe(v); });   // ring films are driven by the ring
 
   // Remember the package someone starts from.
   document.querySelectorAll<HTMLElement>("[data-plan]").forEach((a) => a.addEventListener("click", () => { try { localStorage.setItem("nb-plan", a.dataset.plan!); } catch {} }));
@@ -281,7 +290,9 @@ const call = [
   .ring { position: relative; width: var(--w, 380px); aspect-ratio: 16 / 10; transform-style: preserve-3d; will-change: transform; transform: rotateX(-7deg); }
   .card { position: absolute; inset: 0; display: block; border-radius: 18px; overflow: hidden; transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); transition: border-color 400ms, box-shadow 400ms, filter 400ms; filter: brightness(0.55) saturate(0.8); }
   .card.on { filter: none; border-color: var(--lemon); box-shadow: 0 0 0 1px var(--lemon), 0 30px 90px rgba(223, 255, 60, 0.22); }
-  .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .card img, .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .card video { opacity: 0; transition: opacity 500ms; }
+  .card video:global(.live) { opacity: 1; }
   .card span { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: baseline; padding: 34px 16px 13px; background: linear-gradient(transparent, rgba(6, 9, 14, 0.92)); font-family: var(--f-display); font-weight: 700; font-size: clamp(0.9rem, 1.2vw, 1.15rem); letter-spacing: -0.02em; }
   .card b { font: 500 0.66rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); }
   .floor { position: absolute; left: 50%; bottom: -6%; width: min(900px, 96vw); height: 90px; translate: -50% 0; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.16), transparent 70%); pointer-events: none; }
@@ -316,7 +327,7 @@ const call = [
   .ind-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px) clamp(24px, 5vw, 72px); align-items: center; }
   .ind-top { display: grid; gap: 22px; }
   .ind .display { max-width: 13ch; }
-  .ind-art { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r); border: 1px solid var(--line-2); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+  .ind-art { width: 100%; }
   .list { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 72px); }
   .list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line-2); transition: padding var(--t-med) var(--ease-out), border-color var(--t-med); }
   .list li:hover { padding-left: 12px; border-color: var(--lemon); }
