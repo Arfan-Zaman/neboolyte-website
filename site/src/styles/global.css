@@ -149,7 +149,7 @@ html.calm .panel { transform: none !important; }
 html.calm [data-rise], html.calm [data-lines] .ln > span { opacity: 1 !important; transform: none !important; filter: none !important; }
 
 /* The header floats, so the first block of every inner page starts below it. */
-main > section:first-child:not(.hero):not(.page-head) { padding-top: clamp(120px, 18vh, 170px) !important; }
+main > section:first-child:not(.hero):not(.stage):not(.page-head) { padding-top: clamp(120px, 18vh, 170px) !important; }
 
 /* Ticker: a quiet band of running words. */
 .ticker { position: relative; overflow: hidden; border-block: 1px solid var(--line-2); color: var(--chrome); font-family: var(--f-display); font-weight: 700; letter-spacing: -0.03em; font-size: clamp(1.1rem, 2.2vw, 1.8rem); line-height: 1; padding-block: 18px; white-space: nowrap; }

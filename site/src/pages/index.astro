@@ -186,7 +186,7 @@ const call = [
   const lede = document.getElementById("lede")!, open = document.getElementById("open") as HTMLAnchorElement, openName = document.getElementById("open-name")!;
   const STEP = 360 / cards.length, drift = () => (quiet() ? 0 : -0.1);
   let rot = 0, vel = drift(), drag = false, lastX = 0, moved = 0, front = -1, idle = 0, seen = false, target: number | null = null, spinning = 0;
-  const sizeRing = () => { const w = Math.min(innerWidth * (innerWidth < 860 ? 0.62 : 0.27), 420, innerHeight * 0.5); ring.style.setProperty("--w", `${w}px`); ring.style.setProperty("--r", `${Math.round(w * 1.32)}px`); scene.style.minHeight = `${Math.round(w * 1.14)}px`; };
+  const sizeRing = () => { const w = Math.min(innerWidth * (innerWidth < 860 ? 0.62 : 0.27), 420, innerHeight * 0.4); ring.style.setProperty("--w", `${w}px`); ring.style.setProperty("--r", `${Math.round(w * 1.32)}px`); scene.style.minHeight = `${Math.round(w * 1.2)}px`; };
   const show = (i: number) => {
     if (i === front) return; front = i; const c = cards[i];
     cards.forEach((el, j) => el.classList.toggle("on", j === i));
@@ -276,7 +276,7 @@ const call = [
   .swap span { grid-area: 1 / 1; transform: translateY(110%); opacity: 0; transition: transform 650ms var(--ease-out), opacity 350ms; }
   .swap span.on { transform: none; opacity: 1; }
   .swap span.gone { transform: translateY(-110%); }
-  .scene { position: relative; z-index: 1; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 38%; min-height: clamp(260px, 42vh, 460px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .scene { position: relative; z-index: 1; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 46%; padding-bottom: clamp(50px, 9vh, 100px); min-height: clamp(260px, 42vh, 460px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .scene.grab { cursor: grabbing; }
   .ring { position: relative; width: var(--w, 380px); aspect-ratio: 16 / 10; transform-style: preserve-3d; will-change: transform; transform: rotateX(-7deg); }
   .card { position: absolute; inset: 0; display: block; border-radius: 18px; overflow: hidden; transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); transition: border-color 400ms, box-shadow 400ms, filter 400ms; filter: brightness(0.55) saturate(0.8); }
