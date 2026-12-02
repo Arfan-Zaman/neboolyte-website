@@ -1,12 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import ServiceScene from "../components/ServiceScene.astro";
 import { packages } from "../data/packages";
 import { services } from "../data/services";
-import fs from "node:fs";
 
-// A ring card plays its rendered animation when one has been made for it (public/ring/<service>.mp4); until then it shows the still.
-const clip = (slug: string) => fs.existsSync(new URL(`../../public/ring/${slug}.mp4`, import.meta.url));
 
 // The word that finishes "One team for your ...", one per service, in the same order as services.ts.
 const words = ["website.", "search ranking.", "social channels.", "ads.", "automation.", "AI agents.", "own system.", "reporting."];
@@ -67,8 +65,7 @@ const call = [
         {services.map((s, i) => (
           <a class="card" href={`/services/${s.slug}`} style={`--a:${i * 45}deg`} data-lede={s.lede} data-name={s.name} draggable="false">
             <span class="card-in">
-              <img src={clip(s.slug) ? `/ring/${s.slug}.jpg` : `/scenes/${s.slug}.jpg`} alt={s.name} draggable="false" loading="lazy" />
-              {clip(s.slug) && <video muted loop playsinline preload="none" src={`/ring/${s.slug}.mp4`}></video>}
+              <ServiceScene slug={s.slug} />
               <span class="tag"><b>0{i + 1}</b>{s.name}</span>
             </span>
           </a>
@@ -190,16 +187,14 @@ const call = [
   // 2. The ring. It turns by itself; drag, scroll, arrow keys or the buttons turn it too. The scene at the front is the live one.
   const ring = document.getElementById("ring")!, scene = document.getElementById("scene")!, build = document.getElementById("build")!;
   const cards = [...ring.querySelectorAll<HTMLAnchorElement>(".card")], swaps = [...document.querySelectorAll<HTMLElement>("#swap span")];
-  const clips = cards.map((c) => c.querySelector("video"));
   const lede = document.getElementById("lede")!, open = document.getElementById("open") as HTMLAnchorElement, openName = document.getElementById("open-name")!;
   const STEP = 360 / cards.length, drift = () => (quiet() ? 0 : -0.1);
-  let rush = 0, rot = 0, vel = drift(), drag = false, lastX = 0, moved = 0, front = -1, idle = 0, seen = false, target: number | null = null, spinning = 0;
+  let rush = 0, lastRate = 1, rot = 0, vel = drift(), drag = false, lastX = 0, moved = 0, front = -1, idle = 0, seen = false, target: number | null = null, spinning = 0;
   const sizeRing = () => { const w = Math.min(innerWidth * (innerWidth < 860 ? 0.62 : 0.27), 420, innerHeight * 0.4); ring.style.setProperty("--w", `${w}px`); ring.style.setProperty("--r", `${Math.round(w * 1.32)}px`); scene.style.minHeight = `${Math.round(w * 1.2)}px`; };
   const show = (i: number) => {
     if (i === front) return; front = i; const c = cards[i];
     cards.forEach((el, j) => el.classList.toggle("on", j === i));
     swaps.forEach((s, j) => { s.classList.toggle("on", j === i); s.classList.toggle("gone", j === (i + cards.length - 1) % cards.length); });
-    clips.forEach((v, j) => { if (!v) return; if (j === i && seen && !quiet()) v.play().then(() => v.classList.add("live")).catch(() => {}); else v.pause(); });
     lede.textContent = c.dataset.lede!; open.href = c.href; openName.textContent = c.dataset.name!.toLowerCase();
   };
   const tick = () => {
@@ -207,8 +202,9 @@ const call = [
     if (target !== null) { rot += (target - rot) * 0.12; if (Math.abs(target - rot) < 0.05) { rot = target; target = null; } }
     else if (!drag) { rot += vel; vel += (drift() - vel) * (idle > 40 ? 0.02 : 0.06); idle++; }
     ring.style.transform = `rotateX(-7deg) rotateY(${rot}deg)`;
-    // The film in the front card runs on its own, and runs faster while the page is being scrolled.
-    rush *= 0.94; const live = clips[Math.max(0, front)]; if (live && !live.paused) live.playbackRate = Math.min(3, 1 + rush);
+    // The scene in the front card runs on its own, and runs faster while the page is being scrolled.
+    rush *= 0.94; const rate = Math.round((1 + rush) * 10) / 10;
+    if (rate !== lastRate && front >= 0) { lastRate = rate; cards[front].getAnimations({ subtree: true }).forEach((a) => { a.playbackRate = rate; }); }
     show(((Math.round(-rot / STEP) % cards.length) + cards.length) % cards.length);
     if (!quiet() || drag || target !== null || Math.abs(vel) > 0.01) spinning = requestAnimationFrame(tick);
   };
@@ -292,6 +288,7 @@ const call = [
   .card { --cut: 22px; position: absolute; inset: 0; display: block; padding: 2px; clip-path: var(--chamfer); transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; background: rgba(201, 207, 216, 0.3); transition: background 400ms, filter 400ms; filter: brightness(0.5) saturate(0.8); }
   .card-in { position: relative; display: block; width: 100%; height: 100%; clip-path: var(--chamfer); background: var(--surface); overflow: hidden; }
   .card.on { filter: none; background: var(--lemon); }
+  .card:not(.on) :global(.sc) { opacity: 0.85; }
   .card img, .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .card video { opacity: 0; transition: opacity 500ms; }
   .card video:global(.live) { opacity: 1; }
