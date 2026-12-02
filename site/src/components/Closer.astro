@@ -1,0 +1,22 @@
+---
+// The closing call to action shared by the inner pages: giant lettering, one line, one button.
+import Icon from "./Icon.astro";
+---
+<section class="closer">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap in">
+    <h2 class="giant" data-rise><span>Thirty minutes</span><span class="hot">No pitch</span></h2>
+    <p class="lede" data-rise style="--i:1">We look at what you have and say what we would build first. Useful even if you never hire us.</p>
+    <a class="btn" href="/book" data-rise style="--i:2">Book a growth call <Icon name="arrow" size={18} /></a>
+  </div>
+</section>
+
+<style>
+  .closer { position: relative; min-height: 78svh; display: grid; align-items: center; padding-block: 90px; overflow: hidden; }
+  .glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 55% at 50% 48%, rgba(64, 104, 146, 0.38), transparent 70%), radial-gradient(30% 26% at 62% 34%, rgba(223, 255, 60, 0.1), transparent 70%); }
+  .in { position: relative; display: grid; gap: 26px; justify-items: center; text-align: center; }
+  .giant { display: grid; font-size: clamp(2.4rem, 9.4vw, 10rem); }
+  .hot { color: var(--lemon); }
+  .lede { max-width: 44ch; }
+  @media (max-width: 860px) { .giant { font-size: 12.5vw; } }
+</style>

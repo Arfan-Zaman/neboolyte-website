@@ -38,6 +38,7 @@ const groups = [
 
 <style>
   .foot { border-top: 1px solid var(--line-2); padding-block: clamp(48px, 8vh, 90px) 28px; display: grid; gap: 40px; background: var(--ground); position: relative; z-index: 3; }
+  .foot > :global(.wrap) { width: 100%; }
   .top-row { display: grid; gap: 18px; }
   .big { display: inline-flex; align-items: center; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.03em; font-size: clamp(2.4rem, 9vw, 7.5rem); line-height: 0.9; text-decoration: none; }
   .big :global(.big-mark) { width: 1.5em; margin: 0.08em 0.06em 0; }

@@ -12,7 +12,7 @@ const i = services.findIndex((x) => x.slug === s.slug);
 const prev = services[(i + services.length - 1) % services.length], next = services[(i + 1) % services.length];
 const tiers = [["Pro", s.pro], ["Business", s.business], ["Enterprise", s.enterprise]] as const;
 ---
-<Base title={`${s.name} · Neboolyte`} description={s.lede}>
+<Base closer={false} title={`${s.name} · Neboolyte`} description={s.lede}>
   <section class="head">
     <div class="scene-art play"><div class="scene-in"><canvas class="nano" data-slug={s.slug} aria-hidden="true"></canvas></div></div>
     <div class="wrap">
