@@ -228,7 +228,7 @@ const call = [
 
   let raf = 0;
   addEventListener("scroll", () => {
-    const d = scrollY - lastY; lastY = scrollY; if (seen && !quiet()) { vel -= d * 0.025; idle = 0; rush = Math.min(2, rush + Math.abs(d) * 0.02); }   // scrolling nudges the ring
+    const d = scrollY - lastY; lastY = scrollY; if (seen && !quiet()) { vel -= Math.max(-60, Math.min(60, d)) * 0.025; idle = 0; rush = Math.min(2, rush + Math.abs(d) * 0.02); }   // scrolling nudges the ring
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero(); slide(); });
   }, { passive: true });
   addEventListener("resize", () => { sizeRing(); sizeReel(); hero(); slide(); });
