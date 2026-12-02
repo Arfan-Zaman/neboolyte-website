@@ -1,21 +1,33 @@
 ---
-// Review page: all eight service scenes playing side by side.
+// Review page: a still of every nanobot object, and one live swarm that builds each in turn.
 import "../../styles/global.css";
-import RealScene from "../../components/RealScene.astro";
 import { services } from "../../data/services";
 ---
 <!doctype html>
 <html lang="en-AU">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Service scenes · Neboolyte</title></head>
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Nanobot scenes · Neboolyte</title></head>
   <body>
-    <main class="grid play">
-      {services.map((s, i) => <figure><div class="box"><RealScene slug={s.slug} /></div><figcaption><b>0{i + 1}</b>{s.name}</figcaption></figure>)}
+    <main>
+      <div class="live"><canvas class="nano" id="live"></canvas></div>
+      <div class="grid">{services.map((s, i) => <figure><div class="box"><img data-slug={s.slug} alt="" /></div><figcaption><b>0{i + 1}</b>{s.name}</figcaption></figure>)}</div>
     </main>
+    <script>
+      import { createNano } from "../../motion/nanobots";
+      const nano = createNano(document.getElementById("live") as HTMLCanvasElement)!;
+      const imgs = [...document.querySelectorAll<HTMLImageElement>("img[data-slug]")];
+      imgs.forEach((im) => { im.src = nano.still(im.dataset.slug!); });
+      let i = Number(new URLSearchParams(location.search).get("i") || 0); const next = () => { nano.show(imgs[i % imgs.length].dataset.slug!); i++; };
+      next(); if (!location.search.includes("hold")) setInterval(next, 5200);
+      (window as any).nano = nano; (window as any).slugs = imgs.map((m) => m.dataset.slug);
+    </script>
     <style>
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; padding: 24px; }
+      main { padding: 24px; display: grid; gap: 22px; }
+      .live { position: relative; width: min(100%, 900px); aspect-ratio: 16 / 10; margin: 0 auto; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #1A2634, #0A0F16 75%); box-shadow: 0 0 0 1px rgba(223, 255, 60, 0.6); }
+      .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
       figure { margin: 0; display: grid; gap: 8px; }
-      .box { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--line-2); }
-      figcaption { font: 800 0.8rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; display: flex; gap: 10px; }
+      .box { aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #1A2634, #0A0F16 75%); box-shadow: 0 0 0 1px var(--line-2); }
+      .box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      figcaption { font: 700 0.8rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; display: flex; gap: 10px; }
       figcaption b { color: var(--lemon); font: 500 0.7rem var(--f-mono); }
     </style>
   </body>
