@@ -1,0 +1,65 @@
+---
+// Realistic service scenes: an invented business, real words on real-looking screens, over a rendered photo of the place.
+// Sized relative to the box (cqw). Paused unless an ancestor has .on or .play. Everything shown is an illustrative example.
+interface Props { slug: string; }
+const { slug } = Astro.props;
+const wave = [4, 8, 5, 10, 6, 9, 4, 7, 10, 5, 8, 6, 9, 4, 7];
+---
+<div class={`rs rs-${slug}`} aria-hidden="true">
+  {slug === "ai-agents" && (
+    <>
+      <i class="bg" style="background-image:url(/scenes/ai-agents.jpg)"></i>
+      <div class="phone">
+        <span class="status"><b>9:41</b><i></i></span>
+        <span class="who"><i class="av">BD</i><b>Brightwater Dental</b><em>Answered by Yesko · <u class="t"></u></em></span>
+        <span class="wv">{wave.map((h, i) => <i style={`--h:${h};--k:${i}`}></i>)}</span>
+        <p class="c" style="--k:0">Hi, any chance of an appointment on Thursday?</p>
+        <p class="y" style="--k:1">Yes. I have 10:30 am or 2:00 pm. Which suits you?</p>
+        <p class="c" style="--k:2">2 pm, please.</p>
+        <p class="y" style="--k:3">Booked for Thursday 2:00 pm. A text is on its way.</p>
+      </div>
+      <div class="note sms"><span><i class="ic"></i><b>Messages</b><em>now</em></span><strong>Brightwater Dental</strong><p>You're booked: Thu 2:00 pm check-up. Reply C to change.</p></div>
+      <div class="note cal"><span><i class="ic sq"></i><b>Calendar</b><em>new</em></span><strong>Thu 2:00 pm · Check-up</strong><p>Added by Yesko from a phone call.</p></div>
+      <span class="eg">Illustrative example</span>
+    </>
+  )}
+</div>
+
+<style is:global>
+  .rs { --d: 10s; position: absolute; inset: 0; container-type: size; overflow: hidden; font-family: var(--f-sans); color: var(--text); background: var(--ground); }
+  .rs * { box-sizing: border-box; animation-play-state: paused; }
+  .on .rs *, .play .rs * { animation-play-state: running; }
+  .rs i, .rs b, .rs em, .rs u, .rs strong, .rs span { display: block; font-style: normal; text-decoration: none; }
+  .rs p { margin: 0; }
+  .rs .bg { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: blur(0.35cqw) saturate(0.7) brightness(0.8); animation: rs-drift calc(var(--d) * 2) ease-in-out infinite alternate; }
+  .rs .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(8, 12, 18, 0.6), rgba(8, 12, 18, 0.1) 55%, rgba(8, 12, 18, 0.55)); }
+  @keyframes rs-drift { from { transform: scale(1) translateX(-1.5%); } to { transform: scale(1.06) translateX(1.5%); } }
+  @keyframes rs-in { 0% { opacity: 0; transform: translateY(2cqw) scale(0.97); } 5%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: none; } }
+  .rs .eg { position: absolute; right: 2.4cqw; bottom: 1.8cqw; font: 500 1.7cqw var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: rgba(238, 242, 246, 0.55); }
+
+  /* The phone */
+  .rs .phone { position: absolute; left: 7cqw; top: 4cqw; width: 33cqw; height: 54.5cqw; padding: 3cqw 2.2cqw; display: grid; gap: 1.5cqw; align-content: start; border-radius: 4.4cqw; background: linear-gradient(170deg, #0D141D, #070B10);
+    box-shadow: 0 0 0 0.5cqw #2A3442, 0 0 0 0.75cqw #0A0F16, 0 0 0 0.9cqw rgba(201, 207, 216, 0.5), 0 3cqw 8cqw rgba(0, 0, 0, 0.7); }
+  .rs .phone::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, rgba(255, 255, 255, 0.1), transparent 28%); pointer-events: none; }
+  .rs .status { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 1.7cqw; padding-inline: 1cqw; } .rs .status i { width: 4cqw; height: 1.5cqw; border-radius: 1cqw; background: var(--text); opacity: 0.85; }
+  .rs .who { display: grid; grid-template-columns: auto 1fr; column-gap: 1.6cqw; align-items: center; margin-top: 0.6cqw; }
+  .rs .av { grid-row: span 2; width: 6.4cqw; height: 6.4cqw; border-radius: 50%; display: grid; place-items: center; background: #1B2532; color: var(--lemon); font: 700 2cqw var(--f-display); box-shadow: 0 0 0 0.4cqw var(--lemon); animation: rs-ring calc(var(--d) / 5) infinite; }
+  @keyframes rs-ring { 0%, 100% { box-shadow: 0 0 0 0.4cqw var(--lemon), 0 0 0 0.4cqw rgba(223, 255, 60, 0.5); } 60% { box-shadow: 0 0 0 0.4cqw var(--lemon), 0 0 0 1.8cqw rgba(223, 255, 60, 0); } }
+  .rs .who b { font-weight: 650; font-size: 2.2cqw; letter-spacing: -0.01em; } .rs .who em { font-size: 1.65cqw; color: var(--lemon); display: flex; gap: 0.5cqw; }
+  .rs .t::after { content: "0:04"; animation: rs-clock var(--d) steps(1) infinite; }
+  @keyframes rs-clock { 0% { content: "0:04"; } 22% { content: "0:09"; } 44% { content: "0:13"; } 66% { content: "0:18"; } 88% { content: "0:21"; } }
+  .rs .wv { display: flex; align-items: center; justify-content: center; gap: 0.6cqw; height: 5cqw; margin-block: 0.4cqw; } .rs .wv i { width: 0.7cqw; height: calc(var(--h) * 0.48cqw); border-radius: 1cqw; background: var(--lemon); animation: rs-wv calc(var(--d) / 11) infinite alternate; animation-delay: calc(var(--k) * -0.09s); }
+  @keyframes rs-wv { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+  .rs .phone p { font-size: 1.72cqw; line-height: 1.32; padding: 1.3cqw 1.6cqw; border-radius: 2cqw 2cqw 2cqw 0.6cqw; background: #1A2431; max-width: 88%; animation: rs-in var(--d) infinite both; animation-delay: calc(var(--k) * var(--d) * 0.14 + var(--d) * 0.05); }
+  .rs .phone .y { justify-self: end; border-radius: 2cqw 2cqw 0.6cqw 2cqw; background: var(--lemon); color: var(--ground); font-weight: 550; }
+
+  /* The notifications that follow the call */
+  .rs .note { position: absolute; right: 6cqw; width: 44cqw; padding: 2.2cqw 2.6cqw; border-radius: 3cqw; display: grid; gap: 0.7cqw; background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)); backdrop-filter: blur(2.5cqw); -webkit-backdrop-filter: blur(2.5cqw);
+    box-shadow: inset 0 0 0 0.15cqw rgba(255, 255, 255, 0.22), 0 2cqw 6cqw rgba(0, 0, 0, 0.5); animation: rs-in var(--d) infinite both; }
+  .rs .note span { display: flex; align-items: center; gap: 1.2cqw; font-size: 1.6cqw; color: rgba(238, 242, 246, 0.7); } .rs .note span em { margin-left: auto; }
+  .rs .ic { width: 2.6cqw; height: 2.6cqw; border-radius: 0.8cqw; background: var(--lemon); } .rs .ic.sq { background: var(--text); }
+  .rs .note strong { font-weight: 650; font-size: 2.3cqw; letter-spacing: -0.01em; } .rs .note p { font-size: 1.85cqw; line-height: 1.35; color: rgba(238, 242, 246, 0.86); }
+  .rs .sms { top: 13cqw; animation-delay: calc(var(--d) * 0.6); } .rs .cal { top: 32cqw; animation-delay: calc(var(--d) * 0.7); box-shadow: inset 0 0 0 0.2cqw rgba(223, 255, 60, 0.75), 0 2cqw 6cqw rgba(0, 0, 0, 0.5), 0 0 6cqw rgba(223, 255, 60, 0.18); }
+
+  @media (prefers-reduced-motion: reduce) { .rs * { animation: none !important; } }
+</style>

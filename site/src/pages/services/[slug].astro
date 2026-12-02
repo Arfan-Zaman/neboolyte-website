@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import ServiceDemo from "../../components/ServiceDemo.astro";
 import ServiceScene from "../../components/ServiceScene.astro";
+import RealScene from "../../components/RealScene.astro";
 import { services } from "../../data/services";
 
 export function getStaticPaths() {
@@ -15,7 +16,7 @@ const tiers = [["Pro", s.pro], ["Business", s.business], ["Enterprise", s.enterp
 ---
 <Base title={`${s.name} · Neboolyte`} description={s.lede}>
   <section class="head">
-    <div class="scene-art play"><div class="scene-in"><ServiceScene slug={s.slug} /></div></div>
+    <div class="scene-art play"><div class="scene-in">{s.slug === "ai-agents" ? <RealScene slug={s.slug} /> : <ServiceScene slug={s.slug} />}</div></div>
     <div class="wrap">
       <a class="kicker back" href="/services">All services</a>
       <div class="title"><Icon name={s.icon} size={44} /><h1 class="display">{s.title[0]}<span class="accent">{s.title[1]}</span>{s.title[2]}</h1></div>

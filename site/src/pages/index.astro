@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import ServiceScene from "../components/ServiceScene.astro";
+import RealScene from "../components/RealScene.astro";
 import { packages } from "../data/packages";
 import { services } from "../data/services";
 
@@ -38,7 +39,7 @@ const call = [
   <section class="stage" id="stage">
     <div class="pin">
       <div class="glow" aria-hidden="true"></div>
-      <div class="big giant" aria-hidden="true"><span id="w1">We learn.</span><span id="w2" class="out">We build.</span></div>
+      <div class="big giant" aria-hidden="true"><span id="w1">We learn</span><span id="w2" class="out">We build</span></div>
       <div class="obj" id="obj"><canvas id="mark" aria-hidden="true"></canvas></div>
       <h1 class="sr">We learn your business. Then we build everything digital.</h1>
       <div class="hero-ui">
@@ -65,7 +66,7 @@ const call = [
         {services.map((s, i) => (
           <a class="card" href={`/services/${s.slug}`} style={`--a:${i * 45}deg`} data-lede={s.lede} data-name={s.name} draggable="false">
             <span class="card-in">
-              <ServiceScene slug={s.slug} />
+              {s.slug === "ai-agents" ? <RealScene slug={s.slug} /> : <ServiceScene slug={s.slug} />}
               <span class="tag"><b>0{i + 1}</b>{s.name}</span>
             </span>
           </a>
@@ -159,7 +160,7 @@ const call = [
   <section class="end">
     <div class="glow" aria-hidden="true"></div>
     <div class="wrap end-in">
-      <h2 class="giant" data-rise><span>Thirty minutes.</span><span class="out lemon-out">No pitch.</span></h2>
+      <h2 class="giant" data-rise><span>Thirty minutes</span><span class="out lemon-out">No pitch</span></h2>
       <p class="lede" data-rise style="--i:1">We look at what you have and say what we would build first. Useful even if you never hire us.</p>
       <a class="btn" href="/book" data-rise style="--i:2">Book a growth call <Icon name="arrow" size={18} /></a>
     </div>
