@@ -66,9 +66,11 @@ const call = [
       <div class="ring" id="ring">
         {services.map((s, i) => (
           <a class="card" href={`/services/${s.slug}`} style={`--a:${i * 45}deg`} data-lede={s.lede} data-name={s.name} draggable="false">
-            <img src={clip(s.slug) ? `/ring/${s.slug}.jpg` : `/scenes/${s.slug}.jpg`} alt={s.name} draggable="false" loading="lazy" />
-            {clip(s.slug) && <video muted loop playsinline preload="none" src={`/ring/${s.slug}.mp4`}></video>}
-            <span><b>0{i + 1}</b>{s.name}</span>
+            <span class="card-in">
+              <img src={clip(s.slug) ? `/ring/${s.slug}.jpg` : `/scenes/${s.slug}.jpg`} alt={s.name} draggable="false" loading="lazy" />
+              {clip(s.slug) && <video muted loop playsinline preload="none" src={`/ring/${s.slug}.mp4`}></video>}
+              <span class="tag"><b>0{i + 1}</b>{s.name}</span>
+            </span>
           </a>
         ))}
       </div>
@@ -250,8 +252,7 @@ const call = [
   .glow.low { background: radial-gradient(55% 45% at 50% 62%, rgba(64, 104, 146, 0.34), transparent 72%); }
   .more { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 650; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; transition: border-color var(--t-med), gap var(--t-med) var(--ease-out); }
   .more:hover, a:hover > .more { border-color: var(--lemon); gap: 14px; }
-  .frame { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); aspect-ratio: 16 / 9; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
-  .frame video { width: 100%; height: 100%; object-fit: cover; }
+  .frame { aspect-ratio: 16 / 9; }
 
   /* 1. Hero */
   .stage { height: 220vh; }
@@ -273,7 +274,7 @@ const call = [
   .base p { max-width: 40ch; font-size: clamp(1rem, 1.25vw, 1.15rem); }
   .base b { color: var(--lemon); font-weight: 650; }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  .trio { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: clamp(50px, 9vh, 100px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-weight: 700; font-size: clamp(1.2rem, 3.4vw, 3.2rem); letter-spacing: -0.04em; line-height: 1; opacity: var(--b, 0); transform: translateY(calc((1 - var(--b, 0)) * 40px)); pointer-events: none; }
+  .trio { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: clamp(50px, 9vh, 100px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-weight: 900; font-size: clamp(1.2rem, 3.4vw, 3.2rem); letter-spacing: -0.04em; line-height: 1; opacity: var(--b, 0); transform: translateY(calc((1 - var(--b, 0)) * 40px)); pointer-events: none; }
   .trio b { display: block; font: 500 0.72rem var(--f-mono); letter-spacing: 0.18em; color: var(--lemon); margin-bottom: 8px; }
 
   /* 2. The ring */
@@ -288,20 +289,23 @@ const call = [
   .scene { position: relative; z-index: 1; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 46%; padding-bottom: clamp(50px, 9vh, 100px); min-height: clamp(260px, 42vh, 460px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .scene.grab { cursor: grabbing; }
   .ring { position: relative; width: var(--w, 380px); aspect-ratio: 16 / 10; transform-style: preserve-3d; will-change: transform; transform: rotateX(-7deg); }
-  .card { position: absolute; inset: 0; display: block; border-radius: 18px; overflow: hidden; transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); transition: border-color 400ms, box-shadow 400ms, filter 400ms; filter: brightness(0.55) saturate(0.8); }
-  .card.on { filter: none; border-color: var(--lemon); box-shadow: 0 0 0 1px var(--lemon), 0 30px 90px rgba(223, 255, 60, 0.22); }
+  .card { --cut: 22px; position: absolute; inset: 0; display: block; padding: 2px; clip-path: var(--chamfer); transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; background: rgba(201, 207, 216, 0.3); transition: background 400ms, filter 400ms; filter: brightness(0.5) saturate(0.8); }
+  .card-in { position: relative; display: block; width: 100%; height: 100%; clip-path: var(--chamfer); background: var(--surface); overflow: hidden; }
+  .card.on { filter: none; background: var(--lemon); }
   .card img, .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .card video { opacity: 0; transition: opacity 500ms; }
   .card video:global(.live) { opacity: 1; }
-  .card span { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: baseline; padding: 34px 16px 13px; background: linear-gradient(transparent, rgba(6, 9, 14, 0.92)); font-family: var(--f-display); font-weight: 700; font-size: clamp(0.9rem, 1.2vw, 1.15rem); letter-spacing: -0.02em; }
+  .card .tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: baseline; padding: 34px 26px 14px 16px; background: linear-gradient(transparent, rgba(6, 9, 14, 0.94)); font-family: var(--f-display); font-weight: 800; font-stretch: 112%; text-transform: uppercase; font-size: clamp(0.78rem, 1vw, 0.98rem); letter-spacing: 0.04em; }
   .card b { font: 500 0.66rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); }
   .floor { position: absolute; left: 50%; bottom: -6%; width: min(900px, 96vw); height: 90px; translate: -50% 0; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.16), transparent 70%); pointer-events: none; }
   .build-foot { position: relative; z-index: 3; width: 100%; display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
   .now { display: grid; gap: 14px; justify-items: start; }
   .now p { max-width: 46ch; min-height: 3.2em; font-size: clamp(1rem, 1.25vw, 1.15rem); }
   .turn { display: flex; align-items: center; gap: 14px; }
-  .turn button { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--text); border: 1.5px solid rgba(238, 242, 246, 0.45); cursor: pointer; transition: border-color var(--t-med), background var(--t-med), color var(--t-med), transform var(--t-fast) var(--ease-out); }
-  .turn button:hover { background: var(--lemon); border-color: var(--lemon); color: var(--ground); }
+  .turn button { --cut: 10px; position: relative; isolation: isolate; width: 50px; height: 50px; display: grid; place-items: center; background: rgba(238, 242, 246, 0.5); color: var(--text); border: 0; clip-path: var(--chamfer); cursor: pointer; transition: background var(--t-med), color var(--t-med), transform var(--t-fast) var(--ease-out); }
+  .turn button::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--ground); clip-path: var(--chamfer); transition: background var(--t-med); }
+  .turn button:hover { background: var(--lemon); color: var(--ground); }
+  .turn button:hover::before { background: var(--lemon); }
   .turn button:active { transform: scale(0.92); }
   #prev :global(svg) { rotate: 180deg; }
 
@@ -315,8 +319,8 @@ const call = [
   .reel:not(.side) .reel-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
   .film { flex: 0 0 min(78vw, 720px); scroll-snap-align: center; display: grid; gap: 16px; }
   .reel.side .film { flex-basis: min(52vw, 86svh, 760px); }
-  .film .frame { transition: transform 600ms var(--ease-out), border-color var(--t-med); }
-  .film:hover .frame { transform: translateY(-6px) scale(1.01); border-color: color-mix(in srgb, var(--lemon) 45%, transparent); }
+  .film .frame { transition: transform 600ms var(--ease-out), background var(--t-med); }
+  .film:hover .frame { transform: translateY(-6px); background: var(--lemon); }
   .cap { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
   .cap b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); padding-top: 6px; }
   .cap h3 { font-size: 1.35rem; }
@@ -328,10 +332,11 @@ const call = [
   .ind-top { display: grid; gap: 22px; }
   .ind .display { max-width: 13ch; }
   .ind-art { width: 100%; }
+  .yk-film, .ind-art { --cut: 26px; }
   .list { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 72px); }
   .list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line-2); transition: padding var(--t-med) var(--ease-out), border-color var(--t-med); }
   .list li:hover { padding-left: 12px; border-color: var(--lemon); }
-  .kind { font-family: var(--f-display); font-size: clamp(1.25rem, 2.2vw, 1.9rem); font-weight: 700; letter-spacing: -0.035em; }
+  .kind { font-family: var(--f-display); font-size: clamp(1.2rem, 2.1vw, 1.8rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
   .who { color: var(--chrome-dim); font-size: 0.9rem; text-align: right; }
   .who img { height: 22px; width: auto; opacity: 0.9; }
   .note { grid-column: 1 / -1; }
@@ -343,9 +348,9 @@ const call = [
   .yk-logo { height: 38px; width: auto; }
   .yk .display { font-size: clamp(1.9rem, 3.6vw, 3.2rem); max-width: 14ch; }
   .talk { padding: 20px; display: grid; gap: 10px; width: 100%; }
-  .bubble { max-width: 86%; padding: 11px 15px; border-radius: 14px 14px 14px 4px; background: rgba(34, 48, 65, 0.9); font-size: 0.95rem; line-height: 1.45; }
+  .bubble { --cut: 9px; max-width: 86%; padding: 11px 15px; clip-path: var(--chamfer); background: rgba(34, 48, 65, 0.9); font-size: 0.95rem; line-height: 1.45; }
   .bubble b { display: block; font: 400 0.64rem var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); margin-bottom: 2px; }
-  .bubble.yesko { justify-self: end; border-radius: 14px 14px 4px 14px; background: color-mix(in srgb, var(--accent) 16%, #131B26); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  .bubble.yesko { justify-self: end; background: color-mix(in srgb, var(--accent) 22%, #131B26); }
   .bubble.yesko b { color: var(--accent); }
 
   /* 6. Packages */
@@ -355,7 +360,7 @@ const call = [
   .plan { display: grid; gap: 14px; align-content: start; padding: 28px 26px; text-decoration: none; }
   .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .plan-top b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--lemon); }
-  .price { font-family: var(--f-display); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+  .price { font-family: var(--f-display); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1; }
   .price small { font-family: var(--f-sans); font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--chrome-dim); }
   .plan .who { text-align: left; font-size: 0.95rem; color: var(--chrome); }
   .plan ul { list-style: none; margin: 4px 0 8px; padding: 14px 0 0; border-top: 1px solid var(--line-2); display: grid; gap: 9px; color: var(--chrome); font-size: 0.93rem; }
