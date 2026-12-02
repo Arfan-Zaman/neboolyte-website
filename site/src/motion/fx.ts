@@ -68,7 +68,13 @@ export function startFx() {
   const edge = (el: HTMLElement) => {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el), cut = cs.clipPath !== "none" ? parseFloat(cs.getPropertyValue("--cut")) || 0 : 0;
     const x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom, c = Math.min(cut, r.width / 2, r.height / 2);
-    const v = c > 0 ? [x0 + c, y0, x1, y0, x1, y1 - c, x1 - c, y1, x0, y1, x0, y0 + c] : [x0, y0, x1, y0, x1, y1, x0, y1];
+    let v: number[];
+    if (c > 0) v = [x0 + c, y0, x1, y0, x1, y1 - c, x1 - c, y1, x0, y1, x0, y0 + c];
+    else {
+      const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2); v = [];
+      for (const [cx, cy, a0] of [[x1 - rad, y0 + rad, -Math.PI / 2], [x1 - rad, y1 - rad, 0], [x0 + rad, y1 - rad, Math.PI / 2], [x0 + rad, y0 + rad, Math.PI]])
+        for (let k = 0; k <= (rad > 1 ? 6 : 0); k++) { const a = a0 + (k / 6) * (Math.PI / 2); v.push(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); }
+    }
     const out: number[] = [], step = 7;
     for (let i = 0; i < v.length; i += 2) {
       const ax = v[i], ay = v[i + 1], bx = v[(i + 2) % v.length], by = v[(i + 3) % v.length], len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / step));

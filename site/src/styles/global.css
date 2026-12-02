@@ -62,37 +62,39 @@ main, footer { position: relative; z-index: 1; }
 .display { font-size: clamp(2.1rem, 4.8vw, 4.2rem); font-weight: 800; font-stretch: 116%; letter-spacing: -0.035em; line-height: 0.98; max-width: 16ch; }
 .lede { font-size: clamp(1.02rem, 1.35vw, 1.2rem); color: var(--chrome); max-width: 40ch; line-height: 1.55; }
 
-/* Buttons: a solid slab with two cut corners. The outline version keeps a hairline edge all the way round the cuts. */
+/* Buttons: a lemon slab with a soft glow; the second kind is a pane of frosted glass. */
 .btn {
-  --cut: 11px; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 10px;
+  position: relative; display: inline-flex; align-items: center; gap: 10px;
   font: 750 0.82rem/1 var(--f-display); font-stretch: 112%; letter-spacing: 0.07em; text-transform: uppercase;
-  padding: 16px 24px; border: 0; cursor: pointer; text-decoration: none; background: var(--lemon); color: var(--ground); clip-path: var(--chamfer);
-  transition: transform var(--t-fast) var(--ease-out), background var(--t-med), color var(--t-med);
+  padding: 16px 24px; border: 0; border-radius: 14px; cursor: pointer; text-decoration: none; background: var(--lemon); color: var(--ground);
+  box-shadow: 0 10px 30px rgba(223, 255, 60, 0.26);
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out), background var(--t-med);
 }
-.btn:hover { background: var(--lemon-hot); transform: translateY(-2px); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(223, 255, 60, 0.36); }
 .btn:active { transform: translateY(1px); }
 .btn svg { transition: transform var(--t-med) var(--ease-out); }
 .btn:hover svg { transform: translateX(4px); }
-.btn.ghost { background: rgba(238, 242, 246, 0.5); color: var(--text); }
-.btn.ghost::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--ground); clip-path: var(--chamfer); }
-.btn.ghost:hover { background: var(--lemon); color: var(--lemon); }
-.btn.small { --cut: 9px; padding: 12px 16px; font-size: 0.74rem; }
+.btn.ghost { background: rgba(255, 255, 255, 0.08); color: var(--text); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.btn.ghost:hover { background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(223, 255, 60, 0.7); }
+.btn.small { padding: 12px 16px; font-size: 0.74rem; border-radius: 12px; }
 
-/* Panels: the same cut corners, a hairline edge that turns lemon when pointed at or chosen, and a light that follows the pointer. */
+/* Panels: frosted glass. They blur what is behind them, catch a light on the top edge, and glow lemon when pointed at or chosen. */
 .panel {
-  --cut: 20px; position: relative; isolation: isolate; clip-path: var(--chamfer); background: rgba(201, 207, 216, 0.22);
-  transition: background var(--t-med) var(--ease-out), transform 240ms var(--ease-out);
+  position: relative; isolation: isolate; border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: box-shadow var(--t-med) var(--ease-out), transform 240ms var(--ease-out);
 }
-.panel::before { content: ""; position: absolute; inset: 1px; z-index: -2; clip-path: var(--chamfer); background: linear-gradient(160deg, #18232F, #0C121B 70%); }
-.panel::after { content: ""; position: absolute; inset: 1px; z-index: -1; clip-path: var(--chamfer); pointer-events: none; opacity: 0; transition: opacity var(--t-med);
-  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent, var(--lemon)) 14%, transparent), transparent 70%); }
+.panel::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--t-med);
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent, var(--lemon)) 16%, transparent), transparent 70%); }
 .panel:hover::after { opacity: 1; }
-.panel:hover, .panel:focus-within { background: color-mix(in srgb, var(--accent, var(--lemon)) 70%, transparent); }
-.panel.on { background: rgba(238, 242, 246, 0.5); }
-.panel.fit, .panel.picked { background: var(--accent, var(--lemon)); }
+.panel:hover, .panel:focus-within { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--lemon)) 70%, transparent), 0 0 44px color-mix(in srgb, var(--accent, var(--lemon)) 16%, transparent); }
+.panel.on { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+.panel.fit, .panel.picked { box-shadow: inset 0 0 0 1.5px var(--accent, var(--lemon)), 0 0 50px color-mix(in srgb, var(--accent, var(--lemon)) 20%, transparent); }
 
-.sticker { display: inline-block; max-width: 100%; font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome); border: 1px solid var(--line-2); border-left: 2px solid var(--chrome); padding: 4px 10px; }
-.sticker.lemon { color: var(--lemon); border-color: color-mix(in srgb, var(--lemon) 45%, transparent); border-left-color: var(--lemon); }
+.sticker { display: inline-block; max-width: 100%; font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome); border-radius: 999px; background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); padding: 5px 11px; }
+.sticker.lemon { color: var(--lemon); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lemon) 50%, transparent); }
 .chapter, .thread { display: none; }
 
 /* ---------- Rise: things arrive as they scroll into view. Only hidden once the script is running. ---------- */
@@ -162,12 +164,20 @@ main > section:first-child:not(.hero):not(.stage):not(.page-head) { padding-top:
 .giant { font-family: var(--f-giant); font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.045em; line-height: 0.88; }
 .giant .out, .giant.out { color: transparent; -webkit-text-stroke: 2px rgba(238, 242, 246, 0.85); }
 
-/* A reusable cut-corner frame for pictures and films: the element is the hairline, its child is the picture. */
-.frame { --cut: 20px; padding: 1px; background: rgba(201, 207, 216, 0.22); clip-path: var(--chamfer); }
-.frame > * { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: var(--chamfer); }
+/* A glass-edged frame for pictures and films. */
+.frame { border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 30px 80px rgba(0, 0, 0, 0.5); }
+.frame > * { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* An animated service scene standing beside a page heading, in the cut-corner frame. */
-.scene-art { --cut: 26px; position: absolute; right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); top: 50%; translate: 0 -42%; width: min(44vw, 600px); aspect-ratio: 16 / 10; padding: 2px; background: var(--lemon); clip-path: var(--chamfer); }
-.scene-in { position: relative; width: 100%; height: 100%; clip-path: var(--chamfer); }
+.scene-art { position: absolute; right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); top: 50%; translate: 0 -42%; width: min(44vw, 600px); aspect-ratio: 16 / 10; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1px rgba(223, 255, 60, 0.6), 0 0 60px rgba(223, 255, 60, 0.14); }
+.scene-in { position: relative; width: 100%; height: 100%; }
 .page-head:has(.scene-art) > .wrap > * { max-width: min(100%, 46vw); }
 @media (max-width: 860px) { .scene-art { position: relative; right: auto; top: auto; translate: none; width: auto; margin: 26px var(--gutter) 0; } .page-head:has(.scene-art) > .wrap > * { max-width: 100%; } }
+
+/* Soft light behind the page, so the glass has something to catch. It scrolls with the page (no fixed layer). */
+main { background:
+  radial-gradient(520px 420px at 14% 300px, rgba(223, 255, 60, 0.07), transparent 70%),
+  radial-gradient(700px 520px at 88% 900px, rgba(74, 122, 170, 0.22), transparent 70%),
+  radial-gradient(600px 480px at 10% 1700px, rgba(74, 122, 170, 0.18), transparent 70%),
+  radial-gradient(520px 420px at 86% 2500px, rgba(223, 255, 60, 0.06), transparent 70%);
+  background-size: 100% 3000px; background-repeat: repeat-y; }

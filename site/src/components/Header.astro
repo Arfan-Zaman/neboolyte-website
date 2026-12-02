@@ -19,10 +19,10 @@ import InfinityMark from "./InfinityMark.astro";
 
 <style>
   .top { position: fixed; top: 14px; left: 0; right: 0; z-index: 20; padding-inline: var(--gutter); pointer-events: none; }
-  .bar { --cut: 14px; pointer-events: auto; position: relative; isolation: isolate; clip-path: var(--chamfer); max-width: var(--max); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 58px; padding: 0 8px 0 22px;
-    background: rgba(201, 207, 216, 0.22);
+  .bar { pointer-events: auto; position: relative; overflow: hidden; border-radius: 18px; max-width: var(--max); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 58px; padding: 0 8px 0 22px;
+    background: rgba(14, 20, 29, 0.62); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     transition: background var(--t-med), box-shadow var(--t-med); }
-  .bar::after { content: ""; position: absolute; inset: 1px; z-index: -1; background: rgba(8, 12, 18, 0.96); clip-path: var(--chamfer); }
+  
   .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 1; background: var(--lemon); transform-origin: left; transform: scaleX(var(--sp, 0)); box-shadow: 0 0 12px rgba(223, 255, 60, 0.7); }
   .wm { display: inline-flex; align-items: center; font-family: var(--f-display); font-weight: 800; font-stretch: 112%; font-size: 1.18rem; letter-spacing: -0.04em; text-decoration: none; line-height: 1; }
   .wm :global(.wm-mark) { width: 1.55em; margin: 0.06em 0.05em 0; }
