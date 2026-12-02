@@ -29,8 +29,6 @@ const { title, description, closer = true } = Astro.props;
 
       const root = document.documentElement;
       startFx();
-      // While developing only: a panel for trying fonts on the real pages. It is not part of the built site.
-      if (import.meta.env.DEV) import("../motion/fontpicker").then((m) => m.startFontPicker());
 
       // Inner pages: every block of a section rises in turn, without each page having to ask for it.
       document.querySelectorAll<HTMLElement>("main .sec, main .page-head > .wrap").forEach((sec) => { [...sec.children].forEach((el, i) => { if (!(el instanceof HTMLElement) || el.hasAttribute("data-rise") || el.querySelector("[data-rise]")) return; el.setAttribute("data-rise", ""); el.style.setProperty("--i", String(Math.min(i, 5))); }); });
