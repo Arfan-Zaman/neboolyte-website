@@ -1,7 +1,7 @@
 ---
 // Review page: all eight service scenes playing side by side.
 import "../../styles/global.css";
-import ServiceScene from "../../components/ServiceScene.astro";
+import RealScene from "../../components/RealScene.astro";
 import { services } from "../../data/services";
 ---
 <!doctype html>
@@ -9,7 +9,7 @@ import { services } from "../../data/services";
   <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Service scenes · Neboolyte</title></head>
   <body>
     <main class="grid play">
-      {services.map((s, i) => <figure><div class="box"><ServiceScene slug={s.slug} /></div><figcaption><b>0{i + 1}</b>{s.name}</figcaption></figure>)}
+      {services.map((s, i) => <figure><div class="box"><RealScene slug={s.slug} /></div><figcaption><b>0{i + 1}</b>{s.name}</figcaption></figure>)}
     </main>
     <style>
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; padding: 24px; }

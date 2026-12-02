@@ -1,65 +1,246 @@
 ---
 // Realistic service scenes: an invented business, real words on real-looking screens, over a rendered photo of the place.
-// Sized relative to the box (cqw). Paused unless an ancestor has .on or .play. Everything shown is an illustrative example.
+// Each shows the work the way it actually happens. Sized relative to the box (cqw, the box is 16:10).
+// Paused unless an ancestor has .on or .play. Every business, message and figure is an illustrative example.
 interface Props { slug: string; }
 const { slug } = Astro.props;
 const wave = [4, 8, 5, 10, 6, 9, 4, 7, 10, 5, 8, 6, 9, 4, 7];
+const bg = slug === "ai-agents" ? "/video/4-yesko.jpg" : `/scenes/${slug}.jpg`;
 ---
 <div class={`rs rs-${slug}`} aria-hidden="true">
-  {slug === "ai-agents" && (
+  <i class="bg" style={`background-image:url(${bg})`}></i>
+
+  {slug === "websites" && (
     <>
-      <i class="bg" style="background-image:url(/scenes/ai-agents.jpg)"></i>
-      <div class="phone">
-        <span class="status"><b>9:41</b><i></i></span>
-        <span class="who"><i class="av">BD</i><b>Brightwater Dental</b><em>Answered by Yesko · <u class="t"></u></em></span>
-        <span class="wv">{wave.map((h, i) => <i style={`--h:${h};--k:${i}`}></i>)}</span>
-        <p class="c" style="--k:0">Hi, any chance of an appointment on Thursday?</p>
-        <p class="y" style="--k:1">Yes. I have 10:30 am or 2:00 pm. Which suits you?</p>
-        <p class="c" style="--k:2">2 pm, please.</p>
-        <p class="y" style="--k:3">Booked for Thursday 2:00 pm. A text is on its way.</p>
+      <div class="win site">
+        <span class="bar"><i></i><i></i><i></i><b class="addr">Slow Tuesday Coffee</b></span>
+        <span class="nav"><b>Slow Tuesday</b><em>Menu</em><em>Hours</em><em>Find us</em></span>
+        <div class="hero"><i class="ph" style="background-image:url(/scenes/websites.jpg)"></i>
+          <div><strong class="pop" style="--k:1">Slow mornings, done properly.</strong><p class="pop" style="--k:2">Open 6 am to 3 pm, seven days.</p><b class="cta pop" style="--k:3">Book a table</b></div></div>
+        <span class="tiles"><i class="pop" style="--k:3">Breakfast</i><i class="pop" style="--k:4">Coffee</i><i class="pop" style="--k:5">Catering</i></span>
       </div>
-      <div class="note sms"><span><i class="ic"></i><b>Messages</b><em>now</em></span><strong>Brightwater Dental</strong><p>You're booked: Thu 2:00 pm check-up. Reply C to change.</p></div>
-      <div class="note cal"><span><i class="ic sq"></i><b>Calendar</b><em>new</em></span><strong>Thu 2:00 pm · Check-up</strong><p>Added by Yesko from a phone call.</p></div>
-      <span class="eg">Illustrative example</span>
+      <svg class="ptr" viewBox="0 0 14 21"><path d="M0 0v17.5l4.7-4.1 3 7 2.7-1.2-3-6.7h5.8z" /></svg>
+      <div class="note n-web"><span><i class="ic"></i><b>New booking request</b><em>now</em></span><strong>Table for 2 · Sat 9:30 am</strong><p>Sent from the website's booking button.</p></div>
     </>
   )}
+
+  {slug === "search" && (
+    <>
+      <div class="win serp">
+        <span class="bar"><i></i><i></i><i></i><b class="addr">plumber near me<u class="caret"></u></b></span>
+        <div class="ai pop" style="--k:5"><em>AI answer</em><p>For a leak tonight, <b>Kestrel Plumbing Co.</b> is open now and about 6 minutes away.</p></div>
+        <div class="res">
+          <span class="r a"><i></i><i></i></span>
+          <span class="r b"><i></i><i></i></span>
+          <span class="r you"><b>Kestrel Plumbing Co.</b><em>4.9 ★ · Open now · 6 min away</em></span>
+        </div>
+      </div>
+      <div class="win map"><i class="ph" style="background-image:url(/scenes/search.jpg)"></i><i class="pin"></i><i class="ping"></i></div>
+      <div class="note n-rank"><span><i class="ic"></i><b>Local ranking</b><em>this week</em></span><strong>Up from 3rd to 1st</strong><p>For "plumber near me" in your suburbs.</p></div>
+    </>
+  )}
+
+  {slug === "social" && (
+    <>
+      <div class="phone">
+        <span class="status"><b>9:41</b><i></i></span>
+        <span class="who"><i class="av">MF</i><b>Marlo &amp; Fern</b><em>Scheduled · Fri 6:00 pm</em></span>
+        <i class="ph post" style="background-image:url(/scenes/social.jpg)"></i>
+        <span class="acts"><i class="heart"></i><b class="likes"></b></span>
+        <p class="cap">Before and after: a Friday colour refresh.</p>
+      </div>
+      <div class="note n-plan"><span><i class="ic sq"></i><b>This month's plan</b><em class="lem">Approved by you</em></span>
+        <ul><li class="pop" style="--k:1"><b>Mon</b>Reel · stylist's tip</li><li class="pop" style="--k:2"><b>Wed</b>Offer · first visit</li><li class="pop hot" style="--k:3"><b>Fri</b>Before and after</li><li class="pop" style="--k:4"><b>Sun</b>Review highlight</li></ul></div>
+    </>
+  )}
+
+  {slug === "ads" && (
+    <>
+      <div class="win ad a"><em>Ad A</em><i class="ph" style="background-image:url(/scenes/ads.jpg)"></i><strong>First week free</strong><span class="stat"><b>$18</b> per enquiry</span></div>
+      <div class="win ad b"><em>Ad B · winning</em><i class="ph" style="background-image:url(/scenes/ads.jpg)"></i><strong>Train with a coach</strong><span class="stat"><b>$7</b> per enquiry</span></div>
+      <div class="note n-bud"><span><i class="ic"></i><b>Ironbark Strength · ad budget</b><em>today</em></span><i class="trk"><b></b></i><p>Moved most of the spend to Ad B.</p></div>
+    </>
+  )}
+
+  {slug === "automation" && (
+    <>
+      <div class="win thread">
+        <span class="bar"><i></i><i></i><i></i><b class="addr">Kestrel Plumbing Co. · enquiries</b></span>
+        <p class="in pop" style="--k:0"><em>7:42 pm · Website form</em>Hot water system is leaking. Can someone come tomorrow?</p>
+        <p class="out pop" style="--k:1"><em>7:42 pm · Automatic reply</em>Thanks Sam. We can come 8 to 10 am tomorrow. Reply YES to confirm.</p>
+        <p class="in pop" style="--k:2"><em>7:44 pm · Sam</em>YES</p>
+        <p class="out pop" style="--k:3"><em>Next day · 2:15 pm</em>How did we go? A quick review helps a lot.</p>
+      </div>
+      <div class="note n-job"><span><i class="ic"></i><b>Job booked</b><em>7:44 pm</em></span><strong>Thu 8 to 10 am · Hot water</strong><p>Added to the calendar. Nobody touched a phone.</p></div>
+      <div class="note n-rev"><span><i class="ic sq"></i><b>New review</b><em>Fri</em></span><strong class="stars">★★★★★</strong><p>"Fixed the same morning."</p></div>
+    </>
+  )}
+
+  {slug === "ai-agents" && (
+    <>
+      <div class="phone yk">
+        <span class="status"><b>9:41</b><i></i></span>
+        <img class="logo" src="/brand/yesko-logo.svg" alt="" />
+        <span class="who"><i class="av">BD</i><b>Brightwater Dental</b><em>Yesko is on the call · <u class="t"></u></em></span>
+        <span class="wv">{wave.map((h, i) => <i style={`--h:${h};--k:${i}`}></i>)}</span>
+        <p class="c pop" style="--k:0">Hi, any chance of an appointment on Thursday?</p>
+        <p class="y pop" style="--k:1">Yes. I have 10:30 am or 2:00 pm. Which suits you?</p>
+        <p class="c pop" style="--k:2">2 pm, please.</p>
+        <p class="y pop" style="--k:3">Booked for Thursday 2:00 pm. A text is on its way.</p>
+      </div>
+      <div class="note n-sms"><span><i class="ic"></i><b>Messages</b><em>now</em></span><strong>Brightwater Dental</strong><p>You're booked: Thu 2:00 pm check-up. Reply C to change.</p></div>
+      <div class="note n-cal"><span><i class="ic sq"></i><b>Calendar</b><em>new</em></span><strong>Thu 2:00 pm · Check-up</strong><p>Added by Yesko from a phone call.</p></div>
+    </>
+  )}
+
+  {slug === "custom-systems" && (
+    <>
+      <div class="win board">
+        <span class="bar"><i></i><i></i><i></i><b class="addr">Quay Street Property · buyer enquiries</b></span>
+        <div class="cols">
+          <span class="col"><em>New enquiry</em><i>Townhouse · 2 buyers</i><i>Family home · 1 buyer</i></span>
+          <span class="col"><em>Inspection booked</em><i>Apartment · Sat 10 am</i></span>
+          <span class="col"><em>Offer made</em><i>Unit · under review</i></span>
+        </div>
+        <i class="job">2-bed apartment<small>Buyer: J. Okafor</small></i>
+      </div>
+      <div class="note n-rule"><span><i class="ic"></i><b>Your rule</b><em class="lem">On</em></span><strong>When an inspection is booked</strong><p>Text the buyer the address and time, and remind them an hour before.</p></div>
+    </>
+  )}
+
+  {slug === "reporting" && (
+    <>
+      <div class="win rep">
+        <span class="bar"><i></i><i></i><i></i><b class="addr">Halden Reyes Legal · October report</b></span>
+        <div class="kpis"><span class="pop" style="--k:0"><em>Enquiries</em><b>46</b></span><span class="pop hot" style="--k:1"><em>Calls booked</em><b>19</b></span><span class="pop" style="--k:2"><em>Cost per enquiry</em><b>$21</b></span></div>
+        <div class="chart">{[34, 46, 40, 58, 72, 90].map((h, i) => <i style={`--h:${h}%;--k:${i}`}></i>)}
+          <svg viewBox="0 0 100 50" preserveAspectRatio="none"><polyline points="6,38 24,31 42,34 60,24 78,16 96,6" pathLength="1" /></svg></div>
+        <span class="axis"><em>May</em><em>Jun</em><em>Jul</em><em>Aug</em><em>Sep</em><em>Oct</em></span>
+      </div>
+      <div class="note n-next"><span><i class="ic"></i><b>What we change next</b><em>Nov</em></span><strong>Move budget to search ads</strong><p>They brought 12 of the 19 booked calls.</p></div>
+    </>
+  )}
+  <span class="eg">Illustrative example</span>
 </div>
 
 <style is:global>
   .rs { --d: 10s; position: absolute; inset: 0; container-type: size; overflow: hidden; font-family: var(--f-sans); color: var(--text); background: var(--ground); }
   .rs * { box-sizing: border-box; animation-play-state: paused; }
   .on .rs *, .play .rs * { animation-play-state: running; }
-  .rs i, .rs b, .rs em, .rs u, .rs strong, .rs span { display: block; font-style: normal; text-decoration: none; }
-  .rs p { margin: 0; }
-  .rs .bg { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: blur(0.35cqw) saturate(0.7) brightness(0.8); animation: rs-drift calc(var(--d) * 2) ease-in-out infinite alternate; }
-  .rs .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(8, 12, 18, 0.6), rgba(8, 12, 18, 0.1) 55%, rgba(8, 12, 18, 0.55)); }
+  .rs i, .rs b, .rs em, .rs u, .rs strong, .rs span, .rs small { display: block; font-style: normal; text-decoration: none; }
+  .rs p, .rs ul { margin: 0; padding: 0; list-style: none; }
+  .rs .lem { color: var(--lemon); }
+  .rs .bg { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: blur(0.35cqw) saturate(0.7) brightness(0.78); animation: rs-drift calc(var(--d) * 2) ease-in-out infinite alternate; }
+  .rs .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(8, 12, 18, 0.62), rgba(8, 12, 18, 0.16) 55%, rgba(8, 12, 18, 0.6)); }
+  .rs .ph { background-size: cover; background-position: center; }
+  .rs .eg { position: absolute; right: 2.4cqw; bottom: 1.6cqw; font: 500 1.55cqw var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: rgba(238, 242, 246, 0.6); text-shadow: 0 0 1cqw #000; }
   @keyframes rs-drift { from { transform: scale(1) translateX(-1.5%); } to { transform: scale(1.06) translateX(1.5%); } }
   @keyframes rs-in { 0% { opacity: 0; transform: translateY(2cqw) scale(0.97); } 5%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: none; } }
-  .rs .eg { position: absolute; right: 2.4cqw; bottom: 1.8cqw; font: 500 1.7cqw var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: rgba(238, 242, 246, 0.55); }
+  .rs .pop { animation: rs-in var(--d) infinite both; animation-delay: calc(var(--k) * var(--d) * 0.11 + var(--d) * 0.04); }
 
-  /* The phone */
+  /* Shared pieces: an app window, a phone, a notification */
+  .rs .win { position: absolute; overflow: hidden; border-radius: 2.2cqw; background: linear-gradient(170deg, #111A25, #090E15); box-shadow: 0 0 0 0.16cqw rgba(255, 255, 255, 0.2), 0 3cqw 8cqw rgba(0, 0, 0, 0.65); }
+  .rs .bar { display: flex; align-items: center; gap: 0.9cqw; height: 4.6cqw; padding-inline: 1.8cqw; background: rgba(255, 255, 255, 0.05); border-bottom: 0.12cqw solid rgba(255, 255, 255, 0.1); }
+  .rs .bar > i { width: 1.15cqw; height: 1.15cqw; border-radius: 50%; background: rgba(255, 255, 255, 0.28); }
+  .rs .addr { flex: 1; margin-left: 1.2cqw; padding: 0.7cqw 1.6cqw; border-radius: 2cqw; background: rgba(255, 255, 255, 0.07); font-weight: 500; font-size: 1.6cqw; color: rgba(238, 242, 246, 0.85); display: flex; align-items: center; white-space: nowrap; }
   .rs .phone { position: absolute; left: 7cqw; top: 4cqw; width: 33cqw; height: 54.5cqw; padding: 3cqw 2.2cqw; display: grid; gap: 1.5cqw; align-content: start; border-radius: 4.4cqw; background: linear-gradient(170deg, #0D141D, #070B10);
     box-shadow: 0 0 0 0.5cqw #2A3442, 0 0 0 0.75cqw #0A0F16, 0 0 0 0.9cqw rgba(201, 207, 216, 0.5), 0 3cqw 8cqw rgba(0, 0, 0, 0.7); }
   .rs .phone::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, rgba(255, 255, 255, 0.1), transparent 28%); pointer-events: none; }
   .rs .status { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 1.7cqw; padding-inline: 1cqw; } .rs .status i { width: 4cqw; height: 1.5cqw; border-radius: 1cqw; background: var(--text); opacity: 0.85; }
-  .rs .who { display: grid; grid-template-columns: auto 1fr; column-gap: 1.6cqw; align-items: center; margin-top: 0.6cqw; }
-  .rs .av { grid-row: span 2; width: 6.4cqw; height: 6.4cqw; border-radius: 50%; display: grid; place-items: center; background: #1B2532; color: var(--lemon); font: 700 2cqw var(--f-display); box-shadow: 0 0 0 0.4cqw var(--lemon); animation: rs-ring calc(var(--d) / 5) infinite; }
-  @keyframes rs-ring { 0%, 100% { box-shadow: 0 0 0 0.4cqw var(--lemon), 0 0 0 0.4cqw rgba(223, 255, 60, 0.5); } 60% { box-shadow: 0 0 0 0.4cqw var(--lemon), 0 0 0 1.8cqw rgba(223, 255, 60, 0); } }
-  .rs .who b { font-weight: 650; font-size: 2.2cqw; letter-spacing: -0.01em; } .rs .who em { font-size: 1.65cqw; color: var(--lemon); display: flex; gap: 0.5cqw; }
-  .rs .t::after { content: "0:04"; animation: rs-clock var(--d) steps(1) infinite; }
-  @keyframes rs-clock { 0% { content: "0:04"; } 22% { content: "0:09"; } 44% { content: "0:13"; } 66% { content: "0:18"; } 88% { content: "0:21"; } }
-  .rs .wv { display: flex; align-items: center; justify-content: center; gap: 0.6cqw; height: 5cqw; margin-block: 0.4cqw; } .rs .wv i { width: 0.7cqw; height: calc(var(--h) * 0.48cqw); border-radius: 1cqw; background: var(--lemon); animation: rs-wv calc(var(--d) / 11) infinite alternate; animation-delay: calc(var(--k) * -0.09s); }
-  @keyframes rs-wv { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
-  .rs .phone p { font-size: 1.72cqw; line-height: 1.32; padding: 1.3cqw 1.6cqw; border-radius: 2cqw 2cqw 2cqw 0.6cqw; background: #1A2431; max-width: 88%; animation: rs-in var(--d) infinite both; animation-delay: calc(var(--k) * var(--d) * 0.14 + var(--d) * 0.05); }
-  .rs .phone .y { justify-self: end; border-radius: 2cqw 2cqw 0.6cqw 2cqw; background: var(--lemon); color: var(--ground); font-weight: 550; }
-
-  /* The notifications that follow the call */
-  .rs .note { position: absolute; right: 6cqw; width: 44cqw; padding: 2.2cqw 2.6cqw; border-radius: 3cqw; display: grid; gap: 0.7cqw; background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)); backdrop-filter: blur(2.5cqw); -webkit-backdrop-filter: blur(2.5cqw);
+  .rs .who { display: grid; grid-template-columns: auto 1fr; column-gap: 1.6cqw; align-items: center; }
+  .rs .av { grid-row: span 2; width: 6cqw; height: 6cqw; border-radius: 50%; display: grid; place-items: center; background: #1B2532; color: var(--lemon); font: 700 1.9cqw var(--f-display); box-shadow: 0 0 0 0.35cqw var(--lemon); }
+  .rs .who b { font-weight: 650; font-size: 2.1cqw; letter-spacing: -0.01em; } .rs .who em { font-size: 1.6cqw; color: var(--lemon); display: flex; gap: 0.5cqw; }
+  .rs .note { position: absolute; padding: 2.1cqw 2.5cqw; border-radius: 2.8cqw; display: grid; gap: 0.7cqw; background: linear-gradient(160deg, rgba(40, 52, 66, 0.86), rgba(20, 28, 38, 0.82)); backdrop-filter: blur(2.5cqw); -webkit-backdrop-filter: blur(2.5cqw);
     box-shadow: inset 0 0 0 0.15cqw rgba(255, 255, 255, 0.22), 0 2cqw 6cqw rgba(0, 0, 0, 0.5); animation: rs-in var(--d) infinite both; }
-  .rs .note span { display: flex; align-items: center; gap: 1.2cqw; font-size: 1.6cqw; color: rgba(238, 242, 246, 0.7); } .rs .note span em { margin-left: auto; }
-  .rs .ic { width: 2.6cqw; height: 2.6cqw; border-radius: 0.8cqw; background: var(--lemon); } .rs .ic.sq { background: var(--text); }
-  .rs .note strong { font-weight: 650; font-size: 2.3cqw; letter-spacing: -0.01em; } .rs .note p { font-size: 1.85cqw; line-height: 1.35; color: rgba(238, 242, 246, 0.86); }
-  .rs .sms { top: 13cqw; animation-delay: calc(var(--d) * 0.6); } .rs .cal { top: 32cqw; animation-delay: calc(var(--d) * 0.7); box-shadow: inset 0 0 0 0.2cqw rgba(223, 255, 60, 0.75), 0 2cqw 6cqw rgba(0, 0, 0, 0.5), 0 0 6cqw rgba(223, 255, 60, 0.18); }
+  .rs .note > span { display: flex; align-items: center; gap: 1.2cqw; font-size: 1.55cqw; color: rgba(238, 242, 246, 0.72); } .rs .note > span em { margin-left: auto; }
+  .rs .ic { width: 2.5cqw; height: 2.5cqw; border-radius: 0.8cqw; background: var(--lemon); flex: none; } .rs .ic.sq { background: var(--text); }
+  .rs .note strong { font-weight: 650; font-size: 2.2cqw; letter-spacing: -0.01em; } .rs .note p { font-size: 1.75cqw; line-height: 1.35; color: rgba(238, 242, 246, 0.88); }
+
+  /* 1. Websites: Slow Tuesday Coffee's site, and a booking that comes from its button */
+  .rs-websites .site { left: 5cqw; top: 5cqw; width: 60cqw; height: 50cqw; }
+  .rs-websites .nav { display: flex; align-items: center; gap: 3cqw; padding: 2cqw 2.6cqw 1.4cqw; font-size: 1.6cqw; color: rgba(238, 242, 246, 0.75); } .rs-websites .nav b { font: 700 2.1cqw var(--f-display); color: var(--text); margin-right: auto; }
+  .rs-websites .hero { position: relative; margin-inline: 2.6cqw; height: 24cqw; border-radius: 1.6cqw; overflow: hidden; } .rs-websites .hero .ph { position: absolute; inset: 0; background-size: 210%; background-position: 82% 70%; filter: brightness(0.62); }
+  .rs-websites .hero div { position: absolute; left: 2.6cqw; right: 2.6cqw; bottom: 2.2cqw; display: grid; gap: 1.3cqw; justify-items: start; } .rs-websites .hero strong { font: 700 3cqw/1.1 var(--f-display); } .rs-websites .hero p { font-size: 1.7cqw; line-height: 1.2; }
+  .rs .cta { padding: 1.3cqw 2.4cqw; border-radius: 1.4cqw; background: var(--lemon); color: var(--ground); font: 700 1.6cqw var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; }
+  .rs-websites .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; margin: 1.8cqw 2.6cqw 0; } .rs-websites .tiles i { padding: 2.4cqw 1.6cqw; border-radius: 1.2cqw; background: rgba(255, 255, 255, 0.07); font-weight: 600; font-size: 1.7cqw; }
+  .rs-websites .ptr { position: absolute; left: 0; top: 0; width: 3cqw; fill: var(--text); stroke: var(--ground); stroke-width: 1.2; animation: rs-ptr var(--d) infinite both; }
+  @keyframes rs-ptr { 0%, 44% { transform: translate(70cqw, 8cqw); opacity: 0; } 50% { opacity: 1; } 60% { transform: translate(15cqw, 34cqw) scale(1); } 63% { transform: translate(15cqw, 34cqw) scale(0.8); } 66%, 92% { transform: translate(15cqw, 34cqw) scale(1); opacity: 1; } 100% { transform: translate(15cqw, 34cqw); opacity: 0; } }
+  .rs-websites .n-web { right: 4cqw; top: 22cqw; width: 38cqw; animation-delay: calc(var(--d) * 0.66); box-shadow: inset 0 0 0 0.2cqw rgba(223, 255, 60, 0.75), 0 2cqw 6cqw rgba(0, 0, 0, 0.5); }
+
+  /* 2. Search: Kestrel Plumbing climbs to first, the AI answer names it, the pin lands */
+  .rs-search .serp { left: 5cqw; top: 5cqw; width: 52cqw; height: 50cqw; }
+  .rs .caret { width: 0.25cqw; height: 2cqw; margin-left: 0.4cqw; background: var(--lemon); animation: rs-blink 1s steps(2) infinite; } @keyframes rs-blink { 50% { opacity: 0; } }
+  .rs-search .ai { margin: 2cqw 2.4cqw 0; padding: 1.8cqw 2cqw; border-radius: 1.6cqw; background: rgba(223, 255, 60, 0.1); box-shadow: inset 0 0 0 0.15cqw rgba(223, 255, 60, 0.5); } .rs-search .ai em { font: 500 1.4cqw var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--lemon); margin-bottom: 0.7cqw; } .rs-search .ai p { font-size: 1.75cqw; line-height: 1.35; } .rs-search .ai b { display: inline; font-weight: 650; }
+  .rs-search .res { position: relative; margin: 2cqw 2.4cqw; height: 26cqw; }
+  .rs-search .r { position: absolute; left: 0; right: 0; height: 7.4cqw; padding: 1.6cqw 2cqw; border-radius: 1.4cqw; background: rgba(255, 255, 255, 0.05); display: grid; gap: 1cqw; align-content: center; }
+  .rs-search .r > i { height: 1.2cqw; border-radius: 1cqw; background: rgba(255, 255, 255, 0.2); width: 46%; } .rs-search .r > i + i { width: 30%; opacity: 0.6; }
+  .rs-search .a { top: 0; animation: rs-dn var(--d) infinite both; } .rs-search .b { top: 8.6cqw; animation: rs-dn var(--d) infinite both; }
+  .rs-search .you { top: 17.2cqw; gap: 0.5cqw; background: rgba(223, 255, 60, 0.12); box-shadow: inset 0 0 0 0.18cqw var(--lemon); animation: rs-up var(--d) infinite both; } .rs-search .you b { font-weight: 650; font-size: 2cqw; } .rs-search .you em { font-size: 1.6cqw; color: var(--lemon); }
+  @keyframes rs-up { 0%, 22% { transform: none; } 40%, 92% { transform: translateY(-17.2cqw); } 100% { transform: none; } }
+  @keyframes rs-dn { 0%, 22% { transform: none; } 40%, 92% { transform: translateY(8.6cqw); } 100% { transform: none; } }
+  .rs-search .map { right: 4cqw; top: 5cqw; width: 35cqw; height: 24cqw; } .rs-search .map .ph { position: absolute; inset: 0; filter: saturate(0.6) brightness(0.7); }
+  .rs-search .pin { position: absolute; left: 50%; top: 34%; width: 4.4cqw; height: 4.4cqw; margin-left: -2.2cqw; background: var(--lemon); border-radius: 50% 50% 50% 0; rotate: -45deg; box-shadow: 0 0 3cqw rgba(223, 255, 60, 0.7); animation: rs-drop var(--d) infinite both; }
+  .rs-search .ping { position: absolute; left: 50%; top: 52%; width: 7cqw; height: 2.6cqw; margin-left: -3.5cqw; border: 0.3cqw solid var(--lemon); border-radius: 50%; animation: rs-ping calc(var(--d) / 4) infinite; }
+  @keyframes rs-drop { 0%, 34% { transform: translate(7cqw, -9cqw); opacity: 0; } 44%, 92% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+  @keyframes rs-ping { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2); opacity: 0; } }
+  .rs-search .n-rank { right: 4cqw; top: 33cqw; width: 35cqw; animation-delay: calc(var(--d) * 0.5); }
+
+  /* 3. Social: a salon's post going out on schedule, from a plan the owner approved */
+  .rs-social .post { height: 24cqw; border-radius: 1.6cqw; animation: rs-zoom calc(var(--d) / 2) ease-in-out infinite alternate; } @keyframes rs-zoom { from { background-size: 120%; } to { background-size: 138%; } }
+  .rs-social .acts { display: flex; align-items: center; gap: 1.2cqw; } .rs-social .heart { width: 2.6cqw; height: 2.6cqw; background: var(--lemon); clip-path: polygon(50% 92%, 6% 44%, 6% 22%, 24% 6%, 50% 24%, 76% 6%, 94% 22%, 94% 44%); animation: rs-beat calc(var(--d) / 5) infinite; }
+  @keyframes rs-beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.3); } }
+  .rs-social .likes { font-weight: 650; font-size: 1.7cqw; } .rs-social .likes::after { content: "12 likes"; animation: rs-likes var(--d) steps(1) infinite; } @keyframes rs-likes { 0% { content: "12 likes"; } 30% { content: "47 likes"; } 55% { content: "96 likes"; } 80% { content: "148 likes"; } }
+  .rs-social .cap { font-size: 1.7cqw; line-height: 1.35; }
+  .rs-social .n-plan { right: 5cqw; top: 9cqw; width: 44cqw; animation-delay: calc(var(--d) * 0.06); } .rs-social .n-plan ul { display: grid; gap: 1cqw; margin-top: 0.8cqw; }
+  .rs-social .n-plan li { display: flex; gap: 2cqw; align-items: center; padding: 1.5cqw 1.8cqw; border-radius: 1.4cqw; background: rgba(255, 255, 255, 0.07); font-size: 1.8cqw; } .rs-social .n-plan li b { font: 600 1.5cqw var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome-dim); width: 5cqw; }
+  .rs-social .n-plan .hot { background: var(--lemon); color: var(--ground); font-weight: 600; } .rs-social .n-plan .hot b { color: var(--ground); }
+
+  /* 4. Ads: two ads for a gym, and the budget moving to the one that costs less per enquiry */
+  .rs-ads .ad { top: 5cqw; width: 34cqw; height: 34cqw; padding: 2cqw; display: grid; gap: 1.2cqw; align-content: start; } .rs-ads .a { left: 5cqw; animation: rs-fade var(--d) infinite both; } .rs-ads .b { left: 42cqw; animation: rs-win var(--d) infinite both; }
+  .rs-ads .ad em { font: 500 1.45cqw var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--chrome-dim); } .rs-ads .b em { color: var(--lemon); }
+  .rs-ads .ad .ph { height: 14cqw; border-radius: 1.4cqw; filter: brightness(0.8); } .rs-ads .a .ph { background-position: 20% 50%; background-size: 220%; } .rs-ads .b .ph { background-position: 88% 50%; background-size: 220%; }
+  .rs-ads .ad strong { font: 700 2.4cqw var(--f-display); } .rs-ads .stat { display: flex; align-items: baseline; gap: 1cqw; font-size: 1.7cqw; color: rgba(238, 242, 246, 0.8); } .rs-ads .stat b { font: 700 3.4cqw var(--f-display); color: var(--text); } .rs-ads .b .stat b { color: var(--lemon); }
+  @keyframes rs-win { 0%, 30% { box-shadow: 0 0 0 0.16cqw rgba(255, 255, 255, 0.2), 0 3cqw 8cqw rgba(0, 0, 0, 0.65); } 45%, 92% { box-shadow: 0 0 0 0.3cqw var(--lemon), 0 0 6cqw rgba(223, 255, 60, 0.3); } 100% { box-shadow: 0 0 0 0.16cqw rgba(255, 255, 255, 0.2); } }
+  @keyframes rs-fade { 0%, 30% { opacity: 1; } 45%, 92% { opacity: 0.5; } 100% { opacity: 1; } }
+  .rs-ads .n-bud { left: 5cqw; top: 42cqw; width: 71cqw; animation-delay: calc(var(--d) * 0.02); } .rs-ads .trk { position: relative; height: 1.4cqw; border-radius: 1cqw; background: rgba(255, 255, 255, 0.16); margin-block: 0.6cqw; } .rs-ads .trk b { position: absolute; inset: 0; border-radius: inherit; background: var(--lemon); transform-origin: right; animation: rs-bud var(--d) infinite both; }
+  @keyframes rs-bud { 0%, 28% { transform: scaleX(0.5); } 50%, 92% { transform: scaleX(0.78); } 100% { transform: scaleX(0.5); } }
+
+  /* 5. Automation: an enquiry answered, booked and followed up with nobody on the phone */
+  .rs-automation .thread { left: 5cqw; top: 5cqw; width: 52cqw; height: 50cqw; display: grid; gap: 1.5cqw; align-content: start; } .rs-automation .thread .bar { margin-bottom: 1cqw; }
+  .rs-automation .thread p { margin-inline: 2.4cqw; max-width: 80%; padding: 1.4cqw 1.8cqw; border-radius: 1.8cqw 1.8cqw 1.8cqw 0.5cqw; background: #1A2431; font-size: 1.72cqw; line-height: 1.33; } .rs-automation .thread p em { font: 500 1.3cqw var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); margin-bottom: 0.5cqw; }
+  .rs-automation .thread .out { justify-self: end; border-radius: 1.8cqw 1.8cqw 0.5cqw 1.8cqw; background: var(--lemon); color: var(--ground); font-weight: 550; } .rs-automation .thread .out em { color: rgba(10, 15, 22, 0.7); }
+  .rs-automation .n-job { right: 4cqw; top: 11cqw; width: 35cqw; animation-delay: calc(var(--d) * 0.36); box-shadow: inset 0 0 0 0.2cqw rgba(223, 255, 60, 0.75), 0 2cqw 6cqw rgba(0, 0, 0, 0.5); }
+  .rs-automation .n-rev { right: 4cqw; top: 34cqw; width: 35cqw; animation-delay: calc(var(--d) * 0.6); } .rs-automation .stars { color: var(--lemon); letter-spacing: 0.3cqw; font-size: 2.8cqw; }
+
+  /* 6. AI agents: Yesko, in its own colours, answering a dental clinic's phone */
+  .rs-ai-agents { --lemon: #CCFF00; --pink: #FF2E93; } .rs-ai-agents .bg { filter: blur(0.3cqw) brightness(0.62); }
+  .rs-ai-agents .yk { background: linear-gradient(170deg, #121614, #0C0F0E); gap: 1.3cqw; } .rs-ai-agents .logo { height: 3.4cqw; width: auto; justify-self: start; margin: 0.2cqw 0 0.2cqw 0.6cqw; }
+  .rs-ai-agents .av { animation: rs-ring calc(var(--d) / 5) infinite; } @keyframes rs-ring { 0%, 100% { box-shadow: 0 0 0 0.35cqw var(--lemon), 0 0 0 0.35cqw rgba(204, 255, 0, 0.5); } 60% { box-shadow: 0 0 0 0.35cqw var(--lemon), 0 0 0 1.8cqw rgba(204, 255, 0, 0); } }
+  .rs-ai-agents .t::after { content: "0:04"; animation: rs-clock var(--d) steps(1) infinite; } @keyframes rs-clock { 0% { content: "0:04"; } 22% { content: "0:09"; } 44% { content: "0:13"; } 66% { content: "0:18"; } 88% { content: "0:21"; } }
+  .rs-ai-agents .wv { display: flex; align-items: center; justify-content: center; gap: 0.6cqw; height: 4.4cqw; } .rs-ai-agents .wv i { width: 0.7cqw; height: calc(var(--h) * 0.44cqw); border-radius: 1cqw; background: var(--lemon); animation: rs-wv calc(var(--d) / 11) infinite alternate; animation-delay: calc(var(--k) * -0.09s); } .rs-ai-agents .wv i:nth-child(4n) { background: var(--pink); }
+  @keyframes rs-wv { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+  .rs-ai-agents .yk p { font-size: 1.68cqw; line-height: 1.32; padding: 1.2cqw 1.6cqw; border-radius: 2cqw 2cqw 2cqw 0.6cqw; background: #1D2421; max-width: 88%; } .rs-ai-agents .yk .y { justify-self: end; border-radius: 2cqw 2cqw 0.6cqw 2cqw; background: var(--lemon); color: #0C0F0E; font-weight: 550; }
+  .rs-ai-agents .note { right: 6cqw; width: 44cqw; } .rs-ai-agents .n-sms { top: 13cqw; animation-delay: calc(var(--d) * 0.6); } .rs-ai-agents .n-cal { top: 32cqw; animation-delay: calc(var(--d) * 0.7); box-shadow: inset 0 0 0 0.2cqw var(--pink), 0 2cqw 6cqw rgba(0, 0, 0, 0.5), 0 0 6cqw rgba(255, 46, 147, 0.25); } .rs-ai-agents .n-cal .ic { background: var(--pink); }
+
+  /* 7. Custom systems: a board built for one agency, with its own rule doing the follow-up */
+  .rs-custom-systems .board { left: 5cqw; top: 5cqw; width: 58cqw; height: 50cqw; }
+  .rs-custom-systems .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; padding: 2.2cqw; height: calc(100% - 4.6cqw); } .rs-custom-systems .col { display: grid; gap: 1.2cqw; align-content: start; padding: 1.4cqw; border-radius: 1.4cqw; background: rgba(255, 255, 255, 0.04); }
+  .rs-custom-systems .col em { font: 500 1.3cqw var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--chrome-dim); margin-bottom: 0.4cqw; } .rs-custom-systems .col i { padding: 1.5cqw 1.3cqw; border-radius: 1cqw; background: rgba(255, 255, 255, 0.08); font-size: 1.5cqw; line-height: 1.3; } .rs-custom-systems .col:nth-child(2) em { color: var(--lemon); }
+  .rs-custom-systems .job { position: absolute; left: 3.6cqw; top: 27cqw; width: 15.4cqw; padding: 1.5cqw 1.3cqw; border-radius: 1cqw; background: var(--lemon); color: var(--ground); font-weight: 650; font-size: 1.5cqw; line-height: 1.25; box-shadow: 0 1.5cqw 3cqw rgba(0, 0, 0, 0.5); animation: rs-job var(--d) infinite both; } .rs-custom-systems .job small { font-weight: 500; font-size: 1.3cqw; opacity: 0.75; margin-top: 0.3cqw; }
+  @keyframes rs-job { 0%, 8% { opacity: 0; transform: translateY(2cqw); } 14%, 30% { opacity: 1; transform: none; } 44%, 90% { transform: translate(18.2cqw, -5.4cqw) rotate(-2deg); opacity: 1; } 100% { transform: translate(18.2cqw, -5.4cqw); opacity: 0; } }
+  .rs-custom-systems .n-rule { right: 4cqw; top: 15cqw; width: 31cqw; animation-delay: calc(var(--d) * 0.46); box-shadow: inset 0 0 0 0.2cqw rgba(223, 255, 60, 0.75), 0 2cqw 6cqw rgba(0, 0, 0, 0.5); }
+
+  /* 8. Reporting: one month for a law office, in plain numbers, with the next step written down */
+  .rs-reporting .rep { left: 5cqw; top: 5cqw; width: 58cqw; height: 50cqw; }
+  .rs-reporting .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; padding: 2.2cqw 2.2cqw 0; } .rs-reporting .kpis span { padding: 1.5cqw 1.6cqw; border-radius: 1.4cqw; background: rgba(255, 255, 255, 0.06); } .rs-reporting .kpis em { font: 500 1.25cqw var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chrome-dim); } .rs-reporting .kpis b { font: 700 3.6cqw/1.1 var(--f-display); }
+  .rs-reporting .kpis .hot { background: rgba(223, 255, 60, 0.12); box-shadow: inset 0 0 0 0.16cqw var(--lemon); } .rs-reporting .kpis .hot b { color: var(--lemon); }
+  .rs-reporting .chart { position: relative; margin: 2.4cqw 2.6cqw 0; height: 22cqw; display: flex; align-items: flex-end; gap: 2.2cqw; border-bottom: 0.16cqw solid rgba(255, 255, 255, 0.3); }
+  .rs-reporting .chart i { flex: 1; height: var(--h); border-radius: 0.8cqw 0.8cqw 0 0; background: linear-gradient(rgba(201, 207, 216, 0.5), rgba(201, 207, 216, 0.16)); transform-origin: bottom; animation: rs-rise var(--d) infinite both; animation-delay: calc(var(--k) * var(--d) * 0.04 + var(--d) * 0.1); }
+  .rs-reporting .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .rs-reporting polyline { fill: none; stroke: var(--lemon); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: rs-draw var(--d) infinite both; }
+  .rs-reporting .axis { display: flex; gap: 2.2cqw; margin: 0.9cqw 2.6cqw 0; } .rs-reporting .axis em { flex: 1; text-align: center; font: 500 1.3cqw var(--f-mono); color: var(--chrome-dim); }
+  @keyframes rs-rise { 0% { transform: scaleY(0); } 12%, 92% { transform: none; } 100% { transform: scaleY(0); } }
+  @keyframes rs-draw { 0%, 34% { stroke-dashoffset: 1; } 60%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  .rs-reporting .n-next { right: 4cqw; top: 17cqw; width: 31cqw; animation-delay: calc(var(--d) * 0.62); box-shadow: inset 0 0 0 0.2cqw rgba(223, 255, 60, 0.75), 0 2cqw 6cqw rgba(0, 0, 0, 0.5); }
 
   @media (prefers-reduced-motion: reduce) { .rs * { animation: none !important; } }
 </style>

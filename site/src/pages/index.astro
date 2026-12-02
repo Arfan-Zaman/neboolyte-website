@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import ServiceScene from "../components/ServiceScene.astro";
 import RealScene from "../components/RealScene.astro";
 import { packages } from "../data/packages";
 import { services } from "../data/services";
@@ -66,7 +65,7 @@ const call = [
         {services.map((s, i) => (
           <a class="card" href={`/services/${s.slug}`} style={`--a:${i * 45}deg`} data-lede={s.lede} data-name={s.name} draggable="false">
             <span class="card-in">
-              {s.slug === "ai-agents" ? <RealScene slug={s.slug} /> : <ServiceScene slug={s.slug} />}
+              <RealScene slug={s.slug} />
               <span class="tag"><b>0{i + 1}</b>{s.name}</span>
             </span>
           </a>
@@ -289,7 +288,7 @@ const call = [
   .card { position: absolute; inset: 0; display: block; padding: 2px; border-radius: 22px; transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; background: rgba(201, 207, 216, 0.3); transition: background 400ms, filter 400ms; filter: brightness(0.5) saturate(0.8); }
   .card-in { position: relative; display: block; width: 100%; height: 100%; border-radius: 20px; background: var(--surface); overflow: hidden; }
   .card.on { filter: none; background: var(--lemon); box-shadow: 0 0 60px rgba(223, 255, 60, 0.25); }
-  .card:not(.on) :global(.sc) { opacity: 0.85; }
+  .card:not(.on) :global(.rs) { opacity: 0.85; }
   .card img, .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .card video { opacity: 0; transition: opacity 500ms; }
   .card video:global(.live) { opacity: 1; }

@@ -1,12 +1,12 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
-import ServiceScene from "../../components/ServiceScene.astro";
+import RealScene from "../../components/RealScene.astro";
 import { services } from "../../data/services";
 ---
 <Base title="Services · Neboolyte" description="Everything digital a business needs to grow, built and run by one team.">
   <section class="top">
-    <div class="scene-art play"><div class="scene-in"><ServiceScene slug="custom-systems" /></div></div>
+    <div class="scene-art play"><div class="scene-in"><RealScene slug="custom-systems" /></div></div>
   <div class="wrap head">
     <span class="kicker">Services</span>
     <h1 class="display">Everything digital. <span class="accent">One</span> team.</h1>
@@ -18,7 +18,7 @@ import { services } from "../../data/services";
       {services.map((s, i) => (
         <li>
           <a class="panel card" href={`/services/${s.slug}`}>
-            <span class="shot"><ServiceScene slug={s.slug} /></span>
+            <span class="shot"><RealScene slug={s.slug} /></span>
             <span class="n">{String(i + 1).padStart(2, "0")}</span>
             <Icon name={s.icon} size={34} />
             <b>{s.name}</b>
@@ -45,7 +45,7 @@ import { services } from "../../data/services";
   .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease-out), filter 400ms; filter: saturate(0.85) brightness(0.9);
     mask-image: linear-gradient(180deg, #000 55%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
   .shot { position: relative; }
-  .card:hover :global(.sc *), .card:focus-visible :global(.sc *) { animation-play-state: running; }
+  .card:hover :global(.rs *), .card:focus-visible :global(.rs *) { animation-play-state: running; }
   @media (max-width: 860px) { .art { width: 100%; opacity: 0.5; } }
   .display { max-width: 14ch; }
   .grid { list-style: none; margin: 0; padding: 0 0 clamp(72px, 12vh, 140px); display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
