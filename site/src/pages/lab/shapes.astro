@@ -2,6 +2,12 @@
 // Chooser: four different designs for boxes and buttons, shown with the same content.
 import "../../styles/global.css";
 const opts = [
+  ["e", "E · No boxes", "Nothing is boxed. Thin rules and big numbers organise the page, like a magazine. Buttons are words with a lemon line."],
+  ["f", "F · Frosted glass", "See-through panels that blur what is behind them, with a soft lemon glow on the edge you point at."],
+  ["g", "G · Light strip", "A dark slab with one glowing lemon strip down its side, like the light channel in the logo."],
+  ["h", "H · Loop corner", "One large curved corner and three square ones, taken from the big loop of the logo."],
+  ["i", "I · Chrome plate", "Bright metal plates on the dark page with dark text. High contrast, very solid."],
+  ["j", "J · Pressable", "Buttons and boxes have real thickness and push down when pressed, like a key."],
   ["a", "A · Sharp", "Clean square corners, a hairline edge, and one lemon rule along the top."],
   ["b", "B · Soft square", "A small 6px corner, solid surfaces, quiet depth. The look of modern software."],
   ["c", "C · Chrome edge", "A polished metal rim around every box, like the logo. Buttons have a slight sheen."],
@@ -32,7 +38,8 @@ const opts = [
     </main>
     <style>
       main { max-width: 1280px; margin: 0 auto; padding: 40px var(--gutter) 80px; display: grid; gap: 26px; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 22px; }
+      .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 30px; }
+      @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
       .opt { display: grid; gap: 20px; align-content: start; }
       header h2 { font-size: 1.35rem; } header p { color: var(--chrome-dim); font-size: 0.92rem; margin-top: 6px; min-height: 4.2em; }
       .row { display: grid; gap: 10px; justify-items: start; }
@@ -44,6 +51,37 @@ const opts = [
       .box p { color: var(--chrome); font-size: 0.93rem; }
       ul { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line-2); display: grid; gap: 8px; color: var(--chrome); font-size: 0.9rem; }
       .lnk { color: var(--text); font-weight: 650; text-decoration: none; margin-top: 4px; }
+
+      /* E · No boxes */
+      .o-e .b1 { background: none; color: var(--lemon); padding: 10px 0; border-bottom: 2px solid var(--lemon); font-size: 0.95rem; } .o-e .b1:hover { gap: 18px; }
+      .o-e .b2 { padding: 10px 0; border-bottom: 1px solid rgba(238, 242, 246, 0.4); } .o-e .b2:hover { color: var(--lemon); border-color: var(--lemon); }
+      .o-e .box { padding: 22px 0 0; border-top: 1px solid var(--chrome); gap: 14px; } .o-e .price { font-size: 2.8rem; } .o-e ul { border-top: 0; padding-top: 0; } .o-e li { padding: 10px 0; border-top: 1px solid var(--line-2); }
+
+      /* F · Frosted glass */
+      .o-f { position: relative; } .o-f::before { content: ""; position: absolute; inset: 30% -6% 4% 10%; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.38), transparent), radial-gradient(closest-side at 80% 20%, rgba(90, 140, 190, 0.6), transparent); filter: blur(30px); }
+      .o-f > * { position: relative; }
+      .o-f .b1, .o-f .b2 { border-radius: 14px; } .o-f .b1 { box-shadow: 0 10px 30px rgba(223, 255, 60, 0.28); } .o-f .b1:hover { transform: translateY(-2px); }
+      .o-f .b2 { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); } .o-f .b2:hover { background: rgba(255, 255, 255, 0.14); }
+      .o-f .box { border-radius: 20px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3); } .o-f .box:hover { box-shadow: inset 0 0 0 1px rgba(223, 255, 60, 0.7), 0 0 40px rgba(223, 255, 60, 0.18); }
+
+      /* G · Light strip */
+      .o-g .b1, .o-g .b2 { border-radius: 3px; position: relative; padding-left: 30px; background: #141D29; color: var(--text); overflow: hidden; }
+      .o-g .b1::before, .o-g .b2::before, .o-g .box::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--lemon); box-shadow: 0 0 18px 2px rgba(223, 255, 60, 0.7); transition: width 260ms var(--ease-out); }
+      .o-g .b2::before { background: var(--chrome); box-shadow: none; } .o-g .b1 { color: var(--lemon); } .o-g .b1:hover::before { width: 100%; opacity: 0.16; } .o-g .b2:hover::before { background: var(--lemon); box-shadow: 0 0 18px 2px rgba(223, 255, 60, 0.7); }
+      .o-g .box { position: relative; border-radius: 4px; background: #111924; padding-left: 34px; overflow: hidden; } .o-g .box:hover::before { width: 9px; }
+
+      /* H · Loop corner */
+      .o-h .b1, .o-h .b2 { border-radius: 0 26px 0 0; } .o-h .b2 { box-shadow: inset 0 0 0 1.5px rgba(238, 242, 246, 0.45); } .o-h .b1:hover { border-radius: 0 0 26px 0; } .o-h .b2:hover { box-shadow: inset 0 0 0 1.5px var(--lemon); color: var(--lemon); }
+      .o-h .box { border-radius: 0 64px 0 0; background: linear-gradient(200deg, #1A2634, #0E151F 60%); border: 1px solid var(--line-2); border-top-color: rgba(201, 207, 216, 0.5); } .o-h .box:hover { border-color: var(--lemon); }
+
+      /* I · Chrome plate */
+      .o-i .b1, .o-i .b2 { border-radius: 2px; } .o-i .b2 { background: linear-gradient(170deg, #F4F7FA, #B9C2CE); color: var(--ground); } .o-i .b1:hover, .o-i .b2:hover { transform: translateY(-2px); filter: brightness(1.06); }
+      .o-i .box { border-radius: 3px; background: linear-gradient(165deg, #F6F8FA, #C4CCD6 70%, #AEB8C4); color: var(--ground); box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5); } .o-i .box p, .o-i ul { color: #2B3542; } .o-i ul { border-color: rgba(10, 15, 22, 0.2); } .o-i .tag { color: var(--ground); background: var(--lemon); justify-self: start; padding: 4px 8px; } .o-i .lnk { color: var(--ground); } .o-i .price small { color: #46515F; }
+
+      /* J · Pressable */
+      .o-j .b1, .o-j .b2 { border-radius: 10px; transition: transform 90ms, box-shadow 90ms; } .o-j .b1 { box-shadow: 0 6px 0 #8FA51F, 0 14px 22px rgba(0, 0, 0, 0.4); } .o-j .b2 { background: #1A2533; box-shadow: 0 6px 0 #070B10, 0 14px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+      .o-j .b1:hover, .o-j .b2:hover { transform: translateY(2px); } .o-j .b1:hover { box-shadow: 0 4px 0 #8FA51F, 0 10px 18px rgba(0, 0, 0, 0.4); } .o-j .b1:active { transform: translateY(6px); box-shadow: 0 0 0 #8FA51F; } .o-j .b2:active { transform: translateY(6px); box-shadow: 0 0 0 #070B10; }
+      .o-j .box { border-radius: 14px; background: #162130; box-shadow: 0 8px 0 #070B10, 0 26px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1); transition: transform 160ms, box-shadow 160ms; } .o-j .box:hover { transform: translateY(3px); box-shadow: 0 5px 0 #8FA51F, 0 18px 30px rgba(0, 0, 0, 0.45); }
 
       /* A · Sharp */
       .o-a .b2 { box-shadow: inset 0 0 0 1px rgba(238, 242, 246, 0.45); } .o-a .b1:hover { background: var(--lemon-hot); } .o-a .b2:hover { box-shadow: inset 0 0 0 1px var(--lemon); color: var(--lemon); }
