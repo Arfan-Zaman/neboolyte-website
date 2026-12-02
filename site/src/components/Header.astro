@@ -24,9 +24,9 @@ import InfinityMark from "./InfinityMark.astro";
     transition: background var(--t-med), box-shadow var(--t-med); }
   
   .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 1; background: var(--lemon); transform-origin: left; transform: scaleX(var(--sp, 0)); box-shadow: 0 0 12px rgba(223, 255, 60, 0.7); }
-  .wm { display: inline-flex; align-items: center; font-family: var(--f-display); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.02em; text-decoration: none; line-height: 1; }
+  .wm { display: inline-flex; align-items: center; font-family: var(--f-display); font-weight: 700; font-size: 1.24rem; letter-spacing: -0.05em; text-decoration: none; line-height: 1; }
   .wm :global(.wm-mark) { width: 1.55em; margin: 0.06em 0.05em 0; }
-  nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 30px); font: 500 0.74rem var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome); }
+  nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 30px); font: 500 0.9rem var(--f-sans); letter-spacing: -0.005em; color: var(--chrome); }
   nav a { position: relative; text-decoration: none; padding-block: 6px; transition: color var(--t-fast); }
   nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--lemon); transform: scaleX(0); transform-origin: left; transition: transform var(--t-med) var(--ease-out); }
   nav a:hover { color: var(--text); }

@@ -1,7 +1,4 @@
-@import "@fontsource-variable/doto";
-@import "@fontsource/chakra-petch/500.css";
-@import "@fontsource/chakra-petch/600.css";
-@import "@fontsource/chakra-petch/700.css";
+@import "@fontsource-variable/sora";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/geist-mono";
 
@@ -19,8 +16,8 @@
   --lemon: #DFFF3C;
   --lemon-hot: #F6FFC4;
 
-  --f-display: "Chakra Petch", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --f-giant: "Doto Variable", "Arial Black", system-ui, sans-serif;
+  --f-display: "Sora Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-giant: "Sora Variable", "Arial Black", system-ui, sans-serif;
   --f-sans: "Inter Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
   --f-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
 
@@ -47,7 +44,7 @@ body {
   background: var(--ground);
 }
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.015em; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 650; letter-spacing: -0.04em; line-height: 1.06; text-wrap: balance; overflow-wrap: anywhere; min-width: 0; }
 a { color: inherit; }
 img, svg, video { max-width: 100%; display: block; }
 :focus-visible { outline: 2px solid var(--lemon); outline-offset: 3px; }
@@ -62,13 +59,13 @@ main, footer { position: relative; z-index: 1; }
 
 .kicker { display: inline-flex; align-items: center; gap: 10px; justify-self: start; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent, var(--lemon)); }
 .kicker::before { content: ""; width: 16px; height: 2px; background: currentColor; transform: skewX(-30deg); }
-.display { font-size: clamp(2.2rem, 5vw, 4.4rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1; max-width: 17ch; }
+.display { font-size: clamp(2.1rem, 4.6vw, 4.1rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1.03; max-width: 17ch; }
 .lede { font-size: clamp(1.02rem, 1.35vw, 1.2rem); color: var(--chrome); max-width: 40ch; line-height: 1.55; }
 
 /* Buttons: a lemon slab with a soft glow; the second kind is a pane of frosted glass. */
 .btn {
   position: relative; display: inline-flex; align-items: center; gap: 10px;
-  font: 700 0.88rem/1 var(--f-display); letter-spacing: 0.08em; text-transform: uppercase;
+  font: 650 0.95rem/1 var(--f-display); letter-spacing: -0.01em;
   padding: 16px 24px; border: 0; border-radius: 14px; cursor: pointer; text-decoration: none; background: var(--lemon); color: var(--ground);
   box-shadow: 0 10px 30px rgba(223, 255, 60, 0.26);
   transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out), background var(--t-med);
@@ -79,7 +76,7 @@ main, footer { position: relative; z-index: 1; }
 .btn:hover svg { transform: translateX(4px); }
 .btn.ghost { background: rgba(255, 255, 255, 0.08); color: var(--text); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
 .btn.ghost:hover { background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(223, 255, 60, 0.7); }
-.btn.small { padding: 12px 16px; font-size: 0.78rem; border-radius: 12px; }
+.btn.small { padding: 12px 16px; font-size: 0.86rem; border-radius: 12px; }
 
 /* Panels: frosted glass. They blur what is behind them, catch a light on the top edge, and glow lemon when pointed at or chosen. */
 .panel {
@@ -155,7 +152,7 @@ html.calm [data-rise], html.calm [data-lines] .ln > span { opacity: 1 !important
 main > section:first-child:not(.hero):not(.stage):not(.page-head) { padding-top: clamp(120px, 18vh, 170px) !important; }
 
 /* Ticker: a quiet band of running words. */
-.ticker { position: relative; overflow: hidden; border-block: 1px solid var(--line-2); color: var(--chrome); font-family: var(--f-display); font-weight: 800; font-stretch: 116%; text-transform: uppercase; letter-spacing: -0.03em; font-size: clamp(1.1rem, 2.2vw, 1.8rem); line-height: 1; padding-block: 18px; white-space: nowrap; }
+.ticker { position: relative; overflow: hidden; border-block: 1px solid var(--line-2); color: var(--chrome); font-family: var(--f-display); font-weight: 650; letter-spacing: -0.04em; font-size: clamp(1.1rem, 2.2vw, 1.8rem); line-height: 1; padding-block: 18px; white-space: nowrap; }
 .ticker .run { display: inline-flex; animation: ticker 34s linear infinite; }
 .ticker.rev .run { animation-direction: reverse; }
 .ticker:hover .run { animation-play-state: paused; }
@@ -164,8 +161,8 @@ main > section:first-child:not(.hero):not(.stage):not(.page-head) { padding-top:
 @keyframes ticker { to { transform: translateX(-50%); } }
 
 /* Giant lettering for the big moments. */
-.giant { font-family: var(--f-giant); font-weight: 900; text-transform: uppercase; letter-spacing: 0; line-height: 0.9; }
-.giant .out, .giant.out { color: var(--chrome); opacity: 0.38; }
+.giant { font-family: var(--f-giant); font-weight: 800; text-transform: uppercase; letter-spacing: -0.055em; line-height: 0.92; }
+.giant .out, .giant.out { color: transparent; -webkit-text-stroke: 2px rgba(238, 242, 246, 0.85); }
 
 /* A glass-edged frame for pictures and films. */
 .frame { border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 30px 80px rgba(0, 0, 0, 0.5); }

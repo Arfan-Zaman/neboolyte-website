@@ -257,7 +257,7 @@ const call = [
   /* 1. Hero */
   .stage { height: 220vh; }
   .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-  .big { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 0.02em; font-size: clamp(3.2rem, 15vw, 17rem); white-space: nowrap; }
+  .big { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 0.02em; font-size: clamp(3rem, 13vw, 15rem); white-space: nowrap; }
   .big span { will-change: transform; animation: rise 1.3s var(--ease-out) both; }
   .big span:nth-child(2) { animation-delay: 140ms; }
   @keyframes rise { from { opacity: 0; translate: 0 0.35em; } to { opacity: 1; translate: 0 0; } }
@@ -274,7 +274,7 @@ const call = [
   .base p { max-width: 40ch; font-size: clamp(1rem, 1.25vw, 1.15rem); }
   .base b { color: var(--lemon); font-weight: 650; }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  .trio { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: clamp(50px, 9vh, 100px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-weight: 900; font-size: clamp(1.2rem, 3.4vw, 3.2rem); letter-spacing: -0.04em; line-height: 1; opacity: var(--b, 0); transform: translateY(calc((1 - var(--b, 0)) * 40px)); pointer-events: none; }
+  .trio { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: clamp(50px, 9vh, 100px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-weight: 800; font-size: clamp(1.2rem, 3.4vw, 3.2rem); letter-spacing: -0.04em; line-height: 1; opacity: var(--b, 0); transform: translateY(calc((1 - var(--b, 0)) * 40px)); pointer-events: none; }
   .trio b { display: block; font: 500 0.72rem var(--f-mono); letter-spacing: 0.18em; color: var(--lemon); margin-bottom: 8px; }
 
   /* 2. The ring */
@@ -298,7 +298,7 @@ const call = [
   .card img, .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .card video { opacity: 0; transition: opacity 500ms; }
   .card video:global(.live) { opacity: 1; }
-  .card .tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: baseline; padding: 34px 26px 14px 16px; background: linear-gradient(transparent, rgba(6, 9, 14, 0.94)); font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(0.8rem, 1.05vw, 1rem); letter-spacing: 0.06em; }
+  .card .tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: baseline; padding: 34px 26px 14px 16px; background: linear-gradient(transparent, rgba(6, 9, 14, 0.94)); font-family: var(--f-display); font-weight: 650; font-size: clamp(0.9rem, 1.15vw, 1.1rem); letter-spacing: -0.03em; }
   .card b { font: 500 0.66rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); }
   .floor { position: absolute; left: 50%; bottom: -6%; width: min(900px, 96vw); height: 90px; translate: -50% 0; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.16), transparent 70%); pointer-events: none; }
   .build-foot { position: relative; z-index: 3; width: 100%; display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
@@ -338,7 +338,7 @@ const call = [
   .list { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 72px); }
   .list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line-2); transition: padding var(--t-med) var(--ease-out), border-color var(--t-med); }
   .list li:hover { padding-left: 12px; border-color: var(--lemon); }
-  .kind { font-family: var(--f-display); font-size: clamp(1.25rem, 2.2vw, 1.9rem); font-weight: 700; letter-spacing: -0.01em; }
+  .kind { font-family: var(--f-display); font-size: clamp(1.2rem, 2.1vw, 1.8rem); font-weight: 650; letter-spacing: -0.04em; }
   .who { color: var(--chrome-dim); font-size: 0.9rem; text-align: right; }
   .who img { height: 22px; width: auto; opacity: 0.9; }
   .note { grid-column: 1 / -1; }
@@ -362,7 +362,7 @@ const call = [
   .plan { display: grid; gap: 14px; align-content: start; padding: 28px 26px; text-decoration: none; }
   .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .plan-top b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--lemon); }
-  .price { font-family: var(--f-display); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .price { font-family: var(--f-display); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
   .price small { font-family: var(--f-sans); font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--chrome-dim); }
   .plan .who { text-align: left; font-size: 0.95rem; color: var(--chrome); }
   .plan ul { list-style: none; margin: 4px 0 8px; padding: 14px 0 0; border-top: 1px solid var(--line-2); display: grid; gap: 9px; color: var(--chrome); font-size: 0.93rem; }
@@ -374,12 +374,12 @@ const call = [
   /* 7. Close */
   .end { min-height: 92svh; display: grid; align-items: center; padding-block: 90px; overflow: hidden; }
   .end-in { position: relative; display: grid; gap: 26px; justify-items: center; text-align: center; }
-  .end .giant { display: grid; font-size: clamp(2.4rem, 9.4vw, 10rem); }
-  .end .lemon-out { color: var(--lemon); opacity: 1; }
+  .end .giant { display: grid; font-size: clamp(2.2rem, 8.2vw, 9rem); }
+  .end .lemon-out { -webkit-text-stroke-color: var(--lemon); }
   .end .lede { max-width: 44ch; }
 
   @media (max-width: 860px) {
-    .big { font-size: 17vw; }
+    .big { font-size: 15.5vw; }
     .corner.tr { display: none; }
     .obj { width: 108vw; }
     .base { bottom: 30px; }
@@ -387,6 +387,6 @@ const call = [
     .turn .label { display: none; }
     .ind-in, .yk-in { grid-template-columns: minmax(0, 1fr); }
     .list { grid-template-columns: minmax(0, 1fr); }
-    .end .giant { font-size: 12.5vw; }
+    .end .giant { font-size: 9.6vw; }
   }
 </style>
