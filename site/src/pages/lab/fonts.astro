@@ -1,29 +1,29 @@
 ---
 // Chooser: eight font pairings, each shown on the same content in the frosted-glass style.
 import "../../styles/global.css";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/sora";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/syne";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
-import "@fontsource-variable/big-shoulders-display";
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/600.css";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource/chakra-petch/600.css";
+import "@fontsource/chakra-petch/700.css";
+import "@fontsource/michroma/400.css";
+import "@fontsource/rajdhani/600.css";
+import "@fontsource/rajdhani/700.css";
+import "@fontsource-variable/exo-2";
+import "@fontsource-variable/martian-mono";
+import "@fontsource-variable/orbitron";
 import "@fontsource-variable/oxanium";
-import "@fontsource-variable/red-hat-display";
-import "@fontsource-variable/red-hat-text";
-import "@fontsource-variable/outfit";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/jetbrains-mono";
 const opts = [
-  { k: "1", name: "Archivo + IBM Plex Sans", note: "On the site now. Wide, heavy, industrial.", head: "'Archivo Variable'", body: "'IBM Plex Sans Variable'", hw: 800, stretch: "116%", track: "-0.035em", caps: true },
-  { k: "2", name: "Sora + Inter", note: "Clean, geometric, modern technology company.", head: "'Sora Variable'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "-0.045em", caps: false },
-  { k: "3", name: "Bricolage Grotesque + Manrope", note: "Confident with some character. Friendly but grown-up.", head: "'Bricolage Grotesque Variable'", body: "'Manrope Variable'", hw: 700, stretch: "100%", track: "-0.04em", caps: false },
-  { k: "4", name: "Instrument Serif + Inter", note: "Elegant serif headings. Premium and editorial, less techy.", head: "'Instrument Serif'", body: "'Inter Variable'", hw: 400, stretch: "100%", track: "-0.02em", caps: false, big: 1.18 },
-  { k: "5", name: "Big Shoulders + Barlow", note: "Tall and condensed. Strong, engineered, masculine.", head: "'Big Shoulders Display Variable'", body: "'Barlow'", hw: 800, stretch: "100%", track: "0", caps: true, big: 1.25 },
-  { k: "6", name: "Oxanium + Inter", note: "Squared-off, futuristic. Reads as hardware and systems.", head: "'Oxanium Variable'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "-0.02em", caps: false },
-  { k: "7", name: "Red Hat Display + Red Hat Text", note: "Rounded-square shapes, open and clear. Calm and capable.", head: "'Red Hat Display Variable'", body: "'Red Hat Text Variable'", hw: 800, stretch: "100%", track: "-0.035em", caps: false },
-  { k: "8", name: "Outfit + Outfit", note: "One simple geometric family for everything. Light and approachable.", head: "'Outfit Variable'", body: "'Outfit Variable'", hw: 600, stretch: "100%", track: "-0.03em", caps: false },
+  { k: "T1", name: "Chakra Petch + IBM Plex Sans", note: "Angled, cut letterforms. Looks engineered without shouting.", head: "'Chakra Petch'", body: "'IBM Plex Sans Variable'", hw: 700, stretch: "100%", track: "-0.01em", caps: false },
+  { k: "T2", name: "Oxanium + Inter", note: "Squared-off and futuristic. Reads as hardware and systems.", head: "'Oxanium Variable'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "-0.02em", caps: false },
+  { k: "T3", name: "Michroma + Inter", note: "Very wide, flat and precise, like lettering on equipment.", head: "'Michroma'", body: "'Inter Variable'", hw: 400, stretch: "100%", track: "-0.02em", caps: true, big: 0.72 },
+  { k: "T4", name: "Rajdhani + Inter", note: "Narrow, squared and technical. Fits a lot in a small space.", head: "'Rajdhani'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "0", caps: true, big: 1.18 },
+  { k: "T5", name: "Exo 2 + Exo 2", note: "Smooth technical curves. Modern, a little sporty.", head: "'Exo 2 Variable'", body: "'Exo 2 Variable'", hw: 750, stretch: "100%", track: "-0.02em", caps: false },
+  { k: "T6", name: "Martian Mono + Inter", note: "Headings in a monospaced code face. The most developer-like.", head: "'Martian Mono Variable'", body: "'Inter Variable'", hw: 700, stretch: "100%", track: "-0.06em", caps: false, big: 0.74 },
+  { k: "T7", name: "Space Grotesk + JetBrains Mono", note: "Quirky tech grotesque with code-style labels. (Shining's site uses this heading font.)", head: "'Space Grotesk Variable'", body: "'Inter Variable'", hw: 600, stretch: "100%", track: "-0.04em", caps: false },
+  { k: "T8", name: "Orbitron + Exo 2", note: "Full science-fiction. Bold, but can tip into looking like a game.", head: "'Orbitron Variable'", body: "'Exo 2 Variable'", hw: 800, stretch: "100%", track: "0", caps: true, big: 0.8 },
+  { k: "T9", name: "Geist + Geist Mono", note: "The quiet choice of software companies. Precise, neutral, very clean.", head: "'Geist Variable'", body: "'Geist Variable'", hw: 650, stretch: "100%", track: "-0.045em", caps: false },
 ];
 ---
 <!doctype html>
@@ -31,13 +31,14 @@ const opts = [
   <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Font options · Neboolyte</title></head>
   <body>
     <main>
-      <span class="label">Neboolyte · pick a font pairing</span>
+      <span class="label">Neboolyte · pick a font pairing · technical set</span>
       <div class="grid">
         {opts.map((o) => (
           <section class="panel opt" style={`--h:${o.head};--b:${o.body};--hw:${o.hw};--st:${o.stretch};--tr:${o.track};--big:${o.big ?? 1}`}>
             <header><b>{o.k}</b><div><strong>{o.name}</strong><span>{o.note}</span></div></header>
             <p class:list={["giant2", { caps: o.caps }]}>We learn. <i>We build.</i></p>
             <h2>One team for your <em>website.</em></h2>
+            <p class="spec">SYS.READY · 08 SERVICES · AU</p>
             <p class="body">Websites, search, content, automation, AI agents and custom systems. One team that learns your business first.</p>
             <div class="row"><a class="btn" href="#">Book a growth call</a><span class="price">A$1,190<small> a month</small></span></div>
           </section>
@@ -58,6 +59,7 @@ const opts = [
       .giant2 i { font-style: normal; color: var(--lemon); }
       h2 { font-family: var(--h), sans-serif; font-weight: var(--hw); font-stretch: var(--st); letter-spacing: var(--tr); font-size: calc(clamp(1.3rem, 2.2vw, 1.9rem) * var(--big)); line-height: 1.05; }
       h2 em { font-style: normal; color: var(--lemon); }
+      .spec { font: 500 0.72rem 'JetBrains Mono Variable', monospace; letter-spacing: 0.14em; color: var(--lemon); }
       .body { font-family: var(--b), sans-serif; color: var(--chrome); font-size: 1rem; line-height: 1.55; max-width: 46ch; }
       .row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 4px; }
       .row .btn { font-family: var(--h), sans-serif; font-weight: var(--hw); font-stretch: var(--st); }
