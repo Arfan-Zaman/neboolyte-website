@@ -167,7 +167,7 @@ const call = [
 
 <script>
   import { createMark3D } from "../motion/mark3d";
-  import { createNano } from "../motion/nanobots";
+  import { createStage } from "../motion/objects3d";
   const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
   const clamp = (x: number) => Math.min(1, Math.max(0, x)), ease = (x: number) => x * x * (3 - 2 * x);
 
@@ -192,8 +192,8 @@ const call = [
   let rush = 0, rot = 0, vel = drift(), drag = false, lastX = 0, moved = 0, front = -1, idle = 0, seen = false, target: number | null = null, spinning = 0;
   // One swarm of nanobots for the whole ring. Waiting cards show a still drawn from the same 3D.
   const swarm = document.createElement("canvas"); swarm.className = "nano"; cards[0].querySelector(".card-in")!.prepend(swarm);
-  let nano: ReturnType<typeof createNano> = null;
-  const startNano = () => { nano = createNano(swarm); if (!nano) return; cards.forEach((c) => { (c.querySelector(".poster") as HTMLImageElement).src = nano!.still(c.dataset.slug!); }); };
+  let nano: ReturnType<typeof createStage> = null;
+  const startNano = () => { nano = createStage(swarm); if (!nano) return; cards.forEach((c) => { (c.querySelector(".poster") as HTMLImageElement).src = nano!.still(c.dataset.slug!); }); };
   const sizeRing = () => { const w = Math.min(innerWidth * (innerWidth < 860 ? 0.62 : 0.27), 420, innerHeight * 0.4); ring.style.setProperty("--w", `${w}px`); ring.style.setProperty("--r", `${Math.round(w * 1.32)}px`); scene.style.minHeight = `${Math.round(w * 1.2)}px`; };
   const show = (i: number) => {
     if (i === front) return; front = i; const c = cards[i];

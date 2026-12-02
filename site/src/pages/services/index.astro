@@ -31,9 +31,9 @@ import { services } from "../../data/services";
 </Base>
 
 <script>
-  import { createNano } from "../../motion/nanobots";
+  import { createStage } from "../../motion/objects3d";
   const c = document.querySelector<HTMLCanvasElement>("canvas.nano");
-  const nano = c ? createNano(c) : null;
+  const nano = c ? createStage(c) : null;
   if (nano) { document.querySelectorAll<HTMLImageElement>("img.poster").forEach((im) => { im.src = nano.still(im.dataset.slug!); }); nano.show(c!.dataset.slug!); }
 </script>
 

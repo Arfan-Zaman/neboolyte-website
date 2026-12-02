@@ -12,8 +12,8 @@ import { services } from "../../data/services";
       <div class="grid">{services.map((s, i) => <figure><div class="box"><img data-slug={s.slug} alt="" /></div><figcaption><b>0{i + 1}</b>{s.name}</figcaption></figure>)}</div>
     </main>
     <script>
-      import { createNano } from "../../motion/nanobots";
-      const nano = createNano(document.getElementById("live") as HTMLCanvasElement)!;
+      import { createStage } from "../../motion/objects3d";
+      const nano = createStage(document.getElementById("live") as HTMLCanvasElement)!;
       const imgs = [...document.querySelectorAll<HTMLImageElement>("img[data-slug]")];
       imgs.forEach((im) => { im.src = nano.still(im.dataset.slug!); });
       let i = Number(new URLSearchParams(location.search).get("i") || 0); const next = () => { nano.show(imgs[i % imgs.length].dataset.slug!); i++; };

@@ -64,9 +64,9 @@ const tiers = [["Pro", s.pro], ["Business", s.business], ["Enterprise", s.enterp
 </Base>
 
 <script>
-  import { createNano } from "../../motion/nanobots";
+  import { createStage } from "../../motion/objects3d";
   const c = document.querySelector<HTMLCanvasElement>("canvas.nano");
-  if (c) { const nano = createNano(c); nano?.show(c.dataset.slug!); }
+  if (c) { const nano = createStage(c); nano?.show(c.dataset.slug!); }
 </script>
 
 <script>
