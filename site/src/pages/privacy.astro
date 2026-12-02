@@ -1,7 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
 import { contact } from "../data/contact";
-const items = [["What we collect", "Only what you give us in the booking form: your name, business name and a phone number or email."], ["Why", "To arrange and prepare for your call. Nothing else."], ["Who sees it", "Our own team. The form is delivered to our inbox by a form service, which only passes it on. We do not sell your details."], ["How long we keep it", "Until you ask us to delete it, or when we no longer need it to work with you."], ["Your rights", contact.email ? `You can ask to see, correct or delete what we hold by emailing ${contact.email}.` : "You can ask us to show, correct or delete what we hold."]];
+const ask = contact.email ? `Email ${contact.email} and we will answer within 30 days.` : "Ask us through the booking form and we will answer within 30 days.";
+const items: [string, string[]][] = [
+  ["Who we are", ["Neboolyte is a technology company. This page covers this website and the work we do for clients."]],
+  ["What we collect from visitors", ["Only what you type into the booking form: your name, your business name, and a phone number or email.", "We do not ask for payment details, identity documents or anything sensitive on this website."]],
+  ["What this website stores in your browser", ["Three small settings, kept on your own device: whether you switched motion off, which goal you picked, and which package you picked.", "This website sets no advertising cookies and does not follow you to other sites."]],
+  ["Why we collect it", ["To arrange your call and prepare for it. If you become a client, to do the work you asked for."]],
+  ["Who sees it", ["Our own team. The booking form is delivered to our inbox by a form service, which only passes the message on.", "We never sell or rent your details."]],
+  ["When you are a client", ["We work inside your accounts (website, Google listing, ad accounts, calendar) with the access you give us, and only for the agreed work.", "Your customers' details stay yours. We use them only to run what you have asked us to run."]],
+  ["Phone calls answered by Yesko", ["Callers are told they are speaking with an AI assistant.", "Calls are recorded or transcribed only when the caller is told first. The business that owns the phone line decides how long recordings are kept."]],
+  ["How long we keep it", ["Booking enquiries: until you ask us to delete them, or when we no longer need them.", "Client work: for the length of our agreement, then handed back or deleted on request."]],
+  ["Your rights", ["You can ask to see, correct or delete what we hold about you.", ask, "If you are unhappy with our answer you can take it to the privacy regulator where you live."]],
+  ["Changes to this page", ["When this page changes, the date below changes with it."]],
+];
 ---
 <Base closer={false} title="Privacy · Neboolyte" description="How Neboolyte handles your details. Draft.">
   <section class="wrap sec top">
@@ -11,16 +23,12 @@ const items = [["What we collect", "Only what you give us in the booking form: y
     <p class="lede">This page shows what the final version will cover. It is not a legal document yet.</p>
   </section>
   <section class="wrap sec">
-    <dl class="list">{items.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    <dl class="x-legal">{items.map(([t, ps]) => <div><dt>{t}</dt><dd>{ps.map((p) => <p>{p}</p>)}</dd></div>)}</dl>
+    <p class="stamp">Draft of 3 December 2026</p>
   </section>
 </Base>
 
 <style>
   .top { padding-top: clamp(64px, 12vh, 140px); }
-  .top .sticker { justify-self: start; }
-  .list { margin: 0; display: grid; border-top: 1px solid var(--line-2); }
-  .list div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); }
-  dt { font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; }
-  dd { margin: 0; color: var(--chrome); max-width: 62ch; }
-  @media (max-width: 700px) { .list div { grid-template-columns: 1fr; gap: 6px; } }
+  .stamp { font: 400 0.72rem var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome-dim); }
 </style>

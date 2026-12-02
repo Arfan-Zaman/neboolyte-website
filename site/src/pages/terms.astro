@@ -1,6 +1,18 @@
 ---
 import Base from "../layouts/Base.astro";
-const items = [["What you are buying", "A package of services described on the Packages page, or a quoted one-off project."], ["How long", "A 90-day first sprint, then month to month until either of us ends it."], ["Payment", "A one-off set-up fee, then a monthly fee. Ad spend and call minutes above your allowance are extra, at cost."], ["What you own", "Your website, content and accounts are yours."], ["Results", "We report what happened honestly. We do not guarantee rankings, leads or revenue."]];
+const items: [string, string[]][] = [
+  ["What you are buying", ["One of the packages described on the Packages page, or a one-off project with its own written quote.", "The quote or package page that applies on the day you sign is the one that counts."]],
+  ["How long", ["A 90-day first sprint, then month to month until either of us ends it."]],
+  ["Payment", ["A one-off set-up fee at the start, then a monthly fee.", "Ad spend is paid by you directly to the ad platform. Call minutes above your allowance are charged at cost.", "All prices are in Australian dollars."]],
+  ["What we do", ["The work listed in your package, done with care and reported on schedule.", "We tell you early when something is not working."]],
+  ["What we need from you", ["Access to the accounts the work needs, answers to our questions, and approval of anything published in your name.", "Delays on these can delay the work."]],
+  ["What you own", ["Your website, content, domain and accounts are yours and stay yours if we part ways.", "Custom systems are scoped in writing first, including who owns the code."]],
+  ["Changes to the work", ["Small changes are part of the package. Larger ones are quoted before we start them."]],
+  ["AI in the work", ["Our AI agents tell people they are AI. They follow answers you approve and pass a person to you when asked.", "We check AI-written content before it is published."]],
+  ["Results", ["We report what happened honestly. We do not guarantee rankings, leads or revenue, because no honest company can."]],
+  ["Confidentiality", ["What we learn about your business stays between us."]],
+  ["Ending it", ["After the first 90 days either of us can end the agreement. We hand over your accounts, files and logins.", "The notice period and the limits of liability will be written by a lawyer before launch."]],
+];
 ---
 <Base closer={false} title="Terms · Neboolyte" description="The terms of working with Neboolyte. Draft.">
   <section class="wrap sec top">
@@ -10,16 +22,12 @@ const items = [["What you are buying", "A package of services described on the P
     <p class="lede">This page shows what the final version will cover. It is not a legal document yet.</p>
   </section>
   <section class="wrap sec">
-    <dl class="list">{items.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    <dl class="x-legal">{items.map(([t, ps]) => <div><dt>{t}</dt><dd>{ps.map((p) => <p>{p}</p>)}</dd></div>)}</dl>
+    <p class="stamp">Draft of 3 December 2026</p>
   </section>
 </Base>
 
 <style>
   .top { padding-top: clamp(64px, 12vh, 140px); }
-  .top .sticker { justify-self: start; }
-  .list { margin: 0; display: grid; border-top: 1px solid var(--line-2); }
-  .list div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); }
-  dt { font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; }
-  dd { margin: 0; color: var(--chrome); max-width: 62ch; }
-  @media (max-width: 700px) { .list div { grid-template-columns: 1fr; gap: 6px; } }
+  .stamp { font: 400 0.72rem var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome-dim); }
 </style>

@@ -2,12 +2,56 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import ServiceDemo from "../components/ServiceDemo.astro";
-const does = [
-  ["Answers", "Picks up every call in a couple of rings, day or night, in a natural voice."],
-  ["Books", "Checks your calendar and books the job while the caller is still on the line."],
-  ["Confirms", "Sends the caller a text, and tells you what was booked and why any call was lost."],
+const options = [
+  ["Answer it yourself", "You stop the job, wipe your hands and take the call. The work in front of you waits, and so does the customer standing there."],
+  ["Let it ring out", "Most callers do not leave a message. They ring the next business on the list."],
+  ["Pay a call service", "Someone reads a script and takes a message. You still have to call back, and the booking is still not made."],
 ];
-const editions = ["Trades", "Clinics", "Property", "Hospitality"];
+const does = [
+  ["Answers", "Picks up in a couple of rings, day or night, in a natural voice, and says your business name."],
+  ["Understands", "Asks what the caller needs, where they are and when, the way your own staff would."],
+  ["Books", "Checks your calendar and books the job while the caller is still on the line."],
+  ["Answers questions", "Opening hours, service area, prices you have approved. Nothing it has not been told."],
+  ["Hands over", "Urgent or unusual calls go to a person you choose, with a short note on what the caller said."],
+  ["Confirms", "Texts the caller their booking, and tells you what was booked and why any call was lost."],
+];
+const call = [
+  ["Rings", "Your number rings as it always has. Yesko picks up when you cannot."],
+  ["Greets", "It gives your business name and says it is an AI assistant."],
+  ["Listens", "It asks what is needed and checks the details back with the caller."],
+  ["Books", "It offers real times from your calendar and locks one in."],
+  ["Confirms", "The caller gets a text. You get a summary."],
+];
+const setup = [
+  ["We learn your business", "Your services, prices, hours, service area and the questions callers ask most."],
+  ["We write its answers with you", "You read and approve what it will say before anyone hears it."],
+  ["You test it", "You call it yourself and try to trip it up. We fix what you find."],
+  ["It goes live", "Your number forwards to Yesko when you are busy or closed. You can switch it off at any time."],
+];
+const rules = ["It says it is an AI assistant at the start of every call.", "It never invents a price or a promise. If it does not know, it takes a message.", "It passes the caller to a person when they ask for one.", "Calls are recorded only when the caller is told first.", "You can read what was said on every call."];
+const see = [
+  ["A summary of every call", "Who rang, what they wanted and what happened, sent to you in plain words."],
+  ["The booking in your calendar", "With the caller's name, number, address and the job."],
+  ["Why a call was lost", "If a caller did not book, you see the reason: price, timing, out of area."],
+];
+const versus = [
+  ["Answers after hours", "No", "Only when rostered", "Yes"],
+  ["Books the job on the call", "No", "Yes", "Yes"],
+  ["Handles two calls at once", "No", "No", "Yes"],
+  ["Knows your prices and hours", "No", "Yes", "What you approve"],
+  ["Uses judgement on an unusual job", "No", "Yes", "Hands over to a person"],
+];
+const faqs = [
+  ["Will callers know it is AI?", "Yes. Yesko says so at the start of the call. We think callers deserve to know, and it keeps you on the right side of them."],
+  ["Can I keep my phone number?", "Yes. Your number stays yours. It forwards to Yesko when you are busy, closed, or all the time, whichever you choose."],
+  ["What if it cannot handle a call?", "It takes a message or passes the caller to a person you have named, and tells you straight away."],
+  ["Can I change what it says?", "Yes. Its answers come from what you approve. When a price or your hours change, we update it."],
+  ["Is it only for after hours?", "No. It can answer every call, only the ones you miss, or only outside your hours."],
+  ["Are calls recorded?", "Only when the caller is told first. You decide how long recordings are kept."],
+  ["What if I use more than my minutes?", "Extra minutes are charged at cost. You see your usage in every report, so there are no surprises."],
+  ["How do I get it?", "Yesko is included in the Business package, and can be added to Pro. Book a call and we will set it up with you."],
+];
+const editions = ["Trades", "Clinics", "Property", "Hospitality", "Car dealers", "Salons", "Professional services", "Any business with a phone"];
 ---
 <Base title="Yesko · AI front office by Neboolyte" description="Yesko answers every call and books the job. An AI front office for any business with a phone.">
   <div class="yk">
@@ -25,10 +69,15 @@ const editions = ["Trades", "Clinics", "Property", "Hospitality"];
     <div class="ticker" aria-hidden="true"><div class="run">{[..."0123"].flatMap(() => ["every call answered", "every booking made", "day and night", "any business with a phone"]).map((w) => <span>{w}</span>)}</div></div>
 
     <section class="wrap sec">
+      <span class="kicker">The problem</span>
+      <h2>A ringing phone has three bad answers.</h2>
+      <div class="x-inc">{options.map(([t, d], i) => <div class="panel x-item"><b>0{i + 1}</b><h3>{t}</h3><p>{d}</p></div>)}</div>
+    </section>
+
+    <section class="wrap sec">
       <span class="kicker">What it does</span>
-      <div class="cols-3">
-        {does.map(([t, d], i) => <div class="panel block"><span class="num">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
-      </div>
+      <h2>Yesko is the fourth answer.</h2>
+      <div class="x-inc">{does.map(([t, d], i) => <div class="panel x-item"><b>0{i + 1}</b><h3>{t}</h3><p>{d}</p></div>)}</div>
     </section>
 
     <section class="wrap sec" id="hear">
@@ -36,14 +85,73 @@ const editions = ["Trades", "Clinics", "Property", "Hospitality"];
       <h2>A Thursday night, 8:47 pm.</h2>
       <div class="panel demo-box"><ServiceDemo slug="ai-agents" /></div>
       <span class="sticker">sample call · live line at launch</span>
+      <ol class="x-flow" style="--n:5">{call.map(([t, d], i) => <li><i>{i + 1}</i><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+
+    <section class="wrap sec">
+      <span class="kicker">What a missed call costs</span>
+      <h2>Work it out with your own numbers.</h2>
+      <div class="panel calc">
+        <div class="knobs">
+          <label>Calls you miss in a week<output id="o-missed">5</output><input type="range" id="k-missed" min="1" max="40" value="5" /></label>
+          <label>What an average job is worth<output id="o-value">A$300</output><input type="range" id="k-value" min="50" max="5000" step="50" value="300" /></label>
+          <label>How many of those callers would have booked<output id="o-share">5 in 10</output><input type="range" id="k-share" min="1" max="10" value="5" /></label>
+        </div>
+        <div class="sum"><small>Left on the table each month</small><b id="o-total">A$3,250</b><p>An estimate from the three numbers you set. Nothing here comes from us.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap sec">
+      <span class="kicker">Getting started</span>
+      <h2>Trained on your business, tested by you.</h2>
+      <ol class="x-flow">{setup.map(([t, d], i) => <li><i>{i + 1}</i><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+
+    <section class="wrap sec">
+      <span class="kicker">What you see</span>
+      <h2>You know what happened on every call.</h2>
+      <div class="x-inc">{see.map(([t, d], i) => <div class="panel x-item"><b>0{i + 1}</b><h3>{t}</h3><p>{d}</p></div>)}</div>
+    </section>
+
+    <section class="wrap sec">
+      <div class="x-inc two">
+        <div class="panel block"><span class="kicker">The rules it follows</span><ul class="x-ticks">{rules.map((r) => <li>{r}</li>)}</ul></div>
+        <div class="panel block"><span class="kicker">What it works with</span><ul class="x-ticks"><li>The phone number you already have.</li><li>The calendar you already use.</li><li>Text messages to your callers and to you.</li><li>Your website chat, so both give the same answers.</li></ul><p>Tell us what job or booking software you use on the call. We check the connection before we promise it.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap sec">
+      <span class="kicker">Side by side</span>
+      <h2>Voicemail, a receptionist, or Yesko.</h2>
+      <div class="scroll panel">
+        <table>
+          <thead><tr><th></th><th>Voicemail</th><th>A receptionist</th><th>Yesko</th></tr></thead>
+          <tbody>{versus.map(([n, ...c]) => <tr><th>{n}</th>{c.map((x, i) => <td class:list={{ no: x === "No", yk: i === 2 }}>{x}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="fine">A good receptionist does things no software can. Yesko is for the calls nobody is there to take.</p>
     </section>
 
     <section class="wrap sec">
       <span class="kicker">Editions</span>
       <h2>One engine, tuned to your trade.</h2>
-      <ul class="eds">{editions.map((e) => <li class="panel">Yesko for {e}</li>)}</ul>
-      <p class="fine">Yesko is included in the Neboolyte Business package with 200 call minutes, and can be added to Pro.</p>
-      <div><a class="btn" href="/packages">See the packages <Icon name="arrow" size={18} /></a></div>
+      <ul class="eds">{editions.map((e, i) => <li class="panel">{i < editions.length - 1 ? `Yesko for ${e}` : e}</li>)}</ul>
+    </section>
+
+    <section class="wrap sec">
+      <span class="kicker">Price</span>
+      <h2>Part of a package, or added on.</h2>
+      <div class="x-inc two">
+        <a class="panel x-item" href="/book?plan=Business"><b>Included</b><h3>In the Business package</h3><p>Yesko with 200 call minutes a month, alongside your website, search, social and ads.</p><span class="go">Get Yesko <Icon name="arrow" size={16} /></span></a>
+        <a class="panel x-item" href="/packages"><b>Add-on</b><h3>On the Pro package</h3><p>A$149 a month on top of Pro. Extra minutes are charged at cost.</p><span class="go">See the packages <Icon name="arrow" size={16} /></span></a>
+      </div>
+      <span class="sticker">draft prices</span>
+    </section>
+
+    <section class="wrap sec">
+      <span class="kicker">Questions</span>
+      <h2>Asked before every set-up.</h2>
+      <div class="x-faq">{faqs.map(([q, a]) => <details class="panel"><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
     </section>
   </div>
 </Base>
@@ -62,6 +170,34 @@ const editions = ["Trades", "Clinics", "Property", "Hospitality"];
   .eds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .eds li { padding: 22px 18px; font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; }
   .fine { color: var(--chrome); max-width: 60ch; }
-  .sec > .sticker { justify-self: start; }
-  @media (max-width: 860px) { .eds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .calc { padding: clamp(22px, 3vw, 36px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .knobs { display: grid; gap: 22px; }
+  .knobs label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: baseline; color: var(--chrome); }
+  .knobs output { font: 600 1.1rem var(--f-display); letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+  .knobs input { grid-column: 1 / -1; width: 100%; height: 28px; accent-color: var(--lemon); }
+  .sum { display: grid; gap: 8px; }
+  .sum small { font: 400 0.72rem var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--chrome-dim); }
+  .sum b { font: 700 clamp(2.4rem, 6vw, 4.4rem) var(--f-display); letter-spacing: -0.05em; line-height: 1; color: var(--lemon); font-variant-numeric: tabular-nums; }
+  .sum p { color: var(--chrome); font-size: 0.92rem; max-width: 34ch; }
+  .scroll { overflow-x: auto; padding: 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th, td { text-align: left; padding: 15px 18px; border-top: 1px solid var(--line); }
+  thead th { font: 600 1rem var(--f-display); letter-spacing: -0.02em; border-top: 0; }
+  thead th:last-child, td.yk { color: var(--lemon); }
+  tbody th { color: var(--chrome); font-weight: 500; }
+  td.no { color: var(--chrome-dim); }
+  @media (max-width: 860px) { .eds { grid-template-columns: repeat(2, minmax(0, 1fr)); } .calc { grid-template-columns: minmax(0, 1fr); } }
 </style>
+
+<script>
+  // Missed-call sum: three numbers the visitor sets, multiplied out. No figures of ours.
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const missed = $("k-missed"), value = $("k-value"), share = $("k-share");
+  const money = (n: number) => "A$" + Math.round(n).toLocaleString("en-AU");
+  function sum() {
+    const m = +missed.value, v = +value.value, s = +share.value;
+    $("o-missed").textContent = String(m); $("o-value").textContent = money(v); $("o-share").textContent = `${s} in 10`;
+    $("o-total").textContent = money(m * (52 / 12) * v * (s / 10));
+  }
+  [missed, value, share].forEach((k) => k?.addEventListener("input", sum)); if (missed) sum();
+</script>

@@ -186,3 +186,44 @@ main { background:
 canvas.nano { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .scene-in { background: radial-gradient(120% 90% at 50% 40%, #1A2634, #0A0F16 75%); }
 .shot .poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ── Shared content blocks for inner pages: item grids, step lines, tick lists, questions ── */
+.x-inc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.x-inc.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.x-inc.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.x-item { padding: 24px 22px; display: grid; gap: 10px; align-content: start; text-decoration: none; }
+.x-item > b { font: 500 0.74rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); text-transform: uppercase; }
+.x-item h3 { font-size: 1.15rem; }
+.x-item p, .x-flow p, .x-faq p { color: var(--chrome); font-size: 0.96rem; line-height: 1.55; }
+.x-item .go { display: inline-flex; gap: 8px; align-items: center; color: var(--lemon); font: 500 0.9rem var(--f-display); letter-spacing: -0.03em; margin-top: 4px; }
+.x-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); position: relative; }
+.x-flow::before { content: ""; position: absolute; left: 0; right: 0; top: 19px; height: 1px; background: linear-gradient(90deg, var(--lemon), rgba(223, 255, 60, 0.15)); }
+.x-flow li { display: grid; gap: 10px; align-content: start; padding: 0 22px 0 0; position: relative; }
+.x-flow i { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--ground); box-shadow: inset 0 0 0 1.5px var(--lemon); color: var(--lemon); font: 600 0.9rem var(--f-mono); font-style: normal; position: relative; margin-bottom: 8px; }
+.x-flow h3 { font-size: 1.12rem; }
+.x-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.x-ticks li { position: relative; padding-left: 26px; line-height: 1.5; }
+.x-ticks li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 14px; height: 8px; border-left: 2px solid var(--lemon); border-bottom: 2px solid var(--lemon); rotate: -45deg; }
+.x-ticks.plain li::before { width: 12px; height: 0; border-left: 0; rotate: 0deg; top: 0.72em; border-color: var(--chrome-dim); }
+.x-faq { display: grid; gap: 10px; max-width: 860px; }
+.x-faq summary { list-style: none; cursor: pointer; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 600 1.02rem var(--f-display); letter-spacing: -0.02em; }
+.x-faq summary::-webkit-details-marker { display: none; }
+.x-faq summary i { flex: none; width: 14px; height: 14px; position: relative; }
+.x-faq summary i::before, .x-faq summary i::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--lemon); transition: rotate var(--t-med) var(--ease-out); }
+.x-faq summary i::after { rotate: 90deg; }
+.x-faq details[open] summary i::after { rotate: 0deg; }
+.x-faq p { padding: 0 22px 20px; max-width: 70ch; }
+.x-legal { margin: 0; display: grid; border-top: 1px solid var(--line-2); }
+.x-legal > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.x-legal dt { font: 600 1.02rem var(--f-display); letter-spacing: -0.02em; }
+.x-legal dd { margin: 0; color: var(--chrome); max-width: 62ch; line-height: 1.6; display: grid; gap: 10px; }
+.sec > .sticker, .sec > .btn, .sec > div > .btn { justify-self: start; }
+@media (max-width: 980px) { .x-inc.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .x-inc, .x-inc.four, .x-inc.two { grid-template-columns: minmax(0, 1fr); }
+  .x-flow { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .x-flow::before { left: 19px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; background: linear-gradient(180deg, var(--lemon), rgba(223, 255, 60, 0.15)); }
+  .x-flow li { grid-template-columns: 38px minmax(0, 1fr); column-gap: 16px; padding: 0; }
+  .x-flow li > i { grid-row: span 2; margin: 0; }
+  .x-legal > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}

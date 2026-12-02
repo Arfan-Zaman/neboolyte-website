@@ -1,6 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import { services } from "../data/services";
+const believe = [
+  ["Understanding comes first", "A builder, a clinic and a car dealer lose customers in different places. We learn where before we build anything."],
+  ["One team beats five suppliers", "When the website, the phone, the ads and the follow-up are built together, nothing falls between them."],
+  ["Plain words", "If a report needs a glossary, it is hiding something. Ours are written to be read in two minutes."],
+  ["AI should say it is AI", "Our agents tell people what they are, follow answers you approved and hand over to a person when asked."],
+  ["Your business, your property", "Your website, accounts and content sit in your name. Leaving us never means starting again."],
+  ["No promises we cannot keep", "Nobody controls Google or a customer's mind. We promise the work and an honest account of what it did."],
+];
+const tracks = [
+  ["For your business", "Services", "Websites, search, social, ads, automation, AI agents, custom systems and reporting, sold as three packages and run by one team.", "/services", "See the services"],
+  ["Built by us", "Products", "Yesko is our own AI voice receptionist. It answers every call and books the job, for any business with a phone.", "/yesko", "Meet yesko.ai"],
+];
+const wont = ["Fake reviews, bought followers or invented testimonials.", "A promise of first place on Google.", "AI that pretends to be a person.", "Accounts or websites held in our name so you cannot leave."];
+const who = ["Trades and home services", "Clinics and health", "Car dealers and workshops", "Property and real estate", "Hospitality and venues", "Retail and online shops", "Salons and studios", "Professional services"];
 ---
 <Base title="About · Neboolyte" description="Neboolyte is a technology company that builds the digital side of a business, in any industry.">
   <section class="page-head">
@@ -10,6 +25,38 @@ import Icon from "../components/Icon.astro";
       <span class="kicker">About</span>
       <h1 class="display">A technology company for <span class="accent">growth</span>.</h1>
       <p class="lede">We build every digital thing a business needs, and we build products of our own.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Why we exist</span>
+    <h2>Most businesses are good at the work and stuck on the digital side.</h2>
+    <div class="prose">
+      <p>The owner is on the tools, in the clinic or on the shop floor. The website is out of date, calls go to voicemail, and three different suppliers each look after one small piece.</p>
+      <p>Neboolyte exists to take that whole side off their hands. We learn the business first, build what it needs, then keep it running and report in plain words.</p>
+      <p>We work with any industry, because the method does not change: understand how customers find you, call you and book, then remove whatever is in the way.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">What we make</span>
+    <h2>Services for your business, and products of our own.</h2>
+    <div class="x-inc two">
+      {tracks.map(([k, t, d, href, go]) => <a class="panel x-item" href={href}><b>{k}</b><h3>{t}</h3><p>{d}</p><span class="go">{go} <Icon name="arrow" size={16} /></span></a>)}
+    </div>
+    <ul class="chips">{services.map((sv) => <li><a href={`/services/${sv.slug}`}>{sv.name}</a></li>)}</ul>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">What we believe</span>
+    <h2>Six things we will not bend on.</h2>
+    <div class="x-inc">{believe.map(([t, d], i) => <div class="panel x-item"><b>0{i + 1}</b><h3>{t}</h3><p>{d}</p></div>)}</div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="x-inc two">
+      <div class="panel block"><span class="kicker">What we will not do</span><ul class="x-ticks plain">{wont.map((t) => <li>{t}</li>)}</ul></div>
+      <div class="panel block"><span class="kicker">Who we build for</span><ul class="who">{who.map((t) => <li>{t}</li>)}</ul><p>Not on the list? The first week is spent learning your business, whatever it is.</p></div>
     </div>
   </section>
 
@@ -36,11 +83,12 @@ import Icon from "../components/Icon.astro";
     <a class="panel block link" href="/yesko"><span class="kicker">Product</span><h3>Yesko, our AI front office</h3><p>A receptionist that answers every call and books the job, for any business with a phone.</p><span class="go">Meet Yesko <Icon name="arrow" size={16} /></span></a>
   </section>
 
-  <section class="wrap sec">
-  </section>
 </Base>
 
 <style>
+  .chips, .who { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips a, .who li { display: block; padding: 9px 14px; border-radius: 999px; font-size: 0.9rem; text-decoration: none; color: var(--chrome); background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--line-2); transition: color var(--t-fast), box-shadow var(--t-fast); }
+  .chips a:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--lemon); }
   .link { text-decoration: none; }
   .go { display: inline-flex; gap: 8px; align-items: center; color: var(--lemon); font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; font-size: 0.9rem; margin-top: 6px; }
 </style>

@@ -2,6 +2,26 @@
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import { services } from "../../data/services";
+const start = [
+  ["More calls", "Get found on Google and make the website say what you do.", "/services/search", "Search and listing"],
+  ["More bookings", "Let the website, phone and messages book straight into your calendar.", "/services/ai-agents", "AI agents"],
+  ["More reviews", "Ask every happy customer, automatically, and reply to each one.", "/services/automation", "Automation"],
+  ["Time back", "Hand the repeat work to systems built around how you run things.", "/services/custom-systems", "Custom systems"],
+];
+const chain = [
+  ["Found", "Search, social and ads put you in front of people who are looking."],
+  ["Convinced", "The website answers what you do, what it costs and how to book."],
+  ["Answered", "AI agents pick up every call and message, day or night."],
+  ["Followed up", "Automations reply, remind and ask for the review."],
+  ["Counted", "Reporting shows what worked, so the next month is better."],
+];
+const faqs = [
+  ["Do I have to take all eight?", "No. The packages bundle what a business of your size usually needs, and a single service can be added or quoted on its own."],
+  ["Which one should come first?", "Usually the website and Google listing, because everything else sends people there. The learning week confirms it for your business."],
+  ["I already have a website. Do you rebuild it?", "Only if it is costing you customers. If it works, we keep it and build around it."],
+  ["Do you work with my industry?", "Yes. We start by learning how your business runs, so the industry does not limit us."],
+  ["Who actually does the work?", "Our own team. AI handles the repetitive parts and a person checks what goes out in your name."],
+];
 ---
 <Base title="Services · Neboolyte" description="Everything digital a business needs to grow, built and run by one team.">
   <section class="top">
@@ -27,6 +47,32 @@ import { services } from "../../data/services";
         </li>
       ))}
     </ul>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Where to start</span>
+    <h2>Pick what you need more of.</h2>
+    <div class="x-inc four">{start.map(([t, d, href, go]) => <a class="panel x-item" href={href}><h3>{t}</h3><p>{d}</p><span class="go">{go} <Icon name="arrow" size={16} /></span></a>)}</div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">One system</span>
+    <h2>Each service hands to the next.</h2>
+    <ol class="x-flow" style="--n:5">{chain.map(([t, d], i) => <li><i>{i + 1}</i><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    <p class="fine wide">Bought from five suppliers, these five steps never meet. Built by one team, a search click becomes a booked job and a line in your report.</p>
+  </section>
+
+  <section class="wrap sec">
+    <div class="x-inc two">
+      <a class="panel x-item" href="/yesko"><b>Our own product</b><h3>yesko.ai</h3><p>An AI voice receptionist that answers every call and books the job. Included in the Business package.</p><span class="go">Meet Yesko <Icon name="arrow" size={16} /></span></a>
+      <a class="panel x-item" href="/packages"><b>How it is sold</b><h3>Three packages</h3><p>Pro, Business and Enterprise. Each one bundles the services a business of that size needs, with prices on the page.</p><span class="go">See the packages <Icon name="arrow" size={16} /></span></a>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Questions</span>
+    <h2>Before you open one.</h2>
+    <div class="x-faq">{faqs.map(([q, a]) => <details class="panel"><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
   </section>
 </Base>
 

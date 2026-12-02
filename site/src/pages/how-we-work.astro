@@ -6,6 +6,35 @@ const phases = [
   { from: 8, to: 30, name: "Build", line: "We build what your package includes, one piece at a time.", items: ["Website, listing and search work go live first.", "Automations and agents are tested with you before launch.", "Tracking goes in, so every enquiry is counted."] },
   { from: 31, to: 90, name: "Run", line: "We run it, test one change at a time, and report plainly.", items: ["A report on schedule, in plain English.", "One clear next step in every report.", "At day 90 you decide: continue, change or stop."] },
 ];
+const rules = [
+  ["Learn first", "We do not open a design tool until we understand how your customers find you, call you and book."],
+  ["One piece at a time", "Each part goes live, gets checked and starts working before the next one begins."],
+  ["Plain English", "No jargon in a report or on a call. If we cannot explain it simply, we do not understand it yet."],
+  ["One change at a time", "We test one thing, measure it, keep what works. That is how we know what caused a result."],
+  ["It is yours", "Your website, accounts and content are in your name from the first day."],
+  ["Honest about limits", "We say what we cannot promise, and we tell you early when something is not working."],
+];
+const learn = ["Who your best customers are and how they found you.", "What happens to a call, a message or a form today.", "Where enquiries get lost, and why.", "What you have tried before and what it cost.", "What a new customer is worth to you.", "What a good month looks like in numbers."];
+const stages = [
+  ["Learn", "Days 1 to 7", "A sit-down and an audit of what you have.", "An hour of your time and access to your accounts.", "A written plan with the two or three numbers we will move."],
+  ["Build", "Days 8 to 30", "Website, listing, tracking, automations and agents, one at a time.", "Photos, prices and fast answers. Approval before anything goes live.", "Everything in your package, live and counted."],
+  ["Run", "Days 31 to 90", "Posting, ads, follow-up and one tested change at a time.", "A reply when we ask, and a few minutes with each report.", "Reports on schedule and a decision meeting at day 90."],
+];
+const ours = ["Design, writing, building and testing.", "Setting up tracking so every enquiry is counted.", "Running and improving it week to week.", "Reporting what happened, good or bad."];
+const yours = ["An hour in the first week.", "Access to the accounts the work needs.", "Photos, prices and facts only you know.", "A yes or a no on anything published in your name."];
+const after = [
+  ["Continue", "Carry on month to month. The work builds on what is already running."],
+  ["Change", "Move up or down a package, or swap what is in it, now that we both know what works."],
+  ["Stop", "We hand over your logins, files and accounts. Nothing is held back."],
+];
+const faqs = [
+  ["Why 90 days?", "A website and enquiry replies work in weeks, but search, reviews and ads need a few months of steady work before the numbers mean anything. Ninety days is long enough to judge fairly."],
+  ["How much of my time does it take?", "About an hour in the first week, then a few minutes for approvals and each report."],
+  ["Who will I deal with?", "One contact who knows your account. You will not be passed around."],
+  ["How often do you report?", "Monthly on Pro, fortnightly on Business and weekly on Enterprise."],
+  ["What if I already have a website or ads running?", "We audit them in the learning week. If something works, we keep it and build around it."],
+  ["What if it is not working?", "You will hear it from us first, in the report, with what we will change. At day 90 you can stop."],
+];
 ---
 <Base title="How we work · Neboolyte" description="We learn your business first, then build, then run it. A 90-day sprint with a clear exit.">
   <section class="page-head">
@@ -37,6 +66,42 @@ const phases = [
   </section>
 
   <section class="wrap sec">
+    <span class="kicker">Stage by stage</span>
+    <h2>What happens, what we need, what you get.</h2>
+    <div class="scroll panel">
+      <table>
+        <thead><tr><th></th><th>What happens</th><th>What we need from you</th><th>What you get</th></tr></thead>
+        <tbody>{stages.map(([n, when, a, b, c]) => <tr><th><b>{n}</b><small>{when}</small></th><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">The learning week</span>
+    <h2>Six things we find out first.</h2>
+    <div class="x-inc two">
+      <div class="panel block"><ul class="x-ticks">{learn.slice(0, 3).map((t) => <li>{t}</li>)}</ul></div>
+      <div class="panel block"><ul class="x-ticks">{learn.slice(3).map((t) => <li>{t}</li>)}</ul></div>
+    </div>
+    <p class="note">Every industry is different. A clinic, a builder and a car dealer lose customers in different places, so the plan is written after this week, not before it.</p>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">How we work</span>
+    <h2>Six rules we keep.</h2>
+    <div class="x-inc">{rules.map(([t, d], i) => <div class="panel x-item"><b>0{i + 1}</b><h3>{t}</h3><p>{d}</p></div>)}</div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Who does what</span>
+    <h2>Most of it is on us.</h2>
+    <div class="x-inc two">
+      <div class="panel block"><h3>Our part</h3><ul class="x-ticks">{ours.map((t) => <li>{t}</li>)}</ul></div>
+      <div class="panel block"><h3>Your part</h3><ul class="x-ticks">{yours.map((t) => <li>{t}</li>)}</ul></div>
+    </div>
+  </section>
+
+  <section class="wrap sec">
     <span class="kicker">What a report looks like</span>
     <h2>Three numbers and one next step.</h2>
     <div class="cols-3">
@@ -45,6 +110,19 @@ const phases = [
       <div class="panel block"><span class="num">6</span><h3>New reviews</h3><p>Reviews collected, with each one replied to.</p></div>
     </div>
     <span class="sticker">sample numbers</span>
+    <p class="note">Under the three numbers: what changed since last time, why we think it changed, and the one thing we will do next.</p>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Day 90</span>
+    <h2>Then you decide.</h2>
+    <div class="x-inc">{after.map(([t, d], i) => <div class="panel x-item"><b>0{i + 1}</b><h3>{t}</h3><p>{d}</p></div>)}</div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Questions</span>
+    <h2>About working with us.</h2>
+    <div class="x-faq">{faqs.map(([q, a]) => <details class="panel"><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
   </section>
 </Base>
 
@@ -79,5 +157,13 @@ const phases = [
   .phase ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; color: var(--chrome); }
   .phase li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; }
   .phase li::before { content: ""; width: 9px; height: 9px; margin-top: 0.45em; background: var(--lemon); }
-  .sec > .sticker { justify-self: start; }
+  .note { color: var(--chrome); max-width: 68ch; line-height: 1.6; }
+  .scroll { overflow-x: auto; padding: 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; }
+  th, td { text-align: left; padding: 18px 20px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  thead th { font: 500 0.72rem var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--chrome-dim); border-top: 0; }
+  tbody th { display: grid; gap: 4px; }
+  tbody th b { font: 650 1.2rem var(--f-display); letter-spacing: -0.03em; color: var(--lemon); }
+  tbody th small { font: 400 0.7rem var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome-dim); white-space: nowrap; }
+  td { color: var(--chrome); }
 </style>

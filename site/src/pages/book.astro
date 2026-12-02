@@ -2,6 +2,14 @@
 import Base from "../layouts/Base.astro";
 import { goals } from "../data/goals";
 import { contact, live } from "../data/contact";
+const ready = ["Your website address, if you have one.", "Roughly how many calls or enquiries you get in a week.", "What you have tried before, and what it cost.", "The one thing you most want fixed."];
+const leave = ["What we would build first, and why.", "Which package fits, or that none does.", "A rough idea of the first 90 days.", "A short written plan, yours to keep."];
+const faqs = [
+  ["Does the call cost anything?", "No. It is free and there is nothing to sign."],
+  ["Will you try to sell me something?", "We will say which package fits if you ask. If we are not the right fit, we will say that too."],
+  ["How soon will I hear back?", "Within one business day, to arrange a time that suits you."],
+  ["What do you do with my details?", "We use them to arrange and prepare for the call, and nothing else. The Privacy page has the detail."],
+];
 const next = ["We read what you sent before the call.", "Thirty minutes on a video call, looking at your business together.", "You get a short written plan, whether or not you hire us."];
 ---
 <Base closer={false} title="Book a growth call · Neboolyte" description="Thirty minutes, looking at your business properly. Useful even if you never hire us.">
@@ -37,6 +45,19 @@ const next = ["We read what you sent before the call.", "Thirty minutes on a vid
           : <><span class="sticker lemon">preview build · nothing was sent</span><p class="fine">This form is not connected yet, so your details went nowhere.</p></>}
       </div>
     </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="x-inc two">
+      <div class="panel block"><span class="kicker">Worth having ready</span><ul class="x-ticks">{ready.map((t) => <li>{t}</li>)}</ul><p>None of it is required. We can start from nothing.</p></div>
+      <div class="panel block"><span class="kicker">What you leave with</span><ul class="x-ticks">{leave.map((t) => <li>{t}</li>)}</ul></div>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Questions</span>
+    <h2>Before you send it.</h2>
+    <div class="x-faq">{faqs.map(([q, a]) => <details class="panel"><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
   </section>
 </Base>
 

@@ -2,11 +2,33 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { packages, compare, addons, terms } from "../data/packages";
+const every = [
+  ["A learning week", "We study your business, customers and numbers before anything is built."],
+  ["One person to talk to", "One contact who knows your account, not a ticket queue."],
+  ["Plain reports", "What happened, what it means and the one next step, with no jargon."],
+  ["You own it", "Your website, content, domain and accounts stay in your name."],
+  ["Tested before launch", "You see and approve everything before your customers do."],
+  ["A clear exit", "At day 90 you choose: continue, change package or stop."],
+];
+const money = [
+  ["Day 1", "Set-up fee", "A one-off fee covers the first build: website, listing clean-up and tracking."],
+  ["Each month", "Package fee", "One fixed monthly fee for running and improving everything in your package."],
+  ["As used", "Ad spend and minutes", "Ad spend goes straight to the ad platform. Extra call minutes are charged at cost."],
+  ["Day 90", "Your decision", "Continue month to month, move up or down, or stop and keep what is yours."],
+];
+const fitYes = ["You want one team for the whole digital side, not five suppliers.", "You are happy to give us an hour in week one and answer questions quickly.", "You want to see numbers and be told plainly when something is not working.", "You plan to be around in a year and want the work to build on itself."];
+const fitNo = ["You need a one-day job with no follow-up. Ask us for a one-off quote instead.", "You want a guaranteed number one spot on Google. Nobody can honestly promise that.", "You want reviews or followers that are not real. We do not do it."];
 const faqs = [
-  ["Can I change package later?", "Yes. After the first 90 days you can move up, move down or stop, month to month."],
+  ["Which package should I pick?", "Pick by size. Pro suits a solo or small local business. Business suits a team that takes bookings all day. Enterprise is for several locations or systems built to order. If you are between two, start on the smaller one and move up."],
+  ["Is ad spend included?", "No. Your ad budget is paid by you directly to Google or Meta, so you always see exactly what was spent. Our fee covers building and managing the ads."],
+  ["Is there a lock-in contract?", "The first sprint is 90 days, because good work needs that long to show. After that it is month to month."],
+  ["Can I change package later?", "Yes. After the first 90 days you can move up, move down or stop."],
   ["What does the set-up fee cover?", "The first build: your website, listing clean-up and the first automation. It means the monthly price only covers running and improving things."],
+  ["How long until I see results?", "The website, listing and enquiry replies are live within the first 30 days. Search and reviews build over months. Every report shows where things stand."],
+  ["Who does the work?", "Our own team, with one contact for you. AI does the repetitive parts and a person checks what goes out in your name."],
   ["Do I own what you build?", "Your website, content and accounts are yours. Custom systems on Enterprise are scoped with you, including who owns the code."],
   ["What if I only need one thing?", "Tell us on the call. A single service can be added to Pro or Business, and one-off projects are quoted separately."],
+  ["Do you guarantee results?", "We guarantee the work, the reporting and an honest answer. We do not guarantee rankings, leads or revenue, and you should be careful of anyone who does."],
 ];
 ---
 <Base title="Packages · Neboolyte" description="Three packages with prices on the page. Pick by the size of your business.">
@@ -32,6 +54,12 @@ const faqs = [
         </article>
       ))}
     </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">In every package</span>
+    <h2>Six things you get at any size.</h2>
+    <div class="x-inc">{every.map(([t, d], i) => <div class="panel x-item"><b>0{i + 1}</b><h3>{t}</h3><p>{d}</p></div>)}</div>
   </section>
 
   <section class="wrap sec">
@@ -62,10 +90,24 @@ const faqs = [
   </section>
 
   <section class="wrap sec">
-    <span class="kicker">Questions</span>
-    <div class="faqs">
-      {faqs.map(([q, a]) => <details class="panel"><summary>{q}</summary><p>{a}</p></details>)}
+    <span class="kicker">How the money works</span>
+    <h2>Four moments, no surprises.</h2>
+    <ol class="x-flow">{money.map(([when, t, d]) => <li><i class="when">{when}</i><h3>{t}</h3><p>{d}</p></li>)}</ol>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Is this for you?</span>
+    <h2>An honest fit check.</h2>
+    <div class="x-inc two">
+      <div class="panel block"><h3>A good fit if</h3><ul class="x-ticks">{fitYes.map((t) => <li>{t}</li>)}</ul></div>
+      <div class="panel block"><h3>Not the right fit if</h3><ul class="x-ticks plain">{fitNo.map((t) => <li>{t}</li>)}</ul></div>
     </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Questions</span>
+    <h2>What people ask before they choose.</h2>
+    <div class="x-faq">{faqs.map(([q, a]) => <details class="panel"><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
   </section>
 </Base>
 
@@ -93,7 +135,7 @@ const faqs = [
   .plan .btn { justify-self: start; }
   .plan:global(.fit) { background: color-mix(in srgb, var(--lemon) 7%, var(--surface)); }
   .plan:global(.fit) .btn { background: var(--lemon); color: var(--ground); border-color: var(--ground); box-shadow: 0 0 0 1px var(--text), 0 14px 40px rgba(0, 0, 0, 0.35); }
-  .scroll { overflow-x: auto; border: 1px solid var(--line-2); }
+  .scroll { overflow-x: auto; border: 1px solid var(--line-2); border-radius: 20px; }
   table { border-collapse: collapse; width: 100%; min-width: 720px; }
   th, td { text-align: left; padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; }
   thead th { font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; border-top: 0; background: var(--surface); border-bottom: 1px solid var(--line-2); }
@@ -107,11 +149,6 @@ const faqs = [
   .ticks li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; }
   .ticks li::before { content: ""; width: 9px; height: 9px; margin-top: 0.45em; background: var(--lemon); }
   .block .sticker { justify-self: start; }
-  .faqs { display: grid; gap: 10px; }
-  details summary { cursor: pointer; padding: 18px 20px; font-family: var(--f-display); font-weight: 500; letter-spacing: -0.03em; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-  details summary::-webkit-details-marker { display: none; }
-  details summary::after { content: "+"; color: var(--lemon); font-family: var(--f-mono); }
-  details[open] summary::after { content: "–"; }
-  details p { padding: 0 20px 20px; color: var(--chrome); max-width: 70ch; }
+  .x-flow i.when { width: auto; padding: 0 12px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; justify-self: start; white-space: nowrap; }
   @media (max-width: 860px) { .plans { grid-template-columns: 1fr; } }
 </style>
