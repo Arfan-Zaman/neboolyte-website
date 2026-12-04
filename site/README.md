@@ -41,7 +41,7 @@ In GitHub, Settings > Secrets and variables > Actions:
 | Secret | `FTP_USERNAME` | FTP username from the same page |
 | Secret | `FTP_PASSWORD` | FTP password |
 | Secret | `PUBLIC_BOOKING_KEY` | Web3Forms access key (turns the booking form on) |
-| Variable | `SITE_URL` | The real address, e.g. `https://neboolyte.com` |
+| Variable | `SITE_URL` | Only to override the live address (`https://neboolyte.com`, set in `astro.config.mjs`) |
 | Variable | `FTP_DIR` | Folder to upload into, e.g. `public_html/`. Leave unset if the FTP account already opens in `public_html` |
 | Variable | `PUBLIC_CONTACT_EMAIL` | A real mailbox, shown in the footer |
 
@@ -52,7 +52,7 @@ Manual alternative: run `npm run build`, zip the contents of `dist/` (including 
 ### Already handled in the build
 
 - **Design lab.** `src/pages/lab/` works in `npm run dev` but is removed from every build (see `astro.config.mjs`).
-- **Site URL.** Comes from `SITE_URL`; when set, every page gets a canonical link and `og:url`.
+- **Site URL.** `https://neboolyte.com` (in `astro.config.mjs`). Every page gets a canonical link and `og:url`; `sitemap-index.xml` and `robots.txt` are built for Google.
 
 ### Still to do
 

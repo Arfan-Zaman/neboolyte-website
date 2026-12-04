@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import { rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -17,8 +18,8 @@ const dropLab = {
 
 // https://astro.build/config
 export default defineConfig({
-  // The real address, e.g. https://neboolyte.com. Set SITE_URL in the deploy settings.
-  site: process.env.SITE_URL || undefined,
+  // The live address. SITE_URL overrides it (for example for a staging copy).
+  site: process.env.SITE_URL || 'https://neboolyte.com',
   devToolbar: { enabled: false },
-  integrations: [dropLab],
+  integrations: [sitemap({ filter: (page) => !page.includes('/lab') }), dropLab],
 });
