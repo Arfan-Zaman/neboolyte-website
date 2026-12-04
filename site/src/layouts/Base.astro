@@ -15,6 +15,12 @@ const { title, description, closer = true } = Astro.props;
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Neboolyte" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
     <script is:inline>
       document.documentElement.classList.add("js");
       try { if (localStorage.getItem("nb-calm") === "1") document.documentElement.classList.add("calm"); } catch {}

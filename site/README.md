@@ -29,12 +29,35 @@ Any static host works. Settings for the common ones:
 
 Netlify, Vercel and Cloudflare Pages all detect Astro automatically once the root directory is set to `site`.
 
-Before the site goes live on the real domain:
+### Hostinger (the live host)
 
-1. **Set the site URL.** Add `site: "https://<the-real-domain>"` to `astro.config.mjs` so canonical links are correct.
-2. **Remove the design lab.** `src/pages/lab/` holds design option pages used during the design process. Delete the folder (and `src/styles/lab.css`) so they are not published.
-3. **Connect the booking form** (below). Until then the form shows "preview build · nothing was sent".
-4. **Unused fonts.** `package.json` lists many `@fontsource` packages from font trials. Only Sora, Inter and Geist Mono are used (see `src/styles/global.css`); the rest can be uninstalled.
+`.github/workflows/deploy-hostinger.yml` builds the site and uploads `site/dist/` over FTP on every push to `main` that touches `site/`. It can also be run by hand from the repo's Actions tab. Until the FTP secrets exist it only builds and uploads nothing.
+
+In GitHub, Settings > Secrets and variables > Actions:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `FTP_SERVER` | FTP host from Hostinger hPanel > Files > FTP Accounts |
+| Secret | `FTP_USERNAME` | FTP username from the same page |
+| Secret | `FTP_PASSWORD` | FTP password |
+| Secret | `PUBLIC_BOOKING_KEY` | Web3Forms access key (turns the booking form on) |
+| Variable | `SITE_URL` | The real address, e.g. `https://neboolyte.com` |
+| Variable | `FTP_DIR` | Folder to upload into, e.g. `public_html/`. Leave unset if the FTP account already opens in `public_html` |
+| Variable | `PUBLIC_CONTACT_EMAIL` | A real mailbox, shown in the footer |
+
+`public/.htaccess` is copied into the build: it forces HTTPS, removes `www.`, serves `404.html`, and sets caching. Turn on the free SSL certificate for the domain in hPanel first, or the HTTPS redirect will fail.
+
+Manual alternative: run `npm run build`, zip the contents of `dist/` (including the hidden `.htaccess`), upload to `public_html` with hPanel's File Manager and extract.
+
+### Already handled in the build
+
+- **Design lab.** `src/pages/lab/` works in `npm run dev` but is removed from every build (see `astro.config.mjs`).
+- **Site URL.** Comes from `SITE_URL`; when set, every page gets a canonical link and `og:url`.
+
+### Still to do
+
+- **Connect the booking form** (below). Until then the form shows "preview build · nothing was sent".
+- **Unused fonts.** `package.json` lists many `@fontsource` packages from font trials. Only Sora, Inter and Geist Mono are used (see `src/styles/global.css`); the rest can be uninstalled.
 
 ## Booking form
 

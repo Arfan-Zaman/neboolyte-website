@@ -10,3 +10,4 @@ scenes/video/check/
 __pycache__/
 *.pyc
 .env
+deploy/
