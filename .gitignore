@@ -6,3 +6,7 @@ scenes/stills/raw/
 scenes/video/4k/
 scenes/video/test/*.mp4
 scenes/video/check/
+
+__pycache__/
+*.pyc
+.env
