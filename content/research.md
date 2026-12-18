@@ -1,5 +1,7 @@
 # Demand research: what Australian businesses search for and ask
 
+> Note (18 Dec 2026): Neboolyte no longer sells a named AI receptionist. The *ai receptionist* searches below are real search terms; the content now answers them with AI agents and automation.
+
 Pulled 18 Dec 2026. Australian English. Every number below comes from a named source; nothing is estimated by us.
 
 ## Sources used

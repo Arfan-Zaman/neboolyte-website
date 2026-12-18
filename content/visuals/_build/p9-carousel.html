@@ -1,0 +1,98 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>P9: AI ad creative, tested properly</title><link rel="stylesheet" href="deck.css"><style>
+.cover2 .h{top:700px;font-size:96px}.cover2 .sub{top:1040px}
+.grid9{position:absolute;left:210px;right:210px;top:140px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{aspect-ratio:4/5;border-radius:16px;background:var(--s2);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 0 38% 0;background:linear-gradient(160deg,#C9CFD8 0%,#4A5564 55%,#16212F 100%);opacity:.55}
+.tile b{position:relative;display:block;height:10px;border-radius:5px;background:#5E6B7C}
+.tile b:last-child{width:60%}
+.tile.win{border:3px solid var(--l);box-shadow:0 0 40px rgba(223,255,60,.25)}
+.tile.win::before{background:radial-gradient(60% 60% at 60% 40%,rgba(223,255,60,.55),transparent 70%),linear-gradient(160deg,#C9CFD8,#4A5564 55%,#16212F)}
+.tile.win b{background:var(--l)}
+.tile.off{opacity:.35}
+.fig .big2{font-size:44px}.fig .lbl{font-size:28px}.fig .card{padding:40px 36px}.fig .mid{font-size:32px;line-height:1.4}
+.offer{text-align:center;font-family:Sora;font-weight:700;font-size:48px;padding:44px;border-radius:24px;border:2px solid var(--l);background:rgba(223,255,60,.06)}
+.vars{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:64px;position:relative}
+.vars .card{text-align:center;font-family:Sora;font-weight:600;font-size:34px;padding:34px 18px;min-height:240px;display:grid;place-items:center}
+.vars svg{position:absolute;left:0;top:-64px}
+.mx{display:grid;grid-template-columns:150px repeat(3,1fr);gap:14px;align-items:center}
+.mx .rh{font-family:Sora;font-weight:600;font-size:32px;color:#C9CFD8}
+.mx .c{height:150px;border-radius:16px;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;color:var(--steel);text-align:center;padding:8px}
+.mx .c.on{border:2px solid var(--l);color:var(--t);background:rgba(223,255,60,.06)}
+.bars .r{display:grid;grid-template-columns:130px 1fr 190px;gap:20px;align-items:center;padding:26px 0}
+.bars .nm{font-family:GMono;font-size:30px;color:#C9CFD8}
+.bars .b{height:26px;border-radius:13px;background:#3A4452}
+.bars .b.l{background:var(--l)}
+.bars .st{font-size:28px;color:var(--steel)}.bars .st.l{color:var(--l)}
+</style></head><body><main>
+
+<section class="slide cover2" id="s1">
+<div class="swipe">Swipe for the method</div>
+<div class="grid9">
+ <div class="tile off"><b></b><b></b></div><div class="tile"><b></b><b></b></div><div class="tile win"><b></b><b></b></div>
+ <div class="tile"><b></b><b></b></div><div class="tile off"><b></b><b></b></div><div class="tile"><b></b><b></b></div>
+</div>
+<div class="h">AI can make dozens of ads in an afternoon.</div>
+<div class="sub">Here's how to test them without wasting your budget.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">1/6</span></div><div class="grain"></div></section>
+
+<section class="slide" id="s2"><div class="track"><i class="now"></i><i></i><i></i><i></i></div>
+<div class="step">Step 1 of 4</div>
+<div class="h q">Keep the offer. Change the creative.</div>
+<div class="fig" style="height:auto;top:420px">
+ <div class="offer">Same-day drain clearing in Unley</div>
+ <div class="vars">
+  <svg width="904" height="64" viewBox="0 0 904 64" fill="none" stroke="#DFFF3C" stroke-width="3" stroke-opacity=".7"><path d="M452 0 C452 34 150 30 150 64"/><path d="M452 0 L452 64"/><path d="M452 0 C452 34 754 30 754 64"/></svg>
+  <div class="card">"Blocked drain?"</div><div class="card">"Water backing up in the shower?"</div><div class="card">"Guests coming this weekend?"</div>
+ </div>
+ <div class="lbl" style="margin-top:22px">One true offer. AI writes the different ways in.</div>
+</div>
+<div class="do" style="top:1080px"><b>Do this:</b> let AI vary the hooks, images and formats. The offer, price and facts stay the same in every version.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">2/6</span></div><div class="grain"></div></section>
+
+<section class="slide" id="s3"><div class="track"><i class="done"></i><i class="now"></i><i></i><i></i></div>
+<div class="step">Step 2 of 4</div>
+<div class="h q">Change one thing at a time</div>
+<div class="fig panel" style="height:auto;top:400px;padding:40px 40px">
+ <div class="mx">
+  <span class="rh">Hook</span><span class="c on">Question</span><span class="c">Problem</span><span class="c">Time</span>
+  <span class="rh">Visual</span><span class="c">Job photo</span><span class="c">Before and after</span><span class="c">Team</span>
+  <span class="rh">Format</span><span class="c">Image</span><span class="c">Short video</span><span class="c">Carousel</span>
+ </div>
+ <div class="lbl" style="margin-top:26px">Test one row first. Keep the rest the same.</div>
+</div>
+<div class="do" style="top:1060px"><b>Why:</b> change everything at once and you'll never know which part brought the enquiries.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">3/6</span></div><div class="grain"></div></section>
+
+<section class="slide" id="s4"><div class="track"><i class="done"></i><i class="done"></i><i class="now"></i><i></i></div>
+<div class="step">Step 3 of 4</div>
+<div class="h q">Keep every ad true</div>
+<div class="fig col" style="height:auto;top:400px;gap:24px">
+ <div class="card dead row"><span class="cross">✕</span><div><div class="big2">A made-up "perfect" result</div><div class="lbl">AI pictures of work you didn't do, fake reviews, invented numbers</div></div></div>
+ <div class="card hot row"><span class="tick">✓</span><div><div class="big2">Your real work, made to shine</div><div class="lbl">Real photos cleaned up, AI-written headlines, honest offer</div></div></div>
+ <div class="card row"><span class="tick" style="background:#C9CFD8">!</span><div><div class="big2">Label AI where it's required</div><div class="lbl">Each platform has its own rules. Check them before you launch.</div></div></div>
+</div>
+<div class="do" style="top:1090px"><b>Rule of thumb:</b> if a customer would feel misled seeing the real job, the ad crosses the line.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">4/6</span></div><div class="grain"></div></section>
+
+<section class="slide" id="s5"><div class="track"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i></div>
+<div class="step">Step 4 of 4</div>
+<div class="h q">Cut the losers. Feed the winners.</div>
+<div class="fig panel bars" style="height:auto;top:400px;padding:36px 40px">
+ <div class="lbl" style="margin-bottom:8px">Enquiries per dollar, by version</div>
+ <div class="r"><span class="nm">Ad A</span><span class="b l" style="width:92%"></span><span class="st l">Scale</span></div>
+ <div class="r"><span class="nm">Ad B</span><span class="b l" style="width:74%"></span><span class="st l">Scale</span></div>
+ <div class="r"><span class="nm">Ad C</span><span class="b" style="width:40%"></span><span class="st">Keep testing</span></div>
+ <div class="r"><span class="nm">Ad D</span><span class="b" style="width:18%"></span><span class="st">Pause</span></div>
+ <div class="r"><span class="nm">Ad E</span><span class="b" style="width:9%"></span><span class="st">Pause</span></div>
+ <div class="lbl" style="margin-top:14px">Example only, not real results.</div>
+</div>
+<div class="do" style="top:1100px"><b>Then:</b> give the winners more budget, and ask AI for new versions of what won.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">5/6</span></div><div class="grain"></div></section>
+
+<section class="slide end" id="s6"><div class="big"></div>
+<div class="h" style="top:640px">We make the ads and buy the media.</div>
+<div class="sub" style="top:870px">AI-made creative, tested on Google, Meta, TikTok or LinkedIn, with your real work at the centre.</div>
+<div class="cta" style="top:1040px"><span class="btn">Book a free 30-minute call</span><span class="where">Link in the comments<br><span class="mono">neboolyte.com/book</span></span></div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">6/6</span></div><div class="grain"></div></section>
+
+</main><script>const n=location.hash.slice(1);if(n){document.body.classList.add('one');document.getElementById(n).classList.add('on')}</script></body></html>

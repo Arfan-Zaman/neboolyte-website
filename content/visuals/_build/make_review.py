@@ -2,8 +2,9 @@
 import re, html, glob, os
 C = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # content/
 order = [("Tue 22 Dec, 9:30 am","P1"),("Wed 23 Dec, 9:30 am","P2"),("Thu 24 Dec, 9:30 am","A1"),("Tue 29 Dec, 9:30 am","P8"),
-         ("Wed 30 Dec, 9:30 am","P6"),("Thu 31 Dec, 9:30 am","A2"),("Wed 6 Jan, 9:30 am","P3"),("Thu 7 Jan, 9:30 am","P4"),
-         ("Tue 12 Jan, 9:30 am","P5"),("Wed 13 Jan, 9:30 am","P7")]
+         ("Wed 30 Dec, 9:30 am","P9"),("Thu 31 Dec, 9:30 am","A2"),("Tue 5 Jan, 9:30 am","P12"),("Wed 6 Jan, 9:30 am","P5"),
+         ("Thu 7 Jan, 9:30 am","P3"),("Tue 12 Jan, 9:30 am","P10"),("Wed 13 Jan, 9:30 am","P11"),("Thu 14 Jan, 9:30 am","P4"),
+         ("Tue 19 Jan, 9:30 am","P6"),("Wed 20 Jan, 9:30 am","P7")]
 def md(path): return open(path).read()
 def sect(s, name):
     m = re.search(r'## '+name+r'[^\n]*\n(.*?)(?=\n## |\Z)', s, re.S); return m.group(1).strip() if m else ''
@@ -45,7 +46,7 @@ header{{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px}} h2{{font-fam
 .cols{{display:grid;grid-template-columns:3fr 2fr;gap:40px}} h3{{font-size:13px;color:#A6B0BD;font-weight:600;margin:18px 0 6px}}
 p{{margin:0 0 12px;max-width:72ch}} .cols>div:last-child p{{color:#A6B0BD;font-size:14px}}
 @media (max-width:800px){{.cols{{grid-template-columns:1fr}} .strip img{{height:260px}}}}
-</style></head><body><main><h1>LinkedIn batch 1: review before scheduling</h1>
-<p class="lead">Ten pieces in schedule order (Adelaide time). Swipe each row to see every slide. Nothing is scheduled or posted until Arfan approves. Source notes: plan.md, research.md, linkedin-research.md.</p>
+</style></head><body><main><h1>LinkedIn batch 1 (v3): review before scheduling</h1>
+<p class="lead">Fourteen pieces in schedule order (Adelaide time), repositioned: no Yesko; AI agents, AI ads, media buying, branding, development and custom tools added. Swipe each row to see every slide. Nothing is scheduled or posted until Arfan approves. Source notes: plan.md, research.md, linkedin-research.md.</p>
 {''.join(cards)}</main></body></html>'''
 open(f'{C}/review.html','w').write(page); print('ok', len(cards))
