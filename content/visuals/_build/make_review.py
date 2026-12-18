@@ -14,6 +14,11 @@ def para(t):
         b=html.escape(b).replace('\n','<br>')
         b=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',b); out.append(f'<p>{b}</p>')
     return '\n'.join(out)
+import sys
+BATCH2=[("No. 15, Thu 14 Jan","P13"),("No. 16, Tue 19 Jan","P14"),("No. 17, Wed 20 Jan","P15"),("No. 18, Thu 21 Jan","P16"),("No. 19, Wed 27 Jan","P17"),("No. 20, Thu 28 Jan","P18"),("No. 21, Fri 29 Jan (article)","A3"),("No. 22, Tue 2 Feb","P19"),("No. 23, Wed 3 Feb","P20"),("No. 24, Thu 4 Feb","P21"),("No. 25, Fri 5 Feb (article)","A4"),("No. 26, Tue 9 Feb","P22"),("No. 27, Wed 10 Feb","P23"),("No. 28, Thu 11 Feb","P24")]
+OUT='review.html'
+if len(sys.argv)>1 and sys.argv[1]=='2':
+    order=BATCH2; OUT='review-batch2.html'
 cards=[]
 for when,pid in order:
     f = glob.glob(f'{C}/posts/{pid}-*.md') + glob.glob(f'{C}/articles/{pid}-*.md'); s = md(f[0])
@@ -27,6 +32,8 @@ for when,pid in order:
         text = para(body); comment=''
     else:
         text = para(sect(s,'Post text')); comment = para(sect(s,'First comment'))
+        dt = re.search(r'Document title: ([^\n]+)', s)
+        if dt: text = f'<p><b>Document title:</b> {html.escape(dt.group(1))}</p>' + text
     fc = para(sect(s,'Fact check'))
     cards.append(f'''<article><header><span class="when">{when}</span><h2>{html.escape(title)}</h2>
 <span class="files">{'PDF: visuals/'+pid+'/'+os.path.basename(pdf[0]) if pdf else ''}</span></header>
@@ -49,4 +56,4 @@ p{{margin:0 0 12px;max-width:72ch}} .cols>div:last-child p{{color:#A6B0BD;font-s
 </style></head><body><main><h1>Neboolyte Field Notes 01–14: review before publishing</h1>
 <p class="lead">Fourteen pieces in schedule order (Adelaide time), repositioned: no Yesko; AI agents, AI ads, media buying, branding, development and custom tools added. Swipe each row to see every slide. Nothing is scheduled or posted until Arfan approves. Source notes: plan.md, research.md, linkedin-research.md.</p>
 {''.join(cards)}</main></body></html>'''
-open(f'{C}/review.html','w').write(page); print('ok', len(cards))
+open(f'{C}/'+OUT,'w').write(page); print('ok', len(cards))

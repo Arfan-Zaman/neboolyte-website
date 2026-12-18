@@ -69,3 +69,37 @@ Brand look from the site and LinkedIn cover: blue-black #0A0F16, chrome greys, n
 
 ## Measuring
 LinkedIn page analytics per post: impressions, engagement rate against its own format's benchmark (L2), clicks on the comment link, and calls booked. Review after the first ten pieces and do more of the topic and format that book calls.
+
+
+---
+
+# Batch 2: Field Notes No. 15–28 (Thu 14 Jan – Thu 11 Feb 2027)
+
+Written 18 Dec 2026 at Arfan's request, relayed by the publishing session ("create posts and article for next 1 month"). Company page only. **This session does not publish or schedule; the publishing session does that from Chrome.**
+
+Rules carried over: no invented proof, no Yesko, Australian English. **Changes from batch 1:** LinkedIn can't schedule first comments, so the CTA "Book a free 30-minute call: https://neboolyte.com/book" sits at the end of each post's text, just before "Neboolyte Field Notes, No. NN". Carousel slides say "Link in the post". Every document title is 58 characters or fewer (listed in each post file).
+
+Rhythm: 3 posts a week, Tue–Thu 9:30 am ACDT (the researched window, L5–L6), plus 2 LinkedIn articles on Fridays so no day carries two pieces. Tue 26 Jan (Australia Day) is skipped.
+
+Topic choice (reach × client intent, from `research.md` and `brand/competitor-research.md`): every service in the new positioning gets at least one piece; trust topics answer the buyer complaints in competitor report 3b; formats follow the LinkedIn research (carousels first, then image posts, no polls).
+
+| No. | Date (ACDT, 9:30 am) | ID | Format | Service | Title / hook | Files |
+|---|---|---|---|---|---|---|
+| 15 | Thu 14 Jan 2027 | P13 | Carousel, 7 | AI agents and automation | 5 automations every service business should have | `posts/P13-five-automations.md`, `visuals/P13/P13-LinkedIn.pdf` |
+| 16 | Tue 19 Jan 2027 | P14 | Carousel, 5 | Web development | 5 things your homepage must show | `posts/P14-homepage-five-things.md`, `visuals/P14/P14-LinkedIn.pdf` |
+| 17 | Wed 20 Jan 2027 | P15 | Carousel, 6 | AI ad creative | Anatomy of an ad that works | `posts/P15-ad-anatomy.md`, `visuals/P15/P15-LinkedIn.pdf` |
+| 18 | Thu 21 Jan 2027 | P16 | Carousel, 5 | Trust: how to hire an agency | 7 questions to ask any agency before you sign | `posts/P16-seven-agency-questions.md`, `visuals/P16/P16-LinkedIn.pdf` |
+| 19 | Wed 27 Jan 2027 | P17 | Carousel, 5 | SEO and Google Maps | One page per service beats one Services page | `posts/P17-one-page-per-service.md`, `visuals/P17/P17-LinkedIn.pdf` |
+| 20 | Thu 28 Jan 2027 | P18 | Image | AI agents | An enquiry at 9:47 pm, booked by 9:52 pm | `posts/P18-enquiry-to-booking.md`, `visuals/P18/P18-image.png` |
+| 21 | Fri 29 Jan 2027 | A3 | Article + 6 figures | Automation, custom systems | The small business automation playbook | `articles/A3-automation-playbook.md`, `visuals/A3/` |
+| 22 | Tue 2 Feb 2027 | P19 | Carousel, 5 | E-commerce development | Shopify, WooCommerce or custom? | `posts/P19-shopify-woo-custom.md`, `visuals/P19/P19-LinkedIn.pdf` |
+| 23 | Wed 3 Feb 2027 | P20 | Image | Branding | Your brand kit: 8 things, one folder | `posts/P20-brand-kit.md`, `visuals/P20/P20-image.png` |
+| 24 | Thu 4 Feb 2027 | P21 | Carousel, 6 | Media buying | Before you raise your ad budget, check 4 numbers | `posts/P21-four-ad-numbers.md`, `visuals/P21/P21-LinkedIn.pdf` |
+| 25 | Fri 5 Feb 2027 | A4 | Article + 3 figures | Web, shop and app development | Website, online shop or app? | `articles/A4-website-shop-or-app.md`, `visuals/A4/` |
+| 26 | Tue 9 Feb 2027 | P22 | Image | App development | Do you need an app, or a better website? | `posts/P22-app-or-website.md`, `visuals/P22/P22-image.png` |
+| 27 | Wed 10 Feb 2027 | P23 | Image | Custom tools and dashboards | The 5 numbers to see every Monday | `posts/P23-monday-dashboard.md`, `visuals/P23/P23-image.png` |
+| 28 | Thu 11 Feb 2027 | P24 | Carousel, 6 | Trust: how we work (all services) | How we work: research, plan, build, run | `posts/P24-how-we-work.md`, `visuals/P24/P24-LinkedIn.pdf` |
+
+Coverage check: AI agents and automation (15, 20, 21), AI ad creative (17), media buying (24), branding (23), web (16, 25), e-commerce (22), apps (25, 26), custom tools and systems (21, 27), SEO and Google Maps (19), trust and how we work (18, 28).
+
+Held for Arfan (unchanged): ownership, month-to-month and exit-pack promises stay out of all copy until the contract terms are confirmed.
