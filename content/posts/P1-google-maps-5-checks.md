@@ -6,7 +6,7 @@ Why this topic: *google business profile* gets 49,500 searches a month in Austra
 ## Visuals
 - Carousel PDF for LinkedIn: `visuals/P1/P1-google-maps-5-checks-LinkedIn.pdf` (7 pages, 1080×1350). Slide PNGs alongside.
 - Each check has a diagram that explains it: search result before/after verification, search terms wired to the right category, shopfront pin vs suburb service area, keyword-stuffed name vs signage name, Google's three ranking factors.
-- Motion: `visuals/P1/P1-pin-loop.mp4`, a 2-second looping 3D pin with lemon ripples, for a follow-up video post or the article header.
+- Motion: `visuals/P1/P1-pin-loop.mp4`, a 6-second (3 × 2 s seamless loop) 3D pin with lemon ripples, for a follow-up video post or the article header.
 - Source: `visuals/_build/p1-carousel.html` and `render_pin.py`.
 
 ## Slides
