@@ -3,6 +3,12 @@
 Status: **sample draft for approval**. Platform: **LinkedIn company page**, document post (PDF carousel, 7 slides, 1080×1350). Proposed slot: Tue 12 Jan 2027, 9:30 am ACDT.
 Why this topic: *google business profile* gets 49,500 searches a month in Australia, and autocomplete shows owners stuck with *not visible to customers* and *not getting verified* (`research.md`, S1–S2). Why this format: document posts lead LinkedIn reach and engagement in 2026 (`linkedin-research.md`, L1–L3).
 
+## Visuals
+- Carousel PDF for LinkedIn: `visuals/P1/P1-google-maps-5-checks-LinkedIn.pdf` (7 pages, 1080×1350). Slide PNGs alongside.
+- Each check has a diagram that explains it: search result before/after verification, search terms wired to the right category, shopfront pin vs suburb service area, keyword-stuffed name vs signage name, Google's three ranking factors.
+- Motion: `visuals/P1/P1-pin-loop.mp4`, a 2-second looping 3D pin with lemon ripples, for a follow-up video post or the article header.
+- Source: `visuals/_build/p1-carousel.html` and `render_pin.py`.
+
 ## Slides
 1. **Cover.** Not on Google Maps? *5 checks* before you pay anyone to fix it.
 2. **01 · Is it verified?** An unverified profile usually isn't shown to customers. Open your profile while signed in to Google. If you see "Verify", finish that first.

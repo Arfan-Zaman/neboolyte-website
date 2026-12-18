@@ -1,0 +1,204 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>P1 carousel: Not on Google Maps? 5 checks</title><style>
+@font-face{font-family:Sora;src:url(/Users/mdarfanuzzaman/Documents/Neboolyte/site/node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:GMono;src:url(/Users/mdarfanuzzaman/Documents/Neboolyte/site/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Inter;src:url(/Users/mdarfanuzzaman/Documents/Neboolyte/site/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+/* Tokens: ground #0A0F16 · surface #111A25 · line rgba(201,207,216,.18) · chrome #C9CFD8 · steel #5E6B7C · text #EEF2F6 · lemon #DFFF3C (only for "fixed / you") */
+:root{--g:#0A0F16;--s:#111A25;--s2:#16212F;--line:rgba(201,207,216,.18);--chrome:#C9CFD8;--steel:#6B7889;--t:#EEF2F6;--l:#DFFF3C}
+@page{size:1080px 1350px;margin:0}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--g)}
+body.one .slide{display:none}body.one .slide.on{display:block}
+.slide{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--g);color:var(--t);page-break-after:always;break-after:page;font-family:Inter}
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 42% at 88% 0%,rgba(30,52,82,.5),transparent 72%);pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.055;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+/* progress: the five checks are a real sequence, so a 5-part track */
+.track{position:absolute;left:88px;right:88px;top:84px;display:flex;gap:10px}
+.track i{flex:1;height:6px;border-radius:3px;background:rgba(201,207,216,.14)}
+.track i.done{background:rgba(223,255,60,.35)}.track i.now{background:var(--l)}
+.step{position:absolute;left:88px;top:118px;font-family:GMono;font-size:24px;color:var(--chrome);letter-spacing:.02em}
+.h{font-family:Sora;font-weight:700;letter-spacing:-.035em;line-height:1.0;color:var(--t)}
+.q{position:absolute;left:88px;right:88px;top:178px;font-size:84px}
+.fig{position:absolute;left:88px;right:88px;top:400px;height:610px}
+.do{position:absolute;left:88px;right:88px;top:1060px;font-size:34px;line-height:1.38;color:#C9CFD8;max-width:860px}
+.do b{color:var(--t);font-weight:650}
+.foot{position:absolute;left:88px;right:88px;bottom:62px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:14px}
+.brand i{display:block;width:70px;height:44px;background:url(mark.png) center/contain no-repeat;mix-blend-mode:lighten}
+.brand b{font-family:Sora;font-weight:600;font-size:25px;letter-spacing:-.01em}
+.pg{font-family:GMono;font-size:22px;color:var(--steel)}
+/* shared diagram parts */
+.panel{background:var(--s);border:1px solid var(--line);border-radius:28px}
+.mono{font-family:GMono}
+.tag{font-size:22px;color:var(--steel);margin-bottom:14px}
+.tick{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--l);color:var(--g);font-weight:800;font-size:24px;flex:none}
+.cross{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--steel);color:var(--steel);font-weight:700;font-size:22px;flex:none}
+/* cover */
+.cover .scene{position:absolute;inset:0;background:url(pin-1080.png) center top/cover no-repeat;filter:brightness(.82)}
+.cover .tint{position:absolute;inset:0;background:linear-gradient(180deg,var(--g) 0%,rgba(10,15,22,0) 20%),radial-gradient(70% 45% at 50% 36%,transparent 30%,rgba(10,15,22,.7) 100%)}
+.cover .fade{position:absolute;left:0;right:0;bottom:0;height:720px;background:linear-gradient(180deg,rgba(10,15,22,0),rgba(10,15,22,.88) 36%,var(--g) 68%)}
+.cover .h{position:absolute;left:88px;right:88px;top:830px;font-size:118px}
+.cover .sub{position:absolute;left:88px;right:88px;top:1090px;font-size:40px;color:#C9CFD8;line-height:1.3}
+.cover .swipe{position:absolute;right:88px;top:84px;font-size:24px;color:var(--chrome)}
+/* s2: verified */
+.search{padding:34px 36px}
+.qbar{display:flex;align-items:center;gap:18px;height:72px;border-radius:36px;background:var(--s2);border:1px solid var(--line);padding:0 28px;font-size:28px;color:var(--chrome)}
+.qbar svg{flex:none}
+.res{margin-top:34px;border-radius:24px;padding:38px 34px;display:flex;justify-content:space-between;align-items:center}
+.res .n{font-family:Sora;font-weight:600;font-size:42px}
+.res .m{font-size:27px;color:var(--steel);margin-top:10px}
+.res.off{border:2px dashed rgba(107,120,137,.55);opacity:.55}
+.res.on{border:2px solid var(--l);background:rgba(223,255,60,.05)}
+.res .st{display:flex;align-items:center;gap:14px;font-size:28px}
+.res.on .st{color:var(--l)}
+/* s5: name */
+.field{border-radius:22px;padding:30px 32px;margin-bottom:26px}
+.field .v{font-family:Sora;font-weight:600;font-size:40px;letter-spacing:-.01em}
+.field .v s{color:var(--steel);text-decoration-thickness:3px}
+.field .why{display:flex;gap:16px;align-items:center;margin-top:20px;font-size:26px;color:#C9CFD8}
+.field.bad{border:2px dashed rgba(107,120,137,.55)}
+.field.good{border:2px solid var(--l);background:rgba(223,255,60,.05)}
+.sign{margin-top:8px;display:flex;align-items:center;gap:22px}
+.sign .board{font-family:Sora;font-weight:700;font-size:44px;padding:22px 36px;border-radius:12px;background:linear-gradient(180deg,#E9EDF2,#9AA4B1);color:#0A0F16;letter-spacing:-.02em;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(0,0,0,.25)}
+.sign span{font-size:26px;color:var(--steel)}
+/* s7: end */
+.end .big{position:absolute;left:40px;right:40px;top:120px;height:520px;background:url(mark.png) center/contain no-repeat;mix-blend-mode:lighten;-webkit-mask:radial-gradient(closest-side,#000 84%,transparent 100%)}
+.end .h{position:absolute;left:88px;right:88px;top:690px;font-size:92px}
+.end .sub{position:absolute;left:88px;right:88px;top:910px;font-size:38px;color:#C9CFD8;line-height:1.35}
+.cta{position:absolute;left:88px;top:1070px;display:flex;align-items:center;gap:28px}
+.cta .btn{background:var(--l);color:var(--g);font-family:Sora;font-weight:700;font-size:36px;padding:24px 40px;border-radius:44px}
+.cta .where{font-size:28px;color:#C9CFD8;line-height:1.35}
+.cta .where .mono{color:var(--t)}
+</style></head><body><main id="deck">
+
+<!-- 1 cover -->
+<section class="slide cover" id="s1"><div class="scene"></div><div class="tint"></div><div class="fade"></div>
+<div class="swipe">Swipe for the checks</div>
+<div class="h">Not on Google Maps?</div>
+<div class="sub">5 checks to do before you pay anyone to fix it.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">1/7</span></div><div class="grain"></div></section>
+
+<!-- 2 verified -->
+<section class="slide" id="s2"><div class="track"><i class="now"></i><i></i><i></i><i></i><i></i></div>
+<div class="step">Check 1 of 5</div>
+<div class="h q">Is your profile verified?</div>
+<div class="fig panel search">
+ <div class="qbar"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9CFD8" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="mono">electrician near me</span></div>
+ <div class="res off"><div><div class="n">Smith Electrical</div><div class="m">Not verified, so customers don't see it</div></div><span class="cross">✕</span></div>
+ <div class="res on"><div><div class="n">Smith Electrical</div><div class="m">Electrician, Unley</div></div><div class="st"><span>Verified</span><span class="tick">✓</span></div></div>
+ <div class="tag" style="margin-top:34px;font-size:24px">The same business, before and after verification.</div>
+</div>
+<div class="do"><b>Do this:</b> open your profile while signed in to Google. If it asks you to verify, finish that before anything else.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">2/7</span></div><div class="grain"></div></section>
+
+<!-- 3 category -->
+<section class="slide" id="s3"><div class="track"><i class="done"></i><i class="now"></i><i></i><i></i><i></i></div>
+<div class="step">Check 2 of 5</div>
+<div class="h q">Is your main category right?</div>
+<div class="fig panel" style="padding:40px 44px">
+ <div class="tag">What customers type</div>
+ <svg width="816" height="470" viewBox="0 0 816 470" style="display:block">
+  <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#DFFF3C" stop-opacity=".35"/><stop offset="1" stop-color="#DFFF3C"/></linearGradient></defs>
+  <g font-family="GMono" font-size="25" fill="#C9CFD8">
+   <rect x="0" y="10" width="360" height="64" rx="32" fill="#16212F" stroke="rgba(201,207,216,.18)"/><text x="28" y="50">electrician near me</text>
+   <rect x="0" y="130" width="360" height="64" rx="32" fill="#16212F" stroke="rgba(201,207,216,.18)"/><text x="28" y="170">switchboard upgrade</text>
+   <rect x="0" y="250" width="360" height="64" rx="32" fill="#16212F" stroke="rgba(201,207,216,.18)"/><text x="28" y="290">power point install</text>
+  </g>
+  <!-- lemon: connects to the right category -->
+  <g fill="none" stroke="url(#lg)" stroke-width="4">
+   <path d="M360 42 C 470 42, 470 92, 560 92"/><path d="M360 162 C 470 162, 470 92, 560 92"/><path d="M360 282 C 470 282, 470 92, 560 92"/>
+  </g>
+  <!-- grey: the vague category catches nothing -->
+  <g fill="none" stroke="#6B7889" stroke-width="3" stroke-dasharray="8 10" opacity=".7">
+   <path d="M360 282 C 430 282, 450 380, 500 392"/>
+  </g>
+  <rect x="560" y="56" width="256" height="72" rx="16" fill="rgba(223,255,60,.06)" stroke="#DFFF3C" stroke-width="2.5"/>
+  <text x="588" y="102" font-family="Sora" font-weight="600" font-size="30" fill="#EEF2F6">Electrician</text>
+  <rect x="560" y="356" width="256" height="72" rx="16" fill="none" stroke="#6B7889" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="588" y="402" font-family="Sora" font-weight="600" font-size="30" fill="#6B7889">Business</text>
+  <text x="560" y="164" font-family="Inter" font-size="22" fill="#DFFF3C">Matches all three</text>
+  <text x="560" y="462" font-family="Inter" font-size="22" fill="#6B7889">Matches none</text>
+ </svg>
+</div>
+<div class="do"><b>Do this:</b> make your primary category the word customers search for, like "Electrician", not "Business" or "Service".</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">3/7</span></div><div class="grain"></div></section>
+
+<!-- 4 address vs service area -->
+<section class="slide" id="s4"><div class="track"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div>
+<div class="step">Check 3 of 5</div>
+<div class="h q">Address or service area?</div>
+<div class="fig" style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+ <div class="panel" style="padding:34px">
+  <div class="tag" style="color:#C9CFD8;font-size:26px">Customers come to you</div>
+  <svg width="100%" height="420" viewBox="0 0 400 420">
+   <g stroke="rgba(201,207,216,.16)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M0 120H400M0 290H400M110 0V420M290 0V420"/><path d="M0 40 L400 380" stroke-width="6"/></g>
+   <circle cx="200" cy="205" r="62" fill="rgba(223,255,60,.10)"/>
+   <path d="M200 236c-18-22-36-40-36-60a36 36 0 0 1 72 0c0 20-18 38-36 60z" fill="#DFFF3C"/><circle cx="200" cy="176" r="12" fill="#0A0F16"/>
+   <rect x="96" y="330" width="208" height="52" rx="12" fill="#16212F" stroke="rgba(201,207,216,.2)"/><text x="200" y="364" text-anchor="middle" font-family="Inter" font-size="22" fill="#EEF2F6">Shop address shown</text>
+  </svg>
+ </div>
+ <div class="panel" style="padding:34px">
+  <div class="tag" style="color:#C9CFD8;font-size:26px">You go to customers</div>
+  <svg width="100%" height="420" viewBox="0 0 400 420">
+   <g stroke="#DFFF3C" stroke-width="2" fill="rgba(223,255,60,.09)">
+    <path d="M30 60 L180 30 L200 150 L60 190 Z"/><path d="M200 150 L180 30 L360 50 L380 170 Z"/><path d="M60 190 L200 150 L230 300 L40 320 Z"/><path d="M200 150 L380 170 L370 310 L230 300 Z"/>
+   </g>
+   <g font-family="Inter" font-size="22" fill="#EEF2F6" text-anchor="middle"><text x="118" y="112">Prospect</text><text x="282" y="110">Norwood</text><text x="132" y="255">Unley</text><text x="300" y="245">Burnside</text></g>
+   <rect x="96" y="350" width="208" height="52" rx="12" fill="#16212F" stroke="rgba(201,207,216,.2)"/><text x="200" y="384" text-anchor="middle" font-family="Inter" font-size="22" fill="#EEF2F6">Address hidden</text>
+  </svg>
+ </div>
+</div>
+<div class="do"><b>Do this:</b> a shopfront shows its address. If you travel to customers, hide the address and list the suburbs you serve.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">4/7</span></div><div class="grain"></div></section>
+
+<!-- 5 name -->
+<section class="slide" id="s5"><div class="track"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i></div>
+<div class="step">Check 4 of 5</div>
+<div class="h q">Is the name your real name?</div>
+<div class="fig">
+ <div class="field panel bad"><div class="tag">Business name on Google</div><div class="v">Smith Plumbing <s>| Best Plumber Adelaide</s></div>
+  <div class="why"><span class="cross">✕</span>Extra keywords break Google's rules and can get the profile suspended.</div></div>
+ <div class="field panel good"><div class="tag">Business name on Google</div><div class="v">Smith Plumbing</div>
+  <div class="why"><span class="tick">✓</span>Same as the name on your signage.</div></div>
+ <div class="sign"><div class="board">SMITH PLUMBING</div><span>Your sign, van or invoice</span></div>
+</div>
+<div class="do"><b>Do this:</b> use exactly the name on your signage. Put services in the categories and description instead.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">5/7</span></div><div class="grain"></div></section>
+
+<!-- 6 alive -->
+<section class="slide" id="s6"><div class="track"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i></div>
+<div class="step">Check 5 of 5</div>
+<div class="h q">Does your profile look alive?</div>
+<div class="fig panel" style="padding:36px 44px;display:grid;grid-template-columns:430px 1fr;gap:30px;align-items:center">
+ <svg width="430" height="440" viewBox="0 0 430 440">
+  <g fill="none" stroke-width="2.5">
+   <circle cx="150" cy="150" r="130" stroke="rgba(201,207,216,.5)" fill="rgba(201,207,216,.04)"/>
+   <circle cx="280" cy="150" r="130" stroke="rgba(201,207,216,.5)" fill="rgba(201,207,216,.04)"/>
+   <circle cx="215" cy="280" r="130" stroke="#DFFF3C" fill="rgba(223,255,60,.05)"/>
+  </g>
+  <g font-family="Sora" font-weight="600" font-size="27" text-anchor="middle"><text x="110" y="120" fill="#C9CFD8">Relevance</text><text x="320" y="120" fill="#C9CFD8">Distance</text><text x="215" y="360" fill="#DFFF3C">Prominence</text></g>
+  <circle cx="215" cy="196" r="15" fill="#DFFF3C"/><text x="215" y="244" text-anchor="middle" font-family="Inter" font-size="22" fill="#EEF2F6">You show up</text>
+ </svg>
+ <div>
+  <div class="tag" style="color:#C9CFD8;font-size:26px">Prominence is the one you control day to day</div>
+  <div style="display:grid;gap:22px;margin-top:20px;font-size:30px">
+   <div style="display:flex;gap:18px;align-items:center"><span class="tick">✓</span>Current opening hours</div>
+   <div style="display:flex;gap:18px;align-items:center"><span class="tick">✓</span>Real, recent photos</div>
+   <div style="display:flex;gap:18px;align-items:center"><span class="tick">✓</span>New reviews coming in</div>
+   <div style="display:flex;gap:18px;align-items:center"><span class="tick">✓</span>Replies to those reviews</div>
+  </div>
+ </div>
+</div>
+<div class="do"><b>Google's own words:</b> local results are ranked on relevance, distance and prominence. Keep your profile current and it counts.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">6/7</span></div><div class="grain"></div></section>
+
+<!-- 7 end -->
+<section class="slide end" id="s7"><div class="big"></div>
+<div class="h">Done all five and still not showing?</div>
+<div class="sub">We'll look at your profile with you and tell you what's holding it back.</div>
+<div class="cta"><span class="btn">Book a free 30-minute call</span><span class="where">Link in the comments<br><span class="mono">neboolyte.com/book</span></span></div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">7/7</span></div><div class="grain"></div></section>
+
+</main><script>
+const n=location.hash.slice(1);
+if(n){document.body.classList.add('one');document.getElementById(n).classList.add('on')}
+</script></body></html>

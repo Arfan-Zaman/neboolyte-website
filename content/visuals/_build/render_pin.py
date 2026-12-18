@@ -7,6 +7,8 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "/tmp/pin.png"
 SAMPLES = int(argv[1]) if len(argv) > 1 else 256
 WIDTH = int(argv[2]) if len(argv) > 2 else 1080
+LOOP = len(argv) > 3 and argv[3] == "loop"   # 48-frame pulse loop: rings ripple out from the pin tip
+FRAMES = 48
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -127,10 +129,30 @@ for o in (eye, ring):
 # Floor and location rings
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
 bpy.context.object.data.materials.append(floor_m)
-for rad, minor, mat in ((0.55, 0.022, lemon_m), (1.25, 0.012, lemon_soft), (2.1, 0.008, lemon_soft)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=rad, minor_radius=minor, major_segments=192, minor_segments=16, location=(0, 0, 0.0))
-    t = bpy.context.object; t.data.materials.append(mat); t.scale.z = 0.4
-    for p in t.data.polygons: p.use_smooth = True
+if not LOOP:
+    for rad, minor, mat in ((0.55, 0.022, lemon_m), (1.25, 0.012, lemon_soft), (2.1, 0.008, lemon_soft)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=rad, minor_radius=minor, major_segments=192, minor_segments=16, location=(0, 0, 0.0))
+        t = bpy.context.object; t.data.materials.append(mat); t.scale.z = 0.4
+        for p in t.data.polygons: p.use_smooth = True
+else:
+    # Three rings, each with its own emitter; each grows from the tip and fades, a third of a cycle apart -> seamless loop.
+    for i in range(3):
+        m = emitter(f"ripple{i}", LEMON, 1.0, 3.0)
+        mul = [n for n in m.node_tree.nodes if n.type == "MATH"][0]
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.012, major_segments=192, minor_segments=16, location=(0, 0, 0.0))
+        t = bpy.context.object; t.data.materials.append(m)
+        for p in t.data.polygons: p.use_smooth = True
+        for f in range(FRAMES + 1):
+            ph = ((f / FRAMES) + i / 3) % 1.0
+            r = 0.45 + ph * 2.0
+            t.scale = (r, r, 0.4); t.keyframe_insert("scale", frame=f + 1)
+            k = (1 - ph) ** 1.6
+            mul.inputs[1].default_value = k * -2.0; mul.inputs[2].default_value = k * 3.0
+            mul.inputs[1].keyframe_insert("default_value", frame=f + 1); mul.inputs[2].keyframe_insert("default_value", frame=f + 1)
+        for fc in (t.animation_data.action.fcurves if t.animation_data and t.animation_data.action and hasattr(t.animation_data.action, "fcurves") else []):
+            for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.55, minor_radius=0.022, major_segments=192, minor_segments=16, location=(0, 0, 0.0))
+    t = bpy.context.object; t.data.materials.append(lemon_m); t.scale.z = 0.4
 
 def area(name, loc, size, size_y, energy, color=(1, 1, 1), target=(0, 0, 1.5)):
     l = bpy.data.lights.new(name, "AREA"); l.shape = "RECTANGLE"; l.size = size; l.size_y = size_y; l.energy = energy; l.color = color
@@ -152,5 +174,9 @@ cam_d.shift_y = -0.06   # pin sits in the upper part; space for type below
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 4.0; cam_d.dof.focus_distance = (cam.location - Vector((0, -1, ZC))).length
 scene.camera = cam
 scene.render.filepath = OUT
-bpy.ops.render.render(write_still=True)
+if LOOP:
+    scene.frame_start, scene.frame_end = 1, FRAMES; scene.render.fps = 24
+    bpy.ops.render.render(animation=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("rendered", OUT)
