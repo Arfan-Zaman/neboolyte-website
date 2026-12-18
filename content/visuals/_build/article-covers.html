@@ -1,0 +1,30 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>Article covers A1, A2</title><link rel="stylesheet" href="deck.css"><style>
+.slide{width:1920px;height:1080px}
+.art .h{position:absolute;left:120px;top:330px;width:960px;font-size:104px}
+.art .sub{position:absolute;left:120px;top:720px;width:900px;font-size:40px;color:#C9CFD8;line-height:1.35}
+.art .kind{position:absolute;left:120px;top:250px;font-family:GMono;font-size:28px;color:var(--chrome)}
+.art .foot{left:120px;right:120px;bottom:70px}
+.pinbg{position:absolute;right:0;top:0;width:900px;height:1080px;background:url(pin-1080.png) center 20%/cover no-repeat;filter:brightness(.82);-webkit-mask:linear-gradient(90deg,transparent 0%,#000 35%)}
+.wv{position:absolute;right:80px;top:250px;width:820px;height:560px}
+</style></head><body><main>
+<section class="slide art" id="s1"><div class="pinbg"></div>
+<div class="kind">Guide</div>
+<div class="h">Google Business Profile not showing up?</div>
+<div class="sub">7 checks to fix it yourself, in plain English.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">neboolyte.com</span></div><div class="grain"></div></section>
+
+<section class="slide art" id="s2">
+<svg class="wv" viewBox="0 0 820 560"><defs><linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F5F8"/><stop offset=".45" stop-color="#8C97A6"/><stop offset=".55" stop-color="#3A4452"/><stop offset="1" stop-color="#C9CFD8"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="12"/></filter></defs><g id="bars"></g></svg>
+<div class="kind">Honest guide</div>
+<div class="h">Do AI receptionists actually work?</div>
+<div class="sub">What they do well, where they struggle, and how to test one before you pay.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">neboolyte.com</span></div><div class="grain"></div></section>
+</main><script>
+const g=document.getElementById('bars');const N=40,W=820,bw=12,gap=(W-N*bw)/(N-1);
+for(let i=0;i<N;i++){const x=i*(bw+gap);const t=i/(N-1);const env=Math.sin(Math.PI*t)**1.3;
+ const h=30+env*(420*(.55+.45*Math.abs(Math.sin(i*1.7)*Math.cos(i*.6))));const hot=i>=16&&i<=23;
+ const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x);r.setAttribute('y',280-h/2);r.setAttribute('width',bw);r.setAttribute('height',h);r.setAttribute('rx',6);
+ r.setAttribute('fill',hot?'#DFFF3C':'url(#ch)');if(!hot)r.setAttribute('opacity',.35+.65*env);g.appendChild(r);
+ if(hot){const b=r.cloneNode();b.setAttribute('filter','url(#gl)');b.setAttribute('opacity',.55);g.insertBefore(b,r)}}
+const n=location.hash.slice(1);if(n){document.body.classList.add('one');document.getElementById(n).classList.add('on')}
+</script></body></html>

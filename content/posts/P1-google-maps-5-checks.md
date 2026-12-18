@@ -18,7 +18,7 @@ Why this topic: *google business profile* gets 49,500 searches a month in Austra
 6. **05 · Does it look alive?** Google ranks local results on relevance, distance and prominence. Current hours, real photos, new reviews and your replies all help.
 7. **End.** Done all five and still can't find yourself? We'll look at it with you. Free 30-minute call · neboolyte.com/book
 
-## Post text (about 1,450 characters)
+## Post text (1,269 characters)
 You search your own business on Google Maps and it isn't there.
 
 Or it's there, but only when you type the exact name. Never for "electrician near me".

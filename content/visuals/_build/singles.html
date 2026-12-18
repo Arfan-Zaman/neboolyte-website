@@ -1,0 +1,94 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>Single-image posts P2, P6, P7</title><link rel="stylesheet" href="deck.css"><style>
+.top2{position:absolute;left:88px;right:88px;top:84px;font-family:GMono;font-size:24px;color:var(--chrome)}
+.H{position:absolute;left:88px;right:88px;top:136px;font-size:84px}
+/* P2: two evenings, side by side */
+.lanes{position:absolute;left:88px;right:88px;top:440px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.lanes .panel{padding:32px 30px}
+.lanes .k{font-family:Sora;font-weight:600;font-size:30px;margin-bottom:10px}
+.ev{display:grid;grid-template-columns:22px 1fr;gap:18px;align-items:start;padding:16px 0;position:relative}
+.ev .dot{margin-top:8px}
+.ev .tm{font-family:GMono;font-size:22px;color:var(--steel)}
+.ev .tx{font-size:27px;line-height:1.35;color:#C9CFD8;margin-top:2px}
+.ev.l .tx{color:var(--t)}
+.vline{position:absolute;left:10px;top:40px;bottom:-10px;width:2px;background:rgba(201,207,216,.16)}
+.out{margin-top:16px;border-radius:16px;padding:18px 20px;font-family:Sora;font-weight:600;font-size:27px}
+.out.bad{border:2px dashed rgba(107,120,137,.6);color:var(--steel)}
+.out.good{border:2px solid var(--l);color:var(--t);background:rgba(223,255,60,.06)}
+/* P6: two curves */
+.chart{position:absolute;left:88px;right:88px;top:420px;padding:36px 40px}
+.legend{display:flex;gap:40px;margin-top:22px;font-size:28px;color:#C9CFD8}
+.legend span{display:flex;align-items:center;gap:14px}
+.legend i{display:block;width:40px;height:6px;border-radius:3px}
+/* P7: one message, one link */
+.flow{position:absolute;left:88px;right:88px;top:430px;display:grid;gap:0}
+.stepc{display:grid;grid-template-columns:70px 1fr;gap:26px;align-items:center}
+.num{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-family:Sora;font-weight:700;font-size:30px;border:2px solid rgba(201,207,216,.4);color:var(--chrome)}
+.num.l{background:var(--l);color:var(--g);border:none}
+.conn{width:2px;height:34px;background:rgba(201,207,216,.2);margin-left:34px}
+.sms{border-radius:24px 24px 24px 6px;background:var(--s2);border:1px solid var(--line);padding:24px 28px;font-size:29px;line-height:1.4}
+.sms .lnk{font-family:GMono;color:var(--l);font-size:25px}
+.note{position:absolute;left:88px;right:88px;top:1120px;font-size:28px;color:#C9CFD8;line-height:1.4}
+.note b{color:var(--t)}
+</style></head><body><main>
+
+<!-- P2 -->
+<section class="slide" id="s1">
+<div class="top2">Tuesday, 7:04 pm</div>
+<div class="h H">The call you missed went to the next business on Google</div>
+<div class="lanes">
+ <div class="panel"><div class="k">Phone rings out</div>
+  <div class="ev"><span class="dot"></span><div><div class="tm">7:04 pm</div><div class="tx">Burst pipe. They call you. Voicemail.</div></div></div>
+  <div class="ev"><span class="dot"></span><div><div class="tm">7:05 pm</div><div class="tx">They go back to Google and tap the next plumber.</div></div></div>
+  <div class="ev"><span class="dot"></span><div><div class="tm">7:06 pm</div><div class="tx">Someone else answers and books the job.</div></div></div>
+  <div class="out bad">You find a missed call in the morning</div>
+ </div>
+ <div class="panel" style="border-color:rgba(223,255,60,.45)"><div class="k">Phone gets answered</div>
+  <div class="ev l"><span class="dot l"></span><div><div class="tm">7:04 pm</div><div class="tx">Burst pipe. They call you. Someone picks up.</div></div></div>
+  <div class="ev l"><span class="dot l"></span><div><div class="tm">7:05 pm</div><div class="tx">Address and problem taken down.</div></div></div>
+  <div class="ev l"><span class="dot l"></span><div><div class="tm">7:06 pm</div><div class="tx">Booked for 7 am. You get a text.</div></div></div>
+  <div class="out good">You start the day with the job</div>
+ </div>
+</div>
+<div class="note"><b>Who picks up?</b> You, a person on call, an answering service or an AI receptionist. Any of them beats voicemail.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">neboolyte.com</span></div><div class="grain"></div></section>
+
+<!-- P6 -->
+<section class="slide" id="s2">
+<div class="top2">SEO or ads first?</div>
+<div class="h H">Ads are a tap. SEO is a garden.</div>
+<div class="chart panel">
+ <svg width="824" height="470" viewBox="0 0 824 470">
+  <g stroke="rgba(201,207,216,.12)" stroke-width="1"><path d="M60 40H824M60 140H824M60 240H824M60 340H824"/></g>
+  <path d="M60 420H824" stroke="rgba(201,207,216,.4)" stroke-width="2"/><path d="M60 30V420" stroke="rgba(201,207,216,.4)" stroke-width="2"/>
+  <text x="60" y="458" font-family="Inter" font-size="22" fill="#6B7889">Start</text><text x="824" y="458" text-anchor="end" font-family="Inter" font-size="22" fill="#6B7889">Months later</text>
+  <text x="30" y="40" transform="rotate(-90 30 40)" text-anchor="end" font-family="Inter" font-size="22" fill="#6B7889">Enquiries</text>
+  <!-- ads: on quickly, off when spend stops -->
+  <path d="M60 420 L110 420 L130 200 L520 200 L540 420 L824 420" fill="none" stroke="#C9CFD8" stroke-width="5" stroke-linejoin="round"/>
+  <text x="300" y="185" text-anchor="middle" font-family="Inter" font-size="22" fill="#C9CFD8">while you pay</text>
+  <text x="560" y="400" font-family="Inter" font-size="22" fill="#C9CFD8">spend stops</text>
+  <!-- seo: slow start, keeps growing -->
+  <path d="M60 418 C 260 415, 380 380, 480 300 S 700 90, 824 70" fill="none" stroke="#DFFF3C" stroke-width="6"/>
+  <circle cx="824" cy="70" r="9" fill="#DFFF3C"/>
+ </svg>
+ <div class="legend"><span><i style="background:#C9CFD8"></i>Ads: fast, stop when you stop paying</span></div>
+ <div class="legend" style="margin-top:12px"><span><i style="background:#DFFF3C"></i>SEO: slow to start, keeps working</span></div>
+ <div class="lbl" style="margin-top:18px;font-size:22px">Illustration of the pattern, not real data.</div>
+</div>
+<div class="note" style="top:1150px"><b>Need calls this month?</b> Start with ads. <b>Building for next year?</b> Start SEO now. Most do both, in that order.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">neboolyte.com</span></div><div class="grain"></div></section>
+
+<!-- P7 -->
+<section class="slide" id="s3">
+<div class="top2">Google reviews</div>
+<div class="h H">One message, one link: the easy way to get reviews</div>
+<div class="flow">
+ <div class="stepc"><span class="num">1</span><div class="card"><div class="big2">Finish the job</div><div class="lbl">Ask while the customer is still happy, the same day</div></div></div>
+ <div class="conn"></div>
+ <div class="stepc"><span class="num">2</span><div class="sms">Thanks for having us today, Sarah. If you were happy with the job, would you leave us a quick Google review? It really helps.<br><span class="lnk">g.page/r/your-review-link</span></div></div>
+ <div class="conn"></div>
+ <div class="stepc"><span class="num l">3</span><div class="card hot"><div class="big2">The review lands on your profile</div><div class="lbl" style="color:var(--l)">Reply to it, so the next customer sees you care</div></div></div>
+</div>
+<div class="note" style="top:1040px"><b>Get the link:</b> in your Google Business Profile, choose "Ask for reviews". Never offer discounts or gifts for reviews: that breaks Google's rules.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">neboolyte.com</span></div><div class="grain"></div></section>
+
+</main><script>const n=location.hash.slice(1);if(n){document.body.classList.add('one');document.getElementById(n).classList.add('on')}</script></body></html>

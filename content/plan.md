@@ -40,19 +40,21 @@ Arfan's brief (18 Dec): LinkedIn first, built for the most impressions, schedule
 | Google vs Facebook ads, SEO vs ads | Endless Reddit debate | Medium–high | Yes |
 | Getting more Google reviews | Autocomplete | Medium | Yes, short |
 
-**Proposed schedule** (Adelaide time, ACDT; 9:30 am Adelaide = 10:00 am Sydney/Melbourne, inside the Tue–Thu morning window, L5–L6). Starts after the holiday break; Tue 26 Jan is Australia Day, so that week moves to Wed–Thu. **Nothing is scheduled until Arfan says yes.**
-| Date (2027) | Time | ID | Format | Hook |
+**Schedule v2** (18 Dec: Arfan approved the plan and said "start now"). Adelaide time, ACDT; 9:30 am Adelaide = 10:00 am Sydney/Melbourne, inside the Tue–Thu morning window (L5–L6). This week's Tue–Thu slots have passed (approved Fri 18 Dec, 11:43 am), so P1 goes at the next researched slot, then the same order and spacing as v1. Christmas Day, Boxing Day (Mon 28 Dec) and New Year's Day are skipped. **Nothing is scheduled until Arfan says yes to these dates.**
+| Date | Time | ID | Format | Hook |
 |---|---|---|---|---|
-| Tue 12 Jan | 9:30 am | P1 | Carousel, 7 slides | Not on Google Maps? 5 checks before you pay anyone |
-| Wed 13 Jan | 9:30 am | P2 | Text + image | The call you missed at 7 pm went to the next business on Google |
-| Thu 14 Jan | 9:30 am | A1 | LinkedIn article | Google Business Profile not showing up? 7 checks to fix it |
-| Tue 19 Jan | 9:30 am | P8 | Carousel | 3 questions to ask before you buy an AI receptionist |
-| Wed 20 Jan | 9:30 am | P6 | Text + image | SEO or ads first? A simple way to decide |
-| Thu 21 Jan | 9:30 am | A2 | LinkedIn article | Do AI receptionists actually work? An honest guide for Australian businesses |
-| Wed 27 Jan | 9:30 am | P3 | Carousel | What actually changes the price of a website |
-| Thu 28 Jan | 9:30 am | P4 | Carousel | Can ChatGPT recommend your business? |
-| Tue 2 Feb | 9:30 am | P5 | Carousel | Google Ads or Facebook Ads: which first? |
-| Wed 3 Feb | 9:30 am | P7 | Text + image | One message, one link: the easy way to get Google reviews |
+| Tue 22 Dec 2026 | 9:30 am | P1 | Carousel, 7 slides | Not on Google Maps? 5 checks before you pay anyone |
+| Wed 23 Dec 2026 | 9:30 am | P2 | Text + image | The call you missed went to the next business on Google |
+| Thu 24 Dec 2026 | 9:30 am | A1 | LinkedIn article | Google Business Profile not showing up? 7 checks to fix it |
+| Tue 29 Dec 2026 | 9:30 am | P8 | Carousel, 5 slides | 3 questions to ask before you buy an AI receptionist |
+| Wed 30 Dec 2026 | 9:30 am | P6 | Text + image | Ads are a tap. SEO is a garden. |
+| Thu 31 Dec 2026 | 9:30 am | A2 | LinkedIn article | Do AI receptionists actually work? |
+| Wed 6 Jan 2027 | 9:30 am | P3 | Carousel, 7 slides | What actually changes the price of a website |
+| Thu 7 Jan 2027 | 9:30 am | P4 | Carousel, 7 slides | Can ChatGPT recommend your business? |
+| Tue 12 Jan 2027 | 9:30 am | P5 | Carousel, 6 slides | Google Ads or Facebook Ads: which first? |
+| Wed 13 Jan 2027 | 9:30 am | P7 | Text + image | One message, one link: the easy way to get reviews |
+
+Holiday note: many Australian businesses slow down between Christmas and mid-January, so the 24 Dec–7 Jan posts may reach fewer people than the same posts in late January. Option if Arfan prefers: keep P1 and P2 before Christmas and move the rest from Tue 12 Jan.
 
 ## Visual system
 Brand look from the site and LinkedIn cover: blue-black #0A0F16, chrome greys, neon lemon #DFFF3C as the only accent, Sora headlines, Geist Mono labels, Inter body. LinkedIn sizes: 1080×1350 for carousel slides (exported as one PDF) and image posts, 1920×1080 cover image for articles. Three cover directions are in `content/visuals/options/`; visuals are rendered locally (Blender + Chrome), so no credits.

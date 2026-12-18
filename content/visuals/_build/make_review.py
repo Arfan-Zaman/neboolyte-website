@@ -1,0 +1,51 @@
+# Builds content/review.html: every batch-1 piece in schedule order, with visuals, post text and first comment.
+import re, html, glob, os
+C = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # content/
+order = [("Tue 22 Dec, 9:30 am","P1"),("Wed 23 Dec, 9:30 am","P2"),("Thu 24 Dec, 9:30 am","A1"),("Tue 29 Dec, 9:30 am","P8"),
+         ("Wed 30 Dec, 9:30 am","P6"),("Thu 31 Dec, 9:30 am","A2"),("Wed 6 Jan, 9:30 am","P3"),("Thu 7 Jan, 9:30 am","P4"),
+         ("Tue 12 Jan, 9:30 am","P5"),("Wed 13 Jan, 9:30 am","P7")]
+def md(path): return open(path).read()
+def sect(s, name):
+    m = re.search(r'## '+name+r'[^\n]*\n(.*?)(?=\n## |\Z)', s, re.S); return m.group(1).strip() if m else ''
+def para(t):
+    out=[]
+    for b in re.split(r'\n\s*\n', t.strip()):
+        b=html.escape(b).replace('\n','<br>')
+        b=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',b); out.append(f'<p>{b}</p>')
+    return '\n'.join(out)
+cards=[]
+for when,pid in order:
+    f = glob.glob(f'{C}/posts/{pid}-*.md') + glob.glob(f'{C}/articles/{pid}-*.md'); s = md(f[0])
+    title = s.splitlines()[0].lstrip('# ').strip()
+    vdir = f'{C}/visuals/{pid}'
+    imgs = sorted(glob.glob(f'{vdir}/*slide-*.png'), key=lambda p:int(re.search(r'slide-(\d+)',p).group(1))) or sorted(glob.glob(f'{vdir}/*.png'))
+    strip = ''.join(f'<img src="visuals/{pid}/{os.path.basename(p)}" loading="lazy">' for p in imgs)
+    pdf = glob.glob(f'{vdir}/*.pdf')
+    if pid.startswith('A'):
+        body = s.split('---',2)[1] if s.count('---')>=2 else s
+        text = para(body); comment=''
+    else:
+        text = para(sect(s,'Post text')); comment = para(sect(s,'First comment'))
+    fc = para(sect(s,'Fact check'))
+    cards.append(f'''<article><header><span class="when">{when}</span><h2>{html.escape(title)}</h2>
+<span class="files">{'PDF: visuals/'+pid+'/'+os.path.basename(pdf[0]) if pdf else ''}</span></header>
+<div class="strip {'wide' if pid.startswith('A') else ''}">{strip}</div>
+<div class="cols"><div><h3>{'Article' if pid.startswith('A') else 'Post text'}</h3>{text}</div>
+<div>{('<h3>First comment</h3>'+comment) if comment else ''}<h3>Fact check</h3>{fc}</div></div></article>''')
+page = f'''<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>Neboolyte LinkedIn batch 1: review</title><style>
+@font-face{{font-family:Sora;src:url(../site/node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2)}}
+@font-face{{font-family:Inter;src:url(../site/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2)}}
+body{{margin:0;background:#0A0F16;color:#EEF2F6;font:16px/1.55 Inter,system-ui,sans-serif}}
+main{{max-width:1180px;margin:0 auto;padding:48px 24px 96px}}
+h1{{font-family:Sora;font-size:40px;letter-spacing:-.02em;margin:0 0 8px}} .lead{{color:#A6B0BD;max-width:70ch}}
+article{{border-top:1px solid rgba(201,207,216,.18);padding:40px 0}}
+header{{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px}} h2{{font-family:Sora;font-size:26px;margin:0;letter-spacing:-.01em}}
+.when{{color:#DFFF3C;font-weight:600}} .files{{color:#6B7889;font-size:14px}}
+.strip{{display:flex;gap:10px;overflow-x:auto;padding:18px 0}} .strip img{{height:360px;border-radius:8px;flex:none}} .strip.wide img{{height:300px}}
+.cols{{display:grid;grid-template-columns:3fr 2fr;gap:40px}} h3{{font-size:13px;color:#A6B0BD;font-weight:600;margin:18px 0 6px}}
+p{{margin:0 0 12px;max-width:72ch}} .cols>div:last-child p{{color:#A6B0BD;font-size:14px}}
+@media (max-width:800px){{.cols{{grid-template-columns:1fr}} .strip img{{height:260px}}}}
+</style></head><body><main><h1>LinkedIn batch 1: review before scheduling</h1>
+<p class="lead">Ten pieces in schedule order (Adelaide time). Swipe each row to see every slide. Nothing is scheduled or posted until Arfan approves. Source notes: plan.md, research.md, linkedin-research.md.</p>
+{''.join(cards)}</main></body></html>'''
+open(f'{C}/review.html','w').write(page); print('ok', len(cards))

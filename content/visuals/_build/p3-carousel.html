@@ -1,0 +1,51 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>P3: What changes the price of a website</title><link rel="stylesheet" href="deck.css"><style>
+.iso{position:absolute;left:0;right:0;top:110px;height:560px}
+.cover2 .h{top:680px;font-size:98px}.cover2 .sub{top:1010px}
+.split{display:grid;grid-template-columns:380px 1fr;gap:44px;align-items:center}
+.split .stack{gap:14px}.split .stack .ly{height:118px;font-size:31px;padding:0 26px;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+.ex{font-size:38px;line-height:1.4;color:var(--t)}
+.ask{margin-top:36px;padding-top:30px;border-top:1px solid var(--line);font-size:31px;color:#C9CFD8;line-height:1.4}
+.ask b{color:var(--l);font-weight:600}
+</style></head><body><main id="deck">
+
+<section class="slide cover2" id="s1">
+<div class="swipe">Swipe for the five</div>
+<svg class="iso" viewBox="0 0 1080 640" id="iso"></svg>
+<div class="h">What actually changes the price of a website?</div>
+<div class="sub">Five layers sit behind every quote. Know them and you can compare quotes fairly.</div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">1/7</span></div><div class="grain"></div></section>
+
+</main><script>
+const L=[
+ ["Pages and words","How many pages, and who writes them?","Every page needs its own words and photos. Supplying them yourself costs less than having them written and shot.","Is writing the content included, or do I supply it?"],
+ ["Design","Template or custom design?","A template is quicker to build. A custom design fits your brand exactly, but takes more design and build time.","Will this be built on a template or designed from scratch?"],
+ ["Features","What does it need to do?","Online booking, payments, a shop, or forms that feed your own systems. Each feature is extra build and testing.","Which features are in this price, and which cost extra?"],
+ ["Found on Google","Is it set up to be found?","Page titles, descriptions, fast loading on phones and a link to your Google Business Profile. Some quotes leave this out.","What SEO set-up is included at launch?"],
+ ["Looking after it","Who looks after it after launch?","Hosting, updates, security and small edits. This is often a monthly cost, separate from the build.","What does the monthly cost cover, and what isn't covered?"]];
+const deck=document.getElementById('deck');
+L.forEach((f,i)=>{const s=document.createElement('section');s.className='slide';s.id='s'+(i+2);
+ const tr=L.map((_,j)=>`<i class="${j<i?'done':j==i?'now':''}"></i>`).join('');
+ const st=[...L].reverse().map((g,j)=>{const k=L.length-1-j;return `<div class="ly ${k==i?'now':''}">${g[0]}${k==i?'<span>this one</span>':''}</div>`}).join('');
+ s.innerHTML=`<div class="track">${tr}</div><div class="step">Layer ${i+1} of 5</div><div class="h q">${f[1]}</div>
+ <div class="fig split" style="height:auto"><div class="stack">${st}</div><div><div class="ex">${f[2]}</div><div class="ask"><b>Ask:</b> ${f[3]}</div></div></div>
+ <div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">${i+2}/7</span></div><div class="grain"></div>`;deck.appendChild(s)});
+const e=document.createElement('section');e.className='slide end';e.id='s7';
+e.innerHTML=`<div class="big"></div><div class="h" style="top:640px">Compare quotes layer by layer.</div>
+<div class="sub" style="top:870px">Want a quote that spells out all five? We'll go through your website with you.</div>
+<div class="cta" style="top:1040px"><span class="btn">Book a free 30-minute call</span><span class="where">Link in the comments<br><span class="mono">neboolyte.com/book</span></span></div>
+<div class="foot"><span class="brand"><i></i><b>Neboolyte</b></span><span class="pg">7/7</span></div><div class="grain"></div>`;deck.appendChild(e);
+// isometric stack: five chrome slabs, top one lemon
+const svg=document.getElementById('iso'),NS='http://www.w3.org/2000/svg';
+svg.innerHTML=`<defs><linearGradient id="lft" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C9CFD8"/><stop offset="1" stop-color="#4A5564"/></linearGradient>
+<linearGradient id="rgt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7C8796"/><stop offset="1" stop-color="#232C38"/></linearGradient>
+<linearGradient id="top" x1="0" x2="1"><stop offset="0" stop-color="#EEF2F6"/><stop offset="1" stop-color="#9AA4B1"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="18"/></filter></defs>`;
+const cx=540,w=300,d=150,t=56,gap=18;
+for(let k=0;k<5;k++){const y=520-k*(t+gap);const hot=k==4;
+ const top=`M${cx} ${y-d} L${cx+w} ${y-d/2} L${cx} ${y} L${cx-w} ${y-d/2}Z`;
+ const left=`M${cx-w} ${y-d/2} L${cx} ${y} L${cx} ${y+t} L${cx-w} ${y-d/2+t}Z`;
+ const right=`M${cx} ${y} L${cx+w} ${y-d/2} L${cx+w} ${y-d/2+t} L${cx} ${y+t}Z`;
+ if(hot){svg.insertAdjacentHTML('beforeend',`<path d="${top}" fill="#DFFF3C" filter="url(#glow)" opacity=".5"/>`)}
+ svg.insertAdjacentHTML('beforeend',`<path d="${left}" fill="${hot?'#B8D41F':'url(#lft)'}"/><path d="${right}" fill="${hot?'#7F9312':'url(#rgt)'}"/><path d="${top}" fill="${hot?'#DFFF3C':'url(#top)'}" opacity="${hot?1:.92}"/>`);}
+const n=location.hash.slice(1);if(n){document.body.classList.add('one');document.getElementById(n).classList.add('on')}
+</script></body></html>
