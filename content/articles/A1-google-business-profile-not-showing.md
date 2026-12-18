@@ -1,6 +1,6 @@
 # A1: Google Business Profile not showing up? 7 checks to fix it
 
-Platform: LinkedIn article on the Neboolyte company page (cover `visuals/A1/A1-cover-1920x1080.png`), later copied to the neboolyte.com blog.
+Series: Field Notes 01. Platform: LinkedIn article on the Neboolyte company page (company page only) (cover `visuals/A1/A1-cover-1920x1080.png`), later copied to the neboolyte.com blog.
 Why: *google business profile* 49,500 searches a month in Australia; *help* 1,300, *manager* 4,400; autocomplete *not visible to customers*, *not getting verified*, *updates not showing* (S1, S2).
 Share post when it goes live: one line plus "link in the comments" (links in the body cut reach, L2).
 
@@ -14,11 +14,15 @@ Most problems come down to a short list. Open your profile (search your business
 
 ## 1. Is the profile verified?
 
+[Image: visuals/A1/A1-figure-1.png]
+
 Google usually doesn't show a profile to customers until the business is verified. If you see a "Verify" or "Get verified" prompt, that's your first job. Depending on your business, Google may ask for a phone call, text, email, video or postcard.
 
 If verification keeps failing, check that the name, address and category match what's on your signage, website and business records. Google compares them.
 
 ## 2. Is your primary category right?
+
+[Image: visuals/A1/A1-figure-2.png]
 
 Your primary category is the single most important setting for which searches you can appear in. "Business", "Service" or "Company" tells Google almost nothing.
 
@@ -26,12 +30,16 @@ Choose the category that matches what customers type: "Electrician", "Plumber", 
 
 ## 3. Address or service area: which one are you?
 
+[Image: visuals/A1/A1-figure-3.png]
+
 - **Customers come to you** (a shop, clinic or workshop): show your address.
 - **You go to customers** (trades, mobile services): hide your address and set a service area of suburbs or regions you actually cover.
 
 A home-based tradie showing a home address, or a shop with its address hidden, is a common cause of odd results.
 
 ## 4. Is the business name your real name?
+
+[Image: visuals/A1/A1-figure-4.png]
 
 Adding keywords to your name ("Smith Plumbing | Best Plumber Adelaide | 24/7") breaks Google's guidelines. It may seem to help for a while, but it can get the profile suspended.
 
@@ -42,6 +50,8 @@ Use exactly the name on your signage, vehicle and invoices. Put your services in
 Out-of-date hours make customers call when you're closed, or skip you when you're open. Set your regular hours, and use "special hours" for public holidays and closures. It's a small thing that tells both customers and Google the profile is looked after.
 
 ## 6. Are reviews coming in, and are you replying?
+
+[Image: visuals/A1/A1-figure-5.png]
 
 Google says local results are based on three things: **relevance** (how well you match the search), **distance** (how far you are from the searcher) and **prominence** (how well known you are). You can't change distance. Reviews, and your replies to them, are a big part of prominence.
 

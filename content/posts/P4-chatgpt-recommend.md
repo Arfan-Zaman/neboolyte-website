@@ -1,5 +1,6 @@
 # P4: Can ChatGPT recommend your business?
 
+Series: Field Notes 12. Company page only.
 Platform: LinkedIn company page, document post (PDF, 7 slides). Visual: `visuals/P4/P4-LinkedIn.pdf` (sources feeding an AI answer; four before/after checks).
 Why: *ai seo* 1,000 searches a month, autocomplete *how can i get my business to show up on chatgpt* (S1, S2). New topic with few local competitors.
 
@@ -25,6 +26,8 @@ So the same basics that help you on Google help you get named by AI. Four checks
 None of this is guaranteed, because these tools change often. But it's the same work that makes you easier to find everywhere else, so it's never wasted.
 
 Have you asked an AI tool about your own industry yet? What did it say?
+
+Neboolyte Field Notes, No. 12
 
 ## First comment
 Want to know what AI tools say about your business? We'll run the searches with you on a free 30-minute call: https://neboolyte.com/book

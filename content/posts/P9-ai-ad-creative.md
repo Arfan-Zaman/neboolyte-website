@@ -1,5 +1,6 @@
 # P9: AI can make dozens of ads in an afternoon. Here's how to test them properly
 
+Series: Field Notes 06. Company page only.
 Platform: LinkedIn company page, document post (PDF, 6 slides). Visual: `visuals/P9/P9-LinkedIn.pdf` (a grid of ad tiles with the winner lit; one offer branching into hooks; a test matrix; true vs made-up; a "cut losers, feed winners" chart marked as an example).
 Why: Arfan's repositioning (AI ad generation + media buying). The competitor report shows AI ad creative sold as software (Pencil) or as a design service (Superside), but rarely combined with media buying by one local team (`brand/competitor-research.md` 2.9, 2.11, 3c #5). Its LinkedIn evidence says behind-the-scenes AI workflow posts beat generic tips (3d).
 
@@ -25,6 +26,8 @@ Give each version enough budget to learn, then judge on enquiries per dollar, no
 The tool isn't the edge. The edge is a team that makes the creative and buys the media, so every test is tied to real spend and real enquiries.
 
 Have you tried AI-made ads yet? What happened?
+
+Neboolyte Field Notes, No. 06
 
 ## First comment
 We make AI ad creative and buy the media on Google, Meta, TikTok and LinkedIn, with your real work at the centre. Book a free 30-minute call: https://neboolyte.com/book

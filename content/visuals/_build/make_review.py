@@ -1,10 +1,10 @@
 # Builds content/review.html: every batch-1 piece in schedule order, with visuals, post text and first comment.
 import re, html, glob, os
 C = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # content/
-order = [("Tue 22 Dec, 9:30 am","P1"),("Wed 23 Dec, 9:30 am","P2"),("Thu 24 Dec, 9:30 am","A1"),("Tue 29 Dec, 9:30 am","P8"),
-         ("Wed 30 Dec, 9:30 am","P9"),("Thu 31 Dec, 9:30 am","A2"),("Tue 5 Jan, 9:30 am","P12"),("Wed 6 Jan, 9:30 am","P5"),
-         ("Thu 7 Jan, 9:30 am","P3"),("Tue 12 Jan, 9:30 am","P10"),("Wed 13 Jan, 9:30 am","P11"),("Thu 14 Jan, 9:30 am","P4"),
-         ("Tue 19 Jan, 9:30 am","P6"),("Wed 20 Jan, 9:30 am","P7")]
+order = [("No. 01, on approval","A1"),("No. 02, on approval","A2"),("No. 03, Tue 22 Dec, 9:30 am","P1"),("No. 04, Wed 23 Dec, 9:30 am","P2"),
+         ("No. 05, Thu 24 Dec, 9:30 am","P8"),("No. 06, Tue 29 Dec, 9:30 am","P9"),("No. 07, Wed 30 Dec, 9:30 am","P12"),("No. 08, Thu 31 Dec, 9:30 am","P5"),
+         ("No. 09, Tue 5 Jan, 9:30 am","P3"),("No. 10, Wed 6 Jan, 9:30 am","P10"),("No. 11, Thu 7 Jan, 9:30 am","P11"),("No. 12, Tue 12 Jan, 9:30 am","P4"),
+         ("No. 13, Wed 13 Jan, 9:30 am","P6"),("No. 14, Thu 14 Jan, 9:30 am","P7")]
 def md(path): return open(path).read()
 def sect(s, name):
     m = re.search(r'## '+name+r'[^\n]*\n(.*?)(?=\n## |\Z)', s, re.S); return m.group(1).strip() if m else ''
@@ -19,7 +19,7 @@ for when,pid in order:
     f = glob.glob(f'{C}/posts/{pid}-*.md') + glob.glob(f'{C}/articles/{pid}-*.md'); s = md(f[0])
     title = s.splitlines()[0].lstrip('# ').strip()
     vdir = f'{C}/visuals/{pid}'
-    imgs = sorted(glob.glob(f'{vdir}/*slide-*.png'), key=lambda p:int(re.search(r'slide-(\d+)',p).group(1))) or sorted(glob.glob(f'{vdir}/*.png'))
+    imgs = sorted(glob.glob(f'{vdir}/*slide-*.png'), key=lambda p:int(re.search(r'slide-(\d+)',p).group(1))) or (sorted(glob.glob(f'{vdir}/*cover*.png'))+sorted(glob.glob(f'{vdir}/*figure*.png'))) or sorted(glob.glob(f'{vdir}/*.png'))
     strip = ''.join(f'<img src="visuals/{pid}/{os.path.basename(p)}" loading="lazy">' for p in imgs)
     pdf = glob.glob(f'{vdir}/*.pdf')
     if pid.startswith('A'):
@@ -46,7 +46,7 @@ header{{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px}} h2{{font-fam
 .cols{{display:grid;grid-template-columns:3fr 2fr;gap:40px}} h3{{font-size:13px;color:#A6B0BD;font-weight:600;margin:18px 0 6px}}
 p{{margin:0 0 12px;max-width:72ch}} .cols>div:last-child p{{color:#A6B0BD;font-size:14px}}
 @media (max-width:800px){{.cols{{grid-template-columns:1fr}} .strip img{{height:260px}}}}
-</style></head><body><main><h1>LinkedIn batch 1 (v3): review before scheduling</h1>
+</style></head><body><main><h1>Neboolyte Field Notes 01–14: review before publishing</h1>
 <p class="lead">Fourteen pieces in schedule order (Adelaide time), repositioned: no Yesko; AI agents, AI ads, media buying, branding, development and custom tools added. Swipe each row to see every slide. Nothing is scheduled or posted until Arfan approves. Source notes: plan.md, research.md, linkedin-research.md.</p>
 {''.join(cards)}</main></body></html>'''
 open(f'{C}/review.html','w').write(page); print('ok', len(cards))

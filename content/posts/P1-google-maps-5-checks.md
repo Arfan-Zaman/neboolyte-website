@@ -1,5 +1,6 @@
 # P1: Not on Google Maps? 5 checks
 
+Series: Field Notes 03. Company page only.
 Status: **sample draft for approval**. Platform: **LinkedIn company page**, document post (PDF carousel, 7 slides, 1080×1350). Proposed slot: Tue 12 Jan 2027, 9:30 am ACDT.
 Why this topic: *google business profile* gets 49,500 searches a month in Australia, and autocomplete shows owners stuck with *not visible to customers* and *not getting verified* (`research.md`, S1–S2). Why this format: document posts lead LinkedIn reach and engagement in 2026 (`linkedin-research.md`, L1–L3).
 
@@ -38,6 +39,8 @@ Thousands of Australian owners search for help with this every month, and it's u
 The carousel has each check with what to look for. Save it and go through it with your profile open.
 
 Which one caught you out? Or is your profile fine and the problem is something else? Tell us in the comments.
+
+Neboolyte Field Notes, No. 03
 
 ## First comment (posted straight after, from the page)
 Done all five and still not showing? Book a free 30-minute call and we'll look at your profile with you: https://neboolyte.com/book

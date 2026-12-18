@@ -1,5 +1,6 @@
 # P6: SEO or ads first? A simple way to decide
 
+Series: Field Notes 13. Company page only.
 Platform: LinkedIn company page, text + one image (1080×1350). Visual: `visuals/P6/P6-image.png` ("Ads are a tap. SEO is a garden": the two curves, marked as an illustration, not data).
 Why: r/smallbusiness threads "SEO vs Google Ads, which is better?" and "should I pay for both?" (S3).
 
@@ -23,6 +24,8 @@ Two warnings:
 • Anyone who promises page one of Google by a set date is guessing. Nobody controls Google.
 
 Which do you lean on more right now, the tap or the garden?
+
+Neboolyte Field Notes, No. 13
 
 ## First comment
 Want a plan that uses both in the right order for your business? Book a free 30-minute call: https://neboolyte.com/book

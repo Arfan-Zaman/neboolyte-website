@@ -1,5 +1,6 @@
 # P10: Your logo is the tip. Your brand is everything under it.
 
+Series: Field Notes 10. Company page only.
 Platform: LinkedIn company page, text + one image (1080×1350). Visual: `visuals/P10/P10-image.png` (an iceberg: the logo above the waterline, six parts of the brand below it).
 Why: Arfan's repositioning (branding). Competitors split brand and marketing across different firms (design studios like Boylen vs ad agencies); one team for brand + ads + build is a gap (`brand/competitor-research.md` 3b #8, 3c #3).
 
@@ -27,6 +28,8 @@ A quick test for this week: write your promise in one sentence. Then look at you
 If they don't, a new logo won't fix it. Lining up what's under the water will.
 
 What's the one line you'd want customers to say about your business?
+
+Neboolyte Field Notes, No. 10
 
 ## First comment
 We build brands from the promise down: identity, voice, website and ads from one team. Book a free 30-minute call: https://neboolyte.com/book

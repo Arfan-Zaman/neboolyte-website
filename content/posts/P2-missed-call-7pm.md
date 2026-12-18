@@ -1,5 +1,6 @@
 # P2: The call you missed went to the next business on Google
 
+Series: Field Notes 04. Company page only.
 Platform: LinkedIn company page, text + one image (1080×1350). Visual: `visuals/P2/P2-image.png` (two evenings side by side: phone rings out vs phone gets answered).
 Why: *ai receptionist* 1,000, *ai for small business* 210 and *missed calls* 1,300 searches a month in Australia (S1); owners on Reddit ask whether AI answering tools are worth it (S3). Service: AI agents and automation.
 
@@ -29,6 +30,8 @@ Any of the four beats voicemail. The right one depends on how many calls you get
 Quick test for this week: count the missed calls in your phone log from 6 pm to 8 am. That number is the size of the problem.
 
 How do you handle after-hours calls right now?
+
+Neboolyte Field Notes, No. 04
 
 ## First comment
 We build AI agents and automations for Australian businesses: answering, booking, follow-up and CRM updates. Want to see what one would handle in your business? Book a free 30-minute call: https://neboolyte.com/book

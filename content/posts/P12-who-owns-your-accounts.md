@@ -1,5 +1,6 @@
 # P12: Who actually owns your website and ad accounts?
 
+Series: Field Notes 07. Company page only.
 Platform: LinkedIn company page, document post (PDF, 7 slides). Visual: `visuals/P12/P12-LinkedIn.pdf` (the business's assets with question marks; domain login check; ad accounts owned by the business with agency access only; website exit kit; contract exit questions; your own login vs a PDF).
 Why: the top buyer complaints in `brand/competitor-research.md` 3b: not owning ad accounts (#1), domains held by designers (#2), lock-in and auto-renewal (#3), reporting you can't check (#5). Google's own guidance says agencies should set up a separate account for the advertiser (report 3b #1, Google Ads policy link).
 
@@ -23,6 +24,8 @@ Five things to check, whoever you work with (us included):
 None of this is about distrust. Good suppliers are happy to set things up this way, and it makes working together easier.
 
 Which of the five could you check today?
+
+Neboolyte Field Notes, No. 07
 
 ## First comment
 Not sure who owns what? We'll go through your domain, website and ad accounts with you on a free 30-minute call: https://neboolyte.com/book

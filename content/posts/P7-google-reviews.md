@@ -1,5 +1,6 @@
 # P7: One message, one link: the easy way to get Google reviews
 
+Series: Field Notes 14. Company page only.
 Platform: LinkedIn company page, text + one image (1080×1350). Visual: `visuals/P7/P7-image.png` (three steps: finish the job, one text with the review link, the review lands and you reply).
 Why: autocomplete *google business profile get more reviews* (S2); reviews also feed prominence, which Google names as a ranking factor.
 
@@ -24,6 +25,8 @@ A few rules worth knowing:
 If it's still a hassle, this is easy to automate: a text goes out when a job is marked done in your booking system.
 
 What's worked best for you when asking for reviews?
+
+Neboolyte Field Notes, No. 14
 
 ## First comment
 Want review requests sent automatically after every job? Book a free 30-minute call: https://neboolyte.com/book

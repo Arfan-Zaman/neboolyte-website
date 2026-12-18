@@ -40,27 +40,29 @@ Arfan's brief: LinkedIn first, built for the most impressions, scheduled at the 
 - **Link in the first comment, never in the body** (around 60% less reach with body links, L2) → neboolyte.com/book.
 - **No polls** (about 0.07% engagement, L2), 0–2 hashtags, video later.
 - **LinkedIn articles** on the company page for the two long guides.
-- Arfan reposts each one from his personal profile with one line of his own.
+- Company page only (Arfan, 18 Dec): no posts, reshares or articles on Arfan's personal profile.
 
-**Schedule v3** (18 Dec). Adelaide time, ACDT; 9:30 am Adelaide = 10:00 am Sydney/Melbourne, inside the Tue–Thu morning window (L5–L6). P1 stays at the next researched slot, Tue 22 Dec; then three a week, Tue–Thu, mixing services. Christmas Day, Boxing Day (Mon 28 Dec) and New Year's Day are skipped. **Nothing is scheduled until Arfan says yes.**
-| Date | Time | ID | Format | Service | Hook |
+**Sequence v4: Field Notes** (18 Dec, Arfan: "start posting in a sequential way like other big tech companies", "post articles now", company page only). Every piece carries a numbered **Field Notes** tag in the same frame, next to the logo, and the post text ends with "Neboolyte Field Notes, No. NN". Articles go first, published now; posts follow one per slot at 9:30 am Adelaide time (ACDT), Tue–Thu. **Waiting for Arfan's direct yes in this session before anything is published or scheduled.**
+| No. | When (Adelaide) | ID | Format | Service | Hook |
 |---|---|---|---|---|---|
-| Tue 22 Dec 2026 | 9:30 am | P1 | Carousel, 7 | Google Maps / SEO | Not on Google Maps? 5 checks before you pay anyone |
-| Wed 23 Dec 2026 | 9:30 am | P2 | Image | AI agents | The call you missed went to the next business on Google |
-| Thu 24 Dec 2026 | 9:30 am | A1 | Article | Google Maps / SEO | Google Business Profile not showing up? 7 checks |
-| Tue 29 Dec 2026 | 9:30 am | P8 | Carousel, 5 | AI agents | 3 questions before you buy an AI agent |
-| Wed 30 Dec 2026 | 9:30 am | P9 | Carousel, 6 | AI ad generation | AI can make dozens of ads in an afternoon. Test them properly |
-| Thu 31 Dec 2026 | 9:30 am | A2 | Article | AI agents and automation | Do AI agents actually work? |
-| Tue 5 Jan 2027 | 9:30 am | P12 | Carousel, 7 | Ownership (all services) | Who actually owns your website and ad accounts? |
-| Wed 6 Jan 2027 | 9:30 am | P5 | Carousel, 8 | Media buying | Google, Meta, TikTok or LinkedIn? |
-| Thu 7 Jan 2027 | 9:30 am | P3 | Carousel, 7 | Development | What changes the price of a website, shop or app? |
-| Tue 12 Jan 2027 | 9:30 am | P10 | Image | Branding | Your logo is the tip. Your brand is everything under it |
-| Wed 13 Jan 2027 | 9:30 am | P11 | Image | Custom tools and systems | Your spreadsheet wants to be a real system |
-| Thu 14 Jan 2027 | 9:30 am | P4 | Carousel, 7 | AI search / SEO | Can ChatGPT recommend your business? |
-| Tue 19 Jan 2027 | 9:30 am | P6 | Image | SEO + media buying | Ads are a tap. SEO is a garden |
-| Wed 20 Jan 2027 | 9:30 am | P7 | Image | Follow-up automation | One message, one link: the easy way to get reviews |
+| 01 | On approval (Fri 18 Dec) | A1 | Article + 5 figures | Google Maps / SEO | Google Business Profile not showing up? 7 checks |
+| 02 | On approval (Fri 18 Dec) | A2 | Article + 3 figures | AI agents and automation | Do AI agents actually work? |
+| 03 | Tue 22 Dec 2026, 9:30 am | P1 | Carousel, 7 | Google Maps / SEO | Not on Google Maps? 5 checks |
+| 04 | Wed 23 Dec 2026, 9:30 am | P2 | Image | AI agents | The call you missed went to the next business on Google |
+| 05 | Thu 24 Dec 2026, 9:30 am | P8 | Carousel, 5 | AI agents | 3 questions before you buy an AI agent |
+| 06 | Tue 29 Dec 2026, 9:30 am | P9 | Carousel, 6 | AI ad generation | AI can make dozens of ads in an afternoon |
+| 07 | Wed 30 Dec 2026, 9:30 am | P12 | Carousel, 7 | Ownership (all services) | Who actually owns your website and ad accounts? |
+| 08 | Thu 31 Dec 2026, 9:30 am | P5 | Carousel, 8 | Media buying | Google, Meta, TikTok or LinkedIn? |
+| 09 | Tue 5 Jan 2027, 9:30 am | P3 | Carousel, 7 | Development | What changes the price of a website, shop or app? |
+| 10 | Wed 6 Jan 2027, 9:30 am | P10 | Image | Branding | Your logo is the tip |
+| 11 | Thu 7 Jan 2027, 9:30 am | P11 | Image | Custom tools and systems | Your spreadsheet wants to be a real system |
+| 12 | Tue 12 Jan 2027, 9:30 am | P4 | Carousel, 7 | AI search / SEO | Can ChatGPT recommend your business? |
+| 13 | Wed 13 Jan 2027, 9:30 am | P6 | Image | SEO + media buying | Ads are a tap. SEO is a garden |
+| 14 | Thu 14 Jan 2027, 9:30 am | P7 | Image | Follow-up automation | One message, one link to get reviews |
 
-Holiday note (still open): many Australian businesses slow down between Christmas and mid-January, so the 24 Dec–7 Jan posts may reach fewer people. Option: keep P1 and P2 before Christmas and start the rest on Tue 12 Jan.
+Motion: the 3D pin loop (`visuals/P1/P1-pin-loop.mp4`) can lead No. 03 as a short video post instead of the carousel, or be added as an extra post. Carousels stay the default (top reach format, L1–L3).
+
+Holiday note: Arfan chose to start now; posts between Christmas and early January may reach fewer people.
 
 ## Visual system
 Brand look from the site and LinkedIn cover: blue-black #0A0F16, chrome greys, neon lemon #DFFF3C as the only accent, Sora headlines, Geist Mono labels, Inter body. LinkedIn sizes: 1080×1350 for carousel slides (exported as one PDF) and image posts, 1920×1080 cover image for articles. Three cover directions are in `content/visuals/options/`; visuals are rendered locally (Blender + Chrome), so no credits.

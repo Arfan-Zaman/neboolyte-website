@@ -1,5 +1,6 @@
 # P8: 3 questions to ask before you buy an AI agent
 
+Series: Field Notes 05. Company page only.
 Platform: LinkedIn company page, document post (PDF, 5 slides). Visual: `visuals/P8/P8-LinkedIn.pdf` (voice waveform cover; handover tree; booking into the real calendar and CRM; a log across call, SMS and web chat).
 Why: *ai receptionist* 1,000 and *ai receptionist australia* 480 a month (SD 12), *ai for small business* 210; autocomplete *does ai receptionist work*, *ai receptionist vs human*; Reddit advice to trial one and count booked jobs (S1–S3). Service: AI agents and automation.
 
@@ -24,6 +25,8 @@ One more thing: be upfront with customers. We think people are more relaxed when
 Full disclosure: we build AI agents and automations, so we're not neutral. These are the questions we test our own work against.
 
 Have you tried an AI agent in your business yet? What would make you trust one?
+
+Neboolyte Field Notes, No. 05
 
 ## First comment
 Put these three questions to us on a free 30-minute call. Awkward test calls welcome: https://neboolyte.com/book

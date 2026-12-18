@@ -1,5 +1,6 @@
 # P11: Your spreadsheet wants to be a real system
 
+Series: Field Notes 11. Company page only.
 Platform: LinkedIn company page, text + one image (1080×1350). Visual: `visuals/P11/P11-image.png` (before: spreadsheet, WhatsApp, inbox, paper, calendar and memory tangled; after: enquiry → job board → quote and invoice → dashboard).
 Why: Arfan's repositioning (custom tools, systems, development). Fixed-scope custom builds are proven (13Labs, Gigabit) but rare from a team that also runs ads and brand (`brand/competitor-research.md` 3c #3, #7). The report's LinkedIn evidence favours before/after workflows (3d).
 
@@ -28,6 +29,8 @@ Three questions before you build anything:
 Answer those and you've written the brief.
 
 What's the spreadsheet in your business that everyone's scared to touch?
+
+Neboolyte Field Notes, No. 11
 
 ## First comment
 We build custom tools, dashboards and integrations around how your business already works. Book a free 30-minute call: https://neboolyte.com/book

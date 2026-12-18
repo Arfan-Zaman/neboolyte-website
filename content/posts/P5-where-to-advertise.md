@@ -1,5 +1,6 @@
 # P5: Google, Meta, TikTok or LinkedIn: where should your first ad dollar go?
 
+Series: Field Notes 08. Company page only.
 Platform: LinkedIn company page, document post (PDF, 8 slides). Visual: `visuals/P5/P5-LinkedIn.pdf` (a searching-vs-scrolling and customers-vs-businesses map; one slide per platform; "start where your buyer is"; a set-up checklist).
 Why: recurring Reddit threads "Google Ads or Facebook Ads for a local business?" (S3); *facebook ads* 5,400 and *facebook ads management* 6,600 searches a month (S1). Service: media buying across Google, Meta, TikTok and LinkedIn. The competitor report notes most local agencies run Google and Meta and only sometimes TikTok and LinkedIn (`brand/competitor-research.md` 3a).
 
@@ -33,6 +34,8 @@ Before spending a dollar on any of them:
 This is what media buying really is: picking the platform, the audience, the budget and the creative, then moving money to what works.
 
 Which platform has worked best for your business so far?
+
+Neboolyte Field Notes, No. 08
 
 ## First comment
 Not sure where your first ad dollar should go? We plan, buy and manage ads on all four. Book a free 30-minute call: https://neboolyte.com/book

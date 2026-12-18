@@ -1,5 +1,6 @@
 # P3: What changes the price of a website, online shop or app
 
+Series: Field Notes 09. Company page only.
 Platform: LinkedIn company page, document post (PDF, 7 slides). Visual: `visuals/P3/P3-LinkedIn.pdf` (a five-layer stack; each slide lights up one layer). Service: development of all kinds (web, e-commerce, apps).
 Why: autocomplete is full of *how much does a small business website cost in Australia* (S2); *design website for small business* 1,000 searches a month, SD 11 (S1).
 
@@ -25,6 +26,8 @@ Next time you compare quotes, line them up layer by layer. Ask each builder what
 The carousel has one question to ask for each layer. Save it for when the quotes come in.
 
 Which layer surprised you most the last time you got a website quote?
+
+Neboolyte Field Notes, No. 09
 
 ## First comment
 We build websites, online shops, apps and custom tools, and every quote spells out all five layers. Book a free 30-minute call: https://neboolyte.com/book
