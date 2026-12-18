@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0}html,body{width:400px;height:400px;overflow:hidden;background:#0A0F16}
+.c{position:relative;width:400px;height:400px;background:radial-gradient(60% 60% at 50% 46%,#16263c 0%,#0e1928 45%,#0A0F16 80%)}
+.lg{position:absolute;left:150px;top:90px;width:200px;height:150px;border-radius:50%;background:radial-gradient(closest-side,rgba(223,255,60,.12),transparent)}
+.m{position:absolute;left:34px;top:92px;width:332px;height:210px;mix-blend-mode:lighten;background:url(mark.png) center/contain no-repeat;-webkit-mask:radial-gradient(closest-side,#000 86%,transparent 100%)}
+.g{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.circ .ring{display:block}.ring{display:none;position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px rgba(255,255,255,.85)}
+</style></head><body><div class="c" id="c"><div class="lg"></div><div class="m"></div><div class="g"></div><div class="ring"></div></div>
+<script>if(location.hash==='#circ')document.getElementById('c').classList.add('circ')</script></body></html>
