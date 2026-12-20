@@ -7,6 +7,8 @@ import { productDetails } from "../data/offer-details";
 import { contact, live } from "../data/contact";
 const short = (n: string) => n.replace(" Management System", "").replace(" System", "");
 const needs = [{ id: "custom", name: "A custom package", text: "Only the services you need. Less than Starter, or a different mix." }, ...products.map((p) => ({ id: p.slug, name: short(p.name), text: p.lede })),
+  { id: "starter", name: "Starter package", text: "Website, branding, search, social and ad creative." },
+  { id: "business", name: "Business package", text: "Starter plus AI agents, CRM and managed ads." },
   { id: "enterprise", name: "Enterprise package", text: "Marketing, AI agents and a system, run together." },
   { id: "other", name: "Something else", text: "A custom app, AI tool or integration." }];
 const modules: Record<string, string[]> = { custom: ["Website", "Branding", ...services.map((s) => s.name), "Social media handling", "Video and static ad content", "CRM and dashboard"], ...Object.fromEntries(products.map((p) => [p.slug, productDetails[p.slug].included.map(([t]) => t)])) };

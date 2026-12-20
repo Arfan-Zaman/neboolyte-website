@@ -127,7 +127,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
     <div class="depts">
       <p class="depts-lead">Instead of hiring all of these separately</p>
       <ul class="depts-list" id="depts">{["Web developer", "Designer", "SEO specialist", "Ad buyer", "Content creator", "Video editor", "AI engineer", "Account manager"].map((d) => <li>{d}</li>)}</ul>
-      <p class="depts-one"><Icon name="arrow" size={22} /><b>One team. One monthly price.</b><span>And one person you talk to.</span></p>
+      <p class="depts-one"><Icon name="arrow" size={22} /><b>One team. One monthly plan.</b><span>And one person you talk to.</span></p>
     </div>
 
     <div class="bento">
@@ -263,7 +263,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   <!-- 7. Packages -->
   <section class="card pad packages" id="packages">
     <div class="aurora a2" aria-hidden="true"><i></i><i></i><i></i></div>
-    <header class="centre"><span class="pill">Packages · US dollars</span><h2 class="display">One price. <span class="accent">The whole team.</span></h2></header>
+    <header class="centre"><span class="pill">Packages</span><h2 class="display">One team. <span class="accent">Quoted for you.</span></h2></header>
     <div class="plans">
       {plans.map((p) => (
         <article class:list={["plan", { featured: p.featured }]}>
@@ -271,7 +271,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
           <p class:list={["price", { txt: !p.price.startsWith("$") }]}>{p.price}<small> {p.unit}</small></p>
           <p class="who">{p.who}</p>
           <ul>{p.lines.slice(0, 4).map((l) => <li>{l}</li>)}</ul>
-          <a class="btn" href={p.id === "Enterprise" ? "/quote?plan=Enterprise" : `/book?plan=${p.id}`} data-plan={p.id}>{p.id === "Enterprise" ? "Request a quote" : `Start with ${p.id}`}</a>
+          <a class="btn" href={`/quote?plan=${p.id}`} data-plan={p.id}>Get a quote for {p.id}</a>
         </article>
       ))}
     </div>

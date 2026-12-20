@@ -9,7 +9,7 @@ export function GET() {
   out.push("Neboolyte is a technology company for every industry. Method: we learn the business, then build what it needs. Website: neboolyte.com. Based in Adelaide, Australia; works with clients remotely. Prices are in US dollars.");
   out.push("Industries we work with include SaaS and tech, e-commerce, fintech, health and wellness, hospitality, restaurants and cafes, trades and home services (plumbers, electricians, cleaners, carpenters, builders), real estate, education, DTC brands, retail and wholesale, pharmacies, couriers and delivery, and professional services.");
   out.push("\nPACKAGES");
-  for (const p of plans) out.push(`- ${p.id}: ${p.price} ${p.unit}. ${p.who} ${p.note}. Includes: ${p.lines.join("; ")}.`);
+  for (const p of plans) out.push(`- ${p.id}: price by quote only (request at /quote?plan=${p.id}). ${p.who} ${p.note}. Includes: ${p.lines.join("; ")}.`);
   out.push("- Custom package: anyone who needs less or more than a package can build their own at /quote and gets a tailored quote.");
   out.push("Priced separately: " + quoted.map(([n, v]) => `${n} (${v})`).join("; ") + ".");
   out.push("Terms in brief: " + terms.join(" "));

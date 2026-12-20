@@ -31,14 +31,14 @@ const faqs = [
   ["Do you guarantee results?", "We guarantee the work, the reporting and an honest answer. We do not guarantee rankings, leads or revenue, and you should be careful of anyone who does."],
 ];
 ---
-<Base title="Packages · Neboolyte" description="Three packages in US dollars, with everything in each one listed on the page.">
+<Base title="Packages · Neboolyte" description="Three packages, with everything in each one listed on the page. Get a quote for yours.">
   <section class="page-head">
     <img class="art" src="/video/5-running.jpg" alt="" width="1600" height="900" fetchpriority="high" />
     <div class="veil" aria-hidden="true"></div>
     <div class="wrap">
       <span class="kicker">Packages</span>
-      <h1 class="display">One monthly price. <span class="accent">Agreed up front.</span></h1>
-      <p class="lede">Three packages in US dollars. Each one includes everything in the one before.</p>
+      <h1 class="display">Three packages. <span class="accent">Quoted for you.</span></h1>
+      <p class="lede">Three packages. Each one includes everything in the one before, and each is quoted for your business on a short call.</p>
     </div>
   </section>
 
@@ -50,12 +50,11 @@ const faqs = [
           <div class="price">{p.price}<small>{p.unit}</small>{p.featured && <span class="sticker lemon">Recommended</span>}</div>
           <small class="setup">{p.note}</small>
           <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
-          <a class="btn ghost" href={p.id === "Enterprise" ? "/quote?plan=Enterprise" : `/book?plan=${p.id}`}>{p.id === "Enterprise" ? "Request a quote" : `Choose ${p.id}`}</a>
+          <a class="btn ghost" href={`/quote?plan=${p.id}`}>Get a quote for {p.id}</a>
         </article>
       ))}
     </div>
-    <p class="vs">For comparison: one large US agency lists AI search optimisation alone from $3,000 a month on a six-month term. Starter covers it, plus the website, branding, social and ad creative, for $1,200. <small>Source: WebFX published AI SEO pricing, checked 20 December 2026. Their service and ours differ in scope; compare the lists, not just the price.</small></p>
-    <div class="panel own"><div><h3>Too much, or not enough?</h3><p>Build your own. Tick only the services you need and we quote a package made for you.</p></div><a class="btn" href="/quote?product=custom">Build a custom package <Icon name="arrow" size={18} /></a></div>
+        <div class="panel own"><div><h3>Too much, or not enough?</h3><p>Build your own. Tick only the services you need and we quote a package made for you.</p></div><a class="btn" href="/quote?product=custom">Build a custom package <Icon name="arrow" size={18} /></a></div>
     <a class="check" href="/ai-search-check">Not sure yet? Start with a free AI search check <Icon name="arrow" size={16} /></a>
   </section>
 

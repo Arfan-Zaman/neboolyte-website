@@ -35,7 +35,7 @@ export const services = [
 ] as const;
 
 export const plans = [
-  { id: "Starter", price: "$1,200", unit: "/ month", note: "3-month minimum for visible results", featured: false,
+  { id: "Starter", price: "Get a quote", unit: "", note: "3-month minimum for visible results", featured: false,
     who: "Everything a business needs to be found and trusted online.",
     lines: [
       "Website and branding",
@@ -48,7 +48,7 @@ export const plans = [
       "Business development strategy based on demand",
       "Meta and Google ad support, with data and trend analysis",
     ] },
-  { id: "Business", price: "$2,200", unit: "/ month", note: "Everything in Starter, plus", featured: true,
+  { id: "Business", price: "Get a quote", unit: "", note: "Everything in Starter, plus", featured: true,
     who: "For a growing team that wants AI doing the busy work.",
     lines: [
       "Up to 3 AI agents and automations",
@@ -57,7 +57,7 @@ export const plans = [
       "32 posts across all channels, including 4 videos",
       "AI commercial ads, quoted per production",
     ] },
-  { id: "Enterprise", price: "Custom", unit: "quote", note: "Everything in Business, plus", featured: false,
+  { id: "Enterprise", price: "Get a quote", unit: "", note: "Everything in Business, plus", featured: false,
     who: "For several locations or a business that runs on its own system.",
     lines: [
       "One of our management systems, built to your workflow",
@@ -94,6 +94,6 @@ export const quoted = [
 export const terms = [
   "A three-month minimum, because real results need that long to show.",
   "Ad spend is paid by you directly to the ad platform.",
-  "Prices are in US dollars, billed monthly.",
+  "Monthly packages, billed in US dollars, quoted for your business.",
   "Your domain, website, content and accounts stay in your name.",
 ] as const;
