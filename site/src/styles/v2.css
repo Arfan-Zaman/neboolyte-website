@@ -132,3 +132,6 @@ input:focus, textarea:focus, select:focus { border-color: var(--cobalt) !importa
 /* Scroll stack: a card sinks back and dims as the next one slides over it (set by motion/reveal3d.ts). */
 .r3d { --sink: 0; }
 .r3d { scale: calc(1 - var(--sink) * 0.08); filter: brightness(calc(1 - var(--sink) * 0.5)); transform-origin: 50% 100%; }
+
+/* The 3D scroll tilt widens sections before they arrive; never let that make the page scroll sideways on phones. */
+html, body { overflow-x: clip; }
