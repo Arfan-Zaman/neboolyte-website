@@ -28,6 +28,14 @@ const inds = [
 // Background colour for each service card in the deck, taken from its picture.
 const svcTone: Record<string, string> = { "ai-agents": "#F2B01E", "ai-automation": "#5B3FD9", "custom-ai": "#8FB7E8", "domain-hosting": "#9A7BEF", "custom-development": "#E8A8E6", "cyber-security": "#D8262F", "ai-digital-marketing": "#E9C8A0", "mobile-apps": "#23A8D9", "ai-commercial-ads": "#F08A24", "seo-aeo-geo": "#F49BB8" };
 const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
+// The whole team, in four crews. Each crew opens to show what it does and which services sit in it.
+const crews = [
+  { n: "01", t: "Sites & systems", img: "custom-development", tone: "#E8A8E6", line: "The engine room. Fast sites, apps and the systems your team runs the day on.", job: "Built to load fast, sell clearly and stay secure.", svc: ["custom-development", "mobile-apps", "domain-hosting", "cyber-security"] },
+  { n: "02", t: "Search & AI answers", img: "seo-aeo-geo", tone: "#F49BB8", line: "Get found on Google, on Maps and in the answers ChatGPT and friends give.", job: "So the next customer finds you, not the shop down the road.", svc: ["seo-aeo-geo", "ai-digital-marketing"] },
+  { n: "03", t: "Ads & creative", img: "ai-commercial-ads", tone: "#F08A24", line: "Scroll-stopping ads and content, made by people and sped up by AI.", job: "Every dollar tracked. Every ad tested.", svc: ["ai-commercial-ads", "ai-digital-marketing"] },
+  { n: "04", t: "AI agents & automation", img: "ai-agents", tone: "#F2B01E", line: "Agents that answer, book and follow up while you sleep.", job: "The busywork handled. Your people freed up.", svc: ["ai-agents", "ai-automation", "custom-ai"] },
+];
+const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
 ---
 <Base closer={true} title="Neboolyte · Growth, engineered for small business" description="Neboolyte is a technology company that grows small businesses with people and AI working together: website, visibility, marketing, AI agents and systems from one team, at one monthly price.">
 
@@ -69,6 +77,28 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   <!-- 2. Running words -->
   <div class="marquee" aria-hidden="true"><div class="marquee-run" id="marquee">{[0, 1].map(() => words.map((w) => <span>{w}</span>))}</div></div>
 
+  <!-- 2b. The whole team: four crews, one opens at a time -->
+  <section class="card pad team" id="team">
+    <header class="team-head">
+      <span class="pill">One team</span>
+      <h2 class="display">The whole digital team behind small businesses that <span class="accent">refuse to stay invisible.</span></h2>
+    </header>
+    <div class="crews" id="crews">
+      {crews.map((c, i) => (
+        <article class:list={["crew", { on: i === 0 }]} style={`--tone:${c.tone}`} tabindex="0" role="button" aria-expanded={i === 0 ? "true" : "false"} data-cursor="Open">
+          <img src={`/story/svc-${c.img}.webp`} alt="" width="1200" height="1500" loading="lazy" />
+          <span class="crew-n">{c.n}</span>
+          <h3>{c.t}</h3>
+          <div class="crew-more">
+            <p>{c.line}</p>
+            <p class="crew-job">{c.job}</p>
+            <ul>{c.svc.map((sl) => <li><a href={`/services/${sl}`}>{svcName[sl]}</a></li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
   <!-- 3. Manifesto: the sentence lights up as it is read -->
   <section class="card manifesto">
     <video class="vbg v-manifesto" muted loop playsinline preload="none" poster="/stock/loop-pink.jpg" src="/stock/loop-pink.mp4" aria-hidden="true"></video>
@@ -78,7 +108,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
 
   <!-- 3b. The idea, shown: AI + people = one team -->
   <section class="card pad sum" id="why">
-    <header class="centre mix-head"><span class="pill">Try it</span><h2 class="display">Slide between AI and people.</h2><p class="lede">See what each can do alone, and what happens in the middle.</p></header>
+    <header class="centre mix-head"><span class="pill">Try it</span><h2 class="display">People who get it. <span class="accent">AI that never sleeps.</span></h2><p class="lede">Slide between them. See what each does alone, and what happens when you put them together.</p></header>
     <div class="mix" id="mix" style="--x:0.5">
       <figure class="mix-side ai"><img src="/stock/ai-agents.webp" alt="" width="1100" height="1500" loading="lazy" /><figcaption><b>AI alone</b></figcaption></figure>
       <div class="mix-core">
@@ -154,7 +184,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   <section class="products" id="products">
     <header class="prod-head">
       <span class="pill">Products</span>
-      <h2 class="display">Six systems. Built <span class="mark-u">around you.</span></h2>
+      <h2 class="display">Six systems. <span class="mark-u">Zero off-the-shelf.</span></h2>
     </header>
     <div class="stack">
       {products.map((p, i) => (
@@ -206,7 +236,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   <!-- 6b. Industries: the picture follows the pointer -->
   <section class="card pad inds" id="industries">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <header class="centre"><span class="pill">Industries</span><h2 class="display">We learn yours.</h2></header>
+    <header class="centre"><span class="pill">Industries</span><h2 class="display">Your industry? <span class="accent">We learn yours.</span></h2></header>
     <ul class="ind-list" id="ind-list">{inds.map(([n, img]) => <li data-img={`/story/ind-${img}.webp`}><span>{n}</span></li>)}</ul>
     <div class="ind-float" id="ind-float" aria-hidden="true"><img alt="" /></div>
   </section>
@@ -214,7 +244,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   <!-- 7. Packages -->
   <section class="card pad packages" id="packages">
     <div class="aurora a2" aria-hidden="true"><i></i><i></i><i></i></div>
-    <header class="centre"><span class="pill">Packages · US dollars</span><h2 class="display">One monthly price.</h2></header>
+    <header class="centre"><span class="pill">Packages · US dollars</span><h2 class="display">One price. <span class="accent">The whole team.</span></h2></header>
     <div class="plans">
       {plans.map((p) => (
         <article class:list={["plan", { featured: p.featured }]}>
@@ -368,6 +398,16 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
     f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStep(i); } if (e.key === "ArrowRight") fsteps[Math.min(3, i + 1)].focus(); if (e.key === "ArrowLeft") fsteps[Math.max(0, i - 1)].focus(); });
   });
   new IntersectionObserver(([e]) => { if (e.isIntersecting) runFlow(); else clearInterval(ftimer); }, { threshold: 0.4 }).observe(document.getElementById("flow")!);
+
+  // The whole team: hover or tap a crew to open it.
+  const crewEls = [...document.querySelectorAll<HTMLElement>(".crew")];
+  const openCrew = (i: number) => crewEls.forEach((c, j) => { c.classList.toggle("on", j === i); c.setAttribute("aria-expanded", String(j === i)); });
+  crewEls.forEach((c, i) => {
+    c.addEventListener("pointerenter", () => { if (matchMedia("(hover: hover)").matches) openCrew(i); });
+    c.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest("a")) openCrew(i); });
+    c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCrew(i); } });
+  });
+  if (!quiet) gsap.fromTo(".crew", { y: 120, rotationY: -25, autoAlpha: 0, transformPerspective: 1200 }, { y: 0, rotationY: 0, autoAlpha: 1, stagger: 0.1, duration: 1.1, ease: "power3.out", clearProps: "transform,opacity,visibility", scrollTrigger: { trigger: "#crews", start: "top 85%", once: true } });
 
   // Showreel: the play button starts our four films, one after another.
   const rv = document.getElementById("reel-video") as HTMLVideoElement, rplay = document.getElementById("reel-play")!, rstep = document.getElementById("reel-step")!, reelEl = document.getElementById("reel")!;
@@ -675,6 +715,27 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   .fbar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; z-index: 3; background: var(--lemon); transform-origin: left; transform: scaleX(0); }
   .fstep:global(.on) .fbar { animation: fbar 4200ms linear forwards; }
   @keyframes fbar { to { transform: scaleX(1); } }
+  .team-head { display: grid; gap: 18px; justify-items: start; margin-bottom: clamp(28px, 4vw, 48px); }
+  .team-head .display { font-size: clamp(2.4rem, 5.6vw, 5.8rem); line-height: 0.92; max-width: 17ch; }
+  .crews { display: flex; gap: 12px; height: clamp(440px, 64svh, 600px); }
+  .crew { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: 26px; cursor: pointer; display: grid; align-content: end; gap: 12px; padding: clamp(18px, 2vw, 28px); background: var(--tone); outline: none;
+    transition: flex 750ms cubic-bezier(0.2, 0.9, 0.2, 1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+  .crew:global(.on) { flex: 2.8; }
+  .crew:focus-visible { box-shadow: inset 0 0 0 3px var(--lemon); }
+  .crew img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); transition: transform 1100ms var(--ease-out), filter 700ms; filter: saturate(0.85) brightness(0.8); }
+  .crew:global(.on) img { transform: scale(1); filter: none; }
+  .crew::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 7, 16, 0.92) 0%, rgba(6, 7, 16, 0.45) 40%, rgba(6, 7, 16, 0) 65%); }
+  .crew > *:not(img) { position: relative; z-index: 2; }
+  .crew-n { position: absolute !important; top: clamp(16px, 2vw, 24px); left: clamp(18px, 2vw, 28px); font: 800 clamp(2.6rem, 4.6vw, 4.6rem)/0.85 var(--f-tall); color: #fff; mix-blend-mode: difference; }
+  .crew h3 { font: 800 clamp(1.4rem, 2.6vw, 2.6rem)/0.92 var(--f-tall); text-transform: uppercase; color: #fff; }
+  .crew:not(:global(.on)) h3 { font-size: clamp(1.05rem, 1.5vw, 1.4rem); }
+  .crew-more { display: grid; gap: 10px; max-width: 44ch; }
+  .crew:not(:global(.on)) .crew-more { display: none; }
+  .crew-more p { color: rgba(238, 242, 246, 0.9); line-height: 1.5; }
+  .crew-job { color: var(--lemon) !important; font-weight: 600; }
+  .crew-more ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .crew-more a { display: inline-block; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); color: #fff; font-size: 0.88rem; text-decoration: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); transition: background var(--t-med), color var(--t-med); }
+  .crew-more a:hover { background: var(--lemon); color: #0A0F16; }
   /* Soft moving light instead of stock video behind industries and packages. */
   .aurora { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
   .aurora i { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; filter: blur(100px); opacity: 0.38; animation: drift 18s ease-in-out infinite alternate; }
@@ -710,6 +771,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
     .prod { grid-template-columns: minmax(0, 1fr); top: calc(72px + var(--n) * 6px); } .prod-img { height: 220px; order: -1; margin: 8px 8px 0; }
     .bento { grid-template-columns: minmax(0, 1fr); } .tile { grid-column: auto !important; min-height: 220px; } .ind-float { display: none; } .ind-list li { font-size: clamp(1.9rem, 9vw, 3rem); } .reel { min-height: 70svh; }
     .mix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mix-core { grid-column: 1 / -1; grid-row: 1; } .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .crews { flex-direction: column; height: auto; } .crew { min-height: 96px; flex: none; } .crew:global(.on) { min-height: 440px; }
     .flow { flex-direction: column; height: auto; } .fstep { min-height: 104px; flex: none; } .fstep:global(.on) { min-height: 400px; }
     .fstep:not(:global(.on)) .fnum { font-size: 1.5rem; top: 14px; } .plans { grid-template-columns: minmax(0, 1fr); } .who { min-height: 0; }
   }
