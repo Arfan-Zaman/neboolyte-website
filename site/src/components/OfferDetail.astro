@@ -20,7 +20,7 @@ const cta = isP ? `/quote?product=${slug}` : `/book?service=${slug}`;
       <p class="lede">{lede}</p>
       <div class="acts"><a class="btn" href={cta}>{isP ? "Request a quote" : "Book a call"} <Icon name="arrow" size={18} /></a>{isP ? <a class="btn ghost" href={`/book?product=${slug}`}>Book a demo</a> : <a class="btn ghost" href="/quote?product=custom">Get a custom quote</a>}</div>
       </div>
-      <figure class="head-art"><img src={`/stock/${slug}.webp`} alt="" width="1100" height="1500" fetchpriority="high" /></figure>
+      <figure class="head-art"><img src={isP ? `/story/prod-${slug}.webp` : `/story/svc-${slug}.webp`} alt="" width={isP ? 1600 : 1100} height={isP ? 1100 : 1500} fetchpriority="high" /></figure>
     </div>
   </section>
 

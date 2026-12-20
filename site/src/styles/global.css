@@ -201,6 +201,7 @@ canvas.nano { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .x-flow li { display: grid; gap: 10px; align-content: start; padding: 0 22px 0 0; position: relative; }
 .x-flow i { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--ground); box-shadow: inset 0 0 0 1.5px var(--lemon); color: var(--lemon); font: 600 0.9rem var(--f-mono); font-style: normal; position: relative; margin-bottom: 8px; }
 .x-flow h3 { font-size: 1.12rem; }
+.x-flow i.when { width: auto; padding: 0 12px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; justify-self: start; white-space: nowrap; }
 .x-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .x-ticks li { position: relative; padding-left: 26px; line-height: 1.5; }
 .x-ticks li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 14px; height: 8px; border-left: 2px solid var(--lemon); border-bottom: 2px solid var(--lemon); rotate: -45deg; }
@@ -225,6 +226,9 @@ canvas.nano { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   .x-flow::before { left: 19px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; background: linear-gradient(180deg, var(--lemon), rgba(223, 255, 60, 0.15)); }
   .x-flow li { grid-template-columns: 38px minmax(0, 1fr); column-gap: 16px; padding: 0; }
   .x-flow li > i { grid-row: span 2; margin: 0; }
+  .x-flow li:has(> i.when) { grid-template-columns: minmax(0, 1fr); padding-left: 0; row-gap: 8px; }
+  .x-flow li > i.when { grid-row: auto; }
+  .x-flow:has(i.when)::before { display: none; }
   .x-legal > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
 

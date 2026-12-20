@@ -593,7 +593,8 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   .duo-text .pill, .duo-text a { pointer-events: auto; }
   .duo-h { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.18em 0.28em; font-size: clamp(2.4rem, 5.6vw, 5.6rem); line-height: 0.9; }
   .duo-h :global(.duo-mark) { width: 1.35em; height: auto; color: #EEF2F6; }
-  .duo-text .lede { max-width: 56ch; color: var(--chrome); }
+  .duo-text .lede { max-width: 56ch; color: var(--chrome); text-shadow: 0 0 3px #000, 0 2px 14px #000, 0 0 28px rgba(0, 0, 0, 0.9); }
+  .duo-h { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9); }
   .duo-key { display: flex; gap: 18px; align-items: center; font: 500 0.7rem var(--f-mono, ui-monospace, monospace); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); }
   .duo-key span { display: inline-flex; align-items: center; gap: 8px; }
   .duo-key i { width: 12px; height: 12px; border-radius: 50%; }
@@ -867,6 +868,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
     .bento { grid-template-columns: minmax(0, 1fr); } .tile { grid-column: auto !important; min-height: 220px; } .ind-float { display: none; } .ind-list li { font-size: clamp(1.9rem, 9vw, 3rem); } .reel { min-height: 70svh; }
  .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .crews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .crew { aspect-ratio: auto; min-height: 340px; display: flex; align-items: flex-end; } .crew-body { position: relative; width: 100%; }
     .flow { flex-direction: column; height: auto; } .fstep { min-height: 104px; flex: none; } .fstep:global(.on) { min-height: 400px; }
     .fstep:not(:global(.on)) .fnum { font-size: 1.5rem; top: 14px; } .plans { grid-template-columns: minmax(0, 1fr); } .who { min-height: 0; }
   }

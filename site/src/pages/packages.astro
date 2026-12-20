@@ -68,6 +68,7 @@ const faqs = [
   <section class="wrap sec">
     <span class="kicker">Side by side</span>
     <h2>Everything, compared.</h2>
+    <p class="swipe-hint" aria-hidden="true">Swipe the table to see Business and Enterprise →</p>
     <div class="scroll">
       <table>
         <thead><tr><th></th>{packages.map((p) => <th>{p.id}</th>)}</tr></thead>
@@ -149,9 +150,17 @@ const faqs = [
   .ticks li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; }
   .ticks li::before { content: ""; width: 9px; height: 9px; margin-top: 0.45em; background: var(--lemon); }
   .block .sticker { justify-self: start; }
-  .x-flow i.when { width: auto; padding: 0 12px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; justify-self: start; white-space: nowrap; }
   .own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: clamp(20px, 3vw, 30px); } .own h3 { font-size: 1.4rem; } .own p { color: var(--chrome); margin-top: 6px; max-width: 52ch; }
   .vs { max-width: 70ch; color: var(--chrome); line-height: 1.6; padding-left: 16px; border-left: 2px solid var(--lemon); } .vs small { display: block; margin-top: 6px; color: var(--chrome-dim); font-size: 0.8rem; }
   .check { display: inline-flex; align-items: center; gap: 8px; color: var(--lemon); font: 600 0.98rem var(--f-display); text-decoration: none; justify-self: start; }
-  @media (max-width: 860px) { .plans { grid-template-columns: 1fr; } }
+  .swipe-hint { display: none; color: var(--chrome-dim); font: 400 0.72rem var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; margin: -6px 0 2px; }
+  @media (max-width: 860px) {
+    .plans { grid-template-columns: 1fr; }
+    .swipe-hint { display: block; }
+    table { min-width: 600px; }
+    tbody th, thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--ground); width: 132px; min-width: 132px; box-shadow: 1px 0 0 var(--line-2); }
+    thead th:first-child { background: var(--surface); }
+    th, td { padding: 12px; }
+    .rows li { flex-direction: column; gap: 4px; } .rows b { white-space: normal; }
+  }
 </style>
