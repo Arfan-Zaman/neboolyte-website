@@ -1,6 +1,6 @@
 # Neboolyte backend and admin panel: plan (draft for Arfan's yes)
 
-Status: **proposal, nothing built yet.** Written 21 Dec 2026. The research sources are in the companion report (see the end).
+Status: **Phase 1 built and live at https://neboolyte.com/admin/ (21 Dec 2026).** It lives at /admin on the main domain (no subdomain could be made through the API, and SSH is off); the code is in `site/public/admin/` and ships with every site deploy. Database `u627192617_nbadmin`; secrets in `domains/neboolyte.com/neboolyte-db.php` (outside public_html, not in git); nightly cron 20:30 UTC (7 am Adelaide) runs `admin/lib/cron/nightly.php`. Written 21 Dec 2026. The research sources are in the companion report (see the end).
 
 ## What it is for
 
