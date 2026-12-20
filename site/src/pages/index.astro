@@ -868,7 +868,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
     .bento { grid-template-columns: minmax(0, 1fr); } .tile { grid-column: auto !important; min-height: 220px; } .ind-float { display: none; } .ind-list li { font-size: clamp(1.9rem, 9vw, 3rem); } .reel { min-height: 70svh; } .reel .play { position: relative; width: 76px; right: auto; bottom: auto; } .reel .play svg { width: 26px; height: 26px; }
  .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .crews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .crew { aspect-ratio: auto; min-height: 340px; display: flex; align-items: flex-end; } .crew-body { position: relative; width: 100%; }
+    .crew { aspect-ratio: auto; min-height: 340px; display: flex; align-items: flex-end; } .crew-body { position: relative; width: 100%; } .crew img[src$="crew-ai.webp"] { filter: brightness(0.55); }
     .flow { flex-direction: column; height: auto; } .fstep { min-height: 104px; flex: none; } .fstep:global(.on) { min-height: 400px; }
     .fstep:not(:global(.on)) .fnum { font-size: 1.5rem; top: 14px; } .plans { grid-template-columns: minmax(0, 1fr); } .who { min-height: 0; }
   }
