@@ -23,3 +23,5 @@ loop-pink.mp4  https://www.pexels.com/video/16456784/  (Pexels licence, free to 
 loop-ember.mp4  https://www.pexels.com/video/16552534/  (Pexels licence, free to use)
 loop-teal.mp4  https://www.pexels.com/video/16561470/  (Pexels licence, free to use)
 loop-wide.mp4  https://www.pexels.com/video/16664586/  (Pexels licence, free to use)
+loop-violet.mp4  https://www.pexels.com/video/7762075/  (Pexels licence, free to use)
+loop-blue.mp4  https://www.pexels.com/video/18192879/  (Pexels licence, free to use)
