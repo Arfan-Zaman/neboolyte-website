@@ -109,34 +109,26 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   <!-- 3b. The idea, shown: AI + people = one team -->
   <section class="card pad sum" id="why">
     <header class="centre mix-head"><span class="pill">Try it</span><h2 class="display">People who get it. <span class="accent">AI that never sleeps.</span></h2><p class="lede">Slide between them. See what each does alone, and what happens when you put them together.</p></header>
-    <div class="mix" id="mix" style="--x:0.5" data-zone="both">
-      <figure class="mix-side ai" data-tilt><img src="/story/svc-ai-agents.webp" alt="" width="1200" height="1500" loading="lazy" /><figcaption><span class="mix-tag">Side A</span><b>AI alone</b><em>Fast. Always on. Guessing.</em></figcaption></figure>
-      <div class="mix-core">
-        <div class="reactor" aria-hidden="true">
-          <i class="halo"></i>
-          <svg viewBox="0 0 200 200" class="rings">
-            <circle class="trk" cx="100" cy="100" r="88" /><circle class="arc a1" id="ring-speed" cx="100" cy="100" r="88" pathLength="100" />
-            <circle class="trk" cx="100" cy="100" r="74" /><circle class="arc a2" id="ring-knows" cx="100" cy="100" r="74" pathLength="100" />
-            <circle class="trk" cx="100" cy="100" r="60" /><circle class="arc a3" id="ring-hours" cx="100" cy="100" r="60" pathLength="100" />
-          </svg>
-          <div class="core-mark"><InfinityMark class="mix-mark" /><b id="mix-score">100</b><small>growth power</small></div>
-          <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span><span class="spark s5"></span><span class="spark s6"></span>
-        </div>
-        <ul class="mix-legend">
-          <li><i class="k1"></i>Speed <b id="v-speed">100</b></li>
-          <li><i class="k2"></i>Knows your customers <b id="v-knows">100</b></li>
-          <li><i class="k3"></i>Hours covered <b id="v-hours">100</b></li>
-        </ul>
+    <div class="mix" id="mix" style="--x:0.5;--both:1" data-zone="both">
+      <div class="fx-top" aria-hidden="true"><span class="fx-lab l"><i></i>AI only</span><span class="fx-lab c">Humans + AI</span><span class="fx-lab r">People only<i></i></span></div>
+      <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+      <div class="fx-panel">
         <p class="mix-verdict" id="mix-verdict" aria-live="polite">Fast, right and always on. <span>That is us.</span></p>
-        <label class="mix-slider"><span class="sr-only">Mix of AI and people</span>
-          <input type="range" id="mix-range" data-cursor="Drag" min="0" max="100" value="50" step="1" aria-valuetext="Humans plus AI" />
-        </label>
-        <div class="mix-snaps" role="group" aria-label="Jump to a mix">
-          <button type="button" data-v="0">AI only</button><button type="button" data-v="50" class="on">Both</button><button type="button" data-v="100">People only</button>
+        <dl class="fx-stats">
+          <div><dt>Speed</dt><dd><b id="v-speed">100</b><i><s id="m-speed"></s></i></dd></div>
+          <div><dt>Knows your customers</dt><dd><b id="v-knows">100</b><i><s id="m-knows"></s></i></dd></div>
+          <div><dt>Hours covered</dt><dd><b id="v-hours">100</b><i><s id="m-hours"></s></i></dd></div>
+        </dl>
+        <div class="fx-ctrl">
+          <label class="mix-slider"><span class="sr-only">Mix of AI and people</span>
+            <input type="range" id="mix-range" data-cursor="Drag" min="0" max="100" value="50" step="1" aria-valuetext="Humans plus AI" />
+          </label>
+          <div class="mix-snaps" role="group" aria-label="Jump to a mix">
+            <button type="button" data-v="0">AI only</button><button type="button" data-v="50" class="on">Both</button><button type="button" data-v="100">People only</button>
+          </div>
         </div>
         <small class="mix-note">An illustration of the idea, not measured data.</small>
       </div>
-      <figure class="mix-side people" data-tilt><img src="/story/mix-people.webp" alt="" width="1100" height="1400" loading="lazy" /><figcaption><span class="mix-tag">Side B</span><b>People alone</b><em>Smart. Caring. Out of hours.</em></figcaption></figure>
     </div>
 
     <div class="depts">
@@ -329,9 +321,9 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
     // The mixer introduces itself: it sweeps from AI to people, then settles in the middle.
     const sweep = { v: 50 };
     gsap.timeline({ scrollTrigger: { trigger: "#mix", start: "top 70%", once: true } })
-      .to(sweep, { v: 0, duration: 0.9, ease: "power2.inOut", onUpdate: () => setMix(sweep.v) })
-      .to(sweep, { v: 100, duration: 1.4, ease: "power2.inOut", onUpdate: () => setMix(sweep.v) })
-      .to(sweep, { v: 50, duration: 1.1, ease: "elastic.out(1, 0.6)", onUpdate: () => setMix(sweep.v) });
+      .to(sweep, { v: 0, duration: 1.6, ease: "power2.inOut", onUpdate: () => setMix(sweep.v) })
+      .to(sweep, { v: 100, duration: 2.4, ease: "power2.inOut", onUpdate: () => setMix(sweep.v) })
+      .to(sweep, { v: 50, duration: 1.8, ease: "power3.inOut", onUpdate: () => setMix(sweep.v) });
     gsap.from("#mix", { y: 60, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: "#mix", start: "top 85%" } });
     // The separate hires are crossed out one by one, then the single answer lands.
     const tl = gsap.timeline({ scrollTrigger: { trigger: ".depts", start: "top 75%", end: "bottom 60%", scrub: 0.6 } });
@@ -353,16 +345,17 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   }
 
   // Humans + AI mixer. 0 = AI only, 100 = people only. Each side is strong where the other is weak; the middle has both.
+  // The canvas shows it: AI is a rigid indigo grid, people are a loose warm flow, and together they fold into our loop.
   const mixEl = document.getElementById("mix")!, range = document.getElementById("mix-range") as HTMLInputElement, verdict = document.getElementById("mix-verdict")!;
-  const rings = { speed: document.getElementById("ring-speed")!, knows: document.getElementById("ring-knows")!, hours: document.getElementById("ring-hours")! };
-  const nums = { speed: document.getElementById("v-speed")!, knows: document.getElementById("v-knows")!, hours: document.getElementById("v-hours")!, score: document.getElementById("mix-score")! };
+  const nums = { speed: document.getElementById("v-speed")!, knows: document.getElementById("v-knows")!, hours: document.getElementById("v-hours")! };
+  const meters = { speed: document.getElementById("m-speed")!, knows: document.getElementById("m-knows")!, hours: document.getElementById("m-hours")! };
   const snaps = [...document.querySelectorAll<HTMLButtonElement>(".mix-snaps button")];
+  let mixX = 0.5;
   function setMix(v: number) {
     const x = Math.min(100, Math.max(0, v)) / 100, ai = Math.min(1, (1 - x) * 2), human = Math.min(1, x * 2);
-    range.value = String(Math.round(x * 100)); mixEl.style.setProperty("--x", x.toFixed(3)); mixEl.style.setProperty("--both", (1 - Math.abs(x - 0.5) * 2).toFixed(3));
+    mixX = x; range.value = String(Math.round(x * 100)); mixEl.style.setProperty("--x", x.toFixed(3)); mixEl.style.setProperty("--both", (1 - Math.abs(x - 0.5) * 2).toFixed(3));
     const val = { speed: 0.3 + 0.7 * ai, knows: 0.2 + 0.8 * human, hours: 0.25 + 0.75 * ai };
-    (Object.keys(val) as (keyof typeof val)[]).forEach((k) => { rings[k].style.strokeDashoffset = String(100 - val[k] * 100); nums[k].textContent = String(Math.round(val[k] * 100)); });
-    nums.score.textContent = String(Math.round(Math.min(val.speed, val.knows, val.hours) * 100));
+    (Object.keys(val) as (keyof typeof val)[]).forEach((k) => { meters[k].style.transform = `scaleX(${val[k]})`; nums[k].textContent = String(Math.round(val[k] * 100)).padStart(3, "0"); });
     const zone = x < 0.34 ? "ai" : x > 0.66 ? "people" : "both";
     if (mixEl.dataset.zone !== zone) {
       mixEl.dataset.zone = zone;
@@ -373,13 +366,57 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   }
   range.addEventListener("input", () => setMix(Number(range.value)));
   const glide = { v: 50 };
-  snaps.forEach((b) => b.addEventListener("click", () => { glide.v = Number(range.value); gsap.to(glide, { v: Number(b.dataset.v), duration: 0.9, ease: "power3.inOut", onUpdate: () => setMix(glide.v) }); }));
-  // The two sides lean toward the pointer.
-  document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((el) => {
-    el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); el.style.setProperty("--ry", (((e.clientX - r.left) / r.width - 0.5) * 14).toFixed(2)); el.style.setProperty("--rx", (-((e.clientY - r.top) / r.height - 0.5) * 14).toFixed(2)); });
-    el.addEventListener("pointerleave", () => { el.style.setProperty("--ry", "0"); el.style.setProperty("--rx", "0"); });
-  });
+  snaps.forEach((b) => b.addEventListener("click", () => { glide.v = Number(range.value); gsap.to(glide, { v: Number(b.dataset.v), duration: 1.1, ease: "power3.inOut", onUpdate: () => setMix(glide.v) }); }));
   setMix(50);
+
+  // The particle field.
+  (() => {
+    const cv = document.getElementById("fx") as HTMLCanvasElement, ctx = cv.getContext("2d")!;
+    const N = 1100, P = Array.from({ length: N }, (_, i) => ({ i, x: 0, y: 0, vx: 0, vy: 0, seed: Math.random() * 1000, r: Math.random() }));
+    let W = 0, H = 0, dpr = 1, t = 0, running = false, mx = -1e4, my = -1e4;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size(); new ResizeObserver(size).observe(cv);
+    P.forEach((p) => { p.x = W / 2 + (Math.random() - 0.5) * W; p.y = H / 2 + (Math.random() - 0.5) * H; });
+    cv.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+    cv.addEventListener("pointerleave", () => { mx = my = -1e4; });
+    const cols = Math.ceil(Math.sqrt(N * 1.6)), rows = Math.ceil(N / cols);
+    const target = (p: typeof P[number]) => {
+      const both = 1 - Math.abs(mixX - 0.5) * 2;
+      // AI: a precise grid, gently scanning.
+      const gx = (p.i % cols) / (cols - 1), gy = Math.floor(p.i / cols) / (rows - 1);
+      const ax = W * 0.08 + gx * W * 0.84, ay = H * 0.14 + gy * H * 0.72 + Math.sin(gx * 9 + t * 1.4) * 4;
+      // People: a loose, warm flow field.
+      const a = p.seed + t * 0.25, rr = 0.18 + 0.3 * p.r;
+      const px = W / 2 + Math.cos(a * 0.7 + p.r * 6) * W * rr + Math.sin(t * 0.6 + p.seed) * 22, py = H / 2 + Math.sin(a * 0.9 + p.r * 4) * H * (rr + 0.08);
+      // Together: the infinity loop, flowing.
+      const u = (p.i / N) * Math.PI * 2 + t * 0.35, d = 1 + Math.sin(u) ** 2, s = Math.min(W * 0.34, H * 0.9);
+      const lx = W / 2 + (s * Math.cos(u)) / d + (p.r - 0.5) * 26 * Math.sin(p.seed), ly = H / 2 + (s * Math.sin(u) * Math.cos(u)) / d * 1.25 + (p.r - 0.5) * 26 * Math.cos(p.seed);
+      const side = mixX < 0.5 ? 0 : 1, sx = side ? px : ax, sy = side ? py : ay;
+      const k = both * both * (3 - 2 * both);
+      return [sx + (lx - sx) * k, sy + (ly - sy) * k, k] as const;
+    };
+    const frame = () => {
+      if (!running) return;
+      t += 0.016;
+      ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "rgba(9, 11, 24, 0.32)"; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      for (const p of P) {
+        const [tx, ty, k] = target(p);
+        p.vx += (tx - p.x) * 0.012; p.vy += (ty - p.y) * 0.012;
+        const dx = p.x - mx, dy = p.y - my, dd = dx * dx + dy * dy;
+        if (dd < 9000) { const f = (9000 - dd) / 9000 * 2.2; p.vx += (dx / Math.sqrt(dd + 1)) * f; p.vy += (dy / Math.sqrt(dd + 1)) * f; }
+        p.vx *= 0.86; p.vy *= 0.86; p.x += p.vx; p.y += p.vy;
+        // Colour: indigo for AI, chrome for people, lemon where they meet.
+        const hot = k > 0.6 && p.r > 0.82;
+        ctx.fillStyle = hot ? "rgba(223,255,60,0.9)" : mixX < 0.5 ? `rgba(${70 + 131 * k | 0},${80 + 127 * k | 0},245,${0.75 + 0.25 * p.r})` : `rgba(${201 - 131 * k * 0.4 | 0},${207 - 127 * k * 0.4 | 0},${216 + 29 * k | 0},${0.5 + 0.3 * p.r})`;
+        const sz = hot ? 2.4 : 1.4 + p.r * 1.1;
+        ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+      }
+      requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([e]) => { const on = e.isIntersecting && !quiet; if (on && !running) { running = true; requestAnimationFrame(frame); } else if (!on) running = false; }).observe(cv);
+    if (quiet) { running = true; for (let i = 0; i < 240; i++) { t += 0.016; } frame(); running = false; }
+  })();
 
   // Services deck: the top card follows the finger or mouse; flick it away and it goes to the back of the pile.
   const deck = document.getElementById("deck")!, cardsD = [...deck.querySelectorAll<HTMLElement>(".dcard")], dots = [...document.querySelectorAll<HTMLButtonElement>("#deck-dots button")], dn = document.getElementById("deck-n")!;
@@ -565,62 +602,40 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   /* 3b. The sum */
   .sum { display: grid; gap: clamp(56px, 10vh, 120px); }
   .mix-head { margin-bottom: 0; }
-  .mix { --x: 0.5; --both: 1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 0.85fr); gap: clamp(12px, 1.6vw, 20px); align-items: stretch; perspective: 1400px; }
-  .mix-side { position: relative; margin: 0; border-radius: 28px; overflow: hidden; min-height: 460px; display: grid; align-content: end; padding: 22px; transform-style: preserve-3d;
-    transition: transform 500ms var(--ease-out), filter 400ms, opacity 400ms; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7); }
-  .mix-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
-  .mix-side::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--spin, 0deg), #DFFF3C, #5BF2C8, #4650F5, #C04BFF, #FF5FA8, #DFFF3C);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.9; animation: spin 6s linear infinite; }
-  .mix-side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 7, 16, 0.92) 0%, rgba(6, 7, 16, 0.2) 45%, transparent 70%); }
-  .mix-side figcaption { position: relative; z-index: 2; display: grid; gap: 6px; }
-  .mix-tag { justify-self: start; font: 600 0.66rem var(--f-display); letter-spacing: 0.16em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(6px); }
-  .mix-side b { font: 800 clamp(1.8rem, 3vw, 2.8rem)/0.9 var(--f-tall); text-transform: uppercase; }
-  .mix-side em { font-style: normal; color: var(--lemon); font-weight: 600; font-size: 0.95rem; }
-  .mix-side.ai { opacity: calc(0.35 + (1 - var(--x)) * 1.3); filter: grayscale(calc(var(--x) * 1.1 - 0.1)); transform: translateX(calc(var(--both) * 18px)) rotateY(calc(var(--ry, 0) * 1deg + 8deg * (1 - var(--both)))) rotateX(calc(var(--rx, 0) * 1deg)) scale(calc(0.9 + (1 - var(--x)) * 0.14)); }
-  .mix-side.people { opacity: calc(0.35 + var(--x) * 1.3); filter: grayscale(calc((1 - var(--x)) * 1.1 - 0.1)); transform: translateX(calc(var(--both) * -18px)) rotateY(calc(var(--ry, 0) * 1deg - 8deg * (1 - var(--both)))) rotateX(calc(var(--rx, 0) * 1deg)) scale(calc(0.9 + var(--x) * 0.14)); }
-  @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-  @keyframes spin { to { --spin: 360deg; } }
-  .mix-core { position: relative; border-radius: 28px; overflow: hidden; padding: clamp(22px, 3vw, 36px); display: grid; justify-items: center; align-content: center; gap: 18px; text-align: center;
-    background: radial-gradient(120% 80% at 50% 0%, rgba(70, 80, 245, calc(0.25 + var(--both) * 0.35)), transparent 60%), linear-gradient(180deg, #0E1330, #090B16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
-  .mix-core::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(circle at 50% 40%, #000, transparent 75%); }
-  .mix-core > * { position: relative; }
-  .reactor { position: relative; width: min(280px, 70%); aspect-ratio: 1; display: grid; place-items: center; }
-  .halo { position: absolute; inset: -6%; border-radius: 50%; background: conic-gradient(from var(--spin, 0deg), #DFFF3C, #5BF2C8, #4650F5, #C04BFF, #FF5FA8, #DFFF3C); filter: blur(calc(22px + var(--both) * 18px)); opacity: calc(0.15 + var(--both) * 0.7); animation: spin 5s linear infinite; }
-  .rings { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-  .rings circle { fill: none; stroke-width: 9; stroke-linecap: round; }
-  .rings .trk { stroke: rgba(255, 255, 255, 0.08); }
-  .rings .arc { stroke-dasharray: 100 100; transition: stroke-dashoffset 300ms var(--ease-out); filter: drop-shadow(0 0 6px currentColor); }
-  .a1 { stroke: #DFFF3C; color: #DFFF3C; } .a2 { stroke: #FF5FA8; color: #FF5FA8; } .a3 { stroke: #5BF2C8; color: #5BF2C8; }
-  .core-mark { position: relative; width: 52%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 2px; background: radial-gradient(circle at 35% 30%, #2A33C9, #0A0F2E 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 calc(20px + var(--both) * 50px) rgba(70, 80, 245, 0.8); }
-  .core-mark :global(.mix-mark) { width: 54%; animation: pulse 2.4s ease-in-out infinite; }
-  .core-mark b { font: 800 clamp(1.6rem, 3vw, 2.4rem)/0.9 var(--f-tall); color: var(--lemon); }
-  .core-mark small { font: 600 0.56rem var(--f-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--chrome-dim); }
-  @keyframes pulse { 50% { transform: scale(1.08); } }
-  .spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--lemon); box-shadow: 0 0 12px var(--lemon); opacity: var(--both); left: 50%; top: 50%;
-    animation: orbit 4s linear infinite; --r: 54%; }
-  .s2 { animation-duration: 5.5s; animation-delay: -1s; background: #FF5FA8; box-shadow: 0 0 12px #FF5FA8; --r: 48%; } .s3 { animation-duration: 3.4s; animation-delay: -2s; background: #5BF2C8; box-shadow: 0 0 12px #5BF2C8; }
-  .s4 { animation-duration: 6s; animation-direction: reverse; --r: 50%; } .s5 { animation-duration: 4.6s; animation-delay: -3s; background: #C04BFF; box-shadow: 0 0 12px #C04BFF; } .s6 { animation-duration: 7s; animation-direction: reverse; animation-delay: -2.5s; background: #5BF2C8; }
-  @keyframes orbit { from { transform: translate(-50%, -50%) rotate(0deg) translateX(calc(var(--r) * 2.6)) ; } to { transform: translate(-50%, -50%) rotate(360deg) translateX(calc(var(--r) * 2.6)); } }
-  .mix-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font: 600 0.74rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chrome); }
-  .mix-legend li { display: inline-flex; align-items: center; gap: 7px; } .mix-legend i { width: 10px; height: 10px; border-radius: 50%; }
-  .mix-legend b { color: var(--text); font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: left; }
-  .k1 { background: #DFFF3C; } .k2 { background: #FF5FA8; } .k3 { background: #5BF2C8; }
-  .mix-verdict { font: 800 clamp(1.5rem, 2.6vw, 2.3rem)/0.95 var(--f-tall); text-transform: uppercase; letter-spacing: 0.01em; max-width: 18ch; min-height: 2em; }
+  .mix { position: relative; border-radius: 28px; overflow: hidden; background: radial-gradient(90% 70% at 50% 35%, #111842 0%, #0A0D1C 55%, #07080F 100%); box-shadow: inset 0 0 0 1px rgba(201, 207, 216, 0.12); }
+  .mix::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(201, 207, 216, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(201, 207, 216, 0.045) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%); }
+  .fx-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(20px, 3vw, 36px) 0; font: 500 0.7rem/1 var(--f-mono, ui-monospace, monospace); letter-spacing: 0.18em; text-transform: uppercase; color: var(--chrome-dim); }
+  .fx-lab { display: inline-flex; align-items: center; gap: 10px; transition: color 400ms; }
+  .fx-lab i { width: 28px; height: 1px; background: currentColor; }
+  .fx-lab.c { color: var(--lemon); opacity: var(--both); }
+  .mix[data-zone="ai"] .fx-lab.l, .mix[data-zone="people"] .fx-lab.r { color: var(--text); }
+  .fx { display: block; width: 100%; height: clamp(300px, 46vw, 460px); }
+  .fx-panel { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px clamp(24px, 4vw, 56px); align-items: end; padding: 0 clamp(20px, 3vw, 36px) clamp(22px, 3vw, 32px); }
+  .mix-verdict { font: 800 clamp(1.8rem, 3.4vw, 3.2rem)/0.92 var(--f-tall); text-transform: uppercase; letter-spacing: 0.005em; max-width: 16ch; min-height: 1.84em; }
   .mix-verdict span { color: var(--lemon); }
-  .mix-slider { width: 100%; max-width: 460px; display: grid; }
+  .fx-stats { margin: 0; display: grid; gap: 12px; }
+  .fx-stats div { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
+  .fx-stats dt { font: 500 0.7rem var(--f-mono, ui-monospace, monospace); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); }
+  .fx-stats dd { display: contents; }
+  .fx-stats b { font: 600 0.95rem var(--f-mono, ui-monospace, monospace); color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+  .fx-stats i { grid-column: 1 / -1; display: block; height: 2px; background: rgba(201, 207, 216, 0.12); border-radius: 2px; overflow: hidden; }
+  .fx-stats s { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, #4650F5, #C9CFD8); transition: transform 350ms var(--ease-out); }
+  .mix[data-zone="both"] .fx-stats s { background: linear-gradient(90deg, #4650F5, #DFFF3C); }
+  .fx-ctrl { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(201, 207, 216, 0.1); }
+  .mix-slider { flex: 1; min-width: 220px; display: grid; }
   .mix-slider .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  #mix-range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: none; cursor: grab; }
+  #mix-range { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; background: none; cursor: grab; }
   #mix-range:active { cursor: grabbing; }
-  #mix-range::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #F2B01E, #DFFF3C 50%, #FF5FA8); box-shadow: 0 0 18px rgba(223, 255, 60, 0.35); }
-  #mix-range::-moz-range-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #F2B01E, #DFFF3C 50%, #FF5FA8); }
-  #mix-range::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; margin-top: -16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #DFFF3C 45%, #B8D400); box-shadow: 0 0 0 6px rgba(223, 255, 60, 0.18), 0 0 30px rgba(223, 255, 60, 0.7); }
-  #mix-range::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #DFFF3C; box-shadow: 0 0 0 6px rgba(223, 255, 60, 0.18), 0 0 30px rgba(223, 255, 60, 0.7); }
-  #mix-range:focus-visible { outline: 2px solid var(--lemon); outline-offset: 6px; border-radius: 999px; }
-  .mix-snaps { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
-  .mix-snaps button { border: 0; cursor: pointer; padding: 9px 16px; border-radius: 999px; background: transparent; color: var(--chrome); font: 600 0.78rem var(--f-display); letter-spacing: 0.04em; transition: background var(--t-med), color var(--t-med); }
+  #mix-range::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, #4650F5, #C9CFD8); }
+  #mix-range::-moz-range-track { height: 2px; background: linear-gradient(90deg, #4650F5, #C9CFD8); }
+  #mix-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -10px; border-radius: 50%; background: #EEF2F6; border: 5px solid #0A0D1C; box-shadow: 0 0 0 1px #DFFF3C, 0 0 24px rgba(223, 255, 60, 0.55); }
+  #mix-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #EEF2F6; border: 5px solid #0A0D1C; box-shadow: 0 0 0 1px #DFFF3C, 0 0 24px rgba(223, 255, 60, 0.55); }
+  #mix-range:focus-visible { outline: 1px solid var(--lemon); outline-offset: 4px; }
+  .mix-snaps { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(201, 207, 216, 0.16); }
+  .mix-snaps button { border: 0; cursor: pointer; padding: 8px 14px; border-radius: 999px; background: transparent; color: var(--chrome-dim); font: 500 0.7rem var(--f-mono, ui-monospace, monospace); letter-spacing: 0.12em; text-transform: uppercase; transition: background var(--t-med), color var(--t-med); }
   .mix-snaps button:hover { color: var(--text); }
-  .mix-snaps button.on { background: var(--lemon); color: #0A0F16; }
-  .mix-note { color: var(--chrome-dim); font-size: 0.78rem; }
+  .mix-snaps button.on { background: var(--text); color: #0A0D1C; }
+  .mix-note { grid-column: 1 / -1; color: var(--chrome-dim); font-size: 0.74rem; opacity: 0.8; }
   .depts { display: grid; gap: 22px; justify-items: center; text-align: center; }
   .depts-lead { font: 600 0.74rem var(--f-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); }
   .depts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 900px; }
@@ -824,7 +839,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
      .svc { width: 74vw; height: 420px; scroll-snap-align: center; } .svc-img img { width: 100%; margin: 0; }
     .prod { grid-template-columns: minmax(0, 1fr); top: calc(72px + var(--n) * 6px); } .prod-img { height: 220px; order: -1; margin: 8px 8px 0; }
     .bento { grid-template-columns: minmax(0, 1fr); } .tile { grid-column: auto !important; min-height: 220px; } .ind-float { display: none; } .ind-list li { font-size: clamp(1.9rem, 9vw, 3rem); } .reel { min-height: 70svh; }
-    .mix-side { min-height: 300px; } .mix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mix-core { grid-column: 1 / -1; grid-row: 1; } .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fx-panel { grid-template-columns: minmax(0, 1fr); } .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .crews { flex-direction: column; height: auto; } .crew { min-height: 96px; flex: none; } .crew:global(.on) { min-height: 440px; }
     .flow { flex-direction: column; height: auto; } .fstep { min-height: 104px; flex: none; } .fstep:global(.on) { min-height: 400px; }
     .fstep:not(:global(.on)) .fnum { font-size: 1.5rem; top: 14px; } .plans { grid-template-columns: minmax(0, 1fr); } .who { min-height: 0; }
