@@ -4,6 +4,8 @@
 // and (2) emailed to the inbox. No third-party form service and no key is needed.
 // Optional settings in the same config file the advisor uses (domains/<domain>/neboolyte-config.php):
 //   'lead_email' => 'hello@neboolyte.com'   where enquiries are emailed (this is the default)
+//   'smtp_user'  => 'hello@neboolyte.com'   send through Hostinger's mail server as this mailbox (recommended:
+//   'smtp_pass'  => '...'                   PHP mail() from shared hosting is often filtered). Without these, mail() is tried.
 
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
@@ -61,26 +63,55 @@ if ($name === '' || $reach === '') out(422, ['success' => false, 'error' => 'Ple
 $subject = preg_replace('/[\r\n]+/', ' ', $fields['subject'] ?? 'Website enquiry');
 unset($fields['subject'], $fields['from_name']);
 
-// 1. Save it, outside the web root, one JSON line per enquiry.
-$store = dirname($_SERVER['DOCUMENT_ROOT']) . '/neboolyte-leads';
-if (!is_dir($store)) @mkdir($store, 0700, true);
-$record = ['at' => gmdate('c'), 'subject' => $subject] + $fields;
-$saved = @file_put_contents($store . '/' . gmdate('Y-m') . '.jsonl', json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX) !== false;
-
-// 2. Email it.
+// 1. Email it: through Hostinger's SMTP as the mailbox when a password is set, else PHP mail().
 $config = @include dirname($_SERVER['DOCUMENT_ROOT']) . '/neboolyte-config.php';
-$to = (is_array($config) && !empty($config['lead_email'])) ? (string) $config['lead_email'] : 'hello@' . $host;
+if (!is_array($config)) $config = [];
+$to = !empty($config['lead_email']) ? (string) $config['lead_email'] : 'hello@' . $host;
 $lines = [];
 foreach ($fields as $k => $v) $lines[] = ucfirst(str_replace('_', ' ', $k)) . ': ' . $v;
 $body = "New enquiry from the website\n\n" . implode("\n", $lines) . "\n\nReceived " . gmdate('j M Y, H:i') . " UTC.\n";
-$headers = [
-    'From: Neboolyte website <noreply@' . $host . '>',
-    'Content-Type: text/plain; charset=UTF-8',
-    'X-Mailer: neboolyte-site',
-];
 $email = $fields['email'] ?? (filter_var($reach, FILTER_VALIDATE_EMAIL) ? $reach : '');
-if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && !preg_match('/[\r\n]/', $email)) $headers[] = 'Reply-To: ' . $email;
-$mailed = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f noreply@' . $host);
+$replyTo = ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && !preg_match('/[\r\n]/', $email)) ? $email : '';
+$encSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+
+function smtp_send(string $user, string $pass, string $to, string $subject, string $body, string $replyTo): bool {
+    $fp = @stream_socket_client('ssl://smtp.hostinger.com:465', $no, $err, 12);
+    if (!$fp) return false;
+    stream_set_timeout($fp, 12);
+    $read = function () use ($fp): string { $r = ''; while (($l = fgets($fp, 515)) !== false) { $r .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $r; };
+    $cmd = function (string $c, string $ok) use ($fp, $read): bool { fwrite($fp, $c . "\r\n"); return str_starts_with($read(), $ok); };
+    $ok = str_starts_with($read(), '220')
+        && $cmd('EHLO neboolyte.com', '250')
+        && $cmd('AUTH LOGIN', '334') && $cmd(base64_encode($user), '334') && $cmd(base64_encode($pass), '235')
+        && $cmd('MAIL FROM:<' . $user . '>', '250') && $cmd('RCPT TO:<' . $to . '>', '25') && $cmd('DATA', '354');
+    if ($ok) {
+        $h = 'From: Neboolyte website <' . $user . ">\r\nTo: <" . $to . ">\r\nSubject: " . $subject . "\r\nDate: " . date('r')
+           . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n"
+           . ($replyTo !== '' ? 'Reply-To: ' . $replyTo . "\r\n" : '');
+        $ok = $cmd($h . "\r\n" . chunk_split(base64_encode($body)) . "\r\n.", '250');
+    }
+    @fwrite($fp, "QUIT\r\n"); fclose($fp);
+    return $ok;
+}
+
+$via = 'none';
+$mailed = false;
+if (!empty($config['smtp_user']) && !empty($config['smtp_pass'])) {
+    $mailed = smtp_send((string) $config['smtp_user'], (string) $config['smtp_pass'], $to, $encSubject, $body, $replyTo);
+    $via = 'smtp';
+}
+if (!$mailed) {
+    $headers = ['From: Neboolyte website <noreply@' . $host . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-Mailer: neboolyte-site'];
+    if ($replyTo !== '') $headers[] = 'Reply-To: ' . $replyTo;
+    $mailed = @mail($to, $encSubject, $body, implode("\r\n", $headers), '-f noreply@' . $host);
+    $via = $via === 'smtp' ? 'smtp-failed,mail()' : 'mail()';
+}
+
+// 2. Save it, outside the web root, one JSON line per enquiry (with whether the email went out).
+$store = dirname($_SERVER['DOCUMENT_ROOT']) . '/neboolyte-leads';
+if (!is_dir($store)) @mkdir($store, 0700, true);
+$record = ['at' => gmdate('c'), 'subject' => $subject] + $fields + ['_emailed' => $mailed, '_via' => $via];
+$saved = @file_put_contents($store . '/' . gmdate('Y-m') . '.jsonl', json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX) !== false;
 
 if (!$saved && !$mailed) out(500, ['success' => false, 'error' => 'It did not send.']);
 out(200, ['success' => true]);
