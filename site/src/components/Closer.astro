@@ -4,7 +4,7 @@ import Icon from "./Icon.astro";
 import { contact } from "../data/contact";
 ---
 <section class="closer">
-  <div class="wrap in">
+  <div class="wrap closer-in">
     <div>
       <span class="kicker" data-rise>Start here</span>
       <h2 class="display" data-rise style="--i:1">Ready to build <span class="mark-u">yours?</span></h2>
@@ -21,9 +21,9 @@ import { contact } from "../data/contact";
 </section>
 <style>
   .closer { margin: 12px; border-radius: 28px; background: linear-gradient(150deg, #12141A 0%, #0D1226 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12); padding-block: var(--sec); }
-  .closer .display { font-size: clamp(2.8rem, 6.4vw, 6rem); max-width: 12ch; }
-  .in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 90px); align-items: end; }
-  .in > div:first-child { display: grid; gap: 22px; } .side { display: grid; gap: 24px; }
+  .closer .display { font-size: clamp(2.8rem, 6.4vw, 6rem); max-width: 13ch; }
+  .closer-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 90px); align-items: end; }
+  .closer-in > div:first-child { display: grid; gap: 22px; } .side { display: grid; gap: 24px; }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; }
-  @media (max-width: 860px) { .in { grid-template-columns: minmax(0, 1fr); align-items: start; } }
+  @media (max-width: 860px) { .closer-in { grid-template-columns: minmax(0, 1fr); align-items: start; } }
 </style>

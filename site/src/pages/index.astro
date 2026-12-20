@@ -13,10 +13,10 @@ const why = [
   ["Five suppliers do not talk", "Website, search, ads, content, AI agents and systems come from one team, on one plan, with one person you talk to."],
 ];
 const steps = [
-  ["You tell us the goal", "One call, thirty minutes."],
-  ["We learn the business", "How the work moves, where time leaks."],
-  ["We build it", "Fixed price, in writing, tested with you."],
-  ["We run and improve it", "A plain report every month."],
+  { img: "goal", t: "You tell us the goal", d: "One thirty-minute call. What you want more of, and what is in the way.", out: "You get: a short written plan, even if you never hire us." },
+  { img: "learn", t: "We learn the business", d: "How the work moves, who your customers are, where time and money leak.", out: "You get: a map of what to fix first, and agreed targets." },
+  { img: "build", t: "We build it", d: "A written scope and a fixed price first. You watch it take shape and test it.", out: "You get: your site, systems and agents, live and in your name." },
+  { img: "run", t: "We run and improve it", d: "We keep it running, measure it and improve it every month.", out: "You get: a plain monthly report with the numbers and the next step." },
 ];
 // Card colours for the product stack, in order.
 const reel = ["1-forge", "2-learn", "3-build", "5-running"];
@@ -26,7 +26,6 @@ const inds = [
   ["Retail and wholesale", "retail"], ["Pharmacies", "pharmacy"], ["Couriers and delivery", "courier"], ["Professional services", "pro"],
 ];
 // Background colour for each service card in the deck, taken from its picture.
-const stepFilms = ["loop-ember", "loop-teal", "loop-pink", "loop-wide"];
 const svcTone: Record<string, string> = { "ai-agents": "#F2B01E", "ai-automation": "#5B3FD9", "custom-ai": "#8FB7E8", "domain-hosting": "#9A7BEF", "custom-development": "#E8A8E6", "cyber-security": "#D8262F", "ai-digital-marketing": "#E9C8A0", "mobile-apps": "#23A8D9", "ai-commercial-ads": "#F08A24", "seo-aeo-geo": "#F49BB8" };
 const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
 ---
@@ -110,7 +109,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
       <article class="tile t-words" aria-label="Build, run, grow"><div class="words" id="words"><b>Build</b><b>Run</b><b>Grow</b></div></article>
       <article class="tile t-img"><img src="/stock/step-2.jpg" alt="" width="1280" height="720" loading="lazy" /><div><span class="pill">02</span><h3>A plain report every month</h3><p>What happened, what it means, what is next.</p></div></article>
       <article class="tile t-navy"><span class="pill">03</span><h3>Everything stays yours</h3><p>Your domain, website, content, ad accounts and data are in your name.</p></article>
-      <article class="tile t-line"><video class="vbg v-tile" muted loop playsinline preload="none" poster="/stock/loop-teal.jpg" src="/stock/loop-teal.mp4" aria-hidden="true"></video><span class="pill">04</span><h3>Your call after three months</h3><p>Continue, change package or stop. We earn the next month.</p></article>
+      <article class="tile t-line"><span class="pill">04</span><h3>Your call after three months</h3><p>Continue, change package or stop. We earn the next month.</p></article>
     </div>
   </section>
 
@@ -188,13 +187,25 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   <!-- 6. How we work: a line that draws itself -->
   <section class="card pad how" id="how">
     <header class="centre"><span class="pill">How we work</span><h2 class="display split"><span>Learn first.</span><InfinityMark class="inline-mark" /><span>Then build.</span></h2></header>
-    <div class="track"><i id="track-fill"></i></div>
-    <ol class="steps">{steps.map(([t, d], i) => <li><div class="clip"><video muted loop playsinline preload="none" poster={`/stock/${stepFilms[i]}.jpg`} src={`/stock/${stepFilms[i]}.mp4`}></video><b>0{i + 1}</b></div><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    <div class="flow" id="flow">
+      {steps.map((st, i) => (
+        <article class:list={["fstep", { on: i === 0 }]} data-i={i} tabindex="0" role="button" aria-expanded={i === 0 ? "true" : "false"}>
+          <img src={`/story/step-${st.img}.webp`} alt="" width="1400" height="1000" loading="lazy" />
+          <span class="fnum">0{i + 1}</span>
+          <div class="fbody">
+            <h3>{st.t}</h3>
+            <p>{st.d}</p>
+            <p class="fout">{st.out}</p>
+          </div>
+          <i class="fbar" aria-hidden="true"></i>
+        </article>
+      ))}
+    </div>
   </section>
 
   <!-- 6b. Industries: the picture follows the pointer -->
   <section class="card pad inds" id="industries">
-    <video class="vbg v-inds" muted loop playsinline preload="none" poster="/stock/loop-violet.jpg" src="/stock/loop-violet.mp4" aria-hidden="true"></video>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <header class="centre"><span class="pill">Industries</span><h2 class="display">We learn yours.</h2></header>
     <ul class="ind-list" id="ind-list">{inds.map(([n, img]) => <li data-img={`/story/ind-${img}.webp`}><span>{n}</span></li>)}</ul>
     <div class="ind-float" id="ind-float" aria-hidden="true"><img alt="" /></div>
@@ -202,7 +213,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
 
   <!-- 7. Packages -->
   <section class="card pad packages" id="packages">
-    <video class="vbg v-packages" muted loop playsinline preload="none" poster="/stock/loop-blue.jpg" src="/stock/loop-blue.mp4" aria-hidden="true"></video>
+    <div class="aurora a2" aria-hidden="true"><i></i><i></i><i></i></div>
     <header class="centre"><span class="pill">Packages · US dollars</span><h2 class="display">One monthly price.</h2></header>
     <div class="plans">
       {plans.map((p) => (
@@ -270,8 +281,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
     });
 
     // How we work: the line draws across, and each step lands as it is reached.
-    gsap.fromTo("#track-fill", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: "#how", start: "top 60%", end: "bottom 80%", scrub: true } });
-    gsap.from(".steps li", { y: 40, opacity: 0, stagger: 0.15, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: ".steps", start: "top 80%" } });
+    gsap.from(".fstep", { y: 50, opacity: 0, stagger: 0.12, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: "#flow", start: "top 80%" } });
 
     // Headlines and cards rise in once.
     gsap.utils.toArray<HTMLElement>(".prod-head, .how .centre, .packages .centre, .manifesto .pill").forEach((el) => gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%" } }));
@@ -345,6 +355,19 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   // Until someone touches it, the deck deals itself slowly while it is on screen.
   let auto = 0, touched = false; ["pointerdown", "keydown", "click"].forEach((ev) => document.getElementById("services")!.addEventListener(ev, () => { touched = true; }, { passive: true }));
   new IntersectionObserver(([e]) => { clearInterval(auto); if (e.isIntersecting && !quiet) auto = window.setInterval(() => { if (!touched && !dragging) throwCard(1); }, 3200); }, { threshold: 0.5 }).observe(deck);
+
+  // How we work: four panels; the open one is wide. It moves on by itself while on screen; hover, click or keys take over.
+  const fsteps = [...document.querySelectorAll<HTMLElement>(".fstep")];
+  let fi = 0, ftimer = 0, fheld = false;
+  const openStep = (i: number) => { fi = i; fsteps.forEach((f, j) => { f.classList.toggle("on", j === i); f.setAttribute("aria-expanded", String(j === i)); }); };
+  const runFlow = () => { clearInterval(ftimer); if (!quiet) ftimer = window.setInterval(() => { if (!fheld) openStep((fi + 1) % fsteps.length); }, 4200); };
+  fsteps.forEach((f, i) => {
+    f.addEventListener("pointerenter", () => { if (matchMedia("(hover: hover)").matches) { fheld = true; openStep(i); } });
+    f.addEventListener("pointerleave", () => { fheld = false; });
+    f.addEventListener("click", () => { openStep(i); runFlow(); });
+    f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStep(i); } if (e.key === "ArrowRight") fsteps[Math.min(3, i + 1)].focus(); if (e.key === "ArrowLeft") fsteps[Math.max(0, i - 1)].focus(); });
+  });
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) runFlow(); else clearInterval(ftimer); }, { threshold: 0.4 }).observe(document.getElementById("flow")!);
 
   // Showreel: the play button starts our four films, one after another.
   const rv = document.getElementById("reel-video") as HTMLVideoElement, rplay = document.getElementById("reel-play")!, rstep = document.getElementById("reel-step")!, reelEl = document.getElementById("reel")!;
@@ -543,13 +566,13 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
 
   /* Colour loops behind some cards: always under a tint so the text stays readable. */
   .vbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
-  .manifesto > *:not(.vbg), .inds > *:not(.vbg):not(.ind-float), .packages > *:not(.vbg), .t-line > *:not(.vbg) { position: relative; z-index: 1; }
+  .manifesto > *:not(.vbg), .inds > *:not(.vbg):not(.ind-float):not(.aurora), .packages > *:not(.vbg):not(.aurora), .t-line > *:not(.vbg) { position: relative; z-index: 1; }
   .inds > .ind-float { position: absolute; z-index: 2; }
   .manifesto::before, .inds::before, .packages::before, .t-line::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .manifesto::before { background: linear-gradient(120deg, rgba(70, 80, 245, 0.92) 0%, rgba(70, 80, 245, 0.78) 55%, rgba(70, 80, 245, 0.45) 100%); }
-  .inds::before { background: rgba(10, 13, 24, 0.45); }
-  .packages::before { background: linear-gradient(180deg, rgba(13, 19, 48, 0.72), rgba(13, 19, 48, 0.86)); }
-  .t-line::before { background: linear-gradient(0deg, rgba(5, 7, 20, 0.96) 30%, rgba(5, 7, 20, 0.35) 85%); }
+  .inds::before { display: none; }
+  .packages::before { display: none; }
+  .t-line::before { background: radial-gradient(120% 90% at 100% 0%, rgba(223, 255, 60, 0.22), transparent 55%); }
   .t-line { min-height: 280px; }
 
   /* Pointer label */
@@ -633,13 +656,33 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   /* 6. How */
   .how { }
   .split { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.1em 0.26em; } .split :global(.inline-mark) { width: 1.5em; flex: none; }
-  .track { height: 2px; background: var(--line-2); margin-bottom: 30px; } .track i { display: block; height: 100%; background: var(--lemon); transform-origin: left; box-shadow: 0 0 18px rgba(223, 255, 60, 0.7); }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 3vw, 40px); }
-  .steps li { display: grid; gap: 10px; align-content: start; }
-  .clip { aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; margin-bottom: 10px; background: var(--navy); }
-  .clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .steps b { position: absolute; left: 16px; bottom: 10px; z-index: 2; font: 800 clamp(3rem, 5vw, 4.6rem)/0.85 var(--f-tall); color: var(--text); }
-  .steps h3 { font-size: 1.3rem; letter-spacing: -0.025em; } .steps p { color: var(--chrome-dim); }
+  .flow { display: flex; gap: 12px; height: clamp(420px, 60svh, 560px); }
+  .fstep { position: relative; flex: 1; min-width: 0; border-radius: 24px; overflow: hidden; cursor: pointer; display: grid; align-content: end; padding: clamp(18px, 2.2vw, 28px); outline: none;
+    transition: flex 700ms cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow var(--t-med); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); background: var(--navy); }
+  .fstep:global(.on) { flex: 3.4; }
+  .fstep:focus-visible { box-shadow: inset 0 0 0 2px var(--lemon); }
+  .fstep img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); filter: saturate(0.6) brightness(0.55); transition: transform 900ms var(--ease-out), filter 700ms; }
+  .fstep:global(.on) img { transform: scale(1); filter: none; }
+  .fstep::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 7, 16, 0.94) 0%, rgba(6, 7, 16, 0.5) 38%, rgba(6, 7, 16, 0) 62%); }
+  .fnum { position: absolute; top: clamp(16px, 2vw, 24px); left: clamp(18px, 2.2vw, 28px); z-index: 2; font: 800 clamp(3rem, 5vw, 5rem)/0.85 var(--f-tall); color: var(--text); transition: color var(--t-med); }
+  .fstep:global(.on) .fnum { color: var(--lemon); }
+  .fbody { position: relative; z-index: 2; display: grid; gap: 10px; min-width: 0; }
+  .fbody h3 { font: 800 clamp(1.5rem, 2.4vw, 2.4rem)/0.95 var(--f-tall); text-transform: uppercase; letter-spacing: 0.005em; }
+  .fbody p { color: rgba(238, 242, 246, 0.88); font-size: 1rem; line-height: 1.5; max-width: 40ch; }
+  .fout { font: 600 0.92rem/1.45 var(--f-display) !important; color: var(--lemon) !important; }
+  .fstep:not(:global(.on)) .fbody p { display: none; }
+  .fstep:not(:global(.on)) .fbody h3 { font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
+  .fbar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; z-index: 3; background: var(--lemon); transform-origin: left; transform: scaleX(0); }
+  .fstep:global(.on) .fbar { animation: fbar 4200ms linear forwards; }
+  @keyframes fbar { to { transform: scaleX(1); } }
+  /* Soft moving light instead of stock video behind industries and packages. */
+  .aurora { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .aurora i { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; filter: blur(100px); opacity: 0.38; animation: drift 18s ease-in-out infinite alternate; }
+  .aurora i:nth-child(1) { background: var(--cobalt); left: -12%; top: -20%; }
+  .aurora i:nth-child(2) { background: #7B4DFF; right: -16%; top: 20%; animation-duration: 22s; animation-delay: -6s; }
+  .aurora i:nth-child(3) { background: rgba(223, 255, 60, 0.5); left: 30%; bottom: -40%; width: 40%; opacity: 0.25; animation-duration: 26s; animation-delay: -12s; }
+  .aurora.a2 i:nth-child(1) { background: #3B46E6; } .aurora.a2 i:nth-child(2) { background: #1FB8C8; opacity: 0.35; }
+  @keyframes drift { to { transform: translate(14%, 10%) scale(1.15); } }
 
   /* 7. Packages */
   .packages { background: var(--navy); }
@@ -667,6 +710,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
     .prod { grid-template-columns: minmax(0, 1fr); top: calc(72px + var(--n) * 6px); } .prod-img { height: 220px; order: -1; margin: 8px 8px 0; }
     .bento { grid-template-columns: minmax(0, 1fr); } .tile { grid-column: auto !important; min-height: 220px; } .ind-float { display: none; } .ind-list li { font-size: clamp(1.9rem, 9vw, 3rem); } .reel { min-height: 70svh; }
     .mix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mix-core { grid-column: 1 / -1; grid-row: 1; } .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plans { grid-template-columns: minmax(0, 1fr); } .who { min-height: 0; }
+    .flow { flex-direction: column; height: auto; } .fstep { min-height: 104px; flex: none; } .fstep:global(.on) { min-height: 400px; }
+    .fstep:not(:global(.on)) .fnum { font-size: 1.5rem; top: 14px; } .plans { grid-template-columns: minmax(0, 1fr); } .who { min-height: 0; }
   }
 </style>
