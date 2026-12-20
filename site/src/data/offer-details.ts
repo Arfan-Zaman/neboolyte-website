@@ -128,9 +128,9 @@ export const serviceDetails: Record<string, Detail> = {
     faq: [
       ["Will it make things up?", "It answers from the information you approve and says when it does not know. We test it with you before it goes live."],
       ["Can I read the conversations?", "Yes. Every conversation is saved for you."],
-      ["How many agents do I get?", "Business includes up to three agents and automations, with a one-time set-up."],
+      ["How many agents do I get?", "Business includes up to three agents and automations."],
     ],
-    fit: "Included in Business (up to 3, one-time set-up). Custom agents in Enterprise.",
+    fit: "Included in Business (up to 3). Custom agents in Enterprise.",
   },
   "ai-automation": {
     who: "Teams losing hours to copy-paste admin",
@@ -148,7 +148,7 @@ export const serviceDetails: Record<string, Detail> = {
       ["What if an automation gets it wrong?", "Anything sent in your name can be set to wait for your approval first."],
       ["How long does set-up take?", "Simple workflows take days. We give you a date on the scope call."],
     ],
-    fit: "Included in Business (up to 3, one-time set-up). More can be added.",
+    fit: "Included in Business (up to 3). More can be added.",
   },
   "custom-ai": {
     who: "Businesses with their own data and a specific job for AI",

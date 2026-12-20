@@ -14,3 +14,6 @@ deploy/
 CLAUDE.md
 Clients/
 content/visuals/_build/loop/
+
+# Outreach email images (prospect screenshots): shipped with the site, never committed
+site/public/stock/m-*

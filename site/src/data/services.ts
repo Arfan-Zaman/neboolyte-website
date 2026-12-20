@@ -1,5 +1,4 @@
 // One entry per service. Headline: at most 6 words. Everything a visitor reads about a service lives here.
-// "draft" package wording follows src/data/packages.ts and is the owner's to confirm.
 export const services = [
   {
     slug: "websites", icon: "website", name: "Websites", short: "Fast, clear, built to be found.",
@@ -34,7 +33,7 @@ export const services = [
     lede: "We test, measure, and move your budget toward the ad that brings enquiries.",
     problem: "Ad money is easy to waste. Without tracking, nobody knows which ad brought the customer, so the budget never improves.",
     demoNote: "Drag the slider to move budget between two ads.",
-    pro: "Add-on (draft: A$350 a month)", business: "One platform managed", enterprise: "Several platforms managed together",
+    pro: "Campaign support and analysis", business: "One platform managed", enterprise: "Several platforms managed together",
     week: ["Tracking is fixed first, so results can be trusted.", "Two or three ads go live on a small test budget.", "You see which one is winning, in plain numbers."],
   },
   {

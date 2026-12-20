@@ -51,7 +51,7 @@ export const plans = [
   { id: "Business", price: "$2,200", unit: "/ month", note: "Everything in Starter, plus", featured: true,
     who: "For a growing team that wants AI doing the busy work.",
     lines: [
-      "Up to 3 AI agents and automations (one-time set-up)",
+      "Up to 3 AI agents and automations",
       "CRM and a live dashboard",
       "Ad spend managed up to $20k a month, with reports and analysis",
       "32 posts across all channels, including 4 videos",
@@ -78,7 +78,7 @@ export const compare = [
   ["Ad creative each month", "2 video ads, 16 static ads", "2 video ads, 16 static ads", "Scoped to you"],
   ["Content from your footage", "Included", "Included", "Included"],
   ["Meta and Google ads", "Campaign support and analysis", "Managed, up to $20k spend a month", "Managed, any spend"],
-  ["AI agents and automations", "Not included", "Up to 3 (one-time set-up)", "Custom"],
+  ["AI agents and automations", "Not included", "Up to 3", "Custom"],
   ["CRM and live dashboard", "Not included", "Included", "Included"],
   ["Management system", "Not included", "Not included", "One system, built to order"],
   ["Custom AI, mobile app or web app", "Not included", "Not included", "Included in scope"],
@@ -87,7 +87,6 @@ export const compare = [
   ["Business development strategy", "Included", "Included", "Quarterly, with a dedicated manager"],
 ] as const;
 export const quoted = [
-  ["AI agent and automation set-up (Business)", "One-time, quoted"],
   ["AI commercial ad", "Per production"],
   ["Ad spend above $20k a month", "Quoted"],
   ["Management system, mobile app, custom AI", "Fixed price per scope"],
