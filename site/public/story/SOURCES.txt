@@ -35,3 +35,5 @@ crew-sites.webp  https://images.unsplash.com/photo-1607799279861-4dd421887fb3  (
 crew-search.webp  https://images.unsplash.com/photo-1657034068237-2d9ad4ac7769  (Unsplash: free licence)
 crew-ads.webp  https://images.unsplash.com/photo-1647427854253-b92bb40c9330  (Unsplash: free licence)
 crew-ai.webp  https://images.unsplash.com/photo-1633766306936-56bebb8823e5  (Unsplash: free licence)
+ind-food.webp  https://assets.lummi.ai/assets/QmPMSsAfNSjzQtB4ZLoqXRwTHt11ycyJgB8jttiusTUPE9  (Lummi: free licence, 3D render)
+ind-trades.webp  https://assets.lummi.ai/assets/QmXYgnzvzqHkp7YVM7NP5iWuZNWzwVfDmigk9NMkQE8eiB  (Lummi: free licence, 3D render)
