@@ -4,13 +4,13 @@ import { contact } from "../data/contact";
 const ask = contact.email ? `Email ${contact.email} and we will answer within 30 days.` : "Ask us through the booking form and we will answer within 30 days.";
 const items: [string, string[]][] = [
   ["Who we are", ["Neboolyte is a technology company. This page covers this website and the work we do for clients."]],
-  ["What we collect from visitors", ["Only what you type into the booking form: your name, your business name, and a phone number or email.", "We do not ask for payment details, identity documents or anything sensitive on this website."]],
+  ["What we collect from visitors", ["What you type into the booking or quote form: your name, your business name, a phone number or email, and what you tell us about your business.", "If you use the AI advisor: the questions you type or say and its answers. Pictures you attach are used only to answer you and are not saved.", "We do not ask for payment details, identity documents or anything sensitive on this website."]],
   ["What this website stores in your browser", ["Three small settings, kept on your own device: whether you switched motion off, which goal you picked, and which package you picked.", "This website sets no advertising cookies and does not follow you to other sites."]],
   ["Why we collect it", ["To arrange your call and prepare for it. If you become a client, to do the work you asked for."]],
-  ["Who sees it", ["Our own team. The booking form is delivered to our inbox by a form service, which only passes the message on.", "We never sell or rent your details."]],
+  ["Who sees it", ["Our own team, through a private admin area that needs a password and a two-step code, and that records who opened what.", "Enquiries are stored on our web host (Hostinger) and emailed to our own mailbox. We do not use an outside form service.", "AI advisor messages are processed by Anthropic, the company that makes the Claude AI model, on servers in the United States, to write each answer.", "We never sell or rent your details."]],
   ["When you are a client", ["We work inside your accounts (website, Google listing, ad accounts, calendar) with the access you give us, and only for the agreed work.", "Your customers' details stay yours. We use them only to run what you have asked us to run."]],
   ["Conversations handled by AI agents", ["People are told when they are speaking with an AI assistant.", "Calls are recorded or transcribed only when the person is told first. The business that owns the channel decides how long recordings are kept."]],
-  ["How long we keep it", ["Booking enquiries: until you ask us to delete them, or when we no longer need them.", "Client work: for the length of our agreement, then handed back or deleted on request."]],
+  ["How long we keep it", ["Enquiries: up to 24 months, then deleted automatically, unless you become a client.", "AI advisor chats: up to 12 months, then deleted automatically.", "Backups: 14 days.", "Client work: for the length of our agreement, then handed back or deleted on request."]],
   ["Your rights", ["You can ask to see, correct or delete what we hold about you.", ask, "If you are unhappy with our answer you can take it to the privacy regulator where you live."]],
   ["Changes to this page", ["When this page changes, the date below changes with it."]],
 ];
@@ -24,7 +24,7 @@ const items: [string, string[]][] = [
   </section>
   <section class="wrap sec">
     <dl class="x-legal">{items.map(([t, ps]) => <div><dt>{t}</dt><dd>{ps.map((p) => <p>{p}</p>)}</dd></div>)}</dl>
-    <p class="stamp">Draft of 3 December 2026</p>
+    <p class="stamp">Draft of 21 December 2026</p>
   </section>
 </Base>
 

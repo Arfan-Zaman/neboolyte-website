@@ -1,0 +1,24 @@
+# Neboolyte admin: route every address to index.php, block the code and cron folders, never cache, never index.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "same-origin"
+  Header always set X-Frame-Options "DENY"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /admin/
+  # HTTPS only (this folder's rules replace the site's, so the redirect is repeated here).
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  RewriteRule ^(lib|cron)(/|$) - [F,L]
+  RewriteRule ^assets/ - [L]
+  RewriteRule ^index\.php$ - [L]
+  RewriteRule ^([a-z0-9-]*)/?$ index.php?r=$1 [QSA,L]
+  RewriteRule ^ - [F,L]
+</IfModule>

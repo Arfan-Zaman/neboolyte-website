@@ -23,7 +23,7 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
           <button type="button" class="mic" id="chat-mic" aria-label="Speak your question" title="Speak" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
           <textarea id="chat-in" name="q" rows="1" maxlength="1000" placeholder="Type your question" aria-label="Your question"></textarea><button class="send" aria-label="Send">→</button>
         </form>
-        <p class="fine">Please do not share passwords, card numbers or other private details. Pictures are only used to answer you.</p>
+        <p class="fine">Chats are saved for up to 12 months so our team can follow up and improve answers (<a href="/privacy/">privacy</a>). Please do not share passwords, card numbers or other private details. Pictures are only used to answer you and are not saved.</p>
       </section>
     )}
     <div class="fabs">
@@ -41,6 +41,12 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
     const endpoint = chat.dataset.endpoint!, wa = document.querySelector<HTMLAnchorElement>(".fab.wa")?.href || "";
     type Msg = { role: "user" | "assistant"; content: string; pics?: string[] };
     const KEY = "nb-chat-v1";
+    // One random id per conversation, so the team sees each chat as a whole in the admin. It identifies nobody.
+    const cid = (fresh = false) => {
+      let v = ""; try { v = fresh ? "" : sessionStorage.getItem("nb-chat-cid") || ""; } catch {}
+      if (!/^[a-f0-9]{32}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""); try { sessionStorage.setItem("nb-chat-cid", v); } catch {} }
+      return v;
+    };
     let history: Msg[] = [], pending: string[] = [], busy = false;
     const greet = log.innerHTML;
 
@@ -69,7 +75,7 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
     // The conversation follows the visitor from page to page (this tab only; pictures are not kept).
     try { const old = JSON.parse(sessionStorage.getItem(KEY) || "[]") as Msg[]; if (Array.isArray(old) && old.length) { history = old.slice(-16); chips.hidden = true; history.forEach((m) => say(m.role === "user" ? "me" : "bot", m.content)); next(); } } catch {}
 
-    document.getElementById("chat-new")!.addEventListener("click", () => { history = []; pending = []; renderThumbs(); save(); log.innerHTML = greet; chips.hidden = false; input.focus(); });
+    document.getElementById("chat-new")!.addEventListener("click", () => { cid(true); history = []; pending = []; renderThumbs(); save(); log.innerHTML = greet; chips.hidden = false; input.focus(); });
 
     // Pictures: shrunk in the browser to at most 1600 px and re-saved as JPEG, which also drops hidden photo data (location, camera).
     const shrink = (f: File) => new Promise<string>((ok, bad) => {
@@ -110,7 +116,7 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
       try {
         if (endpoint === "preview") reply = "Preview mode: the advisor is not connected on this copy of the site, so I cannot answer yet. You can book a call at /book.";
         else {
-          const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-16).map(({ role, content }) => ({ role, content })), images: pics, voice }), signal: AbortSignal.timeout(95000) });
+          const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-16).map(({ role, content }) => ({ role, content })), images: pics, voice, cid: cid(), page: location.pathname }), signal: AbortSignal.timeout(95000) });
           const body = await res.json().catch(() => ({}));
           ok = !!body.reply; reply = body.reply || body.error || "Something went wrong. Please try again, or book a call at /book";
         }
@@ -229,7 +235,7 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
   .clip { display: grid; place-items: center; width: 42px; height: 46px; border-radius: 12px; color: var(--chrome); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line-2); }
   .clip:hover, .clip:focus-within { color: var(--lemon); box-shadow: inset 0 0 0 1px var(--lemon); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .fine { margin: 0; padding: 0 14px 10px; font-size: 0.68rem; line-height: 1.4; color: var(--chrome-dim); }
+  .fine { margin: 0; padding: 0 14px 10px; font-size: 0.68rem; line-height: 1.4; color: var(--chrome-dim); } .fine a { color: inherit; }
   .mic { display: grid; place-items: center; width: 42px; height: 46px; border: 0; border-radius: 12px; background: none; color: var(--chrome); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line-2); } .mic[hidden] { display: none; }
   .mic:hover { color: var(--lemon); box-shadow: inset 0 0 0 1px var(--lemon); }
   .mic.on { background: #FF4D6D; color: #fff; box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.25); animation: micPulse 1.2s infinite; }

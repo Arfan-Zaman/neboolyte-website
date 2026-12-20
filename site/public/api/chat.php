@@ -22,7 +22,7 @@ function out(int $code, array $body): never { http_response_code($code); echo js
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(405, ['error' => 'POST only']);
 
 // Same-site requests only.
-$host = strtolower(preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? ''));
+$host = strtolower(preg_replace(['/^www\./', '/:\d+$/'], '', $_SERVER['HTTP_HOST'] ?? ''));
 $origin = strtolower((string) parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST));
 if ($origin === '' || preg_replace('/^www\./', '', $origin) !== $host) out(403, ['error' => 'Not allowed']);
 
@@ -70,6 +70,7 @@ foreach (array_slice(is_array($in['images'] ?? null) ? $in['images'] : [], 0, MA
     if ($type === '') out(400, ['error' => 'Please attach pictures as JPG, PNG, WebP or GIF.']);
     $images[] = ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $type, 'data' => base64_encode($bin)]];
 }
+$lastUserText = (string) end($messages)['content'];
 if ($images) {
     $last = array_key_last($messages);
     $messages[$last]['content'] = array_merge($images, [['type' => 'text', 'text' => $messages[$last]['content']]]);
@@ -139,4 +140,12 @@ if (($data['stop_reason'] ?? '') === 'refusal') out(200, ['reply' => 'I cannot h
 $reply = '';
 foreach ($data['content'] ?? [] as $block) if (($block['type'] ?? '') === 'text') $reply .= $block['text'];
 $reply = trim($reply);
-out(200, ['reply' => $reply !== '' ? $reply : 'Sorry, I did not catch that. Could you ask it another way?']);
+if ($reply === '') $reply = 'Sorry, I did not catch that. Could you ask it another way?';
+
+// Keep the exchange for the admin's chat review (visitors see a notice in the chat; pictures are never stored).
+$core = __DIR__ . '/../admin/lib/core.php';
+if (is_file($core) && !empty($in['cid'])) {
+    try { require_once $core; store_chat((string) $in['cid'], $lastUserText, count($images), $reply, $voice, (string) ($in['page'] ?? '')); }
+    catch (Throwable $e) { error_log('nb-chat store ' . $e->getMessage()); }
+}
+out(200, ['reply' => $reply]);

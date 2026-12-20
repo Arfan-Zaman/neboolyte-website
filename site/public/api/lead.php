@@ -1,7 +1,7 @@
 <?php
 // Neboolyte website enquiries (book a call, request a quote).
-// Each enquiry is (1) saved to a private file OUTSIDE public_html, so nothing is ever lost,
-// and (2) emailed to the inbox. No third-party form service and no key is needed.
+// Each enquiry is (1) saved in the admin database (the enquiry inbox at /admin), (2) emailed to the inbox,
+// and (3) written to a private file OUTSIDE public_html as a safety net. No third-party form service is needed.
 // Optional settings in the same config file the advisor uses (domains/<domain>/neboolyte-config.php):
 //   'lead_email' => 'hello@neboolyte.com'   where enquiries are emailed (this is the default)
 //   'smtp_user'  => 'hello@neboolyte.com'   send through Hostinger's mail server as this mailbox (recommended:
@@ -22,7 +22,7 @@ function out(int $code, array $body): never { http_response_code($code); echo js
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(405, ['success' => false, 'error' => 'POST only']);
 
 // Same-site requests only.
-$host = strtolower(preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? ''));
+$host = strtolower(preg_replace(['/^www\./', '/:\d+$/'], '', $_SERVER['HTTP_HOST'] ?? ''));
 $origin = strtolower((string) parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST));
 if ($origin === '' || preg_replace('/^www\./', '', $origin) !== $host) out(403, ['success' => false, 'error' => 'Not allowed']);
 
@@ -63,13 +63,20 @@ if ($name === '' || $reach === '') out(422, ['success' => false, 'error' => 'Ple
 $subject = preg_replace('/[\r\n]+/', ' ', $fields['subject'] ?? 'Website enquiry');
 unset($fields['subject'], $fields['from_name']);
 
-// 1. Email it: through Hostinger's SMTP as the mailbox when a password is set, else PHP mail().
+// 1. Save it in the admin database (when the backend is set up), so it shows in the enquiry inbox.
+$leadId = 0;
+$core = __DIR__ . '/../admin/lib/core.php';
+if (is_file($core)) { try { require_once $core; $leadId = store_lead($fields, $subject, false); } catch (Throwable $e) { error_log('nb-lead db ' . $e->getMessage()); } }
+
+// 2. Email it: through Hostinger's SMTP as the mailbox when a password is set, else PHP mail().
 $config = @include dirname($_SERVER['DOCUMENT_ROOT']) . '/neboolyte-config.php';
 if (!is_array($config)) $config = [];
 $to = !empty($config['lead_email']) ? (string) $config['lead_email'] : 'hello@' . $host;
+if ($leadId && function_exists('setting') && filter_var(setting('notify_email'), FILTER_VALIDATE_EMAIL)) $to = setting('notify_email');
 $lines = [];
 foreach ($fields as $k => $v) $lines[] = ucfirst(str_replace('_', ' ', $k)) . ': ' . $v;
-$body = "New enquiry from the website\n\n" . implode("\n", $lines) . "\n\nReceived " . gmdate('j M Y, H:i') . " UTC.\n";
+$body = "New enquiry from the website\n\n" . implode("\n", $lines) . "\n\nReceived " . gmdate('j M Y, H:i') . " UTC.\n"
+      . ($leadId ? "\nOpen it in the admin: https://" . $host . "/admin/lead?id=" . $leadId . "\n" : '');
 $email = $fields['email'] ?? (filter_var($reach, FILTER_VALIDATE_EMAIL) ? $reach : '');
 $replyTo = ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && !preg_match('/[\r\n]/', $email)) ? $email : '';
 $encSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
@@ -107,11 +114,13 @@ if (!$mailed) {
     $via = $via === 'smtp' ? 'smtp-failed,mail()' : 'mail()';
 }
 
-// 2. Save it, outside the web root, one JSON line per enquiry (with whether the email went out).
+if ($leadId) { try { q('UPDATE leads SET emailed = ? WHERE id = ?', [$mailed ? 1 : 0, $leadId]); } catch (Throwable) {} }
+
+// 3. Also save it, outside the web root, one JSON line per enquiry: a safety net if the database is down.
 $store = dirname($_SERVER['DOCUMENT_ROOT']) . '/neboolyte-leads';
 if (!is_dir($store)) @mkdir($store, 0700, true);
 $record = ['at' => gmdate('c'), 'subject' => $subject] + $fields + ['_emailed' => $mailed, '_via' => $via];
 $saved = @file_put_contents($store . '/' . gmdate('Y-m') . '.jsonl', json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX) !== false;
 
-if (!$saved && !$mailed) out(500, ['success' => false, 'error' => 'It did not send.']);
+if (!$saved && !$mailed && !$leadId) out(500, ['success' => false, 'error' => 'It did not send.']);
 out(200, ['success' => true]);
