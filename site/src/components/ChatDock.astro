@@ -7,10 +7,23 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
   <div class="dock" id="dock">
     {chat && (
       <section class="chat" id="chat" hidden aria-label="Neboolyte AI advisor" data-endpoint={chat}>
-        <header><div><b>Neboolyte advisor</b><small>AI assistant. It can be wrong, so confirm anything important with us.</small></div><button type="button" id="chat-x" aria-label="Close chat">×</button></header>
-        <div class="log" id="chat-log" aria-live="polite"><p class="bot">Hi. Tell me about your business and what you want more of, and I will suggest what fits. Ask anything about our packages, systems or services.</p></div>
-        <div class="chips" id="chat-chips">{["Which package fits me?", "What does Starter include?", "I need a system built", "I only need one service"].map((q) => <button type="button">{q}</button>)}</div>
-        <form id="chat-form"><input id="chat-in" name="q" autocomplete="off" maxlength="1000" placeholder="Type your question" aria-label="Your question" /><button class="send" aria-label="Send">→</button></form>
+        <header><div><b>Neboolyte advisor</b><small>AI assistant. It can be wrong, so confirm anything important with us.</small></div><button type="button" id="chat-call" class="hd-btn call-btn" aria-label="Start a voice call with the advisor" title="Talk to it" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button><button type="button" id="chat-new" class="hd-btn" aria-label="Start a new chat" title="New chat">↺</button><button type="button" id="chat-x" class="hd-btn" aria-label="Close chat">×</button></header>
+        <div class="log" id="chat-log" aria-live="polite"><p class="bot">Hi. Tell me about your business and what you want more of, and I will suggest what fits. You can also attach a screenshot of your website, ad, menu or Google profile and I will review it.</p></div>
+        <div class="chips" id="chat-chips">{["Which package fits me?", "Review my website (attach a screenshot)", "I need a system built", "How do I get more customers?"].map((q) => <button type="button">{q}</button>)}</div>
+        <div class="thumbs" id="chat-thumbs" hidden></div>
+        <div class="callbox" id="callbox" hidden>
+          <div class="orb" id="call-orb"><i></i><i></i><i></i></div>
+          <p class="call-state" id="call-state" aria-live="polite">Connecting…</p>
+          <p class="call-said" id="call-said"></p>
+          <div class="call-acts"><button type="button" id="call-mute" class="call-b">Pause</button><button type="button" id="call-end" class="call-b end">End call</button></div>
+          <small>Voice works best in Chrome, Edge or Safari. The advisor can be wrong; confirm anything important with us.</small>
+        </div>
+        <form id="chat-form">
+          <label class="clip" title="Attach pictures (up to 3)"><input type="file" id="chat-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden /><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg><span class="sr-only">Attach pictures</span></label>
+          <button type="button" class="mic" id="chat-mic" aria-label="Speak your question" title="Speak" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
+          <textarea id="chat-in" name="q" rows="1" maxlength="1000" placeholder="Type your question" aria-label="Your question"></textarea><button class="send" aria-label="Send">→</button>
+        </form>
+        <p class="fine">Please do not share passwords, card numbers or other private details. Pictures are only used to answer you.</p>
       </section>
     )}
     <div class="fabs">
@@ -23,42 +36,153 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
 <script>
   const chat = document.getElementById("chat");
   if (chat) {
-    const open = document.getElementById("chat-open")!, log = document.getElementById("chat-log")!, form = document.getElementById("chat-form") as HTMLFormElement, input = document.getElementById("chat-in") as HTMLInputElement, chips = document.getElementById("chat-chips")!;
-    const endpoint = chat.dataset.endpoint!, history: { role: "user" | "assistant"; content: string }[] = [];
-    let busy = false;
-    const toggle = (on: boolean) => { chat.hidden = !on; open.setAttribute("aria-expanded", String(on)); if (on) input.focus(); };
+    const open = document.getElementById("chat-open")!, log = document.getElementById("chat-log")!, form = document.getElementById("chat-form") as HTMLFormElement, input = document.getElementById("chat-in") as HTMLTextAreaElement, chips = document.getElementById("chat-chips")!;
+    const fileIn = document.getElementById("chat-file") as HTMLInputElement, thumbs = document.getElementById("chat-thumbs")!, sendBtn = form.querySelector<HTMLButtonElement>(".send")!;
+    const endpoint = chat.dataset.endpoint!, wa = document.querySelector<HTMLAnchorElement>(".fab.wa")?.href || "";
+    type Msg = { role: "user" | "assistant"; content: string; pics?: string[] };
+    const KEY = "nb-chat-v1";
+    let history: Msg[] = [], pending: string[] = [], busy = false;
+    const greet = log.innerHTML;
+
+    const toggle = (on: boolean) => { chat.hidden = !on; open.setAttribute("aria-expanded", String(on)); if (on) { input.focus(); log.scrollTop = log.scrollHeight; } };
     open.addEventListener("click", () => toggle(chat.hidden));
     document.getElementById("chat-x")!.addEventListener("click", () => toggle(false));
+
     // Text only, never HTML. Site paths such as /quote become links.
-    const say = (who: "me" | "bot", text: string) => {
+    const say = (who: "me" | "bot", text: string, pics: string[] = []) => {
       const p = document.createElement("p"); p.className = who;
+      if (pics.length) { const row = document.createElement("span"); row.className = "pics"; pics.forEach((src) => { const im = new Image(); im.src = src; im.alt = "Attached picture"; row.append(im); }); p.append(row); }
       text.split(/(\/[a-z][a-z0-9/-]*)/g).forEach((part, i) => {
-        if (i % 2 && /^\/(book|quote|packages|products|services|blog|ai-search-check|about|how-we-work)(\/|$)/.test(part)) { const a = document.createElement("a"); a.href = part; a.textContent = part; p.append(a); }
+        if (i % 2 && /^\/(book|quote|packages|products|services|blog|ai-search-check|about|how-we-work|terms|privacy)(\/|$)/.test(part)) { const a = document.createElement("a"); a.href = part; a.textContent = part; p.append(a); }
         else p.append(part);
       });
       log.append(p); log.scrollTop = log.scrollHeight; return p;
     };
-    const ask = async (q: string) => {
-      q = q.trim(); if (!q || busy) return;
-      busy = true; chips.hidden = true; say("me", q); history.push({ role: "user", content: q });
-      const wait = say("bot", "Thinking…"); wait.classList.add("wait");
-      let reply = "";
-      try {
-        if (endpoint === "preview") reply = "Preview mode: the advisor is not connected on this copy of the site, so I cannot answer yet.";
-        else {
-          const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-16) }), signal: AbortSignal.timeout(65000) });
-          const body = await res.json().catch(() => ({}));
-          reply = body.reply || body.error || "Something went wrong. Please try again, or book a call at /book";
-          if (!body.reply) history.pop();
-        }
-      } catch { reply = "I could not reach the advisor. Please try again, or book a call at /book"; history.pop(); }
-      wait.remove(); say("bot", reply);
-      if (history.at(-1)?.role === "user") history.push({ role: "assistant", content: reply });
-      busy = false; input.focus();
+    // After an answer: one tap to a person.
+    const next = () => {
+      log.querySelector(".next")?.remove();
+      const d = document.createElement("div"); d.className = "next";
+      d.innerHTML = `<a href="/book">Book a free call</a><a href="/quote">Get a quote</a>${wa ? `<a href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>` : ""}`;
+      log.append(d); log.scrollTop = log.scrollHeight;
     };
-    form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; input.value = ""; ask(q); });
-    chips.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => ask(b.textContent || "")));
+    const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.map(({ role, content }) => ({ role, content })))); } catch {} };
+    // The conversation follows the visitor from page to page (this tab only; pictures are not kept).
+    try { const old = JSON.parse(sessionStorage.getItem(KEY) || "[]") as Msg[]; if (Array.isArray(old) && old.length) { history = old.slice(-16); chips.hidden = true; history.forEach((m) => say(m.role === "user" ? "me" : "bot", m.content)); next(); } } catch {}
+
+    document.getElementById("chat-new")!.addEventListener("click", () => { history = []; pending = []; renderThumbs(); save(); log.innerHTML = greet; chips.hidden = false; input.focus(); });
+
+    // Pictures: shrunk in the browser to at most 1600 px and re-saved as JPEG, which also drops hidden photo data (location, camera).
+    const shrink = (f: File) => new Promise<string>((ok, bad) => {
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext("2d")!; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.85)); };
+      im.onerror = () => { URL.revokeObjectURL(url); bad(new Error("bad image")); };
+      im.src = url;
+    });
+    const renderThumbs = () => {
+      thumbs.innerHTML = ""; thumbs.hidden = !pending.length;
+      pending.forEach((src, i) => { const w = document.createElement("span"); const im = new Image(); im.src = src; im.alt = "Picture to send"; const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove picture"); x.onclick = () => { pending.splice(i, 1); renderThumbs(); }; w.append(im, x); thumbs.append(w); });
+    };
+    const addFiles = async (files: FileList | File[]) => {
+      for (const f of Array.from(files)) {
+        if (pending.length >= 3) { say("bot", "You can attach up to 3 pictures at a time."); break; }
+        if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { say("bot", "Please attach pictures as JPG, PNG, WebP or GIF."); continue; }
+        if (f.size > 20e6) { say("bot", "That picture is too large. Please use one under 20 MB."); continue; }
+        try { pending.push(await shrink(f)); } catch { say("bot", "I could not open that picture. Please try another."); }
+      }
+      renderThumbs(); input.focus();
+    };
+    fileIn.addEventListener("change", () => { if (fileIn.files) addFiles(fileIn.files); fileIn.value = ""; });
+    // Paste a screenshot straight into the box, or drop pictures onto the chat.
+    input.addEventListener("paste", (e) => { const fs = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/")); if (fs.length) { e.preventDefault(); addFiles(fs); } });
+    chat.addEventListener("dragover", (e) => { e.preventDefault(); chat.classList.add("drop"); });
+    chat.addEventListener("dragleave", () => chat.classList.remove("drop"));
+    chat.addEventListener("drop", (e) => { e.preventDefault(); chat.classList.remove("drop"); if (e.dataTransfer?.files.length) addFiles(e.dataTransfer.files); });
+
+    const ask = async (q: string, voice = false): Promise<string> => {
+      q = q.trim(); const pics = pending.slice();
+      if (busy || (!q && !pics.length)) return "";
+      if (!q) q = "Please review this picture and tell me what you would improve.";
+      busy = true; sendBtn.disabled = true; chips.hidden = true; log.querySelector(".next")?.remove();
+      pending = []; renderThumbs();
+      say("me", q, pics); history.push({ role: "user", content: q });
+      const wait = document.createElement("p"); wait.className = "bot wait"; wait.innerHTML = "<i></i><i></i><i></i>"; wait.setAttribute("aria-label", "The advisor is typing"); log.append(wait); log.scrollTop = log.scrollHeight;
+      let reply = "", ok = false;
+      try {
+        if (endpoint === "preview") reply = "Preview mode: the advisor is not connected on this copy of the site, so I cannot answer yet. You can book a call at /book.";
+        else {
+          const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-16).map(({ role, content }) => ({ role, content })), images: pics, voice }), signal: AbortSignal.timeout(95000) });
+          const body = await res.json().catch(() => ({}));
+          ok = !!body.reply; reply = body.reply || body.error || "Something went wrong. Please try again, or book a call at /book";
+        }
+      } catch { reply = "I could not reach the advisor. Please check your connection and try again, or book a call at /book"; }
+      wait.remove(); say("bot", reply);
+      if (ok) history.push({ role: "assistant", content: reply }); else { history.pop(); if (pics.length && endpoint !== "preview") { pending = pics; renderThumbs(); } }
+      save(); next();
+      busy = false; sendBtn.disabled = false; if (!voice) input.focus();
+      return reply;
+    };
+    // Enter sends; Shift+Enter makes a new line. The box grows with the text.
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+    input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(120, input.scrollHeight) + "px"; });
+    form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; input.value = ""; input.style.height = "auto"; ask(q); });
+    chips.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const t = b.textContent || ""; if (/screenshot/i.test(t)) fileIn.click(); else ask(t); }));
     addEventListener("keydown", (e) => { if (e.key === "Escape" && !chat.hidden) toggle(false); });
+
+    // Voice. The browser turns speech into text and reads answers aloud (Chrome, Edge and Safari). Nothing is recorded.
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SR && "speechSynthesis" in window) {
+      const mic = document.getElementById("chat-mic")!, callBtn = document.getElementById("chat-call")!;
+      mic.hidden = false; callBtn.hidden = false;
+      const lang = document.documentElement.lang || navigator.language || "en-AU";
+      const newRec = (continuous: boolean) => { const r = new SR(); r.lang = lang; r.interimResults = true; r.continuous = continuous; r.maxAlternatives = 1; return r; };
+      // 1. Dictation: tap the mic, speak, and the words fill the box.
+      let dict: any = null;
+      mic.addEventListener("click", () => {
+        if (dict) { dict.stop(); return; }
+        dict = newRec(false); const before = input.value ? input.value + " " : "";
+        dict.onresult = (e: any) => { let t = ""; for (const r of e.results) t += r[0].transcript; input.value = before + t; input.dispatchEvent(new Event("input")); };
+        dict.onend = () => { mic.classList.remove("on"); dict = null; if (input.value.trim()) form.requestSubmit(); };
+        dict.onerror = (e: any) => { if (e.error === "not-allowed") say("bot", "Your browser blocked the microphone. Allow it in the address bar to speak to me."); };
+        mic.classList.add("on"); dict.start();
+      });
+      // 2. Call: hands-free. It listens, answers out loud, then listens again, until you end the call.
+      const box = document.getElementById("callbox")!, orb = document.getElementById("call-orb")!, state = document.getElementById("call-state")!, said = document.getElementById("call-said")!;
+      const muteB = document.getElementById("call-mute")!, endB = document.getElementById("call-end")!;
+      let inCall = false, paused = false, rec: any = null;
+      const pickVoice = () => { const vs = speechSynthesis.getVoices(); return vs.find((v) => v.lang === lang && /natural|premium|enhanced|google/i.test(v.name)) || vs.find((v) => v.lang === lang) || vs.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null; };
+      const speak = (text: string) => new Promise<void>((done) => {
+        const u = new SpeechSynthesisUtterance(text.replace(/\/[a-z][a-z0-9/-]*/g, "our website")); const v = pickVoice(); if (v) u.voice = v; u.lang = lang; u.rate = 1.02;
+        u.onend = () => done(); u.onerror = () => done(); orb.className = "orb speaking"; state.textContent = "Speaking…"; speechSynthesis.cancel(); speechSynthesis.speak(u);
+      });
+      const listen = () => {
+        if (!inCall || paused) return;
+        rec = newRec(false); let finalText = "";
+        orb.className = "orb listening"; state.textContent = "Listening…"; said.textContent = "";
+        rec.onresult = (e: any) => { let t = ""; for (const r of e.results) { t += r[0].transcript; if (r.isFinal) finalText = t; } said.textContent = t; };
+        rec.onerror = (e: any) => { if (e.error === "not-allowed") { state.textContent = "Microphone blocked"; said.textContent = "Allow the microphone in your browser's address bar, then start the call again."; inCall = false; } };
+        rec.onend = async () => {
+          rec = null; if (!inCall || paused) return;
+          const q = (finalText || said.textContent || "").trim();
+          if (!q) { listen(); return; }
+          orb.className = "orb"; state.textContent = "Thinking…";
+          const reply = await ask(q, true);
+          if (!inCall) return;
+          said.textContent = reply; await speak(reply); listen();
+        };
+        try { rec.start(); } catch { setTimeout(listen, 400); }
+      };
+      const startCall = async () => {
+        inCall = true; paused = false; chat.classList.add("calling"); box.hidden = false; muteB.textContent = "Pause";
+        const hi = history.length ? "I'm listening. Go ahead." : "Hi, this is the Neboolyte advisor. Tell me about your business and what you want more of.";
+        said.textContent = hi; await speak(hi); listen();
+      };
+      const endCall = () => { inCall = false; try { rec?.abort(); } catch {} speechSynthesis.cancel(); chat.classList.remove("calling"); box.hidden = true; orb.className = "orb"; };
+      callBtn.addEventListener("click", () => (inCall ? endCall() : startCall()));
+      endB.addEventListener("click", endCall);
+      muteB.addEventListener("click", () => { paused = !paused; muteB.textContent = paused ? "Resume" : "Pause"; if (paused) { try { rec?.abort(); } catch {} speechSynthesis.cancel(); orb.className = "orb"; state.textContent = "Paused"; } else listen(); });
+      document.getElementById("chat-x")!.addEventListener("click", endCall);
+      speechSynthesis.getVoices(); speechSynthesis.addEventListener?.("voiceschanged", () => speechSynthesis.getVoices());
+    }
   }
 </script>
 
@@ -70,11 +194,53 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
   .fab:hover { transform: translateY(-2px); }
   .fab.ai { padding: 0 18px; background: var(--lemon); color: var(--ground); }
   .fab.wa { width: 54px; justify-content: center; background: #1FAF5A; color: #fff; }
-  .chat { width: min(390px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 110px)); display: grid; grid-template-rows: auto 1fr auto auto; border-radius: 20px; overflow: hidden; background: rgba(14, 20, 29, 0.97); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 30px 80px rgba(0, 0, 0, 0.6); }
+  .chat { width: min(390px, calc(100vw - 24px)); height: min(620px, calc(100dvh - 110px)); display: grid; grid-template-rows: auto 1fr auto auto auto auto; border-radius: 20px; overflow: hidden; background: rgba(14, 20, 29, 0.97); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 30px 80px rgba(0, 0, 0, 0.6); }
   .chat[hidden] { display: none; }
   header { display: flex; justify-content: space-between; gap: 12px; padding: 16px 16px 14px; border-bottom: 1px solid var(--line); }
   header b { font: 700 1.05rem var(--f-display); letter-spacing: -0.02em; display: block; } header small { color: var(--chrome-dim); font-size: 0.76rem; line-height: 1.35; display: block; margin-top: 3px; }
-  #chat-x { all: unset; cursor: pointer; font-size: 1.6rem; line-height: 1; color: var(--chrome); padding: 0 4px; }
+  header > div { flex: 1; }
+  .hd-btn { all: unset; cursor: pointer; font-size: 1.4rem; line-height: 1; color: var(--chrome); padding: 2px 6px; border-radius: 8px; align-self: start; }
+  .hd-btn:hover, .hd-btn:focus-visible { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+  .chat.drop { box-shadow: inset 0 0 0 2px var(--lemon), 0 30px 80px rgba(0, 0, 0, 0.6); }
+  .log :global(.pics) { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .log :global(.pics img) { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
+  .log :global(.wait) { display: inline-flex; gap: 5px; padding: 14px 16px; }
+  .log :global(.wait i) { width: 7px; height: 7px; border-radius: 50%; background: var(--chrome); animation: dot 1.1s infinite ease-in-out; }
+  .log :global(.wait i:nth-child(2)) { animation-delay: 0.15s; } .log :global(.wait i:nth-child(3)) { animation-delay: 0.3s; }
+  @keyframes dot { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+  .log :global(.next) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .log :global(.next a) { font-size: 0.78rem; text-decoration: none; padding: 6px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(223, 255, 60, 0.5); color: var(--lemon); }
+  .log :global(.next a:hover) { background: var(--lemon); color: var(--ground); }
+  .thumbs { display: flex; gap: 8px; padding: 10px 12px 0; } .thumbs[hidden] { display: none; }
+  .thumbs :global(span) { position: relative; } .thumbs :global(img) { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .thumbs :global(button) { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #EEF2F6; color: #0A0F16; font-size: 0.8rem; line-height: 1; cursor: pointer; }
+  .clip { display: grid; place-items: center; width: 42px; height: 46px; border-radius: 12px; color: var(--chrome); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .clip:hover, .clip:focus-within { color: var(--lemon); box-shadow: inset 0 0 0 1px var(--lemon); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .fine { margin: 0; padding: 0 14px 10px; font-size: 0.68rem; line-height: 1.4; color: var(--chrome-dim); }
+  .mic { display: grid; place-items: center; width: 42px; height: 46px; border: 0; border-radius: 12px; background: none; color: var(--chrome); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line-2); } .mic[hidden] { display: none; }
+  .mic:hover { color: var(--lemon); box-shadow: inset 0 0 0 1px var(--lemon); }
+  .mic.on { background: #FF4D6D; color: #fff; box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.25); animation: micPulse 1.2s infinite; }
+  @keyframes micPulse { 50% { box-shadow: 0 0 0 9px rgba(255, 77, 109, 0.08); } }
+  .call-btn { display: grid; place-items: center; color: var(--lemon) !important; } .call-btn[hidden] { display: none; }
+  .callbox { grid-row: 2 / -1; display: grid; justify-items: center; align-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(80% 60% at 50% 35%, rgba(70, 80, 245, 0.35), transparent 70%); }
+  .callbox[hidden] { display: none; }
+  .chat.calling .log, .chat.calling .chips, .chat.calling form, .chat.calling .fine, .chat.calling .thumbs { display: none; }
+  .orb { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+  .orb i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #A9AEFF, #4650F5 55%, #1B1F7A); box-shadow: 0 0 40px rgba(70, 80, 245, 0.6); transition: transform 120ms linear; }
+  .orb i:nth-child(2) { inset: -14px; background: none; box-shadow: inset 0 0 0 2px rgba(223, 255, 60, 0.35); animation: ring 2.4s infinite; }
+  .orb i:nth-child(3) { inset: -28px; background: none; box-shadow: inset 0 0 0 1px rgba(201, 207, 216, 0.2); animation: ring 2.4s 0.6s infinite; }
+  .orb.listening i:first-child { background: radial-gradient(circle at 35% 30%, #FBFFD0, #DFFF3C 55%, #8FA800); box-shadow: 0 0 50px rgba(223, 255, 60, 0.55); }
+  .orb.speaking i:first-child { animation: talk 0.5s infinite alternate; }
+  @keyframes ring { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+  @keyframes talk { to { transform: scale(1.08); } }
+  .call-state { margin: 0; font: 700 1.1rem var(--f-display); }
+  .call-said { margin: 0; min-height: 3em; font-size: 0.9rem; color: var(--chrome); max-width: 30ch; }
+  .call-acts { display: flex; gap: 8px; }
+  .call-b { border: 0; cursor: pointer; padding: 10px 16px; border-radius: 999px; font: 600 0.86rem var(--f-display); background: rgba(255, 255, 255, 0.1); color: var(--text); }
+  .call-b.end { background: #FF4D6D; color: #fff; }
+  .callbox small { color: var(--chrome-dim); font-size: 0.7rem; max-width: 34ch; }
+  .send:disabled { opacity: 0.5; cursor: wait; }
   .log { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .log :global(p) { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 0.94rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
   .log :global(.bot) { align-self: flex-start; background: rgba(255, 255, 255, 0.07); border-bottom-left-radius: 4px; }
@@ -82,8 +248,8 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
   .log :global(.wait) { color: var(--chrome-dim); } .log :global(a) { color: var(--lemon); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; } .chips[hidden] { display: none; }
   .chips button { font: 500 0.82rem var(--f-sans); color: var(--chrome); background: none; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 10px; padding: 8px 11px; cursor: pointer; } .chips button:hover { box-shadow: inset 0 0 0 1px var(--lemon); color: var(--text); }
-  form { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
-  input { font: 500 0.98rem var(--f-sans); color: var(--text); background: var(--ground); border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 13px; min-width: 0; } input:focus { outline: none; border-color: var(--lemon); }
-  .send { width: 46px; border: 0; border-radius: 12px; background: var(--lemon); color: var(--ground); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  form { display: grid; grid-template-columns: auto auto 1fr auto; gap: 8px; padding: 12px; border-top: 1px solid var(--line); align-items: end; }
+  textarea { font: 500 0.98rem/1.4 var(--f-sans); color: var(--text); background: var(--ground); border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; min-width: 0; resize: none; max-height: 120px; } textarea:focus { outline: none; border-color: var(--lemon); }
+  .send { width: 46px; height: 46px; border: 0; border-radius: 12px; background: var(--lemon); color: var(--ground); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
   @media (max-width: 560px) { .fab.ai span { display: none; } .fab.ai { width: 54px; padding: 0; justify-content: center; } }
 </style>

@@ -23,7 +23,7 @@ ErrorDocument 404 /404.html
   # Browsers must use HTTPS for a year (only sent over HTTPS).
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
   # Switch off device features the site never uses.
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Permissions-Policy "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
   # Only our own files may load. Forms may post to our form service; nothing may frame the site.
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; connect-src 'self' https://api.web3forms.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
