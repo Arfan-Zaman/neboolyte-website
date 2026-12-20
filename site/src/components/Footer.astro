@@ -10,22 +10,26 @@ const groups = [
 ---
 <footer class="foot">
   <div class="wrap top-row">
-    <a class="big" href="/" aria-label="Neboolyte home"><span>neb</span><InfinityMark class="big-mark" /><span>lyte</span></a>
-    <p class="say">A technology company. We learn your business, then build every digital thing it needs.</p>
-  </div>
-  <div class="wrap cols">
-    {groups.map(([title, links]) => (
-      <nav aria-label={title}>
-        <b>{title}</b>
-        {links.map(([name, href]) => <a href={href}>{name}</a>)}
-      </nav>
-    ))}
+    <div class="brand">
+      <a class="big" href="/" aria-label="Neboolyte home"><span>neb</span><InfinityMark class="big-mark" /><span>lyte</span></a>
+      <p class="say">A technology company. We learn your business, then build the systems, AI and marketing that run it.</p>
+      <div class="social">
+        <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        {contact.whatsapp && <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+        {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+      </div>
+    </div>
+    <div class="cols">
+      {groups.map(([title, links]) => (
+        <nav aria-label={title}>
+          <b>{title}</b>
+          {links.map(([name, href]) => <a href={href}>{name}</a>)}
+        </nav>
+      ))}
+    </div>
   </div>
   <div class="wrap base">
-    {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
-    <a class="soc" href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Neboolyte on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.82-1.95 3.75-1.95 4 0 4.74 2.5 4.74 5.75v5.6h-4v-4.96c0-1.18-.02-2.7-1.72-2.7-1.72 0-1.98 1.28-1.98 2.6v5.06h-4z"/></svg>LinkedIn</a>
-    {contact.whatsapp && <a class="soc" href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
-    <span>{live ? "Prices in US dollars." : "Preview build. Forms are not connected yet."}</span>
+    <span>© {new Date().getFullYear()} Neboolyte. Adelaide, Australia. Prices in US dollars.</span>
     <button type="button" id="calm" aria-pressed="false">Reduce motion</button>
   </div>
 </footer>
@@ -39,21 +43,20 @@ const groups = [
 </script>
 
 <style>
-  .foot { border-top: 1px solid var(--line-2); padding-block: clamp(48px, 8vh, 90px) 28px; display: grid; gap: 40px; background: var(--ground); position: relative; z-index: 3; }
+  .foot { border-top: 1px solid var(--line); padding-block: clamp(56px, 8vh, 96px) 28px; display: grid; gap: 56px; background: var(--ground); position: relative; z-index: 3; }
   .foot > :global(.wrap) { width: 100%; }
-  .top-row { display: grid; gap: 18px; }
-  .big { display: inline-flex; align-items: center; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; font-size: clamp(2.4rem, 9vw, 7.5rem); line-height: 0.9; text-decoration: none; }
-  .big :global(.big-mark) { width: 1.5em; margin: 0.08em 0.06em 0; }
-  .say { color: var(--chrome); max-width: 44ch; font-size: 1.05rem; }
-  .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-  .cols nav { display: grid; gap: 9px; align-content: start; }
-  .cols b { font-family: var(--f-mono); font-weight: 400; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lemon); margin-bottom: 4px; }
-  .cols a { text-decoration: none; color: var(--text); justify-self: start; border-bottom: 2px solid transparent; }
-  .cols a:hover { border-color: var(--lemon); }
-  .base { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; align-items: center; font-family: var(--f-mono); font-size: 0.74rem; color: var(--chrome-dim); border-top: 1px solid var(--line); padding-top: 20px; }
-  .base a { user-select: all; color: var(--text); }
-  .base .soc { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; user-select: auto; } .base .soc:hover { color: var(--lemon); }
-  #calm { font: inherit; color: var(--text); background: none; border: 1px solid var(--line-2); border-radius: 12px; padding: 7px 14px; cursor: pointer; }
+  .top-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(32px, 6vw, 96px); }
+  .brand { display: grid; gap: 18px; align-content: start; }
+  .big { display: inline-flex; align-items: center; font: 700 1.9rem/1 var(--f-display); letter-spacing: -0.05em; text-decoration: none; }
+  .big :global(.big-mark) { width: 1.55em; margin: 0.06em 0.05em 0; }
+  .say { color: var(--chrome-dim); max-width: 34ch; font-size: 0.98rem; }
+  .social { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.92rem; } .social a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-2); padding-bottom: 2px; } .social a:hover { border-color: var(--lemon); }
+  .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .cols nav { display: grid; gap: 10px; align-content: start; }
+  .cols b { font: 500 0.68rem var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); margin-bottom: 6px; }
+  .cols a { text-decoration: none; color: var(--chrome); font-size: 0.94rem; justify-self: start; transition: color var(--t-fast); } .cols a:hover { color: var(--lemon); }
+  .base { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--chrome-dim); border-top: 1px solid var(--line); padding-top: 22px; }
+  #calm { font: inherit; color: var(--chrome); background: none; border: 1px solid var(--line-2); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
   #calm[aria-pressed="true"] { border-color: var(--lemon); color: var(--lemon); }
-  @media (max-width: 760px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .top-row { grid-template-columns: minmax(0, 1fr); } .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

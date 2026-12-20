@@ -1,0 +1,81 @@
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/instrument-serif/400-italic.css";
+
+/* Neboolyte design system v2 (20 Dec 2026). Loaded after global.css and replaces its look.
+   Kept from before: the palette and the logo. Everything else is new:
+   solid surfaces and hairlines instead of glass and glow, one sans for headings, a serif italic for the one accented phrase,
+   a fixed 8-point rhythm, and no cursor or tilt effects. */
+:root {
+  --ground: #0A0F16;
+  --surface: #0F1620;
+  --surface-2: #131B26;
+  --line: #1D2835;
+  --line-2: #2A3747;
+  --chrome: #C9CFD8;
+  --chrome-dim: #8E99A8;
+  --text: #EEF2F6;
+  --lemon: #DFFF3C;
+  --f-display: "Plus Jakarta Sans Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-giant: var(--f-display);
+  --f-serif: "Instrument Serif", "Times New Roman", serif;
+  --max: 1240px;
+  --gutter: clamp(20px, 4.4vw, 56px);
+  --r: 10px;
+  --sec: clamp(72px, 11vh, 136px);
+}
+body { font-size: 16.5px; line-height: 1.6; letter-spacing: -0.003em; }
+main { background: var(--ground) !important; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.032em; line-height: 1.08; }
+
+/* Type */
+.display { font-size: clamp(2.2rem, 4.9vw, 4.25rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.02; max-width: 18ch; }
+.accent, .lemon { color: var(--lemon); }
+.display .accent, h1 .accent, h2 .accent { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: -0.015em; font-size: 1.08em; line-height: 0.95; }
+.lede { font-size: clamp(1.04rem, 1.3vw, 1.2rem); color: var(--chrome); max-width: 52ch; line-height: 1.6; }
+.label { font-size: 0.7rem; letter-spacing: 0.14em; color: var(--chrome-dim); }
+.kicker { gap: 10px; font-size: 0.7rem; letter-spacing: 0.16em; color: var(--chrome); text-decoration: none; }
+.kicker::before { width: 6px; height: 6px; background: var(--lemon); transform: none; border-radius: 1px; }
+
+/* Buttons */
+.btn { font: 650 0.94rem/1 var(--f-display); letter-spacing: -0.005em; padding: 15px 22px; border-radius: 8px; box-shadow: none; background: var(--lemon); color: var(--ground); transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast); }
+.btn:hover { transform: none; box-shadow: none; background: #EBFF7A; }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--text); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn.ghost:hover { background: rgba(238, 242, 246, 0.05); box-shadow: inset 0 0 0 1px var(--chrome-dim); }
+.btn.small { padding: 11px 15px; font-size: 0.86rem; border-radius: 7px; }
+
+/* Surfaces */
+.panel { border-radius: var(--r); background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--t-med), background var(--t-med); transform: none !important; }
+.panel::after { display: none; }
+.panel:hover, .panel:focus-within { box-shadow: inset 0 0 0 1px var(--line-2); }
+a.panel:hover { box-shadow: inset 0 0 0 1px var(--chrome-dim); background: var(--surface-2); }
+.panel.on { box-shadow: inset 0 0 0 1px var(--line-2); }
+.panel.fit, .panel.picked { box-shadow: inset 0 0 0 1.5px var(--lemon); background: var(--surface-2); }
+.sticker { border-radius: 5px; background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); padding: 5px 8px; font-size: 0.64rem; }
+.sticker.lemon { background: var(--lemon); color: var(--ground); box-shadow: none; font-weight: 600; }
+.frame { border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
+
+/* Motion: one quiet rise, nothing else. */
+html.js [data-rise] { transform: translateY(14px); transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
+
+/* Inner-page header: type on the ground, no picture. */
+.page-head { min-height: 0; display: block; padding-block: clamp(140px, 20vh, 200px) clamp(48px, 7vh, 80px); border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--surface) 0%, var(--ground) 100%); }
+.page-head .art, .page-head .veil, .page-head .scene-art { display: none !important; }
+.page-head > .wrap { gap: 22px; } .page-head > .wrap > * { max-width: none !important; }
+.page-head .display, .page-head .lede { text-shadow: none; }
+.page-head .display { max-width: 20ch; }
+main > section:first-child:not(.hero):not(.stage):not(.page-head) { padding-top: clamp(140px, 20vh, 200px) !important; }
+
+/* Sections */
+.sec { padding-block: clamp(56px, 8vh, 104px); gap: 28px; }
+.sec + .sec { border-top: 1px solid var(--line); }
+.sec > h2 { font-size: clamp(1.7rem, 3.2vw, 2.75rem); max-width: 24ch; letter-spacing: -0.035em; }
+.block { padding: 28px; }
+.giant { text-transform: none; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.giant .out, .giant.out { color: var(--chrome-dim); -webkit-text-stroke: 0; }
+
+/* Shared list pieces used across inner pages */
+.x-faq details.panel, details.panel { border-radius: 8px; }
+table { font-size: 0.95rem; }
+input, textarea, select { border-radius: 8px !important; }
+::selection { background: var(--lemon); color: var(--ground); }

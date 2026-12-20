@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/v2.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Closer from "../components/Closer.astro";
@@ -33,10 +34,8 @@ import ChatDock from "../components/ChatDock.astro";
     <Footer />
     <ChatDock />
     <script>
-      import { startFx } from "../motion/fx";
 
       const root = document.documentElement;
-      startFx();
 
       // Inner pages: every block of a section rises in turn, without each page having to ask for it.
       document.querySelectorAll<HTMLElement>("main .sec, main .page-head > .wrap").forEach((sec) => { [...sec.children].forEach((el, i) => { if (!(el instanceof HTMLElement) || el.hasAttribute("data-rise") || el.querySelector("[data-rise]")) return; el.setAttribute("data-rise", ""); el.style.setProperty("--i", String(Math.min(i, 5))); }); });

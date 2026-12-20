@@ -2,68 +2,80 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { products, services, plans } from "../data/offer";
+import { productDetails } from "../data/offer-details";
 const short = (n: string) => n.replace(" Management System", "").replace(" System", "");
-
-
-const films = [
-  { src: "1-forge", step: "01", title: "It starts with you", text: "You tell us what you need more of." },
-  { src: "2-learn", step: "02", title: "We learn your business", text: "How you work, who you serve, where enquiries get lost." },
-  { src: "3-build", step: "03", title: "We build it", text: "Website, channels, automations and agents, made to fit." },
-  { src: "5-running", step: "04", title: "It keeps running", text: "We measure, report in plain English and improve it." },
+const facts = [["6", "management systems, built to order"], ["10", "services under one roof"], ["$1,200", "a month to start, in US dollars"], ["3", "month minimum, then your call"]];
+const pillars = [
+  { n: "01", t: "Products", d: "Six management systems, shaped around how your team already works.", href: "#products", go: "See the systems" },
+  { n: "02", t: "Services", d: "AI agents, automation, development, security and AI-led marketing.", href: "#services", go: "See the services" },
+  { n: "03", t: "Packages", d: "One monthly price with everything in it, or a package built for you.", href: "#packages", go: "See the prices" },
 ];
-const roster = [
-  { name: "Monsoor Motors", logo: "/brand/monsoor-motors-white.svg", kind: "Car dealerships" },
-  { name: "Brightwater Dental", kind: "Dental clinics" },
-  { name: "Kestrel Plumbing Co.", kind: "Trades" },
-  { name: "Slow Tuesday Coffee", kind: "Cafes" },
-  { name: "Marlo & Fern", kind: "Salons" },
-  { name: "Ironbark Strength", kind: "Gyms" },
-  { name: "Halden Reyes Legal", kind: "Law offices" },
-  { name: "Quay Street Property", kind: "Real estate" },
+const steps = [
+  { film: "1-forge", t: "You tell us the goal", d: "More enquiries, less admin, a system that fits. One call, thirty minutes." },
+  { film: "2-learn", t: "We learn the business", d: "Who your customers are, how the work moves, and where time and money leak." },
+  { film: "3-build", t: "We build it", d: "A written scope and a fixed price first. You see it take shape and test it." },
+  { film: "5-running", t: "We run and improve it", d: "A plain report every month: what happened, what it means, what is next." },
+];
+const promises = [
+  ["You own it", "Your domain, website, content, ad accounts and data stay in your name."],
+  ["Prices in writing", "Monthly packages are on this site. Everything else gets a fixed quote before work starts."],
+  ["Plain reporting", "One report a month in plain English, with the numbers and the next step."],
+  ["No empty guarantees", "We set targets with you and report against them. We do not promise rankings or revenue."],
+];
+const faqs = [
+  ["Which package should I pick?", "Starter gets a business found and trusted online. Business adds AI agents, a CRM and managed ads. Enterprise adds a management system built to order. If none fits, build a custom package and we quote it."],
+  ["Is ad spend included?", "No. You pay Google or Meta directly, so you always see the real spend. Our fee covers the planning, creative and management."],
+  ["How are the management systems priced?", "By quote. Tell us what you need in the four-step form and we reply with a written scope and a fixed price for the first version."],
+  ["Is there a contract?", "Packages have a three-month minimum, because search, content and ads need that long to show a real result. After that you can continue, change or stop."],
+  ["Do you guarantee results?", "No, and be careful of anyone who does. We guarantee the work, the reporting and an honest answer."],
 ];
 ---
-<Base closer={false} title="Neboolyte · We learn your business, then build everything digital it needs" description="Neboolyte is a technology company for every industry. Business systems, AI agents, automation, development, security and AI-led marketing, built around how your business works.">
+<Base title="Neboolyte · Systems, AI and growth, built as one" description="Neboolyte is a technology company. Management systems, AI agents, automation, development, security and AI-led marketing, from one team at one monthly price.">
 
-  <!-- 1. Hero: the solid 3D logo in front of giant lettering -->
-  <section class="stage" id="stage">
-    <div class="pin">
-      <div class="glow" aria-hidden="true"></div>
-      <div class="big giant" aria-hidden="true"><span id="w1">We learn</span><span id="w2" class="out">We build</span></div>
-      <div class="obj" id="obj"><canvas id="mark" aria-hidden="true"></canvas></div>
-      <h1 class="sr">We learn your business. Then we build everything digital.</h1>
-      <div class="hero-ui">
-        <span class="corner tl label arrive">Technology company</span>
-        <span class="corner tr label arrive" style="--i:1">For every industry</span>
-        <div class="base">
-          <p class="arrive" style="--i:2">Your business is the small loop. We are the large one. The <b>lemon piece</b> is what we build to complete it.</p>
-          <div class="cta arrive" style="--i:3"><a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a><a class="btn ghost" href="#packages">See packages</a></div>
-        </div>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="copy">
+        <span class="kicker rise">Technology company · For every industry</span>
+        <h1 class="rise" style="--i:1">Systems, AI and growth, <span class="accent">built as one.</span></h1>
+        <p class="lede rise" style="--i:2">We learn how your business runs, then build the software, AI agents and marketing that run it. One team. One monthly price.</p>
+        <div class="cta rise" style="--i:3"><a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a><a class="btn ghost" href="#packages">See packages</a></div>
       </div>
-      <ol class="trio giant" id="trio" aria-hidden="true"><li><b>01</b>Learn</li><li><b>02</b>Build</li><li><b>03</b>Run</li></ol>
+      <div class="mark rise" style="--i:2" id="stage"><canvas id="mark" aria-hidden="true"></canvas></div>
+    </div>
+    <div class="wrap">
+      <dl class="facts rise" style="--i:4">{facts.map(([n, t]) => <div><dt>{n}</dt><dd>{t}</dd></div>)}</dl>
     </div>
   </section>
 
+  <!-- Three ways in -->
+  <section class="band">
+    <div class="wrap pillars">
+      {pillars.map((p) => (
+        <a href={p.href} data-rise><span class="label">{p.n}</span><h2>{p.t}</h2><p>{p.d}</p><span class="go">{p.go} <Icon name="arrow" size={16} /></span></a>
+      ))}
+    </div>
+  </section>
 
-  <!-- 2. Products: pick a system, see what is inside -->
-  <section class="prod" id="products">
-    <div class="wrap prod-in">
-      <span class="kicker" data-rise>Products</span>
-      <h2 class="display" data-rise style="--i:1">Six systems. <span class="accent">Built around how you work.</span></h2>
-      <p class="lede" data-rise style="--i:2">Each one is built to order, so it fits your process instead of forcing a new one on your team.</p>
-      <div class="px" data-rise style="--i:2">
+  <!-- Products -->
+  <section class="blk" id="products">
+    <div class="wrap">
+      <header class="head">
+        <div><span class="kicker" data-rise>Products</span><h2 class="display" data-rise style="--i:1">Six systems. <span class="accent">Built around you.</span></h2></div>
+        <p class="lede" data-rise style="--i:2">Each one is built to order, so it fits your process instead of forcing a new one on your team. Pick a system to see what is inside.</p>
+      </header>
+      <div class="px" data-rise>
         <ol class="plist" role="tablist" aria-label="Products">
-          {products.map((p, i) => (
-            <li><button type="button" role="tab" class:list={{ on: i === 0 }} aria-selected={i === 0 ? "true" : "false"} data-p={i}><i>0{i + 1}</i><span>{short(p.name)}</span></button></li>
-          ))}
+          {products.map((p, i) => <li><button type="button" role="tab" class:list={{ on: i === 0 }} aria-selected={i === 0 ? "true" : "false"}><i>0{i + 1}</i><span>{short(p.name)}</span><Icon name="arrow" size={18} /></button></li>)}
         </ol>
-        <div class="panel pview">
+        <div class="pview">
           {products.map((p, i) => (
-            <article class:list={["pane", { on: i === 0 }]} data-p={i} data-slug={p.slug}>
-              <span class="label">System 0{i + 1} of 06 · built to order</span>
+            <article class:list={["pane", { on: i === 0 }]} data-slug={p.slug}>
+              <span class="label">System 0{i + 1} of 06 · {productDetails[p.slug].who}</span>
               <h3>{p.name}</h3>
               <p class="lede">{p.lede}</p>
-              <ul class="mods">{p.modules.map((m, j) => <li><i>{String(j + 1).padStart(2, "0")}</i>{m}</li>)}</ul>
-              <div class="pacts"><a class="btn small" href={`/quote?product=${p.slug}`}>Request a quote <Icon name="arrow" size={16} /></a><a class="more" href={`/products/${p.slug}`}>See the system <Icon name="arrow" size={16} /></a></div>
+              <ul class="mods">{productDetails[p.slug].included.map(([t, l]) => <li><b>{t}</b><span>{l}</span></li>)}</ul>
+              <div class="acts"><a class="btn small" href={`/quote?product=${p.slug}`}>Request a quote <Icon name="arrow" size={16} /></a><a class="link" href={`/products/${p.slug}`}>Full details</a></div>
             </article>
           ))}
         </div>
@@ -71,89 +83,79 @@ const roster = [
     </div>
   </section>
 
-  <!-- 3. Services: a plain numbered list, no cards -->
-  <section class="serv" id="services">
-    <div class="wrap serv-in">
-      <span class="kicker" data-rise>Services</span>
-      <h2 class="display" data-rise style="--i:1">Ten services. <span class="accent">One team.</span></h2>
+  <!-- Services -->
+  <section class="blk alt" id="services">
+    <div class="wrap">
+      <header class="head">
+        <div><span class="kicker" data-rise>Services</span><h2 class="display" data-rise style="--i:1">Ten services. <span class="accent">One team.</span></h2></div>
+        <p class="lede" data-rise style="--i:2">Take one, or take the lot in a package. Every service is delivered by the same team, so nothing falls between suppliers.</p>
+      </header>
       <ol class="slist">
-        {services.map((s, i) => (
-          <li data-rise style={`--i:${i % 2}`}><i>{String(i + 1).padStart(2, "0")}</i><a href={`/services/${s.slug}`}><b>{s.name}</b></a><span>{s.line}</span></li>
+        {services.map((s, i) => <li data-rise style={`--i:${i % 2}`}><a href={`/services/${s.slug}`}><i>{String(i + 1).padStart(2, "0")}</i><b>{s.name}</b><span>{s.line}</span><Icon name="arrow" size={18} /></a></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- How we work -->
+  <section class="blk" id="how">
+    <div class="wrap">
+      <header class="head">
+        <div><span class="kicker" data-rise>How we work</span><h2 class="display" data-rise style="--i:1">Learn first. <span class="accent">Then build.</span></h2></div>
+        <p class="lede" data-rise style="--i:2">Four steps, in this order, for every client and every project.</p>
+      </header>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li data-rise style={`--i:${i}`}>
+            <div class="frame"><video muted loop playsinline preload="none" poster={`/video/${s.film}.jpg`} src={`/video/${s.film}.mp4`}></video></div>
+            <span class="label">Step 0{i + 1}</span><h3>{s.t}</h3><p>{s.d}</p>
+          </li>
         ))}
       </ol>
     </div>
   </section>
 
-  <!-- 3. How it works: five films, moved sideways by the scroll -->
-  <section class="reel" id="how">
-    <div class="reel-stage">
-      <div class="wrap reel-head">
-        <span class="kicker">How it works</span>
-        <h2 class="display">Four steps. <span class="accent">Start to always-on.</span></h2>
-      </div>
-      <div class="reel-track" id="reel-track">
-        {films.map((f) => (
-          <article class="film">
-            <div class="frame"><video muted loop playsinline preload="none" poster={`/video/${f.src}.jpg`} src={`/video/${f.src}.mp4`}></video></div>
-            <div class="cap"><b>{f.step}</b><div><h3>{f.title}</h3><p>{f.text}</p></div></div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 6. Packages (USD) -->
-  <section class="pk" id="packages">
-    <div class="wrap pk-in">
-      <span class="kicker" data-rise>Packages · USD</span>
-      <h2 class="display" data-rise style="--i:1">One monthly price. <span class="accent">Everything in it.</span></h2>
-      <div class="plans3">
+  <!-- Packages -->
+  <section class="blk alt" id="packages">
+    <div class="wrap">
+      <header class="head">
+        <div><span class="kicker" data-rise>Packages · US dollars</span><h2 class="display" data-rise style="--i:1">One monthly price. <span class="accent">Everything in it.</span></h2></div>
+        <p class="lede" data-rise style="--i:2">Each package includes everything in the one before. Ad spend is paid by you directly to the ad platform.</p>
+      </header>
+      <div class="plans">
         {plans.map((p, i) => (
-          <article class:list={["panel", "plan3", { picked: p.featured }]} data-rise style={`--i:${i + 2}`}>
-            <header><b>{p.id}</b>{p.featured && <span class="sticker lemon">Recommended</span>}</header>
-            <p class="price3">{p.price}<small> {p.unit}</small></p>
+          <article class:list={["plan", { featured: p.featured }]} data-rise style={`--i:${i}`}>
+            <header><h3>{p.id}</h3>{p.featured && <span class="sticker lemon">Recommended</span>}</header>
+            <p class="price">{p.price}<small> {p.unit}</small></p>
             <p class="who">{p.who}</p>
+            <a class:list={["btn", { ghost: !p.featured }]} href={p.id === "Enterprise" ? "/quote?plan=Enterprise" : `/book?plan=${p.id}`} data-plan={p.id}>{p.id === "Enterprise" ? "Request a quote" : `Start with ${p.id}`}</a>
             <p class="label">{p.note}</p>
             <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
-            <a class:list={["btn", "small", { ghost: !p.featured }]} href={p.id === "Enterprise" ? "/quote?plan=Enterprise" : `/book?plan=${p.id}`} data-plan={p.id}>{p.id === "Enterprise" ? "Request a quote" : `Start with ${p.id}`} <Icon name="arrow" size={16} /></a>
           </article>
         ))}
       </div>
-      <p class="own" data-rise>Too much, or not enough? <a href="/quote?product=custom">Build a custom package <Icon name="arrow" size={16} /></a></p>
-      <p class="label note">Ad spend is paid to the ad platform. We set targets with you; results depend on your market and are never guaranteed.</p>
-    </div>
-  </section>
-
-  <!-- 4. Every industry -->
-  <section class="ind">
-    <div class="wrap ind-in">
-      <div class="ind-top">
-        <span class="kicker" data-rise>Every industry</span>
-        <h2 class="display" data-rise style="--i:1">Not built for one industry. <span class="accent">We learn yours.</span></h2>
-        <p class="lede" data-rise style="--i:2">Before anything is built we sit with how your business runs: who calls, what they ask, where the work piles up.</p>
+      <div class="own" data-rise>
+        <div><h3>Too much, or not enough?</h3><p>Tick only the services you need and we quote a package made for you.</p></div>
+        <a class="btn ghost" href="/quote?product=custom">Build a custom package <Icon name="arrow" size={18} /></a>
       </div>
-      <div class="frame ind-art" data-rise style="--i:2"><video muted loop playsinline preload="none" poster="/video/2-learn.jpg" src="/video/2-learn.mp4"></video></div>
-      <ul class="list">
-        {roster.map((r, i) => (
-          <li data-rise style={`--i:${i % 2}`}>
-            <span class="kind">{r.kind}</span>
-            <span class="who">{r.logo ? <img src={r.logo} alt={r.name} height="22" /> : r.name}</span>
-          </li>
-        ))}
-      </ul>
-      <p class="label note">Business names are illustrative examples of who we build for.</p>
+      <a class="link wide" href="/packages" data-rise>Compare everything in each package <Icon name="arrow" size={16} /></a>
     </div>
   </section>
 
+  <!-- What you can count on -->
+  <section class="blk">
+    <div class="wrap">
+      <header class="head">
+        <div><span class="kicker" data-rise>What you can count on</span><h2 class="display" data-rise style="--i:1">Four promises, <span class="accent">in writing.</span></h2></div>
+      </header>
+      <ol class="proms">{promises.map(([t, d], i) => <li data-rise style={`--i:${i}`}><span class="label">0{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </div>
+  </section>
 
-  <!-- 7. Close -->
-  <section class="end">
-    <div class="glow" aria-hidden="true"></div>
-    <div class="wrap end-in">
-      <h2 class="giant" data-rise><span>Thirty minutes</span><span class="out lemon-out">No pitch</span></h2>
-      <p class="lede" data-rise style="--i:1">We look at what you have and say what we would build first. Useful even if you never hire us.</p>
-      <a class="btn" href="/book" data-rise style="--i:2">Book a growth call <Icon name="arrow" size={18} /></a>
+  <!-- Questions -->
+  <section class="blk alt">
+    <div class="wrap faq">
+      <div><span class="kicker" data-rise>Questions</span><h2 class="display" data-rise style="--i:1">Asked <span class="accent">before signing.</span></h2><p class="lede" data-rise style="--i:2">Something else? Message us on WhatsApp, or put it to us on a call.</p></div>
+      <div class="qs">{faqs.map(([q, a]) => <details data-rise><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
     </div>
   </section>
 </Base>
@@ -161,243 +163,137 @@ const roster = [
 <script>
   import { createMark3D } from "../motion/mark3d";
   const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
-  const clamp = (x: number) => Math.min(1, Math.max(0, x)), ease = (x: number) => x * x * (3 - 2 * x);
 
-  // 1. Hero. The logo forms from two rings, tilts toward the pointer, and a click sends its light around the loop.
-  const stage = document.getElementById("stage")!, obj = document.getElementById("obj")!, w1 = document.getElementById("w1")!, w2 = document.getElementById("w2")!, trio = document.getElementById("trio")!;
+  // The 3D logo: forms once, then turns slowly and leans toward the pointer.
+  const stage = document.getElementById("stage")!;
   const mark = createMark3D(document.getElementById("mark") as HTMLCanvasElement, { intro: !quiet(), still: quiet(), view: "hero", background: null });
   stage.addEventListener("pointerdown", () => mark.boost(), { passive: true });
-  const hero = () => {
-    const r = stage.getBoundingClientRect(); if (r.bottom < 0) return;
-    const p = clamp(-r.top / (r.height - innerHeight)), a = ease(p);
-    w1.style.transform = `translate3d(${-a * 34}vw, 0, 0)`; w2.style.transform = `translate3d(${a * 34}vw, 0, 0)`;   // the two lines slide apart
-    obj.style.transform = `translate3d(0, ${-a * 4}vh, 0) scale(${1 + a * 0.5}) rotate(${a * -8}deg)`;                // and the logo comes forward
-    trio.style.setProperty("--b", String(ease(clamp((p - 0.45) / 0.5))));
-    stage.style.setProperty("--fade", String(1 - clamp(p / 0.35)));
-  };
 
-  // 3. The films travel sideways while their section is pinned. On phones they are a normal swipe row.
-  const reel = document.querySelector<HTMLElement>(".reel")!, track = document.getElementById("reel-track")!;
-  let span = 0;
-  const sizeReel = () => { const side = matchMedia("(min-width: 861px)").matches && !quiet(); reel.classList.toggle("side", side); span = side ? Math.max(0, track.scrollWidth - innerWidth) : 0; reel.style.height = side ? `${innerHeight + span}px` : ""; if (!side) track.style.transform = ""; };
-  const slide = () => { if (!span) return; const p = clamp(-reel.getBoundingClientRect().top / span); track.style.transform = `translate3d(${-p * span}px,0,0)`; };
-
-  let raf = 0;
-  addEventListener("scroll", () => {
-        if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero(); slide(); });
-  }, { passive: true });
-  addEventListener("resize", () => { sizeReel(); hero(); slide(); });
-  sizeReel(); hero(); slide();
-
-  // Films only play while they are on screen.
-  const vio = new IntersectionObserver((list) => { for (const e of list) { const v = e.target as HTMLVideoElement; if (e.isIntersecting && !quiet()) v.play().catch(() => {}); else v.pause(); } }, { threshold: 0.35 });
-  document.querySelectorAll("video").forEach((v) => { if (!v.closest(".card")) vio.observe(v); });   // ring films are driven by the ring
-
-  // Remember the package someone starts from.
-  document.querySelectorAll<HTMLElement>("[data-plan]").forEach((a) => a.addEventListener("click", () => { try { localStorage.setItem("nb-plan", a.dataset.plan!); } catch {} }));
-
-  // Products: the list on the left picks the system shown on the right.
-  const products_slugs = [...document.querySelectorAll<HTMLElement>(".pane")].map((p) => p.dataset.slug);
+  // Products: the list picks the system shown beside it. A link such as /?p=pharmacy#products opens that one.
   const tabs = [...document.querySelectorAll<HTMLButtonElement>(".plist button")], panes = [...document.querySelectorAll<HTMLElement>(".pane")];
   const pick = (i: number) => { tabs.forEach((t, j) => { t.classList.toggle("on", j === i); t.setAttribute("aria-selected", String(j === i)); }); panes.forEach((p, j) => p.classList.toggle("on", j === i)); };
-  const want = products_slugs.indexOf(new URLSearchParams(location.search).get("p") || ""); if (want > 0) pick(want);
-  tabs.forEach((t, i) => { t.addEventListener("click", () => pick(i)); t.addEventListener("pointerenter", () => { if (matchMedia("(hover: hover) and (min-width: 861px)").matches) pick(i); }); });
+  tabs.forEach((t, i) => t.addEventListener("click", () => pick(i)));
+  const want = panes.findIndex((p) => p.dataset.slug === new URLSearchParams(location.search).get("p")); if (want > 0) pick(want);
+
+  // Films play only while they are on screen.
+  const vio = new IntersectionObserver((list) => { for (const e of list) { const v = e.target as HTMLVideoElement; if (e.isIntersecting && !quiet()) v.play().catch(() => {}); else v.pause(); } }, { threshold: 0.4 });
+  document.querySelectorAll("video").forEach((v) => vio.observe(v));
+
+  document.querySelectorAll<HTMLElement>("[data-plan]").forEach((a) => a.addEventListener("click", () => { try { localStorage.setItem("nb-plan", a.dataset.plan!); } catch {} }));
 </script>
 
 <style>
-  section { position: relative; }
-  .glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 55% at 50% 48%, rgba(64, 104, 146, 0.38), transparent 70%), radial-gradient(30% 26% at 62% 34%, rgba(223, 255, 60, 0.1), transparent 70%); }
-  .glow.low { background: radial-gradient(55% 45% at 50% 62%, rgba(64, 104, 146, 0.34), transparent 72%); }
-  .more { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 650; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; transition: border-color var(--t-med), gap var(--t-med) var(--ease-out); }
-  .more:hover, a:hover > .more { border-color: var(--lemon); gap: 14px; }
-  .frame { aspect-ratio: 16 / 9; }
+  /* Hero */
+  .hero { position: relative; padding-top: clamp(120px, 17vh, 176px); border-bottom: 1px solid var(--line); overflow: hidden;
+    background: radial-gradient(900px 520px at 78% 38%, rgba(64, 104, 146, 0.2), transparent 70%), linear-gradient(180deg, var(--surface) 0%, var(--ground) 70%); }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(20px, 4vw, 64px); align-items: center; min-height: min(62vh, 620px); }
+  .copy { display: grid; gap: 26px; justify-items: start; }
+  h1 { font-size: clamp(2.7rem, 6.1vw, 5.4rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; max-width: 13ch; }
+  .hero .lede { max-width: 46ch; font-size: clamp(1.08rem, 1.45vw, 1.28rem); }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .mark { position: relative; aspect-ratio: 1.25; width: 118%; margin-right: -18%; justify-self: end; }
+  .mark canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(36px, 6vh, 72px) 0 0; border-top: 1px solid var(--line); }
+  .facts div { padding: 26px 24px 30px 0; border-right: 1px solid var(--line); display: grid; gap: 6px; } .facts div + div { padding-left: 24px; } .facts div:last-child { border-right: 0; }
+  .facts dt { font: 700 clamp(1.7rem, 2.9vw, 2.6rem)/1 var(--f-display); letter-spacing: -0.04em; }
+  .facts dd { margin: 0; color: var(--chrome-dim); font-size: 0.92rem; line-height: 1.45; max-width: 22ch; }
+  .rise { animation: rise 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 
-  /* 1. Hero */
-  .stage { height: 220vh; }
-  .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-  .big { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 0.02em; font-size: clamp(3rem, 13vw, 15rem); white-space: nowrap; }
-  .big span { will-change: transform; animation: rise 1.3s var(--ease-out) both; }
-  .big span:nth-child(2) { animation-delay: 140ms; }
-  @keyframes rise { from { opacity: 0; translate: 0 0.35em; } to { opacity: 1; translate: 0 0; } }
-  .obj { position: relative; z-index: 2; width: min(92vw, 1050px); aspect-ratio: 16 / 9; will-change: transform; }
-  .obj canvas { width: 100%; height: 100%; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .hero-ui { position: absolute; inset: 0; z-index: 3; opacity: var(--fade, 1); pointer-events: none; }
-  .hero-ui a { pointer-events: auto; }
-  .arrive { animation: arrive 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms + 900ms); }
-  @keyframes arrive { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-  .corner { position: absolute; top: 100px; }
-  .tl { left: var(--gutter); } .tr { right: var(--gutter); }
-  .base { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(40px, 7vh, 80px); display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-  .base p { max-width: 40ch; font-size: clamp(1rem, 1.25vw, 1.15rem); }
-  .base b { color: var(--lemon); font-weight: 650; }
-  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  .trio { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: clamp(50px, 9vh, 100px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-weight: 800; font-size: clamp(1.2rem, 3.4vw, 3.2rem); letter-spacing: -0.04em; line-height: 1; opacity: var(--b, 0); transform: translateY(calc((1 - var(--b, 0)) * 40px)); pointer-events: none; }
-  .trio b { display: block; font: 500 0.72rem var(--f-mono); letter-spacing: 0.18em; color: var(--lemon); margin-bottom: 8px; }
+  /* Three ways in */
+  .band { border-bottom: 1px solid var(--line); }
+  .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pillars a { display: grid; gap: 12px; align-content: start; padding: clamp(28px, 4vw, 48px) clamp(20px, 3vw, 40px) clamp(28px, 4vw, 48px) 0; text-decoration: none; border-right: 1px solid var(--line); transition: background var(--t-med); }
+  .pillars a + a { padding-left: clamp(20px, 3vw, 40px); } .pillars a:last-child { border-right: 0; }
+  .pillars h2 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); } .pillars p { color: var(--chrome); max-width: 30ch; }
+  .go, .link { display: inline-flex; align-items: center; gap: 8px; color: var(--lemon); font: 600 0.92rem var(--f-display); text-decoration: none; margin-top: 6px; }
+  .go :global(svg), .link :global(svg), .slist :global(svg), .plist :global(svg) { transition: transform var(--t-med) var(--ease-out); }
+  .pillars a:hover .go :global(svg), .link:hover :global(svg) { transform: translateX(4px); }
 
-  /* 2. The ring */
-  .build { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(10px, 2vh, 24px); padding-block: clamp(96px, 13vh, 130px) clamp(40px, 7vh, 80px); overflow: hidden; }
-  .build-head { position: relative; z-index: 2; display: grid; gap: 14px; justify-items: center; text-align: center; width: 100%; }
-  .build .display { max-width: none; font-size: clamp(2.1rem, 5.2vw, 5rem); }
-  .build .kicker { justify-self: center; }
-  .swap { display: grid; overflow: hidden; padding-bottom: 0.14em; color: var(--lemon); }
-  .swap span { grid-area: 1 / 1; transform: translateY(110%); opacity: 0; transition: transform 650ms var(--ease-out), opacity 350ms; }
-  .swap span.on { transform: none; opacity: 1; }
-  .swap span.gone { transform: translateY(-110%); }
-  .scene { position: relative; z-index: 1; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 46%; padding-bottom: clamp(50px, 9vh, 100px); min-height: clamp(260px, 42vh, 460px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .scene.grab { cursor: grabbing; }
-  .ring { position: relative; width: var(--w, 380px); aspect-ratio: 16 / 10; transform-style: preserve-3d; will-change: transform; transform: rotateX(-7deg); }
-  .card { position: absolute; inset: 0; display: block; padding: 2px; border-radius: 22px; transform: rotateY(var(--a)) translateZ(var(--r, 500px)); backface-visibility: hidden; background: rgba(201, 207, 216, 0.3); transition: background 400ms, filter 400ms; filter: brightness(0.5) saturate(0.8); }
-  .card-in { position: relative; display: block; width: 100%; height: 100%; border-radius: 20px; background: var(--surface); overflow: hidden; }
-  .card.on { filter: none; background: var(--lemon); box-shadow: 0 0 60px rgba(223, 255, 60, 0.25); }
-  .card-in { background: radial-gradient(120% 90% at 50% 40%, #1A2634, #0A0F16 75%); }
-  .poster, :global(canvas.nano) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .poster:not([src]) { visibility: hidden; }
-  .card img, .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-  .card video { opacity: 0; transition: opacity 500ms; }
-  .card video:global(.live) { opacity: 1; }
-  .card .tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: baseline; padding: 34px 26px 14px 16px; background: linear-gradient(transparent, rgba(6, 9, 14, 0.94)); font-family: var(--f-display); font-weight: 650; font-size: clamp(0.9rem, 1.15vw, 1.1rem); letter-spacing: -0.03em; }
-  .card b { font: 500 0.66rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); }
-  .floor { position: absolute; left: 50%; bottom: -6%; width: min(900px, 96vw); height: 90px; translate: -50% 0; background: radial-gradient(closest-side, rgba(223, 255, 60, 0.16), transparent 70%); pointer-events: none; }
-  .build-foot { position: relative; z-index: 3; width: 100%; display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-  .now { display: grid; gap: 14px; justify-items: start; }
-  .now p { max-width: 46ch; min-height: 3.2em; font-size: clamp(1rem, 1.25vw, 1.15rem); }
-  .turn { display: flex; align-items: center; gap: 14px; }
-  .turn button { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); color: var(--text); border: 0; cursor: pointer; transition: background var(--t-med), color var(--t-med), transform var(--t-fast) var(--ease-out); }
-  .turn button:hover { background: var(--lemon); color: var(--ground); }
+  /* Section frame */
+  .blk { padding-block: var(--sec); border-bottom: 1px solid var(--line); } .blk.alt { background: var(--surface); }
+  .head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(20px, 5vw, 80px); align-items: end; margin-bottom: clamp(36px, 6vh, 64px); }
+  .head > div { display: grid; gap: 20px; }
 
-  .turn button:active { transform: scale(0.92); }
-  #prev :global(svg) { rotate: 180deg; }
+  /* Products */
+  .px { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .plist { list-style: none; margin: 0; padding: 0; border-right: 1px solid var(--line); }
+  .plist li + li { border-top: 1px solid var(--line); }
+  .plist button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; padding: 22px 24px; color: var(--chrome-dim); transition: color var(--t-fast), background var(--t-fast); position: relative; }
+  .plist i { font: 500 0.72rem var(--f-mono); font-style: normal; letter-spacing: 0.1em; }
+  .plist span { font: 650 clamp(1.1rem, 1.7vw, 1.4rem)/1.15 var(--f-display); letter-spacing: -0.025em; }
+  .plist :global(svg) { opacity: 0; transform: translateX(-6px); }
+  .plist button:hover { color: var(--text); background: rgba(238, 242, 246, 0.025); }
+  .plist button.on { color: var(--text); background: var(--surface-2); } .plist button.on i { color: var(--lemon); } .plist button.on :global(svg) { opacity: 1; transform: none; }
+  .plist button.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--lemon); }
+  .plist button:focus-visible { outline: 2px solid var(--lemon); outline-offset: -2px; }
+  .pview { padding: clamp(24px, 3.6vw, 48px); background: var(--surface-2); }
+  .pane { display: none; gap: 18px; } .pane.on { display: grid; animation: paneIn 380ms var(--ease-out); }
+  @keyframes paneIn { from { opacity: 0; transform: translateY(8px); } }
+  .pane h3 { font-size: clamp(1.5rem, 2.5vw, 2.1rem); letter-spacing: -0.035em; }
+  .mods { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; border-top: 1px solid var(--line-2); }
+  .mods li { padding: 14px 0; border-bottom: 1px solid var(--line-2); display: grid; gap: 3px; align-content: start; }
+  .mods b { font: 600 0.98rem var(--f-display); letter-spacing: -0.015em; } .mods span { color: var(--chrome-dim); font-size: 0.86rem; line-height: 1.45; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; } .acts .link { margin: 0; color: var(--chrome); } .acts .link:hover { color: var(--text); }
 
-  /* 3. How it works */
-  .reel { overflow-x: clip; }
-  .reel-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 4vh, 40px); align-content: center; padding-block: 110px 60px; }
-  .reel.side .reel-stage { position: sticky; top: 0; height: 100svh; padding-block: 96px 40px; }
-  .reel-head { display: grid; gap: 16px; width: 100%; }
-  .reel .display { max-width: 20ch; font-size: clamp(1.9rem, 3.6vw, 3.2rem); }
-  .reel-track { display: flex; gap: clamp(16px, 2.4vw, 32px); padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); will-change: transform; }
-  .reel:not(.side) .reel-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
-  .film { flex: 0 0 min(78vw, 720px); scroll-snap-align: center; display: grid; gap: 16px; }
-  .reel.side .film { flex-basis: min(52vw, 86svh, 760px); }
-  .film .frame { transition: transform 600ms var(--ease-out), box-shadow var(--t-med); }
-  .film:hover .frame { transform: translateY(-6px); box-shadow: 0 0 0 1px rgba(223, 255, 60, 0.7), 0 30px 80px rgba(0, 0, 0, 0.5); }
-  .cap { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
-  .cap b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); padding-top: 6px; }
-  .cap h3 { font-size: 1.35rem; }
-  .cap p { color: var(--chrome); margin-top: 4px; }
+  /* Services */
+  .slist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 80px); border-top: 1px solid var(--line-2); }
+  .slist a { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; gap: 4px 0; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line-2); text-decoration: none; }
+  .slist i { font: 500 0.72rem var(--f-mono); font-style: normal; color: var(--lemon); letter-spacing: 0.1em; }
+  .slist b { font: 650 clamp(1.1rem, 1.6vw, 1.35rem)/1.2 var(--f-display); letter-spacing: -0.025em; transition: color var(--t-fast); }
+  .slist span { grid-column: 2; color: var(--chrome-dim); font-size: 0.95rem; line-height: 1.5; }
+  .slist :global(svg) { grid-row: 1; grid-column: 3; align-self: center; opacity: 0.35; }
+  .slist a:hover b { color: var(--lemon); } .slist a:hover :global(svg) { opacity: 1; transform: translateX(4px); }
 
-  /* 4. Every industry */
-  .ind { padding-block: clamp(80px, 14vh, 150px); }
-  .ind-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px) clamp(24px, 5vw, 72px); align-items: center; }
-  .ind-top { display: grid; gap: 22px; }
-  .ind .display { max-width: 13ch; }
-  .ind-art { width: 100%; }
+  /* Steps */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .steps li { display: grid; gap: 10px; align-content: start; }
+  .steps .frame { aspect-ratio: 4 / 3; margin-bottom: 10px; background: var(--surface); }
+  .steps h3 { font-size: 1.2rem; letter-spacing: -0.025em; } .steps p { color: var(--chrome-dim); font-size: 0.95rem; line-height: 1.55; }
+  .steps .label { color: var(--lemon); }
 
-  .list { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 72px); }
-  .list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line-2); transition: padding var(--t-med) var(--ease-out), border-color var(--t-med); }
-  .list li:hover { padding-left: 12px; border-color: var(--lemon); }
-  .kind { font-family: var(--f-display); font-size: clamp(1.2rem, 2.1vw, 1.8rem); font-weight: 650; letter-spacing: -0.04em; }
-  .who { color: var(--chrome-dim); font-size: 0.9rem; text-align: right; }
-  .who img { height: 22px; width: auto; opacity: 0.9; }
-  .note { grid-column: 1 / -1; }
+  /* Packages */
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: var(--ground); }
+  .plan { display: grid; gap: 16px; align-content: start; padding: clamp(24px, 3vw, 40px); border-right: 1px solid var(--line-2); } .plan:last-child { border-right: 0; }
+  .plan.featured { background: var(--surface-2); box-shadow: inset 0 2px 0 var(--lemon); }
+  .plan header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; } .plan h3 { font-size: 1.15rem; letter-spacing: -0.02em; }
+  .price { font: 700 clamp(2.4rem, 4vw, 3.5rem)/1 var(--f-display); letter-spacing: -0.045em; } .price small { font: 500 0.95rem var(--f-sans); letter-spacing: 0; color: var(--chrome-dim); }
+  .who { color: var(--chrome); min-height: 4.9em; } .plan .btn { justify-content: center; }
+  .plan ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
+  .plan li { padding: 11px 0 11px 24px; border-bottom: 1px solid var(--line); font-size: 0.93rem; line-height: 1.45; position: relative; color: var(--chrome); }
+  .plan li::before { content: ""; position: absolute; left: 2px; top: 1.05em; width: 10px; height: 6px; border-left: 2px solid var(--lemon); border-bottom: 2px solid var(--lemon); transform: rotate(-45deg) scale(0.8); }
+  .own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 20px; padding: clamp(20px, 3vw, 32px); border: 1px dashed var(--line-2); border-radius: 14px; }
+  .own h3 { font-size: 1.3rem; } .own p { color: var(--chrome-dim); margin-top: 4px; }
+  .link.wide { margin-top: 28px; }
 
-  /* 5. Yesko */
-  .yk { --accent: #CCFF00; padding-block: clamp(80px, 14vh, 150px); }
-  .yk-in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
-  .yk-copy { display: grid; gap: 20px; justify-items: start; }
-  .yk-logo { height: 38px; width: auto; }
-  .yk .display { font-size: clamp(1.9rem, 3.6vw, 3.2rem); max-width: 14ch; }
-  .talk { padding: 20px; display: grid; gap: 10px; width: 100%; }
-  .bubble { max-width: 86%; padding: 11px 15px; border-radius: 14px 14px 14px 4px; background: rgba(34, 48, 65, 0.9); font-size: 0.95rem; line-height: 1.45; }
-  .bubble b { display: block; font: 400 0.64rem var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); margin-bottom: 2px; }
-  .bubble.yesko { justify-self: end; border-radius: 14px 14px 4px 14px; background: color-mix(in srgb, var(--accent) 22%, #131B26); }
-  .bubble.yesko b { color: var(--accent); }
+  /* Promises */
+  .proms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
+  .proms li { padding: 28px 24px 0 0; display: grid; gap: 10px; align-content: start; border-right: 1px solid var(--line); } .proms li + li { padding-left: 24px; } .proms li:last-child { border-right: 0; }
+  .proms h3 { font-size: 1.25rem; letter-spacing: -0.025em; } .proms p { color: var(--chrome-dim); font-size: 0.95rem; line-height: 1.55; } .proms .label { color: var(--lemon); }
 
-  /* 6. Packages */
-  .pk { padding-block: clamp(80px, 14vh, 150px); }
-  .pk-in { display: grid; gap: 24px; }
-  .pk .display { max-width: 18ch; font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 14px; }
-  .plan { display: grid; gap: 14px; align-content: start; padding: 28px 26px; text-decoration: none; }
-  .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .plan-top b { font: 400 0.74rem var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--lemon); }
-  .price { font-family: var(--f-display); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
-  .price small { font-family: var(--f-sans); font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--chrome-dim); }
-  .plan .who { text-align: left; font-size: 0.95rem; color: var(--chrome); }
-  .plan ul { list-style: none; margin: 4px 0 8px; padding: 14px 0 0; border-top: 1px solid var(--line-2); display: grid; gap: 9px; color: var(--chrome); font-size: 0.93rem; }
-  .plan li { padding-left: 16px; position: relative; }
-  .plan li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 2px; background: var(--lemon); }
-  .plan .more { justify-self: start; }
-  .more.wide { justify-self: start; margin-top: 8px; }
+  /* Questions */
+  .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 6vw, 96px); align-items: start; }
+  .faq > div:first-child { display: grid; gap: 20px; position: sticky; top: 110px; }
+  .qs { border-top: 1px solid var(--line-2); }
+  details { border-bottom: 1px solid var(--line-2); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; font: 650 1.1rem/1.3 var(--f-display); letter-spacing: -0.02em; }
+  summary::-webkit-details-marker { display: none; }
+  summary i { flex: none; width: 14px; height: 14px; position: relative; } summary i::before, summary i::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: var(--lemon); transition: transform var(--t-med) var(--ease-out); } summary i::after { transform: rotate(90deg); }
+  details[open] summary i::after { transform: none; }
+  details p { color: var(--chrome); padding: 0 40px 24px 0; max-width: 62ch; line-height: 1.65; }
 
-  /* 7. Close */
-  .end { min-height: 92svh; display: grid; align-items: center; padding-block: 90px; overflow: hidden; }
-  .end-in { position: relative; display: grid; gap: 26px; justify-items: center; text-align: center; }
-  .end .giant { display: grid; font-size: clamp(2.2rem, 8.2vw, 9rem); }
-  .end .lemon-out { -webkit-text-stroke-color: var(--lemon); }
-  .end .lede { max-width: 44ch; }
-
-  @media (max-width: 860px) {
-    .big { font-size: 15.5vw; }
-    .corner.tr { display: none; }
-    .obj { width: 108vw; }
-    .base { bottom: 30px; }
-    .swap span { white-space: normal; }
-    .turn .label { display: none; }
-    .ind-in, .yk-in { grid-template-columns: minmax(0, 1fr); }
-    .list { grid-template-columns: minmax(0, 1fr); }
-    .end .giant { font-size: 9.6vw; }
+  @media (max-width: 980px) {
+    .hero-in { grid-template-columns: minmax(0, 1fr); min-height: 0; } .mark { width: 100%; margin: -8% 0 -6%; order: -1; aspect-ratio: 1.5; }
+    .hero { padding-top: 84px; } h1 { max-width: 14ch; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .facts div:nth-child(2) { border-right: 0; } .facts div:nth-child(n + 3) { border-top: 1px solid var(--line); } .facts div:nth-child(3) { padding-left: 0; }
+    .pillars, .head, .px, .slist, .plans, .faq { grid-template-columns: minmax(0, 1fr); }
+    .pillars a { border-right: 0; border-bottom: 1px solid var(--line); padding-left: 0 !important; } .pillars a:last-child { border-bottom: 0; }
+    .plist { border-right: 0; border-bottom: 1px solid var(--line); display: flex; overflow-x: auto; scrollbar-width: none; } .plist li + li { border-top: 0; border-left: 1px solid var(--line); }
+    .plist button { width: auto; display: block; white-space: nowrap; padding: 16px 18px; } .plist i, .plist :global(svg) { display: none; } .plist button.on::before { top: auto; right: 0; width: auto; height: 2px; }
+    .mods { grid-template-columns: minmax(0, 1fr); }
+    .steps, .proms { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proms li { border-right: 0; padding: 24px 16px 24px 0 !important; border-bottom: 1px solid var(--line); }
+    .plan { border-right: 0; border-bottom: 1px solid var(--line-2); } .plan:last-child { border-bottom: 0; } .who { min-height: 0; }
+    .faq > div:first-child { position: static; }
   }
-
-  /* --- New offer sections --- */
-  .prod, .serv { position: relative; padding-block: clamp(70px, 12vh, 140px); }
-  .prod-in, .serv-in { display: grid; gap: 22px; }
-  .px { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 60px); align-items: start; margin-top: 22px; }
-  .plist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .plist button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: baseline; padding: 18px 0 18px 4px; border-bottom: 1px solid var(--line); color: var(--chrome-dim); transition: color var(--t-med), padding var(--t-med) var(--ease-out); position: relative; }
-  .plist button i { font: 500 0.78rem var(--f-mono); font-style: normal; letter-spacing: 0.1em; }
-  .plist button span { font: 700 clamp(1.5rem, 2.9vw, 2.6rem)/1.05 var(--f-display); letter-spacing: -0.04em; }
-  .plist button::before { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--lemon); transform: scaleX(0); transform-origin: left; transition: transform var(--t-slow) var(--ease-out); }
-  .plist button:hover { color: var(--chrome); }
-  .plist button.on { color: var(--text); padding-left: 16px; }
-  .plist button.on i { color: var(--lemon); }
-  .plist button.on::before { transform: scaleX(1); }
-  .plist button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
-  .pview { padding: clamp(24px, 3.4vw, 44px); position: sticky; top: 96px; }
-  .pane { display: none; gap: 18px; }
-  .pane.on { display: grid; animation: paneIn 420ms var(--ease-out); }
-  @keyframes paneIn { from { opacity: 0; transform: translateY(10px); } }
-  .pane h3 { font: 700 clamp(1.5rem, 2.4vw, 2.1rem)/1.1 var(--f-display); letter-spacing: -0.035em; max-width: 18ch; }
-  .mods { list-style: none; margin: 4px 0 6px; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
-  .mods li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-weight: 550; }
-  .mods i { font: 500 0.72rem var(--f-mono); font-style: normal; color: var(--lemon); letter-spacing: 0.1em; }
-  .own { font: 600 1.1rem var(--f-display); letter-spacing: -0.02em; } .own a { color: var(--lemon); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
-  .pacts { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
-  .slist a { text-decoration: none; transition: color var(--t-fast); } .slist a:hover { color: var(--lemon); }
-
-  .slist { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 80px); border-top: 1px solid var(--line); }
-  .slist li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 0; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); transition: background var(--t-med); }
-  .slist li:nth-child(2) { border-top: 0; }
-  .slist i { font: 500 0.78rem var(--f-mono); font-style: normal; color: var(--lemon); letter-spacing: 0.1em; }
-  .slist b { font: 650 clamp(1.15rem, 1.7vw, 1.45rem)/1.15 var(--f-display); letter-spacing: -0.03em; }
-  .slist span { grid-column: 2; color: var(--chrome); font-size: 0.96rem; line-height: 1.5; }
-
-  .plans3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 10px; }
-  .plan3 { display: grid; gap: 14px; padding: clamp(22px, 2.6vw, 32px); }
-  .plan3 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .plan3 header b { font: 650 1.2rem var(--f-display); letter-spacing: -0.02em; }
-  .price3 { font: 700 clamp(2.4rem, 4vw, 3.4rem)/1 var(--f-display); letter-spacing: -0.045em; }
-  .price3 small { font: 500 0.95rem var(--f-sans); letter-spacing: 0; color: var(--chrome-dim); }
-  .plan3 .who { color: var(--chrome); line-height: 1.5; text-align: left; justify-self: start; }
-  .plan3 ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
-  .plan3 li { padding: 11px 0 11px 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.94rem; line-height: 1.45; position: relative; }
-  .plan3 li::before { content: ""; position: absolute; left: 2px; top: 1.15em; width: 9px; height: 2px; background: var(--lemon); transform: skewX(-30deg); }
-  .plan3 .btn { justify-self: start; margin-top: 6px; }
-  @media (max-width: 860px) {
-    .px, .slist, .plans3 { grid-template-columns: minmax(0, 1fr); }
-    .pview { position: static; }
-    .plist { display: flex; overflow-x: auto; gap: 8px; border: 0; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-    .plist button { width: auto; display: block; white-space: nowrap; padding: 10px 14px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
-    .plist button i { display: none; } .plist button span { font-size: 1rem; letter-spacing: -0.02em; }
-    .plist button.on { padding-left: 14px; box-shadow: inset 0 0 0 1.5px var(--lemon); } .plist button::before { display: none; }
-  }
+  @media (max-width: 560px) { .steps, .proms { grid-template-columns: minmax(0, 1fr); } }
 </style>
