@@ -3,18 +3,6 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // Two-step set-up: draw the QR code in the browser, so the secret never goes to an outside service.
-  const qr = $("#qr");
-  if (qr) {
-    const s = document.createElement("script");
-    s.src = "/admin/assets/qrcode.js";
-    s.onload = () => {
-      const q = window.qrcode(0, "M"); q.addData(qr.dataset.uri); q.make();
-      const img = new Image(); img.src = q.createDataURL(6, 2); img.alt = ""; img.width = img.height = 220; qr.append(img);
-    };
-    document.head.append(s);
-  }
-
   // Selects that save on change (the button stays for keyboard and no-JS use).
   $$("select[data-autosubmit]").forEach((sel) => {
     sel.addEventListener("change", () => sel.form.requestSubmit());

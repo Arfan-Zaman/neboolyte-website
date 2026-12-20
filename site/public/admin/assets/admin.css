@@ -144,9 +144,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--indigo-text); ou
 .bubble.bot { justify-self: start; background: var(--panel); border: 1px solid var(--line); }
 
 /* Set-up */
-.qr { display: grid; place-items: center; min-height: 236px; background: #fff; border-radius: 12px; padding: 8px; width: 236px; justify-self: center; }
-.qr img { image-rendering: pixelated; }
-.key code { font-size: 0.95rem; letter-spacing: 0.08em; overflow-wrap: anywhere; }
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--chrome); }
 .codes { columns: 2; padding-left: 24px; font-size: 1.05rem; } .codes li { margin-bottom: 6px; }
 .copy { font-family: var(--mono); font-size: 0.82rem; }

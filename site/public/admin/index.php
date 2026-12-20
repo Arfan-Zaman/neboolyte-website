@@ -39,7 +39,7 @@ $sess = $GLOBALS['SESS'];
 if ($sess && !$sess['mfa'] && time() - strtotime($sess['s_created'] . ' UTC') > 600) { end_session(); $sess = $GLOBALS['SESS'] = null; }
 
 $public = ['login', 'setup', 'invite'];
-$pending = ['login2', 'enroll', 'logout'];
+$pending = ['login2', 'logout'];
 
 check_post();
 
@@ -51,11 +51,10 @@ if (!$sess) {
     redirect('login');
 }
 if (!$sess['mfa']) {
-    if (!in_array($r, $pending, true)) redirect($sess['totp_on'] ? 'login2' : 'enroll');
+    if (!in_array($r, $pending, true)) redirect('login2');
     ('page_' . $r)(); exit;
 }
 if ($r === 'login2') redirect('');
-if ($r === 'enroll' && $sess['totp_on']) redirect('account');
 if (in_array($r, $pending, true)) { ('page_' . $r)(); exit; }
 
 $GLOBALS['ME'] = $sess;

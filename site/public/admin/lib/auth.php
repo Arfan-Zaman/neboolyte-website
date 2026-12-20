@@ -114,16 +114,43 @@ function finish_login(array $u): void {
     audit('login', $u['email'], mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 160), (int) $u['id']);
 }
 
-/** Checks a two-step code or a recovery code for a user. */
+const CODE_MINUTES = 10;            // an emailed code works for 10 minutes
+const CODE_TRIES = 5;               // and for at most 5 guesses
+
+/** Hides most of an email address for display: a••••@neboolyte.com */
+function mask_email(string $email): string { [$l, $d] = array_pad(explode('@', $email, 2), 2, ''); return mb_substr($l, 0, 1) . '••••@' . $d; }
+
+/** Emails a fresh 6-digit sign-in code. Returns '' when sent, or a reason it was not. */
+function send_email_code(array $u): string {
+    $recent = (int) qv('SELECT COUNT(*) FROM email_codes WHERE user_id = ? AND created_at > ?', [$u['id'], gmdate('Y-m-d H:i:s', time() - 3600)]);
+    $last = qv('SELECT MAX(created_at) FROM email_codes WHERE user_id = ?', [$u['id']]);
+    if ($last && time() - strtotime($last . ' UTC') < 45) return 'A code was sent a moment ago. Please check your inbox and Spam folder, or wait a minute before asking again.';
+    if ($recent >= 6) return 'Too many codes asked for this hour. Please wait and try again later.';
+    $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    q('DELETE FROM email_codes WHERE user_id = ? AND expires_at < ?', [$u['id'], now()]);
+    q('INSERT INTO email_codes (user_id, code_hash, created_at, expires_at) VALUES (?, ?, ?, ?)', [$u['id'], hash_hmac('sha256', $code, app_key()), now(), gmdate('Y-m-d H:i:s', time() + CODE_MINUTES * 60)]);
+    $when = (new DateTime('now', new DateTimeZone('Australia/Adelaide')))->format('j M Y, g:i a');
+    $sent = nb_mail($u['email'], 'Your Neboolyte admin code: ' . $code,
+        "Hi " . $u['name'] . ",\n\nYour sign-in code for the Neboolyte admin is:\n\n    " . $code . "\n\nIt works once, for " . CODE_MINUTES . " minutes.\n\nRequested " . $when . " (Adelaide time) from IP " . client_ip() . ".\n"
+        . "If this was not you, someone knows your password: sign in and change it now, or ask the owner to reset your account.\n");
+    audit($sent ? 'code_emailed' : 'code_email_failed', $u['email'], '', (int) $u['id']);
+    return $sent ? '' : 'The email could not be sent. Please try again in a minute.';
+}
+
+/** Checks an emailed code, or a single-use recovery code. */
 function check_second_step(array $u, string $code): bool {
     $code = trim($code);
-    $secret = unseal($u['totp_secret']);
-    if ($secret && preg_match('/^\d{3}\s?\d{3}$/', $code)) {
-        $step = totp_check($secret, $code, (int) $u['totp_last']);
-        if ($step) { q('UPDATE users SET totp_last = ? WHERE id = ?', [$step, $u['id']]); return true; }
+    if (preg_match('/^\d{3}\s?\d{3}$/', $code)) {
+        $row = q1('SELECT * FROM email_codes WHERE user_id = ? AND expires_at > ? ORDER BY id DESC LIMIT 1', [$u['id'], now()]);
+        if (!$row || (int) $row['tries'] >= CODE_TRIES) return false;
+        if (hash_equals($row['code_hash'], hash_hmac('sha256', preg_replace('/\D/', '', $code), app_key()))) {
+            q('DELETE FROM email_codes WHERE user_id = ?', [$u['id']]);
+            return true;
+        }
+        q('UPDATE email_codes SET tries = tries + 1 WHERE id = ?', [$row['id']]);
         return false;
     }
-    // Recovery codes: single use, stored only as keyed hashes.
+    // Recovery codes: single use, stored only as keyed hashes. For when the mailbox cannot be reached.
     $norm = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code));
     if (strlen($norm) !== 10) return false;
     $list = json_decode((string) $u['recovery'], true) ?: [];

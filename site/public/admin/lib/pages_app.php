@@ -298,15 +298,15 @@ function app_users(): void {
     }
     page_head('Users', 'users');
     echo '<header class="ph"><h1>Users</h1></header>' . $shown;
-    echo '<div class="table-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Role</th><th>Two-step</th><th>Last sign-in</th><th></th></tr></thead><tbody>';
+    echo '<div class="table-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Role</th><th>Email confirmed</th><th>Last sign-in</th><th></th></tr></thead><tbody>';
     foreach (q('SELECT * FROM users ORDER BY active DESC, name')->fetchAll() as $u) {
         $self = (int) $u['id'] === (int) $me['id'];
         echo '<tr' . ($u['active'] ? '' : ' class="off"') . '><td><b>' . e($u['name']) . '</b><small>' . e($u['email']) . '</small></td><td>';
         if ($self || $u['role'] === 'owner') echo e(NB_ROLES[$u['role']]);
         else { echo '<form method="post" action="' . url('users') . '" class="inline">' . csrf_field() . '<input type="hidden" name="do" value="role"><input type="hidden" name="id" value="' . $u['id'] . '"><select name="role" aria-label="Role" data-autosubmit>'; foreach (['staff', 'viewer'] as $rl) echo '<option value="' . $rl . '"' . ($rl === $u['role'] ? ' selected' : '') . '>' . NB_ROLES[$rl] . '</option>'; echo '</select><button class="btn small">Save</button></form>'; }
-        echo '</td><td>' . ($u['totp_on'] ? 'On' : ($u['invite_hash'] ? 'Invite sent' : 'Not set')) . '</td><td>' . e($u['last_login_at'] ? ago($u['last_login_at']) : 'never') . '</td><td class="row-actions">';
+        echo '</td><td>' . (!empty(json_decode((string) $u['recovery'], true)) || $u['last_login_at'] ? 'Yes' : ($u['invite_hash'] ? 'Invite sent' : 'Not yet')) . '</td><td>' . e($u['last_login_at'] ? ago($u['last_login_at']) : 'never') . '</td><td class="row-actions">';
         if (!$self && $u['role'] !== 'owner') {
-            foreach ([$u['active'] ? ['off', 'Turn off'] : ['on', 'Turn on'], ['reset', 'New invite link']] as [$do, $label]) echo '<form method="post" action="' . url('users') . '" class="inline"' . ($do === 'reset' ? ' data-confirm="This signs them out and clears their password and two-step code. Continue?"' : '') . '>' . csrf_field() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . $u['id'] . '"><button class="btn small">' . $label . '</button></form>';
+            foreach ([$u['active'] ? ['off', 'Turn off'] : ['on', 'Turn on'], ['reset', 'New invite link']] as [$do, $label]) echo '<form method="post" action="' . url('users') . '" class="inline"' . ($do === 'reset' ? ' data-confirm="This signs them out and clears their password and recovery codes. Continue?"' : '') . '>' . csrf_field() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . $u['id'] . '"><button class="btn small">' . $label . '</button></form>';
         }
         echo '</td></tr>';
     }
@@ -319,7 +319,7 @@ function app_users(): void {
 
 function invite_box(string $name, string $token): string {
     $link = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'neboolyte.com') . url('invite', ['token' => $token]);
-    return '<section class="card note"><h2>Invite link for ' . e($name) . '</h2><p>Send this to them yourself (it is shown only once, works once, and lasts 72 hours). They choose their own password and set up a two-step code.</p><p><input class="copy" readonly value="' . e($link) . '" aria-label="Invite link"></p></section>';
+    return '<section class="card note"><h2>Invite link for ' . e($name) . '</h2><p>Send this to them yourself (it is shown only once, works once, and lasts 72 hours). They choose their own password, then confirm their email with a 6-digit code.</p><p><input class="copy" readonly value="' . e($link) . '" aria-label="Invite link"></p></section>';
 }
 
 // ---------------- Settings (owner) ----------------
@@ -346,6 +346,7 @@ function app_settings(): void {
     echo '<article class="card"><h2>Health</h2><dl class="kv">'
         . '<dt>Email sending</dt><dd>' . ($smtp ? 'Through the hello@ mailbox (good)' : '<span class="badge warn">Basic</span> Add the mailbox password to the config file so emails do not land in Spam.') . '</dd>'
         . '<dt>Last backup</dt><dd>' . ($last ? e(local_time($last)) . ' · ' . count($backups) . ' kept' : '<span class="badge warn">None yet</span> The nightly backup has not run yet.') . '</dd>'
+        . '<dt>Sign-in codes</dt><dd>Emailed to each user' . ($smtp ? '' : ' (may land in Spam until the mailbox password is added)') . '</dd>'
         . '<dt>Password hashing</dt><dd>' . (defined('PASSWORD_ARGON2ID') ? 'Argon2id' : 'bcrypt (cost 12)') . '</dd>'
         . '<dt>Sessions</dt><dd>Signed out after 20 minutes idle or 8 hours</dd>'
         . '<dt>Enquiries stored</dt><dd>' . (int) qv('SELECT COUNT(*) FROM leads') . '</dd><dt>Chats stored</dt><dd>' . (int) qv('SELECT COUNT(*) FROM chats') . '</dd></dl></article></section>';
@@ -424,11 +425,11 @@ function app_account(): void {
     if (is_post()) {
         $u = q1('SELECT * FROM users WHERE id = ?', [$me['id']]);
         $do = (string) ($_POST['do'] ?? '');
-        if (!check_second_step($u, (string) ($_POST['code'] ?? ''))) $err = 'That two-step code did not work.';
+        // Every change here asks for the current password again.
+        if (!password_verify((string) ($_POST['current'] ?? ''), (string) $u['pass_hash'])) { $err = 'Your current password is not right.'; audit('reauth_failed', $u['email']); }
         elseif ($do === 'password') {
             $new = (string) ($_POST['new'] ?? '');
-            if (!password_verify((string) ($_POST['current'] ?? ''), (string) $u['pass_hash'])) $err = 'Your current password is not right.';
-            elseif (($pp = password_problem($new, $u['email'])) !== '') $err = $pp;
+            if (($pp = password_problem($new, $u['email'])) !== '') $err = $pp;
             else {
                 q('UPDATE users SET pass_hash = ? WHERE id = ?', [pass_hash($new), $u['id']]);
                 q('DELETE FROM sessions WHERE user_id = ? AND id != ?', [$u['id'], $me['sid']]);
@@ -442,10 +443,10 @@ function app_account(): void {
     page_head('My account', 'account');
     echo '<header class="ph"><h1>My account</h1></header>' . ($err ? '<p class="err" role="alert">' . e($err) . '</p>' : '');
     if ($codes) echo '<section class="card note"><h2>Your new recovery codes</h2><p>The old ones no longer work. Save these now; they will not be shown again.</p><ol class="codes">' . implode('', array_map(fn ($c) => '<li><code>' . e($c) . '</code></li>', $codes)) . '</ol></section>';
-    $code = field('Two-step code', 'code', '', 'text', 'inputmode="numeric" autocomplete="one-time-code" required maxlength="12"');
+    $code = field('Current password', 'current', '', 'password', 'required autocomplete="current-password"');
     echo '<section class="grid2"><form class="card" method="post" action="' . url('account') . '">' . csrf_field() . '<input type="hidden" name="do" value="password"><h2>Change password</h2>'
         . '<input type="hidden" name="username" value="' . e($me['email']) . '" autocomplete="username">'
-        . field('Current password', 'current', '', 'password', 'required autocomplete="current-password"') . field('New password (12+ characters)', 'new', '', 'password', 'required minlength="12" autocomplete="new-password"') . $code . '<button class="btn primary">Change password</button></form>';
+        . $code . field('New password (12+ characters)', 'new', '', 'password', 'required minlength="12" autocomplete="new-password"') . '<button class="btn primary">Change password</button></form>';
     echo '<div class="stack"><form class="card" method="post" action="' . url('account') . '">' . csrf_field() . '<input type="hidden" name="do" value="codes"><h2>Recovery codes</h2><p class="muted">' . $left . ' of 10 left.</p>' . $code . '<button class="btn">Make new codes</button></form>';
     echo '<form class="card" method="post" action="' . url('account') . '">' . csrf_field() . '<input type="hidden" name="do" value="others"><h2>Where you are signed in</h2><ul class="list plain">';
     foreach ($sessions as $s) echo '<li>' . e(mb_strimwidth($s['ua'], 0, 70, '…')) . '<small>' . e($s['ip']) . ' · ' . e(ago($s['seen_at'])) . ($s['id'] === $me['sid'] ? ' · this device' : '') . '</small></li>';

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const NB_SCHEMA = 1;
+const NB_SCHEMA = 2;
 const NB_STAGES = ['new' => 'New', 'contacted' => 'Contacted', 'call_booked' => 'Call booked', 'quote_sent' => 'Quote sent', 'won' => 'Won', 'lost' => 'Lost'];
 const NB_ROLES = ['owner' => 'Owner', 'staff' => 'Staff', 'viewer' => 'Viewer'];
 
@@ -152,6 +152,15 @@ function nb_schema_sql(): array {
             images TINYINT NOT NULL DEFAULT 0,
             INDEX (chat_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+        "CREATE TABLE IF NOT EXISTS email_codes (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            code_hash CHAR(64) NOT NULL,
+            created_at DATETIME NOT NULL,
+            expires_at DATETIME NOT NULL,
+            tries INT NOT NULL DEFAULT 0,
+            INDEX (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
         "CREATE TABLE IF NOT EXISTS audit (
             id BIGINT AUTO_INCREMENT PRIMARY KEY,
             at DATETIME NOT NULL,
@@ -169,6 +178,7 @@ function nb_migrate(): void {
     foreach (nb_schema_sql() as $sql) nb_db()->exec($sql);
     $defaults = ['schema' => (string) NB_SCHEMA, 'notify_email' => '', 'keep_leads_months' => '24', 'keep_chats_months' => '12', 'store_chats' => '1'];
     foreach ($defaults as $k => $v) q('INSERT IGNORE INTO settings (k, v) VALUES (?, ?)', [$k, $v]);
+    setting_set('schema', (string) NB_SCHEMA);
 }
 
 function setting(string $k, string $default = ''): string {
@@ -297,6 +307,8 @@ function store_chat(string $cid, string $userText, int $images, string $reply, b
 
 /** Sends a plain-text email through the hello@ mailbox when its password is in the config file, else PHP mail(). */
 function nb_mail(string $to, string $subject, string $body, string $replyTo = ''): bool {
+    // On a developer machine (NB_DEV=1) mail is written to a local file instead of being sent.
+    if (getenv('NB_DEV') === '1') return file_put_contents(nb_conf_dir() . '/dev-mail.log', "TO: $to\nSUBJECT: $subject\n$body\n----\n", FILE_APPEND) !== false;
     $host = 'neboolyte.com';
     $enc = '=?UTF-8?B?' . base64_encode(preg_replace('/[\r\n]+/', ' ', $subject)) . '?=';
     $user = (string) nb_config('smtp_user', ''); $pass = (string) nb_config('smtp_pass', '');
