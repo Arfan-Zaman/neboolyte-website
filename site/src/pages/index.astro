@@ -21,10 +21,13 @@ const steps = [
 // Card colours for the product stack, in order.
 const reel = ["1-forge", "2-learn", "3-build", "5-running"];
 const inds = [
-  ["SaaS and tech", "custom-development"], ["E-commerce", "mobile-apps"], ["Fintech", "ai-digital-marketing"], ["Health and wellness", "hospital"],
-  ["Hospitality", "ai-agents"], ["Real estate", "seo-aeo-geo"], ["Education", "school"], ["DTC brands", "ai-commercial-ads"],
-  ["Retail and wholesale", "inventory"], ["Pharmacies", "pharmacy"], ["Couriers and delivery", "courier"], ["Professional services", "crm-erp-hrm"],
+  ["SaaS and tech", "saas"], ["E-commerce", "ecommerce"], ["Fintech", "fintech"], ["Health and wellness", "health"],
+  ["Hospitality", "hospitality"], ["Real estate", "realestate"], ["Education", "education"], ["DTC brands", "dtc"],
+  ["Retail and wholesale", "retail"], ["Pharmacies", "pharmacy"], ["Couriers and delivery", "courier"], ["Professional services", "pro"],
 ];
+// Background colour for each service card in the deck, taken from its picture.
+const stepFilms = ["loop-ember", "loop-teal", "loop-pink", "loop-wide"];
+const svcTone: Record<string, string> = { "ai-agents": "#F2B01E", "ai-automation": "#5B3FD9", "custom-ai": "#8FB7E8", "domain-hosting": "#9A7BEF", "custom-development": "#E8A8E6", "cyber-security": "#D8262F", "ai-digital-marketing": "#E9C8A0", "mobile-apps": "#23A8D9", "ai-commercial-ads": "#F08A24", "seo-aeo-geo": "#F49BB8" };
 const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
 ---
 <Base closer={true} title="Neboolyte · Growth, engineered for small business" description="Neboolyte is a technology company that grows small businesses with people and AI working together: website, visibility, marketing, AI agents and systems from one team, at one monthly price.">
@@ -111,24 +114,33 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
     </div>
   </section>
 
-  <!-- 4. Services: the page turns sideways -->
-  <section class="services" id="services">
-    <div class="card svc-pin" id="svc-pin">
+  <!-- 4. Services: a deck of cards you swipe through -->
+  <section class="card services" id="services">
+    <div class="svc-grid">
       <header class="svc-head">
         <span class="pill">Services</span>
         <h2 class="display">Ten services.<br /><span class="accent">One team.</span></h2>
-        <p class="lede">Take one, or take the lot in a package.</p>
-        <span class="count" aria-hidden="true"><b id="svc-n">01</b> / 10</span>
+        <p class="lede">Swipe through them. Take one, or take the lot in a package.</p>
+        <div class="deck-nav">
+          <button type="button" id="deck-prev" aria-label="Previous service"><Icon name="arrow" size={20} /></button>
+          <span class="count" aria-live="polite"><b id="deck-n">01</b> / 10</span>
+          <button type="button" id="deck-next" aria-label="Next service"><Icon name="arrow" size={20} /></button>
+        </div>
+        <ol class="deck-dots" id="deck-dots">{services.map((s, i) => <li><button type="button" aria-label={`Show ${s.name}`} data-i={i}>{s.name}</button></li>)}</ol>
       </header>
-      <div class="rail" id="rail">
+      <div class="deck" id="deck" aria-roledescription="card deck" aria-label="Services. Swipe or use the arrow keys.">
         {services.map((s, i) => (
-          <a class="svc" href={`/services/${s.slug}`} data-cursor="Open">
-            <span class="svc-img grade"><img src={`/stock/${s.slug}.webp`} alt="" width="1000" height="1400" loading="lazy" /></span>
-            <span class="svc-n">{String(i + 1).padStart(2, "0")}</span>
-            <span class="svc-t"><b>{s.name}</b><small>{s.line}</small></span>
-            <span class="svc-go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
-          </a>
+          <article class="dcard" data-i={i} style={`--tone:${svcTone[s.slug]}`} data-cursor="Swipe">
+            <img src={`/story/svc-${s.slug}.webp`} alt="" width="1100" height="1500" draggable="false" loading={i < 3 ? "eager" : "lazy"} />
+            <div class="dcard-body">
+              <span class="dcard-n">{String(i + 1).padStart(2, "0")} / 10</span>
+              <h3>{s.name}</h3>
+              <p>{s.line}</p>
+              <a class="btn small" href={`/services/${s.slug}`}>See the service <Icon name="arrow" size={16} /></a>
+            </div>
+          </article>
         ))}
+        <p class="deck-hint" aria-hidden="true">Drag the card</p>
       </div>
     </div>
   </section>
@@ -155,7 +167,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
             <ul>{productDetails[p.slug].included.slice(0, 4).map(([t]) => <li>{t}</li>)}</ul>
             <div class="prod-acts"><a class="btn small" href={`/quote?product=${p.slug}`}>Request a quote <Icon name="arrow" size={16} /></a><a class="more" href={`/products/${p.slug}`}>See the system</a></div>
           </div>
-          <div class="prod-img grade"><img src={`/stock/${p.slug}.webp`} alt="" width="1600" height="1100" loading="lazy" /></div>
+          <div class="prod-img"><img src={`/story/prod-${p.slug}.webp`} alt="" width="1600" height="1100" loading="lazy" /></div>
         </article>
       ))}
     </div>
@@ -177,14 +189,14 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   <section class="card pad how" id="how">
     <header class="centre"><span class="pill">How we work</span><h2 class="display split"><span>Learn first.</span><InfinityMark class="inline-mark" /><span>Then build.</span></h2></header>
     <div class="track"><i id="track-fill"></i></div>
-    <ol class="steps">{steps.map(([t, d], i) => <li><div class="clip grade"><video muted loop playsinline preload="none" poster={`/stock/step-${i + 1}.jpg`} src={`/stock/step-${i + 1}.mp4`}></video><b>0{i + 1}</b></div><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    <ol class="steps">{steps.map(([t, d], i) => <li><div class="clip"><video muted loop playsinline preload="none" poster={`/stock/${stepFilms[i]}.jpg`} src={`/stock/${stepFilms[i]}.mp4`}></video><b>0{i + 1}</b></div><h3>{t}</h3><p>{d}</p></li>)}</ol>
   </section>
 
   <!-- 6b. Industries: the picture follows the pointer -->
   <section class="card pad inds" id="industries">
     <video class="vbg v-inds" muted loop playsinline preload="none" poster="/stock/loop-violet.jpg" src="/stock/loop-violet.mp4" aria-hidden="true"></video>
     <header class="centre"><span class="pill">Industries</span><h2 class="display">We learn yours.</h2></header>
-    <ul class="ind-list" id="ind-list">{inds.map(([n, img]) => <li data-img={`/stock/${img}.webp`}><span>{n}</span></li>)}</ul>
+    <ul class="ind-list" id="ind-list">{inds.map(([n, img]) => <li data-img={`/story/ind-${img}.webp`}><span>{n}</span></li>)}</ul>
     <div class="ind-float" id="ind-float" aria-hidden="true"><img alt="" /></div>
   </section>
 
@@ -232,6 +244,7 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
     gsap.registerPlugin(ScrollTrigger);
     // Smooth, weighted scrolling drives every scene below.
     const lenis = new Lenis({ lerp: 0.1 });
+    (window as any).__lenis = lenis;   // lets in-page links and tests jump to a section
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
 
@@ -248,13 +261,6 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
     // Manifesto: words light up in reading order.
     gsap.fromTo("#fill span", { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: "#fill", start: "top 78%", end: "bottom 45%", scrub: true } });
 
-    // Services: vertical scroll moves the cards sideways while the section holds still.
-    if (wide) {
-      const rail = document.getElementById("rail")!, pin = document.getElementById("svc-pin")!, n = document.getElementById("svc-n")!;
-      const dist = () => rail.scrollWidth - (pin.clientWidth - rail.offsetLeft) + 40;
-      const side = gsap.to(rail, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: "#services", start: "top top", end: () => "+=" + dist(), pin: pin, scrub: 0.6, invalidateOnRefresh: true, onUpdate: (s) => { n.textContent = String(Math.min(10, 1 + Math.round(s.progress * 9))).padStart(2, "0"); } } });
-      gsap.utils.toArray<HTMLElement>(".svc-img img").forEach((img) => gsap.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: "none", scrollTrigger: { trigger: img, containerAnimation: side, start: "left right", end: "right left", scrub: true } }));
-    }
 
     // Products: each card settles back a little as the next one covers it.
     const cards = gsap.utils.toArray<HTMLElement>(".prod");
@@ -311,6 +317,34 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   }
   range.addEventListener("input", () => setMix(Number(range.value)));
   setMix(50);
+
+  // Services deck: the top card follows the finger or mouse; flick it away and it goes to the back of the pile.
+  const deck = document.getElementById("deck")!, cardsD = [...deck.querySelectorAll<HTMLElement>(".dcard")], dots = [...document.querySelectorAll<HTMLButtonElement>("#deck-dots button")], dn = document.getElementById("deck-n")!;
+  let order = cardsD.map((_, i) => i), dragX = 0, dragY = 0, startX = 0, startY = 0, dragging = false, moved = 0;
+  const layout = () => {
+    order.forEach((ci, pos) => { const c = cardsD[ci]; c.style.zIndex = String(100 - pos); c.dataset.pos = String(pos);
+      const vis = pos < 4; c.style.opacity = vis ? "1" : "0"; c.style.pointerEvents = pos === 0 ? "auto" : "none";
+      c.style.transform = pos === 0 ? `translate(${dragX}px, ${dragY * 0.3}px) rotate(${dragX * 0.05}deg)` : `translate(${pos * 22}px, ${pos * -14}px) rotate(${pos * 4}deg) scale(${1 - pos * 0.05})`;
+      c.setAttribute("aria-hidden", pos === 0 ? "false" : "true"); c.querySelector("a")!.tabIndex = pos === 0 ? 0 : -1; });
+    const top = order[0]; dn.textContent = String(top + 1).padStart(2, "0"); dots.forEach((d, i) => d.classList.toggle("on", i === top));
+  };
+  const throwCard = (dir: number) => {
+    const c = cardsD[order[0]]; c.classList.add("fly"); c.style.transform = `translate(${dir * 130}%, -6%) rotate(${dir * 24}deg)`; c.style.opacity = "0";
+    setTimeout(() => { c.classList.remove("fly"); order = dir > 0 ? [...order.slice(1), order[0]] : [...order.slice(1), order[0]]; dragX = dragY = 0; layout(); }, 380);
+  };
+  const back = () => { order = [order[order.length - 1], ...order.slice(0, -1)]; dragX = dragY = 0; layout(); };
+  deck.addEventListener("pointerdown", (e) => { const t = e.target as HTMLElement; if (t.closest("a")) return; dragging = true; moved = 0; startX = e.clientX; startY = e.clientY; deck.setPointerCapture(e.pointerId); cardsD[order[0]].classList.add("drag"); });
+  deck.addEventListener("pointermove", (e) => { if (!dragging) return; dragX = e.clientX - startX; dragY = e.clientY - startY; moved = Math.max(moved, Math.abs(dragX)); layout(); });
+  const end = () => { if (!dragging) return; dragging = false; cardsD[order[0]].classList.remove("drag"); if (Math.abs(dragX) > 110) throwCard(Math.sign(dragX)); else { dragX = dragY = 0; layout(); } };
+  deck.addEventListener("pointerup", end); deck.addEventListener("pointercancel", end);
+  document.getElementById("deck-next")!.addEventListener("click", () => throwCard(1));
+  document.getElementById("deck-prev")!.addEventListener("click", back);
+  dots.forEach((d) => d.addEventListener("click", () => { const i = Number(d.dataset.i); order = [...order.slice(order.indexOf(i)), ...order.slice(0, order.indexOf(i))]; layout(); }));
+  document.getElementById("services")!.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") throwCard(1); if (e.key === "ArrowLeft") back(); });
+  layout();
+  // Until someone touches it, the deck deals itself slowly while it is on screen.
+  let auto = 0, touched = false; ["pointerdown", "keydown", "click"].forEach((ev) => document.getElementById("services")!.addEventListener(ev, () => { touched = true; }, { passive: true }));
+  new IntersectionObserver(([e]) => { clearInterval(auto); if (e.isIntersecting && !quiet) auto = window.setInterval(() => { if (!touched && !dragging) throwCard(1); }, 3200); }, { threshold: 0.5 }).observe(deck);
 
   // Showreel: the play button starts our four films, one after another.
   const rv = document.getElementById("reel-video") as HTMLVideoElement, rplay = document.getElementById("reel-play")!, rstep = document.getElementById("reel-step")!, reelEl = document.getElementById("reel")!;
@@ -509,7 +543,8 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
 
   /* Colour loops behind some cards: always under a tint so the text stays readable. */
   .vbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
-  .manifesto > *:not(.vbg), .inds > *:not(.vbg), .packages > *:not(.vbg), .t-line > *:not(.vbg) { position: relative; z-index: 1; }
+  .manifesto > *:not(.vbg), .inds > *:not(.vbg):not(.ind-float), .packages > *:not(.vbg), .t-line > *:not(.vbg) { position: relative; z-index: 1; }
+  .inds > .ind-float { position: absolute; z-index: 2; }
   .manifesto::before, .inds::before, .packages::before, .t-line::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .manifesto::before { background: linear-gradient(120deg, rgba(70, 80, 245, 0.92) 0%, rgba(70, 80, 245, 0.78) 55%, rgba(70, 80, 245, 0.45) 100%); }
   .inds::before { background: rgba(10, 13, 24, 0.45); }
@@ -547,28 +582,37 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   .ind-list { list-style: none; margin: 0; padding: 0; display: grid; justify-items: center; }
   .ind-list li { font: 800 clamp(2.2rem, 5.4vw, 5rem)/1.04 var(--f-tall); text-transform: uppercase; letter-spacing: 0.005em; cursor: default; transition: opacity 300ms, color 300ms; }
   .ind-list:global(.hot) li { opacity: 0.22; } .ind-list li:global(.on) { opacity: 1; color: var(--lemon); }
-  .ind-list span { position: relative; z-index: 2; }
-  .ind-float { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+  .ind-list span { position: relative; z-index: 3; }
+  .ind-float { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
   .ind-float img { position: absolute; left: -150px; top: -190px; width: 300px; height: 380px; max-width: none; object-fit: cover; border-radius: 22px; transform: scale(0.6) rotate(-6deg); opacity: 0; transition: transform 500ms var(--ease-out), opacity 300ms; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
   .ind-float:global(.on) img { transform: scale(1) rotate(-3deg); opacity: 1; }
 
-  /* 4. Services */
-  .svc-pin { height: calc(100svh - 24px); display: grid; grid-template-columns: minmax(340px, 0.36fr) minmax(0, 1fr); align-items: center; background: #10131C; }
-  .svc-head { position: relative; z-index: 2; display: grid; gap: 20px; justify-items: start; align-content: center; height: 100%; padding: clamp(24px, 4.4vw, 64px); background: linear-gradient(90deg, #10131C 90%, rgba(16, 19, 28, 0)); }
-  .svc-head .display { font-size: clamp(2.8rem, min(5vw, 11svh), 5.2rem); overflow-wrap: normal; white-space: nowrap; }
-  .count { font: 500 0.8rem var(--f-mono); letter-spacing: 0.14em; color: var(--chrome-dim); margin-top: 18px; } .count b { font: 800 3.2rem/1 var(--f-tall); color: var(--lemon); letter-spacing: 0; margin-right: 6px; }
-  .rail { display: flex; gap: 18px; will-change: transform; padding-right: 40px; }
-  .svc { position: relative; flex: none; width: clamp(260px, 25vw, 380px); height: min(68svh, 560px); border-radius: 24px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); overflow: hidden; text-decoration: none; display: grid; align-content: end; padding: 24px; background: var(--surface); }
-  .svc-img { position: absolute; inset: 0; overflow: hidden; }
-  .svc-img img { width: 120%; height: 100%; margin-left: -10%; max-width: none; object-fit: cover; filter: saturate(1.08) contrast(1.04); transition: filter var(--t-slow), scale 900ms var(--ease-out); }
-  .svc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5, 7, 20, 0.95) 0%, rgba(5, 7, 20, 0.45) 40%, rgba(5, 7, 20, 0.05) 70%); transition: background var(--t-slow); }
-  .svc:hover .svc-img img { filter: saturate(1.1) contrast(1.05); scale: 1.06; }
-  .svc-n { position: absolute; top: 20px; left: 22px; z-index: 3; font: 500 0.72rem var(--f-mono); letter-spacing: 0.1em; color: var(--lemon); }
-  .svc-t { position: relative; z-index: 3; display: grid; gap: 10px; }
-  .svc-t b { font: 800 clamp(2rem, 2.9vw, 2.9rem)/0.9 var(--f-tall); text-transform: uppercase; letter-spacing: 0.01em; }
-  .svc-t small { color: var(--chrome); font-size: 0.9rem; line-height: 1.4; }
-  .svc-go { position: absolute; top: 16px; right: 16px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--lemon); transform: scale(0) rotate(-45deg); transition: transform 500ms var(--ease-out); } .svc-go :global(g) { stroke: var(--ground); }
-  .svc:hover .svc-go, .svc:focus-visible .svc-go { transform: scale(1) rotate(-45deg); }
+  /* 4. Services deck */
+  .services { padding: clamp(56px, 9vh, 110px) clamp(20px, 4.4vw, 64px); overflow: hidden; }
+  .svc-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .svc-head { display: grid; gap: 22px; justify-items: start; }
+  .svc-head .display { font-size: clamp(3rem, 6vw, 6rem); }
+  .deck-nav { display: flex; align-items: center; gap: 18px; margin-top: 6px; }
+  .deck-nav button { all: unset; cursor: pointer; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); transition: background var(--t-fast), color var(--t-fast); }
+  .deck-nav button:hover { background: var(--lemon); color: var(--ground); } .deck-nav button:hover :global(g) { stroke: var(--ground); }
+  .deck-nav button:first-child :global(svg) { transform: rotate(180deg); }
+  .deck-nav button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 3px; }
+  .count { font: 500 0.8rem var(--f-mono); letter-spacing: 0.14em; color: var(--chrome-dim); } .count b { font: 800 2.6rem/1 var(--f-tall); color: var(--lemon); letter-spacing: 0; margin-right: 6px; }
+  .deck-dots { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; max-width: 460px; }
+  .deck-dots button { all: unset; cursor: pointer; font: 600 0.76rem var(--f-display); padding: 7px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--chrome); transition: all var(--t-fast); }
+  .deck-dots button:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--chrome-dim); }
+  .deck-dots button:global(.on) { background: var(--cobalt); color: #fff; box-shadow: none; }
+  .deck { position: relative; height: min(70svh, 620px); max-width: 470px; width: 100%; justify-self: center; touch-action: pan-y; user-select: none; }
+  .dcard { position: absolute; inset: 0 30px 0 0; border-radius: 28px; overflow: hidden; background: var(--tone); display: grid; align-content: end; cursor: grab; transform-origin: 50% 90%;
+    transition: transform 520ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 380ms; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+  .dcard:global(.drag) { transition: none; cursor: grabbing; } .dcard:global(.fly) { transition: transform 380ms cubic-bezier(0.5, 0, 0.8, 0.4), opacity 380ms; }
+  .dcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .dcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 7, 16, 0.92) 0%, rgba(6, 7, 16, 0.45) 34%, rgba(6, 7, 16, 0) 58%); }
+  .dcard-body { position: relative; z-index: 1; display: grid; gap: 10px; justify-items: start; padding: clamp(22px, 2.6vw, 30px); }
+  .dcard-n { font: 500 0.74rem var(--f-mono); letter-spacing: 0.14em; color: var(--lemon); }
+  .dcard h3 { font: 800 clamp(2.4rem, 3.6vw, 3.4rem)/0.9 var(--f-tall); text-transform: uppercase; letter-spacing: 0.005em; }
+  .dcard p { color: rgba(238, 242, 246, 0.9); font-size: 1rem; line-height: 1.45; max-width: 32ch; }
+  .deck-hint { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); font: 600 0.7rem var(--f-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--chrome-dim); white-space: nowrap; }
 
   /* 5. Products */
   .products { display: grid; gap: clamp(28px, 5vh, 56px); padding-top: clamp(60px, 10vh, 120px); }
@@ -618,8 +662,8 @@ const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
   @media (max-width: 980px) {
     :global(main) { padding: 8px 8px 0; gap: 8px; } .card { border-radius: 22px; }
     .hero-wrap { height: auto; } .hero { height: calc(100svh - 16px); } .scroll-cue { display: none; }
-    .svc-pin { height: auto; grid-template-columns: minmax(0, 1fr); padding-block: 56px 28px; } .svc-head { height: auto; background: none; padding: 0 20px 28px; } .count { display: none; }
-    .rail { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: 20px; } .svc { width: 74vw; height: 420px; scroll-snap-align: center; } .svc-img img { width: 100%; margin: 0; }
+    .svc-grid { grid-template-columns: minmax(0, 1fr); } .deck { height: 520px; } .deck-dots { display: none; }
+     .svc { width: 74vw; height: 420px; scroll-snap-align: center; } .svc-img img { width: 100%; margin: 0; }
     .prod { grid-template-columns: minmax(0, 1fr); top: calc(72px + var(--n) * 6px); } .prod-img { height: 220px; order: -1; margin: 8px 8px 0; }
     .bento { grid-template-columns: minmax(0, 1fr); } .tile { grid-column: auto !important; min-height: 220px; } .ind-float { display: none; } .ind-list li { font-size: clamp(1.9rem, 9vw, 3rem); } .reel { min-height: 70svh; }
     .mix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mix-core { grid-column: 1 / -1; grid-row: 1; } .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
