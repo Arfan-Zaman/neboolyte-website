@@ -2,7 +2,8 @@
 // Neboolyte website enquiries (book a call, request a quote).
 // Each enquiry is (1) saved in the admin database (the enquiry inbox at /admin), (2) emailed to the inbox,
 // and (3) written to a private file OUTSIDE public_html as a safety net. No third-party form service is needed.
-// Optional settings in the same config file the advisor uses (domains/<domain>/neboolyte-config.php):
+// Optional settings in the config file the advisor uses (domains/<domain>/neboolyte-config.php),
+// or for the mailbox in its own file, domains/<domain>/neboolyte-mail.php:
 //   'lead_email' => 'hello@neboolyte.com'   where enquiries are emailed (this is the default)
 //   'smtp_user'  => 'hello@neboolyte.com'   send through Hostinger's mail server as this mailbox (recommended:
 //   'smtp_pass'  => '...'                   PHP mail() from shared hosting is often filtered). Without these, mail() is tried.
@@ -71,6 +72,8 @@ if (is_file($core)) { try { require_once $core; $leadId = store_lead($fields, $s
 // 2. Email it: through Hostinger's SMTP as the mailbox when a password is set, else PHP mail().
 $config = @include dirname($_SERVER['DOCUMENT_ROOT']) . '/neboolyte-config.php';
 if (!is_array($config)) $config = [];
+$mailConf = @include dirname($_SERVER['DOCUMENT_ROOT']) . '/neboolyte-mail.php';
+if (is_array($mailConf)) $config = array_merge($config, array_filter($mailConf, fn ($v) => is_string($v) && $v !== '' && !str_starts_with($v, 'PASTE_')));
 $to = !empty($config['lead_email']) ? (string) $config['lead_email'] : 'hello@' . $host;
 if ($leadId && function_exists('setting') && filter_var(setting('notify_email'), FILTER_VALIDATE_EMAIL)) $to = setting('notify_email');
 $lines = [];

@@ -28,7 +28,12 @@ function nb_secrets(): array {
 /** The owner's own config file (AI key, SMTP). Only the keys asked for are returned. */
 function nb_config(string $key, $default = null) {
     static $c = null;
-    if ($c === null) { $f = nb_conf_dir() . '/neboolyte-config.php'; $c = is_file($f) ? (@include $f) : []; if (!is_array($c)) $c = []; }
+    if ($c === null) {
+        $f = nb_conf_dir() . '/neboolyte-config.php'; $c = is_file($f) ? (@include $f) : []; if (!is_array($c)) $c = [];
+        // Mailbox login may also sit in its own file, so it can be edited without opening the AI key's file.
+        $m = nb_conf_dir() . '/neboolyte-mail.php'; $mail = is_file($m) ? (@include $m) : [];
+        if (is_array($mail)) $c = array_merge($c, array_filter($mail, fn ($v) => is_string($v) && $v !== '' && !str_starts_with($v, 'PASTE_')));
+    }
     return $c[$key] ?? $default;
 }
 
