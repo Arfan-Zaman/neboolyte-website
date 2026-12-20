@@ -102,7 +102,12 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
 
   <!-- 3. Manifesto: the sentence lights up as it is read -->
   <section class="card manifesto">
-    <video class="vbg v-manifesto" muted loop playsinline preload="none" poster="/stock/loop-pink.jpg" src="/stock/loop-pink.mp4" aria-hidden="true"></video>
+    <video class="vbg v-manifesto" muted loop playsinline preload="none" poster="/stock/loop-grid.jpg" aria-hidden="true">
+      <source media="(max-width: 760px)" src="/stock/loop-grid-900.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
+      <source media="(max-width: 760px)" src="/stock/loop-grid-900.mp4" type="video/mp4" />
+      <source src="/stock/loop-grid-1920.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
+      <source src="/stock/loop-grid-1920.mp4" type="video/mp4" />
+    </video>
     <span class="pill">How we grow a business</span>
     <p class="fill" id="fill" aria-label={manifesto}>{manifesto.split(" ").map((w) => <span aria-hidden="true">{w} </span>)}</p>
   </section>
