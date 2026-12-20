@@ -33,13 +33,20 @@ const groups = [
     <button type="button" id="calm" aria-pressed="false">Reduce motion</button>
   </div>
 </footer>
+<div id="calm-note" class="calm-note" role="status" hidden>Motion is off on this device <button type="button" id="calm-on">Turn it on</button></div>
 
 <script>
   // A visitor can calm the site down themselves, on top of their device setting.
   const b = document.getElementById("calm") as HTMLButtonElement;
   const set = (on: boolean) => { document.documentElement.classList.toggle("calm", on); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Motion reduced" : "Reduce motion"; };
   try { if (localStorage.getItem("nb-calm") === "1") set(true); } catch {}
-  b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; set(on); try { localStorage.setItem("nb-calm", on ? "1" : "0"); } catch {} });
+  // The page's motion is set up once at load, so a change reloads the page to take full effect.
+  const save = (on: boolean) => { try { localStorage.setItem("nb-calm", on ? "1" : "0"); } catch {} location.reload(); };
+  b.addEventListener("click", () => save(b.getAttribute("aria-pressed") !== "true"));
+  // When the visitor has switched motion off, say so on every page, so the site never just looks frozen.
+  const note = document.getElementById("calm-note")!;
+  if (document.documentElement.classList.contains("calm")) note.hidden = false;
+  document.getElementById("calm-on")!.addEventListener("click", () => save(false));
 </script>
 
 <style>
@@ -58,5 +65,8 @@ const groups = [
   .base { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--chrome-dim); border-top: 1px solid var(--line); padding-top: 22px; }
   #calm { font: inherit; color: var(--chrome); background: none; border: 1px solid var(--line-2); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
   #calm[aria-pressed="true"] { border-color: var(--lemon); color: var(--lemon); }
+  .calm-note { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; font-size: 0.82rem; color: var(--chrome); background: rgba(12, 13, 17, 0.92); border: 1px solid var(--line-2); border-radius: 10px; backdrop-filter: blur(10px); }
+  .calm-note[hidden] { display: none; }
+  .calm-note button { font: inherit; font-weight: 600; color: #0C0D11; background: var(--lemon); border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; }
   @media (max-width: 900px) { .top-row { grid-template-columns: minmax(0, 1fr); } .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
