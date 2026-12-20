@@ -1,0 +1,9 @@
+---
+import OfferDetail from "../../components/OfferDetail.astro";
+import { products } from "../../data/offer";
+import { productDetails } from "../../data/offer-details";
+export function getStaticPaths() { return products.map((p, i) => ({ params: { slug: p.slug }, props: { i } })); }
+const { i } = Astro.props; const p = products[i], n = products.length;
+const link = (x: (typeof products)[number]) => ({ name: x.name, href: `/products/${x.slug}` });
+---
+<OfferDetail kind="product" name={p.name} lede={p.lede} slug={p.slug} art="/video/3-build.jpg" d={productDetails[p.slug]} prev={link(products[(i + n - 1) % n])} next={link(products[(i + 1) % n])} />

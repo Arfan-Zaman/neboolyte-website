@@ -1,0 +1,89 @@
+---
+// Floating buttons bottom-right: WhatsApp (when a number is set) and the AI advisor (when its endpoint is set).
+import { contact } from "../data/contact";
+const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
+---
+{(chat || contact.whatsapp) && (
+  <div class="dock" id="dock">
+    {chat && (
+      <section class="chat" id="chat" hidden aria-label="Neboolyte AI advisor" data-endpoint={chat}>
+        <header><div><b>Neboolyte advisor</b><small>AI assistant. It can be wrong, so confirm anything important with us.</small></div><button type="button" id="chat-x" aria-label="Close chat">×</button></header>
+        <div class="log" id="chat-log" aria-live="polite"><p class="bot">Hi. Tell me about your business and what you want more of, and I will suggest what fits. Ask anything about our packages, systems or services.</p></div>
+        <div class="chips" id="chat-chips">{["Which package fits me?", "What does Starter include?", "I need a system built", "I only need one service"].map((q) => <button type="button">{q}</button>)}</div>
+        <form id="chat-form"><input id="chat-in" name="q" autocomplete="off" maxlength="1000" placeholder="Type your question" aria-label="Your question" /><button class="send" aria-label="Send">→</button></form>
+      </section>
+    )}
+    <div class="fabs">
+      {contact.whatsapp && <a class="fab wa" href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.300-1.200l-.300-.200-3 .800.800-2.900-.200-.300A8.200 8.200 0 1 1 12 20.200zm4.500-6.100c-.200-.100-1.500-.700-1.700-.800-.200-.100-.400-.100-.600.100-.200.200-.600.800-.800 1-.100.200-.300.200-.500.100-.700-.400-1.400-.700-2-1.300-.600-.500-1-1.200-1.400-1.800-.100-.300 0-.400.100-.500l.400-.400c.100-.100.200-.300.200-.400.100-.200 0-.300 0-.400l-.800-1.800c-.200-.500-.400-.400-.600-.400h-.500c-.200 0-.400.100-.600.300-.700.700-1 1.500-1 2.400.100 1 .500 2 1.100 2.800 1.200 1.800 2.700 3.200 4.700 4 .600.300 1.300.500 2 .600.600.100 1.200.100 1.700-.200.600-.300 1.100-.700 1.300-1.300.100-.300.100-.700 0-1-.100-.100-.300-.200-.500-.300z"/></svg></a>}
+      {chat && <button type="button" class="fab ai" id="chat-open" aria-expanded="false" aria-controls="chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.500 9.500h7M8.500 12.500h4"/></svg><span>Ask our AI advisor</span></button>}
+    </div>
+  </div>
+)}
+
+<script>
+  const chat = document.getElementById("chat");
+  if (chat) {
+    const open = document.getElementById("chat-open")!, log = document.getElementById("chat-log")!, form = document.getElementById("chat-form") as HTMLFormElement, input = document.getElementById("chat-in") as HTMLInputElement, chips = document.getElementById("chat-chips")!;
+    const endpoint = chat.dataset.endpoint!, history: { role: "user" | "assistant"; content: string }[] = [];
+    let busy = false;
+    const toggle = (on: boolean) => { chat.hidden = !on; open.setAttribute("aria-expanded", String(on)); if (on) input.focus(); };
+    open.addEventListener("click", () => toggle(chat.hidden));
+    document.getElementById("chat-x")!.addEventListener("click", () => toggle(false));
+    // Text only, never HTML. Site paths such as /quote become links.
+    const say = (who: "me" | "bot", text: string) => {
+      const p = document.createElement("p"); p.className = who;
+      text.split(/(\/[a-z][a-z0-9/-]*)/g).forEach((part, i) => {
+        if (i % 2 && /^\/(book|quote|packages|products|services|blog|ai-search-check|about|how-we-work)(\/|$)/.test(part)) { const a = document.createElement("a"); a.href = part; a.textContent = part; p.append(a); }
+        else p.append(part);
+      });
+      log.append(p); log.scrollTop = log.scrollHeight; return p;
+    };
+    const ask = async (q: string) => {
+      q = q.trim(); if (!q || busy) return;
+      busy = true; chips.hidden = true; say("me", q); history.push({ role: "user", content: q });
+      const wait = say("bot", "Thinking…"); wait.classList.add("wait");
+      let reply = "";
+      try {
+        if (endpoint === "preview") reply = "Preview mode: the advisor is not connected on this copy of the site, so I cannot answer yet.";
+        else {
+          const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-16) }), signal: AbortSignal.timeout(65000) });
+          const body = await res.json().catch(() => ({}));
+          reply = body.reply || body.error || "Something went wrong. Please try again, or book a call at /book";
+          if (!body.reply) history.pop();
+        }
+      } catch { reply = "I could not reach the advisor. Please try again, or book a call at /book"; history.pop(); }
+      wait.remove(); say("bot", reply);
+      if (history.at(-1)?.role === "user") history.push({ role: "assistant", content: reply });
+      busy = false; input.focus();
+    };
+    form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; input.value = ""; ask(q); });
+    chips.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => ask(b.textContent || "")));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && !chat.hidden) toggle(false); });
+  }
+</script>
+
+<style>
+  .dock { position: fixed; right: clamp(12px, 2vw, 24px); bottom: clamp(12px, 2vw, 24px); z-index: 30; display: grid; gap: 12px; justify-items: end; pointer-events: none; }
+  .dock > * { pointer-events: auto; }
+  .fabs { display: flex; gap: 10px; align-items: center; }
+  .fab { display: inline-flex; align-items: center; gap: 10px; height: 54px; border: 0; border-radius: 16px; cursor: pointer; text-decoration: none; font: 650 0.95rem var(--f-display); letter-spacing: -0.01em; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); transition: transform var(--t-fast); }
+  .fab:hover { transform: translateY(-2px); }
+  .fab.ai { padding: 0 18px; background: var(--lemon); color: var(--ground); }
+  .fab.wa { width: 54px; justify-content: center; background: #1FAF5A; color: #fff; }
+  .chat { width: min(390px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 110px)); display: grid; grid-template-rows: auto 1fr auto auto; border-radius: 20px; overflow: hidden; background: rgba(14, 20, 29, 0.97); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 30px 80px rgba(0, 0, 0, 0.6); }
+  .chat[hidden] { display: none; }
+  header { display: flex; justify-content: space-between; gap: 12px; padding: 16px 16px 14px; border-bottom: 1px solid var(--line); }
+  header b { font: 700 1.05rem var(--f-display); letter-spacing: -0.02em; display: block; } header small { color: var(--chrome-dim); font-size: 0.76rem; line-height: 1.35; display: block; margin-top: 3px; }
+  #chat-x { all: unset; cursor: pointer; font-size: 1.6rem; line-height: 1; color: var(--chrome); padding: 0 4px; }
+  .log { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .log :global(p) { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 0.94rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .log :global(.bot) { align-self: flex-start; background: rgba(255, 255, 255, 0.07); border-bottom-left-radius: 4px; }
+  .log :global(.me) { align-self: flex-end; background: var(--lemon); color: var(--ground); border-bottom-right-radius: 4px; font-weight: 500; }
+  .log :global(.wait) { color: var(--chrome-dim); } .log :global(a) { color: var(--lemon); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; } .chips[hidden] { display: none; }
+  .chips button { font: 500 0.82rem var(--f-sans); color: var(--chrome); background: none; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 10px; padding: 8px 11px; cursor: pointer; } .chips button:hover { box-shadow: inset 0 0 0 1px var(--lemon); color: var(--text); }
+  form { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  input { font: 500 0.98rem var(--f-sans); color: var(--text); background: var(--ground); border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 13px; min-width: 0; } input:focus { outline: none; border-color: var(--lemon); }
+  .send { width: 46px; border: 0; border-radius: 12px; background: var(--lemon); color: var(--ground); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  @media (max-width: 560px) { .fab.ai span { display: none; } .fab.ai { width: 54px; padding: 0; justify-content: center; } }
+</style>

@@ -1,18 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import { packages } from "../data/packages";
-import { services } from "../data/services";
+import { products, services, plans } from "../data/offer";
+const short = (n: string) => n.replace(" Management System", "").replace(" System", "");
 
 
-// The word that finishes "One team for your ...", one per service, in the same order as services.ts.
-const words = ["website.", "search ranking.", "social channels.", "ads.", "automation.", "AI agents.", "own system.", "reporting."];
 const films = [
   { src: "1-forge", step: "01", title: "It starts with you", text: "You tell us what you need more of." },
   { src: "2-learn", step: "02", title: "We learn your business", text: "How you work, who you serve, where enquiries get lost." },
   { src: "3-build", step: "03", title: "We build it", text: "Website, channels, automations and agents, made to fit." },
-  { src: "4-yesko", step: "04", title: "Yesko answers", text: "Every call picked up, every booking written down." },
-  { src: "5-running", step: "05", title: "It keeps running", text: "We measure, report in plain English and improve it." },
+  { src: "5-running", step: "04", title: "It keeps running", text: "We measure, report in plain English and improve it." },
 ];
 const roster = [
   { name: "Monsoor Motors", logo: "/brand/monsoor-motors-white.svg", kind: "Car dealerships" },
@@ -24,14 +21,8 @@ const roster = [
   { name: "Halden Reyes Legal", kind: "Law offices" },
   { name: "Quay Street Property", kind: "Real estate" },
 ];
-const call = [
-  { who: "caller", text: "Hi, any chance of an appointment on Thursday?" },
-  { who: "yesko", text: "Yes. I have 10:30 am or 2:00 pm. Which suits you?" },
-  { who: "caller", text: "2 pm, please." },
-  { who: "yesko", text: "Booked for Thursday at 2:00 pm. A text is on its way." },
-];
 ---
-<Base closer={false} title="Neboolyte · We learn your business, then build everything digital it needs" description="Neboolyte is a technology company for every industry. Websites, search, content, automation, AI agents and custom systems, built around how your business works.">
+<Base closer={false} title="Neboolyte · We learn your business, then build everything digital it needs" description="Neboolyte is a technology company for every industry. Business systems, AI agents, automation, development, security and AI-led marketing, built around how your business works.">
 
   <!-- 1. Hero: the solid 3D logo in front of giant lettering -->
   <section class="stage" id="stage">
@@ -45,36 +36,51 @@ const call = [
         <span class="corner tr label arrive" style="--i:1">For every industry</span>
         <div class="base">
           <p class="arrive" style="--i:2">Your business is the small loop. We are the large one. The <b>lemon piece</b> is what we build to complete it.</p>
-          <div class="cta arrive" style="--i:3"><a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a><a class="btn ghost" href="#build">See what we build</a></div>
+          <div class="cta arrive" style="--i:3"><a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a><a class="btn ghost" href="#packages">See packages</a></div>
         </div>
       </div>
       <ol class="trio giant" id="trio" aria-hidden="true"><li><b>01</b>Learn</li><li><b>02</b>Build</li><li><b>03</b>Run</li></ol>
     </div>
   </section>
 
-  <!-- 2. What we build: the ring of rendered scenes -->
-  <section class="build" id="build">
-    <div class="glow low" aria-hidden="true"></div>
-    <div class="wrap build-head">
-      <span class="kicker" data-rise>What we build</span>
-      <h2 class="display" data-rise style="--i:1">One team for your <span class="swap" id="swap">{words.map((w, i) => <span class:list={{ on: i === 0 }} aria-hidden={i === 0 ? undefined : "true"}>{w}</span>)}</span></h2>
-    </div>
-    <div class="scene" id="scene" aria-label="Our services. Drag to turn, or use the arrow buttons.">
-      <div class="ring" id="ring">
-        {services.map((s, i) => (
-          <a class="card" href={`/services/${s.slug}`} style={`--a:${i * 45}deg`} data-lede={s.lede} data-name={s.name} data-slug={s.slug} draggable="false">
-            <span class="card-in">
-              <img class="poster" alt="" draggable="false" />
-              <span class="tag"><b>0{i + 1}</b>{s.name}</span>
-            </span>
-          </a>
-        ))}
+
+  <!-- 2. Products: pick a system, see what is inside -->
+  <section class="prod" id="products">
+    <div class="wrap prod-in">
+      <span class="kicker" data-rise>Products</span>
+      <h2 class="display" data-rise style="--i:1">Six systems. <span class="accent">Built around how you work.</span></h2>
+      <p class="lede" data-rise style="--i:2">Each one is built to order, so it fits your process instead of forcing a new one on your team.</p>
+      <div class="px" data-rise style="--i:2">
+        <ol class="plist" role="tablist" aria-label="Products">
+          {products.map((p, i) => (
+            <li><button type="button" role="tab" class:list={{ on: i === 0 }} aria-selected={i === 0 ? "true" : "false"} data-p={i}><i>0{i + 1}</i><span>{short(p.name)}</span></button></li>
+          ))}
+        </ol>
+        <div class="panel pview">
+          {products.map((p, i) => (
+            <article class:list={["pane", { on: i === 0 }]} data-p={i} data-slug={p.slug}>
+              <span class="label">System 0{i + 1} of 06 · built to order</span>
+              <h3>{p.name}</h3>
+              <p class="lede">{p.lede}</p>
+              <ul class="mods">{p.modules.map((m, j) => <li><i>{String(j + 1).padStart(2, "0")}</i>{m}</li>)}</ul>
+              <div class="pacts"><a class="btn small" href={`/quote?product=${p.slug}`}>Request a quote <Icon name="arrow" size={16} /></a><a class="more" href={`/products/${p.slug}`}>See the system <Icon name="arrow" size={16} /></a></div>
+            </article>
+          ))}
+        </div>
       </div>
-      <div class="floor" aria-hidden="true"></div>
     </div>
-    <div class="wrap build-foot">
-      <div class="now"><p id="lede">{services[0].lede}</p><a class="more" id="open" href={`/services/${services[0].slug}`}>Open <span id="open-name">{services[0].name.toLowerCase()}</span> <Icon name="arrow" size={16} /></a></div>
-      <div class="turn"><button type="button" id="prev" aria-label="Previous service"><Icon name="arrow" size={18} /></button><span class="label">Drag to turn</span><button type="button" id="next" aria-label="Next service"><Icon name="arrow" size={18} /></button></div>
+  </section>
+
+  <!-- 3. Services: a plain numbered list, no cards -->
+  <section class="serv" id="services">
+    <div class="wrap serv-in">
+      <span class="kicker" data-rise>Services</span>
+      <h2 class="display" data-rise style="--i:1">Ten services. <span class="accent">One team.</span></h2>
+      <ol class="slist">
+        {services.map((s, i) => (
+          <li data-rise style={`--i:${i % 2}`}><i>{String(i + 1).padStart(2, "0")}</i><a href={`/services/${s.slug}`}><b>{s.name}</b></a><span>{s.line}</span></li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -83,7 +89,7 @@ const call = [
     <div class="reel-stage">
       <div class="wrap reel-head">
         <span class="kicker">How it works</span>
-        <h2 class="display">Five steps. <span class="accent">Start to always-on.</span></h2>
+        <h2 class="display">Four steps. <span class="accent">Start to always-on.</span></h2>
       </div>
       <div class="reel-track" id="reel-track">
         {films.map((f) => (
@@ -93,6 +99,29 @@ const call = [
           </article>
         ))}
       </div>
+    </div>
+  </section>
+
+
+  <!-- 6. Packages (USD) -->
+  <section class="pk" id="packages">
+    <div class="wrap pk-in">
+      <span class="kicker" data-rise>Packages · USD</span>
+      <h2 class="display" data-rise style="--i:1">One monthly price. <span class="accent">Everything in it.</span></h2>
+      <div class="plans3">
+        {plans.map((p, i) => (
+          <article class:list={["panel", "plan3", { picked: p.featured }]} data-rise style={`--i:${i + 2}`}>
+            <header><b>{p.id}</b>{p.featured && <span class="sticker lemon">Recommended</span>}</header>
+            <p class="price3">{p.price}<small> {p.unit}</small></p>
+            <p class="who">{p.who}</p>
+            <p class="label">{p.note}</p>
+            <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
+            <a class:list={["btn", "small", { ghost: !p.featured }]} href={p.id === "Enterprise" ? "/quote?plan=Enterprise" : `/book?plan=${p.id}`} data-plan={p.id}>{p.id === "Enterprise" ? "Request a quote" : `Start with ${p.id}`} <Icon name="arrow" size={16} /></a>
+          </article>
+        ))}
+      </div>
+      <p class="own" data-rise>Too much, or not enough? <a href="/quote?product=custom">Build a custom package <Icon name="arrow" size={16} /></a></p>
+      <p class="label note">Ad spend is paid to the ad platform. We set targets with you; results depend on your market and are never guaranteed.</p>
     </div>
   </section>
 
@@ -117,42 +146,6 @@ const call = [
     </div>
   </section>
 
-  <!-- 5. Yesko -->
-  <section class="yk">
-    <div class="wrap yk-in">
-      <div class="frame yk-film" data-rise><video muted loop playsinline preload="none" poster="/video/4-yesko.jpg" src="/video/4-yesko.mp4"></video></div>
-      <div class="yk-copy">
-        <span class="kicker" data-rise>Our own product</span>
-        <img class="yk-logo" src="/brand/yesko-logo.svg" alt="Yesko" height="38" data-rise style="--i:1" />
-        <h2 class="display" data-rise style="--i:2">A receptionist that <span class="accent">never misses a call.</span></h2>
-        <div class="panel talk" data-rise style="--i:3">
-          <span class="sticker">Sample call</span>
-          {call.map((c) => <p class:list={["bubble", c.who]}><b>{c.who === "yesko" ? "Yesko" : "Caller"}</b>{c.text}</p>)}
-        </div>
-        <a class="btn ghost" href="/yesko" data-rise style="--i:4">Meet Yesko <Icon name="arrow" size={18} /></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Packages -->
-  <section class="pk" id="packages">
-    <div class="wrap pk-in">
-      <span class="kicker" data-rise>Packages</span>
-      <h2 class="display" data-rise style="--i:1">Three ways in. <span class="accent">One team behind each.</span></h2>
-      <div class="cols-3 plans">
-        {packages.map((p, i) => (
-          <a class="panel plan" href={`/book?plan=${p.id}`} data-plan={p.id} data-rise style={`--i:${i + 2}`}>
-            <span class="plan-top"><b>{p.id}</b>{p.draft && <span class="sticker">Draft price</span>}</span>
-            <span class="price">{p.price}<small> {p.unit}</small></span>
-            <span class="who">{p.who}</span>
-            <ul>{p.lines.slice(0, 4).map((l) => <li>{l}</li>)}</ul>
-            <span class="more">Start with {p.id} <Icon name="arrow" size={16} /></span>
-          </a>
-        ))}
-      </div>
-      <a class="more wide" href="/packages" data-rise>Compare everything in each package <Icon name="arrow" size={16} /></a>
-    </div>
-  </section>
 
   <!-- 7. Close -->
   <section class="end">
@@ -167,7 +160,6 @@ const call = [
 
 <script>
   import { createMark3D } from "../motion/mark3d";
-  import { createStage } from "../motion/objects3d";
   const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
   const clamp = (x: number) => Math.min(1, Math.max(0, x)), ease = (x: number) => x * x * (3 - 2 * x);
 
@@ -184,59 +176,18 @@ const call = [
     stage.style.setProperty("--fade", String(1 - clamp(p / 0.35)));
   };
 
-  // 2. The ring. It turns by itself; drag, scroll, arrow keys or the buttons turn it too. The scene at the front is the live one.
-  const ring = document.getElementById("ring")!, scene = document.getElementById("scene")!, build = document.getElementById("build")!;
-  const cards = [...ring.querySelectorAll<HTMLAnchorElement>(".card")], swaps = [...document.querySelectorAll<HTMLElement>("#swap span")];
-  const lede = document.getElementById("lede")!, open = document.getElementById("open") as HTMLAnchorElement, openName = document.getElementById("open-name")!;
-  const STEP = 360 / cards.length, drift = () => (quiet() ? 0 : -0.1);
-  let rush = 0, rot = 0, vel = drift(), drag = false, lastX = 0, moved = 0, front = -1, idle = 0, seen = false, target: number | null = null, spinning = 0;
-  // One swarm of nanobots for the whole ring. Waiting cards show a still drawn from the same 3D.
-  const swarm = document.createElement("canvas"); swarm.className = "nano"; cards[0].querySelector(".card-in")!.prepend(swarm);
-  let nano: ReturnType<typeof createStage> = null;
-  const startNano = () => { nano = createStage(swarm); if (!nano) return; cards.forEach((c) => { (c.querySelector(".poster") as HTMLImageElement).src = nano!.still(c.dataset.slug!); }); };
-  const sizeRing = () => { const w = Math.min(innerWidth * (innerWidth < 860 ? 0.62 : 0.27), 420, innerHeight * 0.4); ring.style.setProperty("--w", `${w}px`); ring.style.setProperty("--r", `${Math.round(w * 1.32)}px`); scene.style.minHeight = `${Math.round(w * 1.2)}px`; };
-  const show = (i: number) => {
-    if (i === front) return; front = i; const c = cards[i];
-    cards.forEach((el, j) => el.classList.toggle("on", j === i));
-    swaps.forEach((s, j) => { s.classList.toggle("on", j === i); s.classList.toggle("gone", j === (i + cards.length - 1) % cards.length); });
-    if (nano) { c.querySelector(".card-in")!.prepend(swarm); nano.show(c.dataset.slug!); }   // the swarm moves to the front card and builds its object
-    lede.textContent = c.dataset.lede!; open.href = c.href; openName.textContent = c.dataset.name!.toLowerCase();
-  };
-  const tick = () => {
-    spinning = 0; if (!seen) return;
-    if (target !== null) { rot += (target - rot) * 0.12; if (Math.abs(target - rot) < 0.05) { rot = target; target = null; } }
-    else if (!drag) { rot += vel; vel += (drift() - vel) * (idle > 40 ? 0.02 : 0.06); idle++; }
-    ring.style.transform = `rotateX(-7deg) rotateY(${rot}deg)`;
-    // The scene in the front card runs on its own, and runs faster while the page is being scrolled.
-    rush *= 0.94; nano?.setSpeed(1 + rush);
-    show(((Math.round(-rot / STEP) % cards.length) + cards.length) % cards.length);
-    if (!quiet() || drag || target !== null || Math.abs(vel) > 0.01) spinning = requestAnimationFrame(tick);
-  };
-  const spin = () => { if (!spinning) spinning = requestAnimationFrame(tick); };
-  const stepTo = (d: number) => { const want = -(front + d) * STEP; target = want + Math.round((rot - want) / 360) * 360; vel = 0; idle = 0; spin(); };   // always exactly one scene on from the one at the front
-  scene.addEventListener("pointerdown", (e) => { drag = true; moved = 0; target = null; lastX = e.clientX; scene.setPointerCapture(e.pointerId); scene.classList.add("grab"); spin(); });
-  scene.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); rot += dx * 0.22; vel = dx * 0.22; idle = 0; });
-  const up = () => { drag = false; scene.classList.remove("grab"); };
-  scene.addEventListener("pointerup", up); scene.addEventListener("pointercancel", up);
-  scene.addEventListener("click", (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);   // a drag is not a click
-  document.getElementById("prev")!.addEventListener("click", () => stepTo(-1));
-  document.getElementById("next")!.addEventListener("click", () => stepTo(1));
-  build.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") stepTo(1); if (e.key === "ArrowLeft") stepTo(-1); });
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; const f = front; front = -1; show(Math.max(0, f)); if (seen) spin(); }).observe(scene);
-
   // 3. The films travel sideways while their section is pinned. On phones they are a normal swipe row.
   const reel = document.querySelector<HTMLElement>(".reel")!, track = document.getElementById("reel-track")!;
-  let span = 0, lastY = scrollY;
+  let span = 0;
   const sizeReel = () => { const side = matchMedia("(min-width: 861px)").matches && !quiet(); reel.classList.toggle("side", side); span = side ? Math.max(0, track.scrollWidth - innerWidth) : 0; reel.style.height = side ? `${innerHeight + span}px` : ""; if (!side) track.style.transform = ""; };
   const slide = () => { if (!span) return; const p = clamp(-reel.getBoundingClientRect().top / span); track.style.transform = `translate3d(${-p * span}px,0,0)`; };
 
   let raf = 0;
   addEventListener("scroll", () => {
-    const d = scrollY - lastY; lastY = scrollY; if (seen && !quiet()) { vel -= Math.max(-60, Math.min(60, d)) * 0.025; idle = 0; rush = Math.min(2, rush + Math.abs(d) * 0.02); }   // scrolling nudges the ring
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero(); slide(); });
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero(); slide(); });
   }, { passive: true });
-  addEventListener("resize", () => { sizeRing(); sizeReel(); hero(); slide(); });
-  sizeRing(); startNano(); sizeReel(); hero(); slide(); show(0);
+  addEventListener("resize", () => { sizeReel(); hero(); slide(); });
+  sizeReel(); hero(); slide();
 
   // Films only play while they are on screen.
   const vio = new IntersectionObserver((list) => { for (const e of list) { const v = e.target as HTMLVideoElement; if (e.isIntersecting && !quiet()) v.play().catch(() => {}); else v.pause(); } }, { threshold: 0.35 });
@@ -244,6 +195,13 @@ const call = [
 
   // Remember the package someone starts from.
   document.querySelectorAll<HTMLElement>("[data-plan]").forEach((a) => a.addEventListener("click", () => { try { localStorage.setItem("nb-plan", a.dataset.plan!); } catch {} }));
+
+  // Products: the list on the left picks the system shown on the right.
+  const products_slugs = [...document.querySelectorAll<HTMLElement>(".pane")].map((p) => p.dataset.slug);
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".plist button")], panes = [...document.querySelectorAll<HTMLElement>(".pane")];
+  const pick = (i: number) => { tabs.forEach((t, j) => { t.classList.toggle("on", j === i); t.setAttribute("aria-selected", String(j === i)); }); panes.forEach((p, j) => p.classList.toggle("on", j === i)); };
+  const want = products_slugs.indexOf(new URLSearchParams(location.search).get("p") || ""); if (want > 0) pick(want);
+  tabs.forEach((t, i) => { t.addEventListener("click", () => pick(i)); t.addEventListener("pointerenter", () => { if (matchMedia("(hover: hover) and (min-width: 861px)").matches) pick(i); }); });
 </script>
 
 <style>
@@ -388,5 +346,58 @@ const call = [
     .ind-in, .yk-in { grid-template-columns: minmax(0, 1fr); }
     .list { grid-template-columns: minmax(0, 1fr); }
     .end .giant { font-size: 9.6vw; }
+  }
+
+  /* --- New offer sections --- */
+  .prod, .serv { position: relative; padding-block: clamp(70px, 12vh, 140px); }
+  .prod-in, .serv-in { display: grid; gap: 22px; }
+  .px { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 60px); align-items: start; margin-top: 22px; }
+  .plist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .plist button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: baseline; padding: 18px 0 18px 4px; border-bottom: 1px solid var(--line); color: var(--chrome-dim); transition: color var(--t-med), padding var(--t-med) var(--ease-out); position: relative; }
+  .plist button i { font: 500 0.78rem var(--f-mono); font-style: normal; letter-spacing: 0.1em; }
+  .plist button span { font: 700 clamp(1.5rem, 2.9vw, 2.6rem)/1.05 var(--f-display); letter-spacing: -0.04em; }
+  .plist button::before { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--lemon); transform: scaleX(0); transform-origin: left; transition: transform var(--t-slow) var(--ease-out); }
+  .plist button:hover { color: var(--chrome); }
+  .plist button.on { color: var(--text); padding-left: 16px; }
+  .plist button.on i { color: var(--lemon); }
+  .plist button.on::before { transform: scaleX(1); }
+  .plist button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
+  .pview { padding: clamp(24px, 3.4vw, 44px); position: sticky; top: 96px; }
+  .pane { display: none; gap: 18px; }
+  .pane.on { display: grid; animation: paneIn 420ms var(--ease-out); }
+  @keyframes paneIn { from { opacity: 0; transform: translateY(10px); } }
+  .pane h3 { font: 700 clamp(1.5rem, 2.4vw, 2.1rem)/1.1 var(--f-display); letter-spacing: -0.035em; max-width: 18ch; }
+  .mods { list-style: none; margin: 4px 0 6px; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .mods li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-weight: 550; }
+  .mods i { font: 500 0.72rem var(--f-mono); font-style: normal; color: var(--lemon); letter-spacing: 0.1em; }
+  .own { font: 600 1.1rem var(--f-display); letter-spacing: -0.02em; } .own a { color: var(--lemon); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
+  .pacts { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .slist a { text-decoration: none; transition: color var(--t-fast); } .slist a:hover { color: var(--lemon); }
+
+  .slist { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 80px); border-top: 1px solid var(--line); }
+  .slist li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 0; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); transition: background var(--t-med); }
+  .slist li:nth-child(2) { border-top: 0; }
+  .slist i { font: 500 0.78rem var(--f-mono); font-style: normal; color: var(--lemon); letter-spacing: 0.1em; }
+  .slist b { font: 650 clamp(1.15rem, 1.7vw, 1.45rem)/1.15 var(--f-display); letter-spacing: -0.03em; }
+  .slist span { grid-column: 2; color: var(--chrome); font-size: 0.96rem; line-height: 1.5; }
+
+  .plans3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 10px; }
+  .plan3 { display: grid; gap: 14px; padding: clamp(22px, 2.6vw, 32px); }
+  .plan3 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .plan3 header b { font: 650 1.2rem var(--f-display); letter-spacing: -0.02em; }
+  .price3 { font: 700 clamp(2.4rem, 4vw, 3.4rem)/1 var(--f-display); letter-spacing: -0.045em; }
+  .price3 small { font: 500 0.95rem var(--f-sans); letter-spacing: 0; color: var(--chrome-dim); }
+  .plan3 .who { color: var(--chrome); line-height: 1.5; text-align: left; justify-self: start; }
+  .plan3 ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .plan3 li { padding: 11px 0 11px 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.94rem; line-height: 1.45; position: relative; }
+  .plan3 li::before { content: ""; position: absolute; left: 2px; top: 1.15em; width: 9px; height: 2px; background: var(--lemon); transform: skewX(-30deg); }
+  .plan3 .btn { justify-self: start; margin-top: 6px; }
+  @media (max-width: 860px) {
+    .px, .slist, .plans3 { grid-template-columns: minmax(0, 1fr); }
+    .pview { position: static; }
+    .plist { display: flex; overflow-x: auto; gap: 8px; border: 0; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .plist button { width: auto; display: block; white-space: nowrap; padding: 10px 14px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+    .plist button i { display: none; } .plist button span { font-size: 1rem; letter-spacing: -0.02em; }
+    .plist button.on { padding-left: 14px; box-shadow: inset 0 0 0 1.5px var(--lemon); } .plist button::before { display: none; }
   }
 </style>

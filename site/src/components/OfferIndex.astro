@@ -1,0 +1,35 @@
+---
+// Index page for products or services: one big numbered list.
+import Base from "../layouts/Base.astro";
+import Icon from "./Icon.astro";
+interface Props { kind: "product" | "service"; title: string[]; lede: string; art: string; items: { name: string; text: string; href: string }[]; }
+const { kind, title, lede, art, items } = Astro.props;
+---
+<Base title={`${kind === "product" ? "Products" : "Services"} · Neboolyte`} description={lede}>
+  <section class="page-head">
+    <img class="art" src={art} alt="" width="1600" height="900" fetchpriority="high" />
+    <div class="veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="kicker">{kind === "product" ? "Products" : "Services"}</span>
+      <h1 class="display">{title[0]}<span class="accent">{title[1]}</span></h1>
+      <p class="lede">{lede}</p>
+    </div>
+  </section>
+  <section class="wrap sec">
+    <ol class="idx">
+      {items.map((it, i) => (
+        <li data-rise><a href={it.href}><i>{String(i + 1).padStart(2, "0")}</i><b>{it.name}</b><span>{it.text}</span><em><Icon name="arrow" size={20} /></em></a></li>
+      ))}
+    </ol>
+  </section>
+</Base>
+<style>
+  .idx { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .idx a { display: grid; grid-template-columns: 60px minmax(0, 1.1fr) minmax(0, 1fr) 28px; gap: 18px; align-items: center; padding: 24px 6px; border-bottom: 1px solid var(--line); text-decoration: none; transition: padding var(--t-med) var(--ease-out), background var(--t-med); }
+  .idx i { font: 500 0.82rem var(--f-mono); font-style: normal; color: var(--lemon); letter-spacing: 0.1em; }
+  .idx b { font: 700 clamp(1.4rem, 2.8vw, 2.5rem)/1.05 var(--f-display); letter-spacing: -0.04em; }
+  .idx span { color: var(--chrome); line-height: 1.5; }
+  .idx em { opacity: 0; transform: translateX(-8px); transition: all var(--t-med) var(--ease-out); }
+  .idx a:hover { padding-left: 18px; background: linear-gradient(90deg, rgba(223, 255, 60, 0.07), transparent 60%); } .idx a:hover em { opacity: 1; transform: none; }
+  @media (max-width: 860px) { .idx a { grid-template-columns: 40px minmax(0, 1fr); gap: 6px 10px; } .idx span { grid-column: 2; } .idx em { display: none; } }
+</style>

@@ -1,44 +1,44 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import { packages, compare, addons, terms } from "../data/packages";
+import { plans as packages, compare, quoted as addons, terms } from "../data/offer";
 const every = [
   ["A learning week", "We study your business, customers and numbers before anything is built."],
   ["One person to talk to", "One contact who knows your account, not a ticket queue."],
   ["Plain reports", "What happened, what it means and the one next step, with no jargon."],
   ["You own it", "Your website, content, domain and accounts stay in your name."],
   ["Tested before launch", "You see and approve everything before your customers do."],
-  ["A clear exit", "At day 90 you choose: continue, change package or stop."],
+  ["A clear exit", "After the three-month minimum you choose: continue, change package or stop."],
 ];
 const money = [
-  ["Day 1", "Set-up fee", "A one-off fee covers the first build: website, listing clean-up and tracking."],
+  ["Month 1", "The build", "Website, branding, tracking and channels are set up. Business also has a one-time set-up for its AI agents."],
   ["Each month", "Package fee", "One fixed monthly fee for running and improving everything in your package."],
-  ["As used", "Ad spend and minutes", "Ad spend goes straight to the ad platform. Extra call minutes are charged at cost."],
-  ["Day 90", "Your decision", "Continue month to month, move up or down, or stop and keep what is yours."],
+  ["As used", "Ad spend", "Ad spend goes straight to the ad platform, so you always see the real number."],
+  ["Month 3", "Your decision", "Continue, move up or down, or stop and keep what is yours."],
 ];
 const fitYes = ["You want one team for the whole digital side, not five suppliers.", "You are happy to give us an hour in week one and answer questions quickly.", "You want to see numbers and be told plainly when something is not working.", "You plan to be around in a year and want the work to build on itself."];
 const fitNo = ["You need a one-day job with no follow-up. Ask us for a one-off quote instead.", "You want a guaranteed number one spot on Google. Nobody can honestly promise that.", "You want reviews or followers that are not real. We do not do it."];
 const faqs = [
-  ["Which package should I pick?", "Pick by size. Pro suits a solo or small local business. Business suits a team that takes bookings all day. Enterprise is for several locations or systems built to order. If you are between two, start on the smaller one and move up."],
+  ["Which package should I pick?", "Pick by what you need done. Starter gets a business found and trusted online. Business adds AI agents, a CRM and managed ads. Enterprise adds a management system built to order. If you are between two, start on the smaller one and move up."],
   ["Is ad spend included?", "No. Your ad budget is paid by you directly to Google or Meta, so you always see exactly what was spent. Our fee covers building and managing the ads."],
-  ["Is there a lock-in contract?", "The first sprint is 90 days, because good work needs that long to show. After that it is month to month."],
-  ["Can I change package later?", "Yes. After the first 90 days you can move up, move down or stop."],
-  ["What does the set-up fee cover?", "The first build: your website, listing clean-up and the first automation. It means the monthly price only covers running and improving things."],
-  ["How long until I see results?", "The website, listing and enquiry replies are live within the first 30 days. Search and reviews build over months. Every report shows where things stand."],
+  ["Is there a lock-in contract?", "There is a three-month minimum, because search, content and ads need that long to show a real result."],
+  ["Can I change package later?", "Yes. After the first three months you can move up, move down or stop."],
+  ["Is there a set-up fee?", "The AI agents and automations in Business have a one-time set-up fee, quoted on the call once we know what they need to do."],
+  ["How long until I see results?", "The website, profiles and tracking go live first. Search, AI answers and ads build over the following months. Every report shows where things stand."],
   ["Who does the work?", "Our own team, with one contact for you. AI does the repetitive parts and a person checks what goes out in your name."],
-  ["Do I own what you build?", "Your website, content and accounts are yours. Custom systems on Enterprise are scoped with you, including who owns the code."],
-  ["What if I only need one thing?", "Tell us on the call. A single service can be added to Pro or Business, and one-off projects are quoted separately."],
+  ["Do I own what you build?", "Your website, content and accounts are yours. For systems built on Enterprise, code ownership is written into the agreement before work starts."],
+  ["What if I only need one thing?", "Tell us on the call. Single services and one-off projects are quoted separately."],
   ["Do you guarantee results?", "We guarantee the work, the reporting and an honest answer. We do not guarantee rankings, leads or revenue, and you should be careful of anyone who does."],
 ];
 ---
-<Base title="Packages · Neboolyte" description="Three packages with prices on the page. Pick by the size of your business.">
+<Base title="Packages · Neboolyte" description="Three packages in US dollars, with everything in each one listed on the page.">
   <section class="page-head">
     <img class="art" src="/video/5-running.jpg" alt="" width="1600" height="900" fetchpriority="high" />
     <div class="veil" aria-hidden="true"></div>
     <div class="wrap">
       <span class="kicker">Packages</span>
-      <h1 class="display">Pick your <span class="accent">size</span>.</h1>
-      <p class="lede">Three packages, prices on the page. Each one includes everything in the one before.</p>
+      <h1 class="display">One monthly price. <span class="accent">Everything in it.</span></h1>
+      <p class="lede">Three packages in US dollars. Each one includes everything in the one before.</p>
     </div>
   </section>
 
@@ -47,13 +47,16 @@ const faqs = [
       {packages.map((p) => (
         <article class="panel plan" data-plan={p.id}>
           <header><h3>{p.id}</h3><p>{p.who}</p></header>
-          <div class="price">{p.price}<small>{p.unit}</small>{p.draft && <span class="sticker lemon">draft price</span>}</div>
-          <small class="setup">{p.setup}{" · draft"}</small>
+          <div class="price">{p.price}<small>{p.unit}</small>{p.featured && <span class="sticker lemon">Recommended</span>}</div>
+          <small class="setup">{p.note}</small>
           <ul>{p.lines.map((l) => <li>{l}</li>)}</ul>
-          <a class="btn ghost" href={`/book?plan=${p.id}`}>Choose {p.id}</a>
+          <a class="btn ghost" href={p.id === "Enterprise" ? "/quote?plan=Enterprise" : `/book?plan=${p.id}`}>{p.id === "Enterprise" ? "Request a quote" : `Choose ${p.id}`}</a>
         </article>
       ))}
     </div>
+    <p class="vs">For comparison: one large US agency lists AI search optimisation alone from $3,000 a month on a six-month term. Starter covers it, plus the website, branding, social and ad creative, for $1,200. <small>Source: WebFX published AI SEO pricing, checked 20 December 2026. Their service and ours differ in scope; compare the lists, not just the price.</small></p>
+    <div class="panel own"><div><h3>Too much, or not enough?</h3><p>Build your own. Tick only the services you need and we quote a package made for you.</p></div><a class="btn" href="/quote?product=custom">Build a custom package <Icon name="arrow" size={18} /></a></div>
+    <a class="check" href="/ai-search-check">Not sure yet? Start with a free AI search check <Icon name="arrow" size={16} /></a>
   </section>
 
   <section class="wrap sec">
@@ -70,7 +73,7 @@ const faqs = [
         <thead><tr><th></th>{packages.map((p) => <th>{p.id}</th>)}</tr></thead>
         <tbody>
           {compare.map(([name, ...cells]) => (
-            <tr><th>{name}</th>{cells.map((c) => <td class:list={{ no: c === "Not included" || c === "Add-on" }}>{c}</td>)}</tr>
+            <tr><th>{name}</th>{cells.map((c) => <td class:list={{ no: c === "Not included" }}>{c}</td>)}</tr>
           ))}
         </tbody>
       </table>
@@ -79,9 +82,8 @@ const faqs = [
 
   <section class="wrap sec cols-2">
     <div class="panel block">
-      <span class="kicker">Add-ons</span>
+      <span class="kicker">Priced separately</span>
       <ul class="rows">{addons.map(([n, p]) => <li><span>{n}</span><b>{p}</b></li>)}</ul>
-      <span class="sticker">draft prices</span>
     </div>
     <div class="panel block">
       <span class="kicker">The terms, plainly</span>
@@ -114,7 +116,7 @@ const faqs = [
 <script>
   // Carry the visitor's choice from the home page, and let a click choose here too.
   const plans = [...document.querySelectorAll<HTMLElement>(".plan")];
-  const FIT: Record<string, string> = { calls: "Pro", bookings: "Business", reviews: "Business", time: "Enterprise" };
+  const FIT: Record<string, string> = { calls: "Starter", bookings: "Business", reviews: "Business", time: "Enterprise" };
   let pick = "";
   try { pick = localStorage.getItem("nb-plan") || FIT[localStorage.getItem("nb-goal") || ""] || ""; } catch {}
   const mark = (id: string) => plans.forEach((p) => p.classList.toggle("fit", p.dataset.plan === id));
@@ -150,5 +152,8 @@ const faqs = [
   .ticks li::before { content: ""; width: 9px; height: 9px; margin-top: 0.45em; background: var(--lemon); }
   .block .sticker { justify-self: start; }
   .x-flow i.when { width: auto; padding: 0 12px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; justify-self: start; white-space: nowrap; }
+  .own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: clamp(20px, 3vw, 30px); } .own h3 { font-size: 1.4rem; } .own p { color: var(--chrome); margin-top: 6px; max-width: 52ch; }
+  .vs { max-width: 70ch; color: var(--chrome); line-height: 1.6; padding-left: 16px; border-left: 2px solid var(--lemon); } .vs small { display: block; margin-top: 6px; color: var(--chrome-dim); font-size: 0.8rem; }
+  .check { display: inline-flex; align-items: center; gap: 8px; color: var(--lemon); font: 600 0.98rem var(--f-display); text-decoration: none; justify-self: start; }
   @media (max-width: 860px) { .plans { grid-template-columns: 1fr; } }
 </style>

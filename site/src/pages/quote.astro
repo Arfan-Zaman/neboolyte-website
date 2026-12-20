@@ -1,0 +1,177 @@
+---
+// Guided quote request for the management systems and Enterprise. Four short steps; the answers arrive as one tidy brief.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { products, services } from "../data/offer";
+import { productDetails } from "../data/offer-details";
+import { contact, live } from "../data/contact";
+const short = (n: string) => n.replace(" Management System", "").replace(" System", "");
+const needs = [{ id: "custom", name: "A custom package", text: "Only the services you need. Less than Starter, or a different mix." }, ...products.map((p) => ({ id: p.slug, name: short(p.name), text: p.lede })),
+  { id: "enterprise", name: "Enterprise package", text: "Marketing, AI agents and a system, run together." },
+  { id: "other", name: "Something else", text: "A custom app, AI tool or integration." }];
+const modules: Record<string, string[]> = { custom: ["Website", "Branding", ...services.map((s) => s.name), "Social media handling", "Video and static ad content", "CRM and dashboard"], ...Object.fromEntries(products.map((p) => [p.slug, productDetails[p.slug].included.map(([t]) => t)])) };
+const q = {
+  team: ["1 to 10", "11 to 50", "51 to 200", "Over 200"],
+  sites: ["1 location", "2 to 5", "6 or more"],
+  users: ["Under 5", "5 to 20", "21 to 100", "Over 100"],
+  when: ["As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Just exploring"],
+  budget: ["Under $1,000 a month", "Under $5,000", "$5,000 to $15,000", "$15,000 to $40,000", "Over $40,000", "Not sure yet"],
+  reach: ["Email", "Phone call", "WhatsApp"],
+};
+const steps = ["What you need", "Your business", "What it must do", "Timing and contact"];
+---
+<Base title="Request a quote · Neboolyte" description="Tell us what you need in four short steps and get a quote for a custom package, a management system or Enterprise.">
+  <section class="wrap sec top">
+    <span class="kicker">Request a quote</span>
+    <h1 class="display">Four short steps. <span class="accent">One fixed-price quote.</span></h1>
+    <p class="lede">Mostly taps, about three minutes. Pick a system, Enterprise, or build your own package from only the services you need. We reply with a written scope and a price.</p>
+  </section>
+
+  <section class="wrap sec">
+    <form class="panel form" id="qform" novalidate data-endpoint={contact.endpoint} data-key={contact.key} data-email={contact.email} data-modules={JSON.stringify(modules)}>
+      <ol class="prog" aria-hidden="true">{steps.map((s, i) => <li class:list={{ on: i === 0 }}><i>0{i + 1}</i>{s}</li>)}</ol>
+
+      <fieldset class="step on" data-step="0">
+        <legend>What do you need a quote for? <small>Pick one or more.</small></legend>
+        <div class="cards">{needs.map((n) => <label class="card"><input type="checkbox" name="need" value={n.id} data-name={n.name} /><span><b>{n.name}</b><small>{n.text}</small></span></label>)}</div>
+      </fieldset>
+
+      <fieldset class="step" data-step="1">
+        <legend>About your business</legend>
+        <div class="field"><label for="q-ind">What does your business do?</label><input id="q-ind" name="industry" placeholder="For example: pharmacy chain, courier company, private school" /></div>
+        <div class="field"><span class="lab">How many people work there?</span><div class="opts">{q.team.map((v) => <label class="opt"><input type="radio" name="team" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="field"><span class="lab">How many locations?</span><div class="opts">{q.sites.map((v) => <label class="opt"><input type="radio" name="sites" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="field"><span class="lab">How many people will use it?</span><div class="opts">{q.users.map((v) => <label class="opt"><input type="radio" name="users" value={v} /><span>{v}</span></label>)}</div></div>
+      </fieldset>
+
+      <fieldset class="step" data-step="2">
+        <legend>What must it do? <small>Tick what matters. Leave the rest.</small></legend>
+        <div id="q-mods"></div>
+        <div class="field"><label for="q-now">What do you use today?</label><input id="q-now" name="current" placeholder="For example: Excel, paper, an old system" /></div>
+        <div class="field"><label for="q-link">Anything it must connect to?</label><input id="q-link" name="connect" placeholder="For example: accounting software, payment gateway, SMS" /></div>
+        <div class="field"><label for="q-pain">What is the biggest problem you want fixed?</label><textarea id="q-pain" name="problem" rows="3"></textarea></div>
+      </fieldset>
+
+      <fieldset class="step" data-step="3">
+        <legend>Timing and contact</legend>
+        <div class="field"><span class="lab">When do you need it?</span><div class="opts">{q.when.map((v) => <label class="opt"><input type="radio" name="when" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="field"><span class="lab">Rough budget <small>(monthly for a package, one-off for a system)</small></span><div class="opts">{q.budget.map((v) => <label class="opt"><input type="radio" name="budget" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="two">
+          <div class="field"><label for="q-name">Your name</label><input id="q-name" name="name" autocomplete="name" required /></div>
+          <div class="field"><label for="q-biz">Business name</label><input id="q-biz" name="business" autocomplete="organization" required /></div>
+          <div class="field"><label for="q-contact">Email or phone</label><input id="q-contact" name="contact" autocomplete="email" required /></div>
+          <div class="field"><label for="q-country">Country</label><input id="q-country" name="country" autocomplete="country-name" /></div>
+        </div>
+        <div class="field"><span class="lab">Best way to reach you</span><div class="opts">{q.reach.map((v) => <label class="opt"><input type="radio" name="reach" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="trap" aria-hidden="true"><label for="q-web">Leave this empty</label><input id="q-web" name="website" tabindex="-1" autocomplete="off" /></div>
+      </fieldset>
+
+      <p class="err" id="q-err" role="alert" hidden></p>
+      <div class="nav"><button type="button" class="btn ghost small" id="q-back" hidden>Back</button><button type="button" class="btn" id="q-next">Next <Icon name="arrow" size={18} /></button><button type="submit" class="btn" id="q-send" hidden>Send my request <Icon name="arrow" size={18} /></button></div>
+      {!live && <p class="label">Preview mode: this form is not connected yet, so nothing is sent.</p>}
+    </form>
+
+    <div class="panel done" id="q-done" hidden>
+      <span class="kicker">Request received</span>
+      <h2 id="q-thanks">Thank you.</h2>
+      <p class="lede">We read it, then reply with a written scope and a fixed price. Here is what you sent:</p>
+      <pre id="q-brief"></pre>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById("qform") as HTMLFormElement, steps = [...form.querySelectorAll<HTMLElement>(".step")], prog = [...form.querySelectorAll<HTMLElement>(".prog li")];
+  const next = document.getElementById("q-next")!, back = document.getElementById("q-back")!, send = document.getElementById("q-send") as HTMLButtonElement, err = document.getElementById("q-err")!;
+  const mods = document.getElementById("q-mods")!, MODS: Record<string, string[]> = JSON.parse(form.dataset.modules || "{}");
+  const { endpoint = "", key = "", email = "" } = form.dataset;
+  let at = 0, busy = false;
+  const picked = () => [...form.querySelectorAll<HTMLInputElement>('input[name="need"]:checked')];
+  const fail = (m: string) => { err.textContent = m; err.hidden = false; };
+
+  // Arrive from a product page with that system already ticked.
+  const pre = new URLSearchParams(location.search).get("product") || new URLSearchParams(location.search).get("plan")?.toLowerCase();
+  if (pre) form.querySelector<HTMLInputElement>(`input[name="need"][value="${CSS.escape(pre)}"]`)?.setAttribute("checked", "");
+
+  // Step 3 lists the modules of whichever systems were picked.
+  const drawMods = () => {
+    const keep = new Set([...mods.querySelectorAll<HTMLInputElement>("input:checked")].map((i) => i.value));
+    mods.innerHTML = picked().filter((n) => MODS[n.value]).map((n) => `<div class="field"><span class="lab">${n.dataset.name}</span><div class="opts">${MODS[n.value].map((m) => { const v = `${n.dataset.name}: ${m}`; return `<label class="opt"><input type="checkbox" name="module" value="${v}"${keep.has(v) ? " checked" : ""} /><span>${m}</span></label>`; }).join("")}</div></div>`).join("");
+  };
+  const go = (i: number) => {
+    at = i; err.hidden = true; if (i === 2) drawMods();
+    steps.forEach((s, j) => s.classList.toggle("on", j === i)); prog.forEach((p, j) => { p.classList.toggle("on", j === i); p.classList.toggle("past", j < i); });
+    back.hidden = i === 0; next.hidden = i === steps.length - 1; send.hidden = i !== steps.length - 1;
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  next.addEventListener("click", () => { if (at === 0 && !picked().length) return fail("Please pick at least one."); go(at + 1); });
+  back.addEventListener("click", () => go(at - 1));
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); if (busy) return;
+    const d = new FormData(form), val = (k: string) => String(d.get(k) || "").trim(), all = (k: string) => d.getAll(k).map(String);
+    const name = val("name"), biz = val("business"), reach = val("contact");
+    if (!name || !biz || !reach) return fail("Please add your name, business name and an email or phone.");
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reach), isPhone = reach.replace(/\D/g, "").length >= 8;
+    if (!isEmail && !isPhone) return fail("That does not look like an email or a phone number. Please check it.");
+    err.hidden = true;
+    // One brief, same order every time, so requests are easy to compare.
+    const rows: [string, string][] = [
+      ["Needs", picked().map((n) => n.dataset.name).join(", ")],
+      ["Business", `${biz}${val("industry") ? ` (${val("industry")})` : ""}`], ["Country", val("country")],
+      ["Team size", val("team")], ["Locations", val("sites")], ["System users", val("users")],
+      ["Must-have modules", all("module").join("; ")], ["Uses today", val("current")], ["Must connect to", val("connect")], ["Biggest problem", val("problem")],
+      ["Timing", val("when")], ["Budget", val("budget")], ["Contact", `${name}, ${reach}${val("reach") ? ` (prefers ${val("reach")})` : ""}`],
+    ];
+    const brief = rows.map(([k, v]) => `${k}: ${v || "not given"}`).join("\n");
+    const show = () => { (document.getElementById("q-thanks")!).textContent = `Thank you, ${name}.`; (document.getElementById("q-brief")!).textContent = brief; form.hidden = true; const done = document.getElementById("q-done")!; done.hidden = false; done.scrollIntoView({ behavior: "smooth", block: "center" }); };
+    if (val("website") || !endpoint) return show();   // a bot, or preview mode: nothing is sent
+    busy = true; send.disabled = true;
+    try {
+      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ ...(key ? { access_key: key } : {}), subject: `Quote request: ${biz} · ${rows[0][1]}`, from_name: "Neboolyte website", ...(isEmail ? { email: reach } : {}), ...Object.fromEntries(rows.map(([k, v]) => [k.toLowerCase().replace(/[^a-z]+/g, "_"), v || "not given"])), brief }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || body.success === false) throw new Error(String(res.status));
+      show();
+    } catch { busy = false; send.disabled = false; fail(`It did not send, so we have not received it. Please try again${email ? `, or email ${email}` : ""}.`); }
+  });
+</script>
+
+<style>
+  .top { padding-top: clamp(64px, 12vh, 140px); padding-bottom: 0; }
+  .form, .done { padding: clamp(20px, 3.4vw, 40px); display: grid; gap: 24px; max-width: 980px; }
+  .form:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); } :global(html.fx) .form, :global(html.fx) .done { transform: none !important; }
+  .prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .prog li { display: grid; gap: 6px; padding-top: 10px; border-top: 2px solid var(--line-2); font: 550 0.86rem var(--f-display); color: var(--chrome-dim); transition: all var(--t-med); }
+  .prog i { font: 500 0.7rem var(--f-mono); font-style: normal; letter-spacing: 0.1em; }
+  .prog li.on { border-color: var(--lemon); color: var(--text); } .prog li.on i { color: var(--lemon); } .prog li.past { border-color: color-mix(in srgb, var(--lemon) 45%, transparent); }
+  .step { display: none; border: 0; padding: 0; margin: 0; min-width: 0; gap: 22px; } .step.on { display: grid; animation: in 380ms var(--ease-out); }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  legend { font: 700 clamp(1.4rem, 2.4vw, 2rem)/1.1 var(--f-display); letter-spacing: -0.035em; padding: 0; margin-bottom: 18px; } legend small, .lab small { font: 400 0.9rem var(--f-sans); letter-spacing: 0; color: var(--chrome-dim); margin-left: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card, .opt { position: relative; cursor: pointer; } .card input, .opt input { position: absolute; opacity: 0; inset: 0; }
+  .card span { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); transition: all var(--t-fast); height: 100%; }
+  .card b { font: 650 1.08rem var(--f-display); letter-spacing: -0.02em; } .card small { color: var(--chrome); font-size: 0.88rem; line-height: 1.4; }
+  .card input:checked + span { box-shadow: inset 0 0 0 1.5px var(--lemon), 0 0 36px rgba(223, 255, 60, 0.14); background: rgba(223, 255, 60, 0.07); }
+  .field { display: grid; gap: 9px; min-width: 0; } label, .lab { font: 550 0.98rem var(--f-display); letter-spacing: -0.02em; }
+  input:not([type="radio"]):not([type="checkbox"]), textarea { font: 500 1rem var(--f-sans); color: var(--text); background: var(--ground); border: 1px solid var(--line-2); border-radius: 10px; padding: 13px 14px; min-height: 48px; width: 100%; box-sizing: border-box; }
+  input:focus, textarea:focus { outline: none; border-color: var(--lemon); box-shadow: 0 0 0 1px var(--lemon); } ::placeholder { color: var(--chrome-dim); }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt span { display: block; padding: 11px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); min-height: 44px; box-sizing: border-box; transition: all var(--t-fast); }
+  .opt input:checked + span { background: var(--lemon); color: var(--ground); box-shadow: none; font-weight: 600; }
+  .card input:focus-visible + span, .opt input:focus-visible + span { outline: 2px solid var(--lemon); outline-offset: 3px; }
+  #q-mods { display: grid; gap: 22px; } #q-mods:empty { display: none; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .nav { display: flex; gap: 12px; align-items: center; } .err { color: #FFB4A8; font-weight: 600; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  pre { white-space: pre-wrap; font: 500 0.9rem/1.7 var(--f-mono); color: var(--chrome); background: var(--ground); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 0; }
+  @media (max-width: 700px) { .cards, .two { grid-template-columns: minmax(0, 1fr); } .prog li { font-size: 0; } .prog i { font-size: 0.7rem; } }
+</style>
+<style is:global>
+  /* The module ticks are drawn by script, so they need unscoped rules. */
+  #q-mods .field { display: grid; gap: 9px; } #q-mods .lab { font: 550 0.98rem var(--f-display); letter-spacing: -0.02em; color: var(--lemon); }
+  #q-mods .opts { display: flex; flex-wrap: wrap; gap: 8px; } #q-mods .opt { position: relative; cursor: pointer; } #q-mods .opt input { position: absolute; opacity: 0; inset: 0; }
+  #q-mods .opt span { display: block; padding: 11px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); min-height: 44px; box-sizing: border-box; transition: all var(--t-fast); }
+  #q-mods .opt input:checked + span { background: var(--lemon); color: var(--ground); box-shadow: none; font-weight: 600; }
+  #q-mods .opt input:focus-visible + span { outline: 2px solid var(--lemon); outline-offset: 3px; }
+</style>

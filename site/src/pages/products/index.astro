@@ -1,0 +1,5 @@
+---
+import OfferIndex from "../../components/OfferIndex.astro";
+import { products } from "../../data/offer";
+---
+<OfferIndex kind="product" title={["Six systems. ", "Built around how you work."]} lede="Management systems built to order, so they fit your process instead of forcing a new one on your team." art="/video/3-build.jpg" items={products.map((p) => ({ name: p.name, text: p.lede, href: `/products/${p.slug}` }))} />

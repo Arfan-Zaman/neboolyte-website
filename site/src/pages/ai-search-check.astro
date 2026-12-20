@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+const checks = [
+  ["Ask the AI tools", "We ask ChatGPT, Google's AI answers and others the questions your customers ask, and note whether your business is mentioned."],
+  ["Google basics", "Your Google Business Profile, how your site appears in search, and how fast it loads."],
+  ["What AI can read", "Whether your site states clearly what you do, where, and for whom, in a form AI tools can quote."],
+  ["Who shows up instead", "Which competitors appear in those answers, and what they have that you do not."],
+];
+const get = ["A short written summary, in plain English.", "The three fixes we would make first.", "An honest view of whether a package is worth it for you."];
+const faqs = [
+  ["Is it really free?", "Yes. It is how we start a conversation. There is nothing to pay and no obligation."],
+  ["What do you need from me?", "Your website address, what you sell, and the area you serve."],
+  ["How long does it take?", "We go through it with you on a 30-minute call and send the summary after."],
+  ["Do AI answers change?", "Yes, often. The check is a snapshot on the day, which is why ongoing work is measured monthly."],
+];
+---
+<Base title="Free AI search check · Neboolyte" description="Find out whether ChatGPT and Google's AI answers mention your business, and what to fix first. Free, with no obligation.">
+  <section class="page-head">
+    <img class="art" src="/video/2-learn.jpg" alt="" width="1600" height="900" fetchpriority="high" />
+    <div class="veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="kicker">Free check</span>
+      <h1 class="display">Does AI know <span class="accent">your business exists?</span></h1>
+      <p class="lede">People now ask ChatGPT and Google's AI before they search. We check whether you are in the answer, and tell you what to fix first.</p>
+      <a class="btn" href="/book?topic=ai-search-check">Get my free check <Icon name="arrow" size={18} /></a>
+    </div>
+  </section>
+  <section class="wrap sec">
+    <span class="kicker">What we check</span>
+    <h2>Four things, on the day.</h2>
+    <ol class="x-flow">{checks.map(([t, d], i) => <li><i class="when">0{i + 1}</i><h3>{t}</h3><p>{d}</p></li>)}</ol>
+  </section>
+  <section class="wrap sec cols-2">
+    <div class="panel block"><span class="kicker">What you get</span><ul class="x-ticks">{get.map((t) => <li>{t}</li>)}</ul></div>
+    <div class="panel block"><span class="kicker">What it is not</span><ul class="x-ticks plain"><li>Not a sales script. If you do not need us, we say so.</li><li>Not a promise of rankings or AI mentions. Nobody can honestly promise those.</li></ul></div>
+  </section>
+  <section class="wrap sec">
+    <span class="kicker">Questions</span>
+    <h2>Before you book.</h2>
+    <div class="x-faq">{faqs.map(([q, a]) => <details class="panel"><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
+  </section>
+</Base>
+<style>
+  .block { padding: clamp(22px, 3vw, 34px); display: grid; gap: 14px; align-content: start; }
+  .page-head .btn { justify-self: start; }
+</style>

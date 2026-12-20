@@ -20,6 +20,7 @@ const dropLab = {
 export default defineConfig({
   // The live address. SITE_URL overrides it (for example for a staging copy).
   site: process.env.SITE_URL || 'https://neboolyte.com',
+  redirects: { '/yesko': '/#products' },
   devToolbar: { enabled: false },
   integrations: [sitemap({ filter: (page) => !page.includes('/lab') }), dropLab],
 });

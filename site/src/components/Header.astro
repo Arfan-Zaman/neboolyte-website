@@ -1,5 +1,6 @@
 ---
 import InfinityMark from "./InfinityMark.astro";
+import { products } from "../data/offer";
 ---
 <header class="top">
   <div class="bar" data-progress>
@@ -11,14 +12,17 @@ import InfinityMark from "./InfinityMark.astro";
       <div class="drop">
         <button type="button" class="drop-btn" aria-expanded="false" aria-controls="products-menu">Products<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="menu" id="products-menu">
-          <a class="item" href="/yesko">
-            <span class="dot" aria-hidden="true"></span>
-            <span class="txt"><b>yesko.ai</b><small>AI voice receptionist</small></span>
-          </a>
+          {products.map((p) => (
+            <a class="item" href={`/products/${p.slug}`}>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="txt"><b>{p.name.replace(" Management System", "").replace(" System", "")}</b><small>{p.lede}</small></span>
+            </a>
+          ))}
         </div>
       </div>
       <a href="/packages">Packages</a>
       <a href="/how-we-work">How we work</a>
+      <a href="/blog">Blog</a>
       <a href="/about">About</a>
     </nav>
     <a class="btn small" href="/book">Book a call</a>
@@ -54,6 +58,9 @@ import InfinityMark from "./InfinityMark.astro";
   .txt b { font: 650 1rem var(--f-display); letter-spacing: -0.03em; color: var(--text); }
   .txt small { font-size: 0.8rem; color: var(--chrome-dim); }
   @media (max-width: 860px) { nav { display: none; } }
+  .menu .item { background: rgba(14, 20, 29, 0.96); }
+  .menu .item + .item { margin-top: 4px; }
+  .menu { min-width: 300px; }
 </style>
 
 <script>
