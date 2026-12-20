@@ -129,6 +129,6 @@ input:focus, textarea:focus, select:focus { border-color: var(--cobalt) !importa
 .closer { margin: 12px; }
 @media (max-width: 980px) { .page-head, main > section:first-child:not(.hero):not(.stage):not(.page-head) { margin: 8px; border-radius: 22px; } }
 
-/* Scroll zoom: blocks sink back and zoom out as they leave the screen (set by motion/reveal3d.ts). */
-.r3d { --sink: 0; will-change: transform; }
-.r3d { translate: 0 calc(var(--sink) * -2vh); scale: calc(1 - var(--sink) * 0.08); filter: brightness(calc(1 - var(--sink) * 0.35)); }
+/* Scroll stack: a card sinks back and dims as the next one slides over it (set by motion/reveal3d.ts). */
+.r3d { --sink: 0; }
+.r3d { scale: calc(1 - var(--sink) * 0.1); filter: brightness(calc(1 - var(--sink) * 0.55)) saturate(calc(1 - var(--sink) * 0.4)); }
