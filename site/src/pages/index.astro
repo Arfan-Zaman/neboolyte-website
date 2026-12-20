@@ -30,10 +30,10 @@ const svcTone: Record<string, string> = { "ai-agents": "#F2B01E", "ai-automation
 const tones = ["navy", "cobalt", "navy", "cobalt", "navy", "cobalt"];
 // The whole team, in four crews. Each crew opens to show what it does and which services sit in it.
 const crews = [
-  { n: "01", t: "Sites & systems", img: "custom-development", tone: "#E8A8E6", line: "The engine room. Fast sites, apps and the systems your team runs the day on.", job: "Built to load fast, sell clearly and stay secure.", svc: ["custom-development", "mobile-apps", "domain-hosting", "cyber-security"] },
-  { n: "02", t: "Search & AI answers", img: "seo-aeo-geo", tone: "#F49BB8", line: "Get found on Google, on Maps and in the answers ChatGPT and friends give.", job: "So the next customer finds you, not the shop down the road.", svc: ["seo-aeo-geo", "ai-digital-marketing"] },
-  { n: "03", t: "Ads & creative", img: "ai-commercial-ads", tone: "#F08A24", line: "Scroll-stopping ads and content, made by people and sped up by AI.", job: "Every dollar tracked. Every ad tested.", svc: ["ai-commercial-ads", "ai-digital-marketing"] },
-  { n: "04", t: "AI agents & automation", img: "ai-agents", tone: "#F2B01E", line: "Agents that answer, book and follow up while you sleep.", job: "The busywork handled. Your people freed up.", svc: ["ai-agents", "ai-automation", "custom-ai"] },
+  { n: "01", t: "Sites & systems", img: "sites", tone: "#E9DCC6", line: "The engine room. Fast sites, apps and the systems your team runs the day on.", job: "Built to load fast, sell clearly and stay secure.", svc: ["custom-development", "mobile-apps", "domain-hosting", "cyber-security"] },
+  { n: "02", t: "Search & AI answers", img: "search", tone: "#EADFD3", line: "Get found on Google, on Maps and in the answers ChatGPT and friends give.", job: "So the next customer finds you, not the shop down the road.", svc: ["seo-aeo-geo", "ai-digital-marketing"] },
+  { n: "03", t: "Ads & creative", img: "ads", tone: "#EADFD3", line: "Scroll-stopping ads and content, made by people and sped up by AI.", job: "Every dollar tracked. Every ad tested.", svc: ["ai-commercial-ads", "ai-digital-marketing"] },
+  { n: "04", t: "AI agents & automation", img: "ai", tone: "#1E1B2E", line: "Agents that answer, book and follow up while you sleep.", job: "The busywork handled. Your people freed up.", svc: ["ai-agents", "ai-automation", "custom-ai"] },
 ];
 const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
 ---
@@ -86,7 +86,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
     <div class="crews" id="crews">
       {crews.map((c, i) => (
         <article class:list={["crew", { on: i === 0 }]} style={`--tone:${c.tone}`} tabindex="0" role="button" aria-expanded={i === 0 ? "true" : "false"} data-cursor="Open">
-          <img src={`/story/svc-${c.img}.webp`} alt="" width="1200" height="1500" loading="lazy" />
+          <img src={`/story/crew-${c.img}.webp`} alt="" width="1200" height="1500" loading="lazy" />
           <span class="crew-n">{c.n}</span>
           <h3>{c.t}</h3>
           <div class="crew-more">
@@ -109,23 +109,34 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   <!-- 3b. The idea, shown: AI + people = one team -->
   <section class="card pad sum" id="why">
     <header class="centre mix-head"><span class="pill">Try it</span><h2 class="display">People who get it. <span class="accent">AI that never sleeps.</span></h2><p class="lede">Slide between them. See what each does alone, and what happens when you put them together.</p></header>
-    <div class="mix" id="mix" style="--x:0.5">
-      <figure class="mix-side ai"><img src="/stock/ai-agents.webp" alt="" width="1100" height="1500" loading="lazy" /><figcaption><b>AI alone</b></figcaption></figure>
+    <div class="mix" id="mix" style="--x:0.5" data-zone="both">
+      <figure class="mix-side ai" data-tilt><img src="/story/svc-ai-agents.webp" alt="" width="1200" height="1500" loading="lazy" /><figcaption><span class="mix-tag">Side A</span><b>AI alone</b><em>Fast. Always on. Guessing.</em></figcaption></figure>
       <div class="mix-core">
-        <div class="mix-orb" aria-hidden="true"><InfinityMark class="mix-mark" /></div>
-        <p class="mix-verdict" id="mix-verdict" aria-live="polite">Humans + AI: fast, right and always on. This is how we work.</p>
-        <ul class="mix-bars">
-          <li><span>Speed</span><i><b id="bar-speed"></b></i></li>
-          <li><span>Knows your customers</span><i><b id="bar-knows"></b></i></li>
-          <li><span>Hours covered</span><i><b id="bar-hours"></b></i></li>
+        <div class="reactor" aria-hidden="true">
+          <i class="halo"></i>
+          <svg viewBox="0 0 200 200" class="rings">
+            <circle class="trk" cx="100" cy="100" r="88" /><circle class="arc a1" id="ring-speed" cx="100" cy="100" r="88" pathLength="100" />
+            <circle class="trk" cx="100" cy="100" r="74" /><circle class="arc a2" id="ring-knows" cx="100" cy="100" r="74" pathLength="100" />
+            <circle class="trk" cx="100" cy="100" r="60" /><circle class="arc a3" id="ring-hours" cx="100" cy="100" r="60" pathLength="100" />
+          </svg>
+          <div class="core-mark"><InfinityMark class="mix-mark" /><b id="mix-score">100</b><small>growth power</small></div>
+          <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span><span class="spark s5"></span><span class="spark s6"></span>
+        </div>
+        <ul class="mix-legend">
+          <li><i class="k1"></i>Speed <b id="v-speed">100</b></li>
+          <li><i class="k2"></i>Knows your customers <b id="v-knows">100</b></li>
+          <li><i class="k3"></i>Hours covered <b id="v-hours">100</b></li>
         </ul>
+        <p class="mix-verdict" id="mix-verdict" aria-live="polite">Fast, right and always on. <span>That is us.</span></p>
         <label class="mix-slider"><span class="sr-only">Mix of AI and people</span>
           <input type="range" id="mix-range" data-cursor="Drag" min="0" max="100" value="50" step="1" aria-valuetext="Humans plus AI" />
-          <span class="mix-ends" aria-hidden="true"><em>AI only</em><em>Both</em><em>People only</em></span>
         </label>
+        <div class="mix-snaps" role="group" aria-label="Jump to a mix">
+          <button type="button" data-v="0">AI only</button><button type="button" data-v="50" class="on">Both</button><button type="button" data-v="100">People only</button>
+        </div>
         <small class="mix-note">An illustration of the idea, not measured data.</small>
       </div>
-      <figure class="mix-side people"><img src="/stock/step-1.jpg" alt="" width="1280" height="720" loading="lazy" /><figcaption><b>People alone</b></figcaption></figure>
+      <figure class="mix-side people" data-tilt><img src="/story/mix-people.webp" alt="" width="1100" height="1400" loading="lazy" /><figcaption><span class="mix-tag">Side B</span><b>People alone</b><em>Smart. Caring. Out of hours.</em></figcaption></figure>
     </div>
 
     <div class="depts">
@@ -343,19 +354,31 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
 
   // Humans + AI mixer. 0 = AI only, 100 = people only. Each side is strong where the other is weak; the middle has both.
   const mixEl = document.getElementById("mix")!, range = document.getElementById("mix-range") as HTMLInputElement, verdict = document.getElementById("mix-verdict")!;
-  const bars = { speed: document.getElementById("bar-speed")!, knows: document.getElementById("bar-knows")!, hours: document.getElementById("bar-hours")! };
+  const rings = { speed: document.getElementById("ring-speed")!, knows: document.getElementById("ring-knows")!, hours: document.getElementById("ring-hours")! };
+  const nums = { speed: document.getElementById("v-speed")!, knows: document.getElementById("v-knows")!, hours: document.getElementById("v-hours")!, score: document.getElementById("mix-score")! };
+  const snaps = [...document.querySelectorAll<HTMLButtonElement>(".mix-snaps button")];
   function setMix(v: number) {
     const x = Math.min(100, Math.max(0, v)) / 100, ai = Math.min(1, (1 - x) * 2), human = Math.min(1, x * 2);
     range.value = String(Math.round(x * 100)); mixEl.style.setProperty("--x", x.toFixed(3)); mixEl.style.setProperty("--both", (1 - Math.abs(x - 0.5) * 2).toFixed(3));
-    bars.speed.style.transform = `scaleX(${0.32 + 0.68 * ai})`; bars.knows.style.transform = `scaleX(${0.22 + 0.78 * human})`; bars.hours.style.transform = `scaleX(${0.28 + 0.72 * ai})`;
+    const val = { speed: 0.3 + 0.7 * ai, knows: 0.2 + 0.8 * human, hours: 0.25 + 0.75 * ai };
+    (Object.keys(val) as (keyof typeof val)[]).forEach((k) => { rings[k].style.strokeDashoffset = String(100 - val[k] * 100); nums[k].textContent = String(Math.round(val[k] * 100)); });
+    nums.score.textContent = String(Math.round(Math.min(val.speed, val.knows, val.hours) * 100));
     const zone = x < 0.34 ? "ai" : x > 0.66 ? "people" : "both";
     if (mixEl.dataset.zone !== zone) {
       mixEl.dataset.zone = zone;
-      verdict.textContent = zone === "ai" ? "AI alone: fast and always on, but it guesses about your customers." : zone === "people" ? "People alone: they know your customers, but the hours run out." : "Humans + AI: fast, right and always on. This is how we work.";
+      verdict.innerHTML = zone === "ai" ? "Fast and always on. <span>But it guesses.</span>" : zone === "people" ? "They know your customers. <span>The hours run out.</span>" : "Fast, right and always on. <span>That is us.</span>";
       range.setAttribute("aria-valuetext", zone === "ai" ? "AI only" : zone === "people" ? "People only" : "Humans plus AI");
+      snaps.forEach((b) => b.classList.toggle("on", (b.dataset.v === "0" && zone === "ai") || (b.dataset.v === "50" && zone === "both") || (b.dataset.v === "100" && zone === "people")));
     }
   }
   range.addEventListener("input", () => setMix(Number(range.value)));
+  const glide = { v: 50 };
+  snaps.forEach((b) => b.addEventListener("click", () => { glide.v = Number(range.value); gsap.to(glide, { v: Number(b.dataset.v), duration: 0.9, ease: "power3.inOut", onUpdate: () => setMix(glide.v) }); }));
+  // The two sides lean toward the pointer.
+  document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((el) => {
+    el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); el.style.setProperty("--ry", (((e.clientX - r.left) / r.width - 0.5) * 14).toFixed(2)); el.style.setProperty("--rx", (-((e.clientY - r.top) / r.height - 0.5) * 14).toFixed(2)); });
+    el.addEventListener("pointerleave", () => { el.style.setProperty("--ry", "0"); el.style.setProperty("--rx", "0"); });
+  });
   setMix(50);
 
   // Services deck: the top card follows the finger or mouse; flick it away and it goes to the back of the pile.
@@ -542,33 +565,61 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   /* 3b. The sum */
   .sum { display: grid; gap: clamp(56px, 10vh, 120px); }
   .mix-head { margin-bottom: 0; }
-  .mix { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 14px; align-items: stretch; }
-  .mix-side { position: relative; margin: 0; border-radius: 24px; overflow: hidden; min-height: 440px; display: grid; align-content: end; padding: 22px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); transition: opacity 300ms, filter 300ms, transform 500ms var(--ease-out); }
-  .mix-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .mix-side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5, 7, 20, 0.92), transparent 60%); }
-  .mix-side figcaption { position: relative; z-index: 1; } .mix-side b { font: 800 clamp(1.8rem, 2.8vw, 2.8rem)/0.92 var(--f-tall); text-transform: uppercase; }
-  .mix-side.ai { opacity: calc(1.15 - var(--x)); filter: grayscale(calc(var(--x) * 0.9)); transform: scale(calc(1 - var(--x) * 0.05)); }
-  .mix-side.people { opacity: calc(0.15 + var(--x)); filter: grayscale(calc((1 - var(--x)) * 0.9)); transform: scale(calc(0.95 + var(--x) * 0.05)); }
-  .mix-core { position: relative; border-radius: 24px; overflow: hidden; padding: clamp(22px, 3vw, 40px); display: grid; gap: 20px; align-content: center; justify-items: center; text-align: center; background: linear-gradient(160deg, #1A2056 0%, var(--navy) 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
-  .mix-core::before { content: ""; position: absolute; inset: 0; background: radial-gradient(420px circle at 50% 16%, rgba(223, 255, 60, 0.22), transparent 70%); opacity: var(--both, 1); transition: opacity 200ms; }
+  .mix { --x: 0.5; --both: 1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 0.85fr); gap: clamp(12px, 1.6vw, 20px); align-items: stretch; perspective: 1400px; }
+  .mix-side { position: relative; margin: 0; border-radius: 28px; overflow: hidden; min-height: 460px; display: grid; align-content: end; padding: 22px; transform-style: preserve-3d;
+    transition: transform 500ms var(--ease-out), filter 400ms, opacity 400ms; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7); }
+  .mix-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
+  .mix-side::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--spin, 0deg), #DFFF3C, #5BF2C8, #4650F5, #C04BFF, #FF5FA8, #DFFF3C);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.9; animation: spin 6s linear infinite; }
+  .mix-side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 7, 16, 0.92) 0%, rgba(6, 7, 16, 0.2) 45%, transparent 70%); }
+  .mix-side figcaption { position: relative; z-index: 2; display: grid; gap: 6px; }
+  .mix-tag { justify-self: start; font: 600 0.66rem var(--f-display); letter-spacing: 0.16em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(6px); }
+  .mix-side b { font: 800 clamp(1.8rem, 3vw, 2.8rem)/0.9 var(--f-tall); text-transform: uppercase; }
+  .mix-side em { font-style: normal; color: var(--lemon); font-weight: 600; font-size: 0.95rem; }
+  .mix-side.ai { opacity: calc(0.35 + (1 - var(--x)) * 1.3); filter: grayscale(calc(var(--x) * 1.1 - 0.1)); transform: translateX(calc(var(--both) * 18px)) rotateY(calc(var(--ry, 0) * 1deg + 8deg * (1 - var(--both)))) rotateX(calc(var(--rx, 0) * 1deg)) scale(calc(0.9 + (1 - var(--x)) * 0.14)); }
+  .mix-side.people { opacity: calc(0.35 + var(--x) * 1.3); filter: grayscale(calc((1 - var(--x)) * 1.1 - 0.1)); transform: translateX(calc(var(--both) * -18px)) rotateY(calc(var(--ry, 0) * 1deg - 8deg * (1 - var(--both)))) rotateX(calc(var(--rx, 0) * 1deg)) scale(calc(0.9 + var(--x) * 0.14)); }
+  @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes spin { to { --spin: 360deg; } }
+  .mix-core { position: relative; border-radius: 28px; overflow: hidden; padding: clamp(22px, 3vw, 36px); display: grid; justify-items: center; align-content: center; gap: 18px; text-align: center;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(70, 80, 245, calc(0.25 + var(--both) * 0.35)), transparent 60%), linear-gradient(180deg, #0E1330, #090B16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .mix-core::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(circle at 50% 40%, #000, transparent 75%); }
   .mix-core > * { position: relative; }
-  .mix-orb { width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; background: var(--cobalt); box-shadow: 0 0 0 calc(var(--both, 1) * 14px) rgba(70, 80, 245, 0.25), 0 0 calc(var(--both, 1) * 70px) rgba(223, 255, 60, 0.45); transform: scale(calc(0.82 + var(--both, 1) * 0.18)); transition: box-shadow 200ms, transform 200ms; }
-  .mix-orb :global(.mix-mark) { width: 84px; }
-  .mix-verdict { font: 650 clamp(1.1rem, 1.6vw, 1.4rem)/1.35 var(--f-display); letter-spacing: -0.02em; max-width: 30ch; min-height: 2.7em; }
-  .mix-bars { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 460px; display: grid; gap: 12px; text-align: left; }
-  .mix-bars span { display: block; font: 600 0.72rem var(--f-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome); margin-bottom: 6px; }
-  .mix-bars i { display: block; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-  .mix-bars b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cobalt), var(--lemon)); transform-origin: left; transition: transform 160ms linear; }
-  .mix-slider { width: 100%; max-width: 460px; display: grid; gap: 10px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #mix-range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: grab; margin: 0; }
+  .reactor { position: relative; width: min(280px, 70%); aspect-ratio: 1; display: grid; place-items: center; }
+  .halo { position: absolute; inset: -6%; border-radius: 50%; background: conic-gradient(from var(--spin, 0deg), #DFFF3C, #5BF2C8, #4650F5, #C04BFF, #FF5FA8, #DFFF3C); filter: blur(calc(22px + var(--both) * 18px)); opacity: calc(0.15 + var(--both) * 0.7); animation: spin 5s linear infinite; }
+  .rings { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .rings circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+  .rings .trk { stroke: rgba(255, 255, 255, 0.08); }
+  .rings .arc { stroke-dasharray: 100 100; transition: stroke-dashoffset 300ms var(--ease-out); filter: drop-shadow(0 0 6px currentColor); }
+  .a1 { stroke: #DFFF3C; color: #DFFF3C; } .a2 { stroke: #FF5FA8; color: #FF5FA8; } .a3 { stroke: #5BF2C8; color: #5BF2C8; }
+  .core-mark { position: relative; width: 52%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 2px; background: radial-gradient(circle at 35% 30%, #2A33C9, #0A0F2E 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 calc(20px + var(--both) * 50px) rgba(70, 80, 245, 0.8); }
+  .core-mark :global(.mix-mark) { width: 54%; animation: pulse 2.4s ease-in-out infinite; }
+  .core-mark b { font: 800 clamp(1.6rem, 3vw, 2.4rem)/0.9 var(--f-tall); color: var(--lemon); }
+  .core-mark small { font: 600 0.56rem var(--f-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--chrome-dim); }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  .spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--lemon); box-shadow: 0 0 12px var(--lemon); opacity: var(--both); left: 50%; top: 50%;
+    animation: orbit 4s linear infinite; --r: 54%; }
+  .s2 { animation-duration: 5.5s; animation-delay: -1s; background: #FF5FA8; box-shadow: 0 0 12px #FF5FA8; --r: 48%; } .s3 { animation-duration: 3.4s; animation-delay: -2s; background: #5BF2C8; box-shadow: 0 0 12px #5BF2C8; }
+  .s4 { animation-duration: 6s; animation-direction: reverse; --r: 50%; } .s5 { animation-duration: 4.6s; animation-delay: -3s; background: #C04BFF; box-shadow: 0 0 12px #C04BFF; } .s6 { animation-duration: 7s; animation-direction: reverse; animation-delay: -2.5s; background: #5BF2C8; }
+  @keyframes orbit { from { transform: translate(-50%, -50%) rotate(0deg) translateX(calc(var(--r) * 2.6)) ; } to { transform: translate(-50%, -50%) rotate(360deg) translateX(calc(var(--r) * 2.6)); } }
+  .mix-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font: 600 0.74rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chrome); }
+  .mix-legend li { display: inline-flex; align-items: center; gap: 7px; } .mix-legend i { width: 10px; height: 10px; border-radius: 50%; }
+  .mix-legend b { color: var(--text); font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: left; }
+  .k1 { background: #DFFF3C; } .k2 { background: #FF5FA8; } .k3 { background: #5BF2C8; }
+  .mix-verdict { font: 800 clamp(1.5rem, 2.6vw, 2.3rem)/0.95 var(--f-tall); text-transform: uppercase; letter-spacing: 0.01em; max-width: 18ch; min-height: 2em; }
+  .mix-verdict span { color: var(--lemon); }
+  .mix-slider { width: 100%; max-width: 460px; display: grid; }
+  .mix-slider .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #mix-range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: none; cursor: grab; }
   #mix-range:active { cursor: grabbing; }
-  #mix-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--cobalt), var(--lemon) 50%, var(--cobalt)); }
-  #mix-range::-moz-range-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--cobalt), var(--lemon) 50%, var(--cobalt)); }
-  #mix-range::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 38px; margin-top: -16px; border-radius: 50%; background: var(--lemon); border: 4px solid var(--navy); box-shadow: 0 0 0 2px var(--lemon), 0 8px 24px rgba(0, 0, 0, 0.5); }
-  #mix-range::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: var(--lemon); border: 4px solid var(--navy); box-shadow: 0 0 0 2px var(--lemon); }
+  #mix-range::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #F2B01E, #DFFF3C 50%, #FF5FA8); box-shadow: 0 0 18px rgba(223, 255, 60, 0.35); }
+  #mix-range::-moz-range-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #F2B01E, #DFFF3C 50%, #FF5FA8); }
+  #mix-range::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; margin-top: -16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #DFFF3C 45%, #B8D400); box-shadow: 0 0 0 6px rgba(223, 255, 60, 0.18), 0 0 30px rgba(223, 255, 60, 0.7); }
+  #mix-range::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #DFFF3C; box-shadow: 0 0 0 6px rgba(223, 255, 60, 0.18), 0 0 30px rgba(223, 255, 60, 0.7); }
   #mix-range:focus-visible { outline: 2px solid var(--lemon); outline-offset: 6px; border-radius: 999px; }
-  .mix-ends { display: flex; justify-content: space-between; font: 600 0.68rem var(--f-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--chrome-dim); } .mix-ends em { font-style: normal; } .mix-ends em:nth-child(2) { color: var(--lemon); }
+  .mix-snaps { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .mix-snaps button { border: 0; cursor: pointer; padding: 9px 16px; border-radius: 999px; background: transparent; color: var(--chrome); font: 600 0.78rem var(--f-display); letter-spacing: 0.04em; transition: background var(--t-med), color var(--t-med); }
+  .mix-snaps button:hover { color: var(--text); }
+  .mix-snaps button.on { background: var(--lemon); color: #0A0F16; }
   .mix-note { color: var(--chrome-dim); font-size: 0.78rem; }
   .depts { display: grid; gap: 22px; justify-items: center; text-align: center; }
   .depts-lead { font: 600 0.74rem var(--f-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); }
@@ -711,6 +762,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   .fbody p { color: rgba(238, 242, 246, 0.88); font-size: 1rem; line-height: 1.5; max-width: 40ch; }
   .fout { font: 600 0.92rem/1.45 var(--f-display) !important; color: var(--lemon) !important; }
   .fstep:not(:global(.on)) .fbody p { display: none; }
+  .fstep:global(.on) .fbody p { animation: crewIn 500ms 380ms both cubic-bezier(0.2, 0.9, 0.2, 1); }
   .fstep:not(:global(.on)) .fbody h3 { font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
   .fbar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; z-index: 3; background: var(--lemon); transform-origin: left; transform: scaleX(0); }
   .fstep:global(.on) .fbar { animation: fbar 4200ms linear forwards; }
@@ -731,6 +783,8 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   .crew:not(:global(.on)) h3 { font-size: clamp(1.05rem, 1.5vw, 1.4rem); }
   .crew-more { display: grid; gap: 10px; max-width: 44ch; }
   .crew:not(:global(.on)) .crew-more { display: none; }
+  .crew:global(.on) .crew-more { animation: crewIn 500ms 380ms both cubic-bezier(0.2, 0.9, 0.2, 1); min-width: 30ch; }
+  @keyframes crewIn { from { opacity: 0; transform: translateY(16px); } }
   .crew-more p { color: rgba(238, 242, 246, 0.9); line-height: 1.5; }
   .crew-job { color: var(--lemon) !important; font-weight: 600; }
   .crew-more ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -770,7 +824,7 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
      .svc { width: 74vw; height: 420px; scroll-snap-align: center; } .svc-img img { width: 100%; margin: 0; }
     .prod { grid-template-columns: minmax(0, 1fr); top: calc(72px + var(--n) * 6px); } .prod-img { height: 220px; order: -1; margin: 8px 8px 0; }
     .bento { grid-template-columns: minmax(0, 1fr); } .tile { grid-column: auto !important; min-height: 220px; } .ind-float { display: none; } .ind-list li { font-size: clamp(1.9rem, 9vw, 3rem); } .reel { min-height: 70svh; }
-    .mix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mix-core { grid-column: 1 / -1; grid-row: 1; } .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mix-side { min-height: 300px; } .mix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mix-core { grid-column: 1 / -1; grid-row: 1; } .mix-side { min-height: 200px; } .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .crews { flex-direction: column; height: auto; } .crew { min-height: 96px; flex: none; } .crew:global(.on) { min-height: 440px; }
     .flow { flex-direction: column; height: auto; } .fstep { min-height: 104px; flex: none; } .fstep:global(.on) { min-height: 400px; }
     .fstep:not(:global(.on)) .fnum { font-size: 1.5rem; top: 14px; } .plans { grid-template-columns: minmax(0, 1fr); } .who { min-height: 0; }

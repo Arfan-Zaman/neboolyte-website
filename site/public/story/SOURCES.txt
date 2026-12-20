@@ -30,3 +30,8 @@ prod-courier.webp  https://assets.lummi.ai/assets/QmPMBw7bdJwVkoak8MCjqVipTrYAHX
 prod-hospital.webp  https://assets.lummi.ai/assets/QmP78AzkVe51HWtLBA1dHopCje4PwRaMWYVfVuKnciuj8h  (Lummi: free licence, 3D render)
 ind-courier.webp  https://assets.lummi.ai/assets/QmSpMbzkokTLMmXeVFb7Jy7BR3XcmzmFUqybKbk2t7Kxo4  (Lummi: free licence, 3D render)
 step-learn.webp  https://assets.lummi.ai/assets/QmbczBnyDZjsPn6HviqiadQjNzPSQm8JFbPXPYtzK7gFS1  (Lummi: free licence, 3D render)
+mix-people.webp  https://assets.lummi.ai/assets/QmaeYCJYhH61r3qjQJpQPKPdBQnU7eBWKd7xoEhwK7y74u  (Lummi: free licence, 3D render)
+crew-sites.webp  https://assets.lummi.ai/assets/QmQeSUaxvvoRMfaLdtSCbLyRvhVKeqRfHWFRcixDGg5U9k  (Lummi: free licence, 3D render)
+crew-search.webp  https://assets.lummi.ai/assets/QmdegVnHSoNoXhWZ2LrqbtUQFpUy6HsTCuXBAJKT1DAtZQ  (Lummi: free licence, 3D render)
+crew-ads.webp  https://assets.lummi.ai/assets/QmfRdmdkfuhbvau3nAMQ5Qps6ePem7jhApEgszCSBUHr77  (Lummi: free licence, 3D render)
+crew-ai.webp  https://assets.lummi.ai/assets/QmaofUPBgxjKPSo1HLtMotQY6SJA5v7KYdDyNFNqvwHwed  (Lummi: free licence, 3D render)
