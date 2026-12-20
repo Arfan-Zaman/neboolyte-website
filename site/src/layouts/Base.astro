@@ -36,7 +36,7 @@ import ChatDock from "../components/ChatDock.astro";
     <script>
 
       const root = document.documentElement;
-      import("../motion/reveal3d").then(({ reveal3d }) => reveal3d("main > section.card:not(.hero-wrap):not(.manifesto), main > section.sec, main > section.page-head, main > .closer, main > .team"));
+      import("../motion/reveal3d").then(({ reveal3d }) => reveal3d("main > section.card:not(.hero-wrap), main > section.sec, main > section.page-head, main > .closer, main > .team"));
 
       // Inner pages: every block of a section rises in turn, without each page having to ask for it.
       document.querySelectorAll<HTMLElement>("main .sec, main .page-head > .wrap").forEach((sec) => { [...sec.children].forEach((el, i) => { if (!(el instanceof HTMLElement) || el.hasAttribute("data-rise") || el.querySelector("[data-rise]")) return; el.setAttribute("data-rise", ""); el.style.setProperty("--i", String(Math.min(i, 5))); }); });

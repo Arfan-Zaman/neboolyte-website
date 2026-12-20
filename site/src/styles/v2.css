@@ -131,4 +131,4 @@ input:focus, textarea:focus, select:focus { border-color: var(--cobalt) !importa
 
 /* Scroll stack: a card sinks back and dims as the next one slides over it (set by motion/reveal3d.ts). */
 .r3d { --sink: 0; }
-.r3d { scale: calc(1 - var(--sink) * 0.1); filter: brightness(calc(1 - var(--sink) * 0.55)) saturate(calc(1 - var(--sink) * 0.4)); }
+.r3d { scale: calc(1 - var(--sink) * 0.08); filter: brightness(calc(1 - var(--sink) * 0.5)); transform-origin: 50% 100%; }
