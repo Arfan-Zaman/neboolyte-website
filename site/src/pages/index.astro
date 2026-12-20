@@ -126,11 +126,34 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
     </div>
 
     <div class="bento">
-      <article class="tile t-indigo"><span class="pill">01</span><h3>Targets agreed first</h3><p>We set what the first three months should achieve, with you, before work starts.</p></article>
+      <article class="tile t-indigo"><span class="pill">01</span>
+        <svg class="viz v-target" viewBox="0 0 240 160" aria-hidden="true">
+          <g class="rings"><circle cx="150" cy="80" r="62" /><circle cx="150" cy="80" r="44" /><circle cx="150" cy="80" r="26" /><circle class="eye" cx="150" cy="80" r="9" /></g>
+          <path class="trail" d="M8 150 C 50 140, 90 110, 146 82" pathLength="100" />
+          <g class="dart"><path d="M0 0 L-16 -6 L-12 0 L-16 6 Z" /></g>
+          <g class="tag"><rect x="168" y="18" width="64" height="24" rx="12" /><text x="200" y="34">Agreed</text></g>
+        </svg>
+        <h3>Targets agreed first</h3><p>We set what the first three months should achieve, with you, before work starts.</p></article>
       <article class="tile t-words" aria-label="Build, run, grow"><div class="words" id="words"><b>Build</b><b>Run</b><b>Grow</b></div></article>
-      <article class="tile t-img"><img src="/stock/step-2.jpg" alt="" width="1280" height="720" loading="lazy" /><div><span class="pill">02</span><h3>A plain report every month</h3><p>What happened, what it means, what is next.</p></div></article>
-      <article class="tile t-navy"><span class="pill">03</span><h3>Everything stays yours</h3><p>Your domain, website, content, ad accounts and data are in your name.</p></article>
-      <article class="tile t-line"><span class="pill">04</span><h3>Your call after three months</h3><p>Continue, change package or stop. We earn the next month.</p></article>
+      <article class="tile t-img"><div><span class="pill">02</span>
+        <div class="viz v-report" aria-hidden="true">
+          <div class="rp-head"><i></i><b>Monthly report</b><em>Plain English</em></div>
+          <div class="rp-bars">{[38, 52, 46, 64, 72, 88].map((h, i) => <span style={`--h:${h}%;--i:${i}`}></span>)}<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M4 66 L22 52 L40 58 L58 38 L76 30 L96 12" pathLength="100" /></svg></div>
+          <div class="rp-rows"><span>What happened</span><span>What it means</span><span class="nx">What is next</span></div>
+        </div>
+        <h3>A plain report every month</h3><p>What happened, what it means, what is next.</p></div></article>
+      <article class="tile t-navy"><span class="pill">03</span>
+        <div class="viz v-own" aria-hidden="true">
+          <ul>{["Domain", "Website", "Content", "Ad accounts", "Data"].map((t, i) => <li style={`--i:${i}`}><i></i>{t}</li>)}</ul>
+          <div class="seal"><svg viewBox="0 0 48 48"><path d="M24 4 L40 10 V24 C40 34 33 41 24 44 C15 41 8 34 8 24 V10 Z" /><path class="ck" d="M16 24 L22 30 L33 18" pathLength="100" /></svg><span>In your name</span></div>
+        </div>
+        <h3>Everything stays yours</h3><p>Your domain, website, content, ad accounts and data are in your name.</p></article>
+      <article class="tile t-line"><span class="pill">04</span>
+        <div class="viz v-call" aria-hidden="true">
+          <div class="months">{["Month 1", "Month 2", "Month 3"].map((m, i) => <span style={`--i:${i}`}><i></i><em>{m}</em></span>)}</div>
+          <div class="fork">{["Continue", "Change package", "Stop"].map((o, i) => <b style={`--i:${i}`}>{o}</b>)}</div>
+        </div>
+        <h3>Your call after three months</h3><p>Continue, change package or stop. We earn the next month.</p></article>
     </div>
   </section>
 
@@ -324,6 +347,9 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
     });
     addEventListener("load", () => ScrollTrigger.refresh());
   }
+
+  // The four promises play their little animations once the bento is on screen.
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { e.target.classList.add("live"); o.disconnect(); } }, { threshold: 0.25 }).observe(document.querySelector(".bento")!);
 
   // People + AI: a pit of glossy spheres. Indigo glass is AI, chrome is people. They pour in when the section
   // arrives, settle into one pile, scatter from the pointer, and a click drops a fresh handful.
@@ -619,6 +645,68 @@ const svcName = Object.fromEntries(services.map((x) => [x.slug, x.name]));
   .packages::before { display: none; }
   .t-line::before { background: radial-gradient(120% 90% at 100% 0%, rgba(223, 255, 60, 0.22), transparent 55%); }
   .t-line { min-height: 280px; }
+  /* Animated visuals for the four promises. They play when the bento comes into view (.live). */
+  .tile { min-height: 340px; }
+  .viz { position: relative; z-index: 1; align-self: start; width: 100%; }
+  .v-target { position: absolute; top: 18px; right: 12px; width: min(62%, 320px); height: auto; overflow: visible; }
+  .v-target .rings circle { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.4; transform-origin: 150px 80px; }
+  .v-target .rings .eye { fill: #DFFF3C; stroke: none; }
+  .v-target .trail { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.6; stroke-dasharray: 3 5; }
+  .v-target .dart path { fill: #DFFF3C; }
+  .v-target .dart { offset-path: path("M8 150 C 50 140, 90 110, 146 82"); offset-rotate: auto; offset-distance: 0%; opacity: 0; }
+  .v-target .tag rect { fill: #DFFF3C; } .v-target .tag text { font: 700 11px var(--f-display); fill: #0A0F16; text-anchor: middle; letter-spacing: 0.04em; }
+  .v-target .tag { opacity: 0; transform: translateY(6px); }
+  .bento.live .v-target .dart { animation: dartFly 1.4s 0.3s cubic-bezier(0.3, 0.6, 0.2, 1) forwards; }
+  .bento.live .v-target .tag { animation: popIn 0.5s 1.7s cubic-bezier(0.2, 1.4, 0.3, 1) forwards; }
+  .bento.live .v-target .rings circle:not(.eye) { animation: ringPulse 3.2s 1.7s ease-out infinite; }
+  .bento.live .v-target .rings circle:nth-child(2) { animation-delay: 1.9s; } .bento.live .v-target .rings circle:nth-child(3) { animation-delay: 2.1s; }
+  @keyframes dartFly { 0% { offset-distance: 0%; opacity: 1; } 100% { offset-distance: 100%; opacity: 1; } }
+  @keyframes popIn { to { opacity: 1; transform: none; } }
+  @keyframes ringPulse { 0% { transform: scale(1); stroke: rgba(223, 255, 60, 0.9); } 60%, 100% { transform: scale(1.08); stroke: rgba(255, 255, 255, 0.35); } }
+  .t-img > div { align-content: stretch; grid-template-rows: auto 1fr auto auto; }
+  .v-report { align-self: center; margin: 6px 0 14px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); display: grid; gap: 12px; }
+  .rp-head { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; }
+  .rp-head i { width: 8px; height: 8px; border-radius: 50%; background: #DFFF3C; box-shadow: 0 0 10px #DFFF3C; }
+  .rp-head b { font-weight: 700; } .rp-head em { margin-left: auto; font-style: normal; color: var(--chrome-dim); font: 500 0.62rem var(--f-mono, ui-monospace, monospace); letter-spacing: 0.12em; text-transform: uppercase; }
+  .rp-bars { position: relative; height: 84px; display: flex; align-items: flex-end; gap: 8px; }
+  .rp-bars span { flex: 1; height: var(--h); border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #6D74FF, #4650F5); transform-origin: bottom; transform: scaleY(0); }
+  .rp-bars span:last-of-type { background: linear-gradient(180deg, #EFFF8A, #DFFF3C); }
+  .rp-bars svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rp-bars path { fill: none; stroke: #EEF2F6; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .rp-rows { display: flex; flex-wrap: wrap; gap: 6px; } .rp-rows span { font-size: 0.7rem; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--chrome); opacity: 0; transform: translateY(6px); }
+  .rp-rows .nx { background: rgba(223, 255, 60, 0.16); color: #DFFF3C; }
+  .bento.live .rp-bars span { animation: barUp 0.8s calc(0.2s + var(--i) * 0.12s) cubic-bezier(0.2, 0.9, 0.2, 1) forwards; }
+  .bento.live .rp-bars path { animation: draw 1.2s 1s ease-out forwards; }
+  .bento.live .rp-rows span { animation: popIn 0.4s forwards; } .bento.live .rp-rows span:nth-child(1) { animation-delay: 1.8s; } .bento.live .rp-rows span:nth-child(2) { animation-delay: 2s; } .bento.live .rp-rows span:nth-child(3) { animation-delay: 2.2s; }
+  @keyframes barUp { to { transform: scaleY(1); } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .v-own { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .v-own ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .v-own li { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); opacity: 0; transform: translateX(-14px); }
+  .v-own li i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4); transition: background 300ms, box-shadow 300ms; }
+  .bento.live .v-own li { animation: slideIn 0.5s calc(0.2s + var(--i) * 0.14s) cubic-bezier(0.2, 0.9, 0.2, 1) forwards; }
+  .bento.live .v-own li i { animation: tick 0.3s calc(1.1s + var(--i) * 0.14s) forwards; }
+  @keyframes slideIn { to { opacity: 1; transform: none; } }
+  @keyframes tick { to { background: #DFFF3C; box-shadow: 0 0 10px rgba(223, 255, 60, 0.7); } }
+  .seal { display: grid; justify-items: center; gap: 6px; font: 600 0.62rem var(--f-mono, ui-monospace, monospace); letter-spacing: 0.12em; text-transform: uppercase; color: #DFFF3C; }
+  .seal svg { width: 64px; height: 64px; } .seal path { fill: rgba(70, 80, 245, 0.35); stroke: #6D74FF; stroke-width: 1.6; }
+  .seal .ck { fill: none; stroke: #DFFF3C; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .bento.live .seal .ck { animation: draw 0.6s 2s ease-out forwards; }
+  .bento.live .seal svg { animation: sealGlow 2.6s 2.4s ease-in-out infinite; }
+  @keyframes sealGlow { 50% { filter: drop-shadow(0 0 12px rgba(223, 255, 60, 0.55)); } }
+  .v-call { display: grid; gap: 14px; margin-bottom: 14px; }
+  .t-line .pill, .t-navy .pill { margin-bottom: 4px; } .t-line .viz, .t-navy .viz { margin-bottom: auto; }
+  .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .months span { display: grid; gap: 6px; } .months i { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); position: relative; overflow: hidden; }
+  .months i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #4650F5, #DFFF3C); transform: scaleX(0); transform-origin: left; }
+  .months em { font-style: normal; font: 500 0.62rem var(--f-mono, ui-monospace, monospace); letter-spacing: 0.12em; text-transform: uppercase; color: var(--chrome-dim); }
+  .bento.live .months i::after { animation: fill 0.7s calc(0.3s + var(--i) * 0.7s) linear forwards; }
+  @keyframes fill { to { transform: scaleX(1); } }
+  .fork { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fork b { font-weight: 600; font-size: 0.8rem; padding: 7px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); color: var(--chrome); opacity: 0; }
+  .bento.live .fork b { animation: popIn 0.4s calc(2.5s + var(--i) * 0.12s) forwards, choose 4.5s calc(3.2s + var(--i) * 1.5s) infinite; }
+  @keyframes choose { 0%, 30% { background: #EEF2F6; color: #0A0F16; box-shadow: none; } 34%, 100% { background: transparent; color: var(--chrome); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); } }
+  @media (prefers-reduced-motion: reduce) { .viz *, .viz { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; } }
 
   /* Pointer label */
   .cursor { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; }
