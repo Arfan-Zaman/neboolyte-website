@@ -5,6 +5,7 @@ import Footer from "../components/Footer.astro";
 import Closer from "../components/Closer.astro";
 interface Props { title: string; description: string; closer?: boolean; }
 const { title, description, closer = true } = Astro.props;
+import ChatDock from "../components/ChatDock.astro";
 ---
 <!doctype html>
 <html lang="en-AU">
@@ -30,6 +31,7 @@ const { title, description, closer = true } = Astro.props;
     <Header />
     <main><slot />{closer && <Closer />}</main>
     <Footer />
+    <ChatDock />
     <script>
       import { startFx } from "../motion/fx";
 

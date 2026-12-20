@@ -1,0 +1,41 @@
+---
+import Base from "../../layouts/Base.astro";
+import { posts, nice } from "../../data/blog";
+const [first, ...rest] = posts;
+---
+<Base title="Blog · Field Notes · Neboolyte" description="Plain-English guides on AI agents, automation, search and building the right software for your business.">
+  <section class="wrap sec top">
+    <span class="kicker">Blog · Field Notes</span>
+    <h1 class="display">Plain guides. <span class="accent">No hype.</span></h1>
+    <p class="lede">What works, what does not, and the questions to ask before you pay anyone, including us.</p>
+  </section>
+  <section class="wrap sec">
+    {first && (
+      <a class="panel lead" href={`/blog/${first.slug}`}>
+        <img src={first.cover} alt="" width="1600" height="900" fetchpriority="high" />
+        <div><span class="label">{first.topic} · {nice(first.date)} · {first.minutes} min read</span><h2>{first.title}</h2><p>{first.description}</p><span class="go">Read the guide →</span></div>
+      </a>
+    )}
+    <div class="grid">
+      {rest.map((p) => (
+        <a class="panel post" href={`/blog/${p.slug}`} data-rise>
+          <img src={p.cover} alt="" width="1600" height="900" loading="lazy" />
+          <div><span class="label">{p.topic} · {nice(p.date)} · {p.minutes} min read</span><h3>{p.title}</h3><span class="go">Read →</span></div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .top { padding-top: clamp(64px, 12vh, 140px); padding-bottom: 0; }
+  .lead, .post { display: grid; overflow: hidden; text-decoration: none; }
+  .lead { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+  .lead img, .post img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .lead > div, .post > div { display: grid; gap: 12px; padding: clamp(20px, 3vw, 36px); align-content: start; }
+  .lead h2 { font: 700 clamp(1.5rem, 2.6vw, 2.3rem)/1.1 var(--f-display); letter-spacing: -0.035em; }
+  .lead p { color: var(--chrome); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .post h3 { font: 650 1.2rem/1.2 var(--f-display); letter-spacing: -0.025em; }
+  .go { color: var(--lemon); font: 600 0.95rem var(--f-display); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 860px) { .lead, .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

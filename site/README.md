@@ -91,3 +91,20 @@ Prices marked `draft: true` in `src/data/packages.ts` show a "draft" tag on the 
 ## Design rules
 
 Colours: blue-black ground `#0A0F16`, chrome greys, one accent neon lemon `#DFFF3C`. Fonts: Sora (headings), Inter (text), Geist Mono (labels). Panels are frosted glass with a 20 px radius. Motion respects `prefers-reduced-motion` and the footer's "Reduce motion" switch. The Yesko page keeps Yesko's own colours (`#CCFF00` with pink `#FF2E93`).
+
+## AI advisor, WhatsApp and blog (added 20 Dec 2026)
+
+**AI advisor (chat bubble).** The browser talks to `public/api/chat.php`, which calls the Claude API. The key never reaches the browser.
+1. On Hostinger, create `neboolyte-config.php` one level ABOVE `public_html` (so it can never be downloaded):
+   `<?php return ['anthropic_key' => 'PASTE-KEY-HERE', 'model' => 'claude-opus-5-5'];`
+   Arfan creates this file himself in hPanel File Manager. Never commit a key or paste one into chat.
+2. Set `PUBLIC_CHAT_ENDPOINT=/api/chat.php` in `site/.env` (and as a GitHub Actions variable) and rebuild. Empty = no chat bubble.
+3. The advisor's facts come from `dist/api/knowledge.txt`, built from `src/data/offer.ts` and `offer-details.ts`. Change the data, rebuild, and the advisor knows.
+4. Limits live at the top of `chat.php`: 20 messages per visitor per 10 minutes, 1,500 a day for the whole site, 1,200 characters a message. `model` in the config file can be changed to a cheaper one (for example `claude-haiku-5-5`).
+`chat.php` has not been run on a PHP server yet: test it on Hostinger before announcing it.
+
+**WhatsApp button.** Set `PUBLIC_WHATSAPP` to the number in international format, digits only. Empty = no button.
+
+**Blog.** Posts are made from `content/articles/*.md` by `python3 tools/build-blog.py` (run from the repo root; needs `cwebp`). A post dated in the future stays hidden until the site is rebuilt on or after that date.
+
+**Security headers.** `public/.htaccess` sets the Content-Security-Policy and friends. Test them locally with `python3 tools/serve-dist-with-headers.py` after `npm run build` (http://localhost:4399) and watch the browser console for blocked files. If a new outside service is added (fonts, analytics, a form host), it must be added to the policy.

@@ -1,0 +1,47 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import { posts, nice } from "../../data/blog";
+export function getStaticPaths() { return posts.map((p, i) => ({ params: { slug: p.slug }, props: { i } })); }
+const { i } = Astro.props; const p = posts[i], Content = p.Content;
+const more = posts.filter((_, j) => j !== i).slice(0, 2);
+const ld = { "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, author: { "@type": "Organization", name: "Neboolyte" }, publisher: { "@type": "Organization", name: "Neboolyte" }, image: Astro.site ? new URL(p.cover, Astro.site).href : p.cover };
+---
+<Base title={`${p.title} · Neboolyte`} description={p.description.slice(0, 155)}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <article class="wrap art">
+    <header>
+      <a class="kicker" href="/blog">Blog · Field Notes</a>
+      <h1>{p.title}</h1>
+      <span class="label">{p.topic} · {nice(p.date)} · {p.minutes} min read</span>
+      <img src={p.cover} alt="" width="1600" height="900" fetchpriority="high" />
+      <p class="intro">{p.description}</p>
+    </header>
+    <div class="body"><Content /></div>
+    <aside class="panel cta"><div><h2>Want a straight answer for your business?</h2><p>Thirty minutes, no pitch. Useful even if you never hire us.</p></div><a class="btn" href="/book">Book a growth call <Icon name="arrow" size={18} /></a></aside>
+    {more.length > 0 && <nav class="more" aria-label="More guides"><span class="kicker">Keep reading</span>{more.map((m) => <a href={`/blog/${m.slug}`}><small>{m.topic}</small><b>{m.title}</b></a>)}</nav>}
+  </article>
+</Base>
+<style>
+  .art { max-width: 820px; padding-top: clamp(110px, 16vh, 170px); display: grid; gap: 34px; }
+  header { display: grid; gap: 18px; }
+  h1 { font: 700 clamp(2rem, 4.4vw, 3.4rem)/1.05 var(--f-display); letter-spacing: -0.04em; }
+  header img { width: 100%; height: auto; border-radius: 18px; display: block; box-shadow: inset 0 0 0 1px var(--line); }
+  .intro { font: 500 clamp(1.1rem, 1.6vw, 1.3rem)/1.55 var(--f-sans); color: var(--text); }
+  .body { font-size: 1.08rem; line-height: 1.75; color: var(--chrome); }
+  .body :global(h2) { font: 700 clamp(1.4rem, 2.4vw, 1.9rem)/1.15 var(--f-display); letter-spacing: -0.03em; color: var(--text); margin: 2.2em 0 0.6em; }
+  .body :global(p), .body :global(ul), .body :global(ol), .body :global(table) { margin: 0 0 1.1em; }
+  .body :global(strong) { color: var(--text); font-weight: 650; }
+  .body :global(a) { color: var(--lemon); }
+  .body :global(li) { margin-bottom: 0.45em; } .body :global(li::marker) { color: var(--lemon); }
+  .body :global(img) { width: 100%; height: auto; border-radius: 14px; display: block; margin: 0.4em 0; }
+  .body :global(hr) { border: 0; border-top: 1px solid var(--line); margin: 2.2em 0; }
+  .body :global(table) { width: 100%; border-collapse: collapse; font-size: 0.96rem; display: block; overflow-x: auto; }
+  .body :global(th), .body :global(td) { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; } .body :global(th) { color: var(--text); font-family: var(--f-display); }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: clamp(22px, 3vw, 32px); }
+  .cta h2 { font: 700 1.4rem/1.15 var(--f-display); letter-spacing: -0.03em; } .cta p { color: var(--chrome); margin-top: 6px; }
+  .more { display: grid; gap: 0; border-top: 1px solid var(--line); padding-top: 22px; } .more .kicker { margin-bottom: 8px; }
+  .more a { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .more small { font: 500 0.72rem var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); }
+  .more b { font: 650 1.15rem var(--f-display); letter-spacing: -0.025em; transition: color var(--t-fast); } .more a:hover b { color: var(--lemon); }
+</style>

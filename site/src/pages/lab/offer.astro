@@ -1,0 +1,204 @@
+---
+// Lab: three ways to show the new offer (6 products, 10 services, USD packages). Arfan picks one, then it goes on the home page.
+import Base from "../../layouts/Base.astro";
+import { products, services, plans } from "../../data/offer";
+
+const I: Record<string, [string, string]> = {
+  box: ['<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/>', '<path d="M3 8l9 5 9-5M12 13v8"/>'],
+  school: ['<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c2 2 10 2 12 0v-4.5"/>', '<path d="M22 9v6"/>'],
+  system: ['<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>', '<rect x="13" y="3" width="8" height="8" rx="1"/>'],
+  truck: ['<path d="M2 6h11v10H2zM13 10h5l3 3v3h-8z"/>', '<circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>'],
+  pill: ['<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/>', '<path d="M8.5 8.5l7 7"/>'],
+  hospital: ['<path d="M4 21V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v16M2 21h20"/>', '<path d="M12 8v6M9 11h6"/>'],
+  agent: ['<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4"/>', '<path d="M9.5 12v1.5M14.5 12v1.5"/>'],
+  automation: ['<rect x="3" y="4" width="6" height="6" rx="1"/><rect x="15" y="14" width="6" height="6" rx="1"/>', '<path d="M9 7h4a3 3 0 0 1 3 3v4"/>'],
+  spark: ['<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>', '<path d="M19 3v4M17 5h4"/>'],
+  globe: ['<circle cx="12" cy="12" r="9"/>', '<path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],
+  code: ['<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>', '<path d="M14 4l-4 16"/>'],
+  shield: ['<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/>', '<path d="M8.5 12l2.500 2.500 4.500-5"/>'],
+  ads: ['<path d="M4 10v4l9 4V6z"/><path d="M13 9a3 3 0 0 1 0 6"/>', '<path d="M17 7l2-2M18 12h3M17 17l2 2"/>'],
+  phone: ['<rect x="7" y="2.500" width="10" height="19" rx="2"/>', '<path d="M10.500 18h3"/>'],
+  film: ['<rect x="3" y="5" width="18" height="14" rx="2"/>', '<path d="M10 9.500v5l4.500-2.500z"/>'],
+  search: ['<circle cx="10.5" cy="10.5" r="6"/>', '<path d="M15 15l5 5"/>'],
+};
+const ico = (n: string, s = 26) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--chrome)">${I[n][0]}</g><g stroke="var(--lemon)">${I[n][1]}</g></svg>`;
+const tick = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--lemon)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>';
+---
+<Base title="Lab · Offer layouts · Neboolyte" description="Three layout options for Neboolyte products, services and packages.">
+  <section class="page-head"><div class="wrap">
+    <span class="kicker">Lab · pick one</span>
+    <h1 class="display">Products, services, packages. <span class="accent">Three layouts.</span></h1>
+    <div class="pick" role="tablist">
+      <button class="on" data-v="a" role="tab">A · Bento grid</button>
+      <button data-v="b" role="tab">B · Pick and preview</button>
+      <button data-v="c" role="tab">C · Numbered index</button>
+    </div>
+  </div></section>
+
+  <!-- A: bento grid -->
+  <div class="v on" data-v="a">
+    <section class="wrap sec">
+      <span class="kicker">Products</span>
+      <h2 class="display">Systems that run <span class="accent">the whole business.</span></h2>
+      <div class="bento">
+        {products.map((p, i) => (
+          <a class:list={["panel", "pb", { wide: i === 0 || i === 5 }]} href="/book">
+            <span class="ic" set:html={ico(p.icon, 34)} />
+            <h3>{p.name}</h3>
+            <p>{p.lede}</p>
+            <ul class="chips">{p.modules.slice(0, i === 0 || i === 5 ? 5 : 3).map((m) => <li>{m}</li>)}</ul>
+            <span class="go">Book a demo →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="wrap sec">
+      <span class="kicker">Services</span>
+      <h2 class="display">Ten services. <span class="accent">One team.</span></h2>
+      <div class="sgrid">
+        {services.map((s) => (
+          <div class="panel sv"><span class="ic" set:html={ico(s.icon)} /><h3>{s.name}</h3><p>{s.line}</p></div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <!-- B: pick on the left, preview on the right -->
+  <div class="v" data-v="b">
+    <section class="wrap sec">
+      <span class="kicker">Products</span>
+      <h2 class="display">Pick a system. <span class="accent">See what's inside.</span></h2>
+      <div class="split">
+        <div class="tabs">
+          {products.map((p, i) => <button class:list={{ on: i === 0 }} data-p={i}><span set:html={ico(p.icon, 22)} />{p.name}</button>)}
+        </div>
+        <div class="panel stage-b">
+          {products.map((p, i) => (
+            <div class:list={["pane", { on: i === 0 }]} data-p={i}>
+              <span class="num">0{i + 1} / 06</span>
+              <h3>{p.name}</h3>
+              <p class="lede">{p.lede}</p>
+              <ul class="mods">{p.modules.map((m) => <li><span set:html={tick} />{m}</li>)}</ul>
+              <a class="btn small" href="/book">Book a demo</a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section class="wrap sec">
+      <span class="kicker">Services</span>
+      <h2 class="display">Ten services. <span class="accent">One team.</span></h2>
+      <div class="rows">
+        {services.map((s) => <div class="row"><span set:html={ico(s.icon, 22)} /><b>{s.name}</b><span>{s.line}</span></div>)}
+      </div>
+    </section>
+  </div>
+
+  <!-- C: big numbered index -->
+  <div class="v" data-v="c">
+    <section class="wrap sec">
+      <span class="kicker">Products</span>
+      <h2 class="display">Six systems, <span class="accent">built to your workflow.</span></h2>
+      <ol class="index">
+        {products.map((p, i) => (
+          <li><a href="/book"><span class="n">0{i + 1}</span><span class="t">{p.name.replace(" Management System", "").replace(" System", "")}</span><span class="d">{p.lede}</span><span class="a">→</span></a></li>
+        ))}
+      </ol>
+    </section>
+    <section class="wrap sec">
+      <span class="kicker">Services</span>
+      <h2 class="display">Ten services. <span class="accent">One team.</span></h2>
+      <div class="cloud">
+        {services.map((s) => <span class="tagc"><span set:html={ico(s.icon, 20)} />{s.name}</span>)}
+      </div>
+    </section>
+  </div>
+
+  <!-- Packages: same in every option -->
+  <section class="wrap sec">
+    <span class="kicker">Packages · USD</span>
+    <h2 class="display">One monthly price. <span class="accent">Everything in it.</span></h2>
+    <div class="plans">
+      {plans.map((p) => (
+        <article class:list={["panel", "plan", { picked: p.featured }]}>
+          {p.featured && <span class="sticker lemon">Recommended</span>}
+          <h3>{p.id}</h3>
+          <p class="price"><b>{p.price}</b> <span>{p.unit}</span></p>
+          <p class="who">{p.who}</p>
+          <p class="label">{p.note}</p>
+          <ul class="mods">{p.lines.map((l) => <li><span set:html={tick} />{l}</li>)}</ul>
+          <a class:list={["btn", "small", { ghost: !p.featured }]} href="/book">{p.id === "Enterprise" ? "Talk to us" : `Start with ${p.id}`}</a>
+        </article>
+      ))}
+    </div>
+    <p class="label">Ad spend is paid to the ad platform. Results depend on your market; we set targets, not guarantees.</p>
+  </section>
+
+  <script is:inline>
+    const sw = (sel, key) => document.querySelectorAll(sel).forEach((b) => b.addEventListener("click", () => {
+      const scope = key === "v" ? document : b.closest(".split");
+      scope.querySelectorAll(`[data-${key}]`).forEach((e) => e.classList.toggle("on", e.dataset[key] === b.dataset[key]));
+      if (key === "v") { history.replaceState(null, "", "#" + b.dataset.v); }
+    }));
+    sw(".pick button", "v"); sw(".tabs button", "p");
+    const h = location.hash.slice(1); if (h) document.querySelector(`.pick [data-v="${h}"]`)?.click();
+  </script>
+</Base>
+
+<style>
+  .pick { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pick button, .tabs button { font: 600 0.92rem var(--f-display); color: var(--chrome); background: rgba(255,255,255,.06); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); border-radius: 12px; padding: 12px 16px; cursor: pointer; transition: all var(--t-fast); }
+  .pick button.on { background: var(--lemon); color: #0A0F16; box-shadow: none; }
+  .v { display: none; } .v.on { display: block; }
+  h3 { font: 650 1.18rem/1.2 var(--f-display); letter-spacing: -0.02em; }
+  .ic { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+
+  /* A */
+  .bento { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pb { display: grid; gap: 12px; align-content: start; padding: 26px; text-decoration: none; color: inherit; }
+  .pb.wide { grid-column: span 2; }
+  .pb p, .sv p { color: var(--chrome); font-size: .95rem; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+  .chips li { font: 500 .72rem var(--f-mono); color: var(--chrome); padding: 5px 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .go { color: var(--lemon); font: 600 .9rem var(--f-display); margin-top: 4px; }
+  .sgrid { display: grid; gap: 14px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sv { display: grid; gap: 10px; align-content: start; padding: 20px; }
+  .sv h3 { font-size: 1rem; } .sv .ic { width: 46px; height: 46px; }
+
+  /* B */
+  .split { display: grid; gap: 18px; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+  .tabs { display: grid; gap: 8px; }
+  .tabs button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 16px; }
+  .tabs button.on { box-shadow: inset 0 0 0 1.5px var(--lemon), 0 0 40px rgba(223,255,60,.14); color: var(--text); }
+  .stage-b { padding: 34px; min-height: 420px; }
+  .pane { display: none; gap: 16px; } .pane.on { display: grid; }
+  .pane h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
+  .num { font: 500 .78rem var(--f-mono); color: var(--lemon); letter-spacing: .14em; }
+  .mods { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .mods li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start; color: var(--text); font-size: .95rem; line-height: 1.45; }
+  .mods li span { margin-top: 3px; }
+  .pane .btn { justify-self: start; }
+  .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 4px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .row b { font: 650 1.02rem var(--f-display); } .row > span:last-child { grid-column: 2; color: var(--chrome); font-size: .92rem; }
+
+  /* C */
+  .index { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .index a { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr) 30px; gap: 18px; align-items: center; padding: 22px 6px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; transition: all var(--t-med) var(--ease-out); }
+  .index .n { font: 500 .85rem var(--f-mono); color: var(--lemon); }
+  .index .t { font: 700 clamp(1.5rem, 3.4vw, 3rem)/1 var(--f-display); letter-spacing: -0.04em; }
+  .index .d { color: var(--chrome); } .index .a { color: var(--lemon); font-size: 1.4rem; opacity: 0; transform: translateX(-8px); transition: inherit; }
+  .index a:hover { padding-left: 20px; background: linear-gradient(90deg, rgba(223,255,60,.08), transparent 60%); } .index a:hover .a { opacity: 1; transform: none; }
+  .cloud { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tagc { display: inline-flex; align-items: center; gap: 10px; font: 600 1.02rem var(--f-display); padding: 14px 18px; border-radius: 14px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+
+  /* Packages */
+  .plans { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .plan { display: grid; gap: 14px; padding: 30px; }
+  .plan h3 { font-size: 1.3rem; } .plan .who { color: var(--chrome); }
+  .price b { font: 700 clamp(2.2rem, 3.6vw, 3.1rem)/1 var(--f-display); letter-spacing: -0.04em; } .price span { color: var(--chrome-dim); }
+  .plan .btn { justify-self: start; margin-top: 6px; }
+
+  @media (max-width: 1000px) { .bento, .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plans, .split, .rows { grid-template-columns: 1fr; } .index a { grid-template-columns: 44px 1fr 24px; } .index .d { display: none; } }
+  @media (max-width: 560px) { .bento, .sgrid { grid-template-columns: 1fr; } .pb.wide { grid-column: auto; } }
+</style>

@@ -1,0 +1,84 @@
+---
+// One template for every product and service page.
+import Base from "../layouts/Base.astro";
+import Icon from "./Icon.astro";
+import { steps } from "../data/offer-details";
+interface Props { kind: "product" | "service"; name: string; lede: string; slug: string; art: string;
+  d: { who: string; problem: string; included: [string, string][]; faq: [string, string][]; fit: string };
+  prev: { name: string; href: string }; next: { name: string; href: string }; }
+const { kind, name, lede, slug, art, d, prev, next } = Astro.props;
+const isP = kind === "product";
+const back = isP ? ["/products", "All products"] : ["/services", "All services"];
+const cta = isP ? `/quote?product=${slug}` : `/book?service=${slug}`;
+---
+<Base title={`${name} · Neboolyte`} description={lede}>
+  <section class="page-head">
+    <img class="art" src={art} alt="" width="1600" height="900" fetchpriority="high" />
+    <div class="veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <a class="kicker" href={back[0]}>{back[1]}</a>
+      <h1 class="display">{name}</h1>
+      <p class="lede">{lede}</p>
+      <div class="acts"><a class="btn" href={cta}>{isP ? "Request a quote" : "Book a call"} <Icon name="arrow" size={18} /></a>{isP ? <a class="btn ghost" href={`/book?product=${slug}`}>Book a demo</a> : <a class="btn ghost" href="/quote?product=custom">Get a custom quote</a>}</div>
+    </div>
+  </section>
+
+  <section class="wrap sec cols-2 two">
+    <div><span class="kicker">Who it is for</span><p class="big">{d.who}.</p></div>
+    <div><span class="kicker">The problem</span><p class="big dim">{d.problem}</p></div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">{isP ? "What is inside" : "What is included"}</span>
+    <h2>{isP ? "Six modules, built to your workflow." : "Six things you actually get."}</h2>
+    <ol class="rows6">{d.included.map(([t, l], i) => <li data-rise style={`--i:${i % 2}`}><i>0{i + 1}</i><b>{t}</b><span>{l}</span></li>)}</ol>
+    {isP && <p class="label">Built to order. Modules are added, removed or changed to fit how you work.</p>}
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">How it runs</span>
+    <h2>Four steps, in this order.</h2>
+    <ol class="x-flow">{steps.map(([t, l], i) => <li><i class="when">Step {i + 1}</i><h3>{t}</h3><p>{l}</p></li>)}</ol>
+  </section>
+
+  <section class="wrap sec cols-2">
+    <div class="panel block">
+      <span class="kicker">Where it sits</span>
+      <p class="big">{d.fit}</p>
+      <a class="btn small ghost" href="/packages">Compare packages</a>
+    </div>
+    <div class="panel block">
+      <span class="kicker">Yours to keep</span>
+      <ul class="x-ticks"><li>Your domain, accounts and data stay in your name.</li><li>A fixed price for the first version, agreed in writing.</li><li>We set targets with you. We do not guarantee results.</li></ul>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Questions</span>
+    <h2>What people ask first.</h2>
+    <div class="x-faq">{d.faq.map(([q, a]) => <details class="panel"><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
+  </section>
+
+  <nav class="wrap pn" aria-label={isP ? "More products" : "More services"}>
+    <a href={prev.href}><small>Previous</small><b>{prev.name}</b></a>
+    <a class="r" href={next.href}><small>Next</small><b>{next.name}</b></a>
+  </nav>
+</Base>
+<style>
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .two { align-items: start; gap: clamp(24px, 5vw, 70px); }
+  .two > div, .block { display: grid; gap: 14px; align-content: start; }
+  .big { font: 600 clamp(1.25rem, 2vw, 1.7rem)/1.3 var(--f-display); letter-spacing: -0.025em; max-width: 26ch; }
+  .big.dim { font: 400 clamp(1.05rem, 1.4vw, 1.2rem)/1.55 var(--f-sans); letter-spacing: 0; color: var(--chrome); max-width: 44ch; }
+  .block { padding: clamp(22px, 3vw, 34px); } .block .btn { justify-self: start; }
+  .rows6 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 80px); border-top: 1px solid var(--line); }
+  .rows6 li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 0; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .rows6 i { font: 500 0.78rem var(--f-mono); font-style: normal; color: var(--lemon); letter-spacing: 0.1em; }
+  .rows6 b { font: 650 clamp(1.1rem, 1.6vw, 1.35rem)/1.15 var(--f-display); letter-spacing: -0.03em; }
+  .rows6 span { grid-column: 2; color: var(--chrome); font-size: 0.96rem; line-height: 1.5; }
+  .pn { display: flex; justify-content: space-between; gap: 20px; padding-block: 30px 10px; border-top: 1px solid var(--line); }
+  .pn a { display: grid; gap: 4px; text-decoration: none; } .pn .r { text-align: right; }
+  .pn small { font: 500 0.72rem var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-dim); }
+  .pn b { font: 650 clamp(1.05rem, 1.8vw, 1.5rem) var(--f-display); letter-spacing: -0.03em; transition: color var(--t-fast); } .pn a:hover b { color: var(--lemon); }
+  @media (max-width: 860px) { .rows6 { grid-template-columns: minmax(0, 1fr); } }
+</style>

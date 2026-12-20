@@ -1,29 +1,33 @@
 ---
 import Base from "../layouts/Base.astro";
 const items: [string, string[]][] = [
-  ["What you are buying", ["One of the packages described on the Packages page, or a one-off project with its own written quote.", "The quote or package page that applies on the day you sign is the one that counts."]],
-  ["How long", ["A 90-day first sprint, then month to month until either of us ends it."]],
-  ["Payment", ["A one-off set-up fee at the start, then a monthly fee.", "Ad spend is paid by you directly to the ad platform. Call minutes above your allowance are charged at cost.", "All prices are in Australian dollars."]],
-  ["What we do", ["The work listed in your package, done with care and reported on schedule.", "We tell you early when something is not working."]],
-  ["What we need from you", ["Access to the accounts the work needs, answers to our questions, and approval of anything published in your name.", "Delays on these can delay the work."]],
-  ["What you own", ["Your website, content, domain and accounts are yours and stay yours if we part ways.", "Custom systems are scoped in writing first, including who owns the code."]],
-  ["Changes to the work", ["Small changes are part of the package. Larger ones are quoted before we start them."]],
-  ["AI in the work", ["Our AI agents tell people they are AI. They follow answers you approve and pass a person to you when asked.", "We check AI-written content before it is published."]],
-  ["Results", ["We report what happened honestly. We do not guarantee rankings, leads or revenue, because no honest company can."]],
+  ["Who we are", ["Neboolyte is a technology company based in Adelaide, Australia. These terms cover our packages, custom packages, management systems and one-off projects."]],
+  ["What you are buying", ["A package described on the Packages page, a custom package, or a project with its own written quote.", "The package page or quote that applies on the day you sign is the one that counts. A written quote always overrides this page."]],
+  ["How long", ["Packages have a three-month minimum, because search, content and ads need that long to show a real result.", "After the minimum, you can continue, change package or stop."]],
+  ["Payment", ["Package fees are billed monthly, in advance, in US dollars.", "AI agents and automations in the Business package have a one-time set-up fee, quoted before work starts.", "Management systems, mobile apps and custom work have a fixed price for an agreed first version, with payment stages set out in the quote.", "Ad spend is paid by you directly to the ad platform and is never part of our fee."]],
+  ["What we do", ["The work listed in your package or quote, done with care and reported every month in plain English.", "We tell you early when something is not working."]],
+  ["What we need from you", ["Access to the accounts the work needs, answers to our questions, footage or material where the work depends on it, and approval of anything published in your name.", "Delays on these can delay the work."]],
+  ["What you own", ["Your domain, website, content, ad accounts and data are yours and stay yours if we part ways.", "For systems and apps built to order, code ownership is written into the quote before work starts."]],
+  ["Changes to the work", ["Small changes are part of the package. Larger ones, or anything outside the written scope, are quoted before we start them."]],
+  ["AI in the work", ["Our AI agents, including the advisor on this website, tell people they are AI. They follow answers you approve and pass a person to you when asked.", "AI can be wrong. We check AI-written content before it is published, and you should confirm anything important with a person."]],
+  ["Results", ["We set targets with you and report what happened honestly. We do not guarantee rankings, AI mentions, leads, sales or revenue, because no honest company can."]],
+  ["Security and data", ["We protect the accounts and data you give us access to, limit access to the people doing the work, and tell you promptly if we learn of a problem.", "No system is perfectly secure. Systems that hold health, payment or student records must also meet the laws that apply to you, and we build to the requirements you confirm."]],
+  ["Using this website", ["The content on this site is general information, not professional advice. Do not misuse the site, its forms or its AI advisor."]],
   ["Confidentiality", ["What we learn about your business stays between us."]],
-  ["Ending it", ["After the first 90 days either of us can end the agreement. We hand over your accounts, files and logins.", "The notice period and the limits of liability will be written by a lawyer before launch."]],
+  ["Ending it", ["After the minimum term either of us can end the agreement. We hand over your accounts, files and logins.", "The notice period and the limits of liability will be written by a lawyer before launch."]],
+  ["Which law applies", ["These terms are governed by the laws of South Australia. Nothing here removes rights you have under consumer law."]],
 ];
 ---
-<Base closer={false} title="Terms · Neboolyte" description="The terms of working with Neboolyte. Draft.">
+<Base closer={false} title="Terms and conditions · Neboolyte" description="The terms of working with Neboolyte. Draft.">
   <section class="wrap sec top">
-    <span class="kicker">Terms</span>
+    <span class="kicker">Terms and conditions</span>
     <h1 class="display">The <span class="accent">terms</span>, plainly.</h1>
     <span class="sticker lemon">draft · not yet reviewed by a lawyer</span>
     <p class="lede">This page shows what the final version will cover. It is not a legal document yet.</p>
   </section>
   <section class="wrap sec">
     <dl class="x-legal">{items.map(([t, ps]) => <div><dt>{t}</dt><dd>{ps.map((p) => <p>{p}</p>)}</dd></div>)}</dl>
-    <p class="stamp">Draft of 3 December 2026</p>
+    <p class="stamp">Draft of 20 December 2026</p>
   </section>
 </Base>
 

@@ -70,7 +70,9 @@ const next = ["We read what you sent before the call.", "Thirty minutes on a vid
     const goal = localStorage.getItem("nb-goal");
     if (goal) form.querySelector<HTMLInputElement>(`input[name="goal"][value="${goal}"]`)?.setAttribute("checked", "");
     const plan = new URLSearchParams(location.search).get("plan") || localStorage.getItem("nb-plan") || "";
-    if (["Pro", "Business", "Enterprise"].includes(plan)) { planField.value = plan; planNote.textContent = `You picked ${plan}. We will start the call there.`; planNote.hidden = false; }
+    const topic = new URLSearchParams(location.search).get("product") || new URLSearchParams(location.search).get("service") || new URLSearchParams(location.search).get("topic") || "";
+    if (!plan && topic) { planField.value = topic; planNote.textContent = `You asked about ${topic.replace(/-/g, " ")}. We will start the call there.`; planNote.hidden = false; }
+    if (["Starter", "Business", "Enterprise"].includes(plan)) { planField.value = plan; planNote.textContent = `You picked ${plan}. We will start the call there.`; planNote.hidden = false; }
   } catch {}
   const send = document.getElementById("bk-send") as HTMLButtonElement;
   const { endpoint = "", key = "", email = "" } = form.dataset;
