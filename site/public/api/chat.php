@@ -1,7 +1,7 @@
 <?php
 // Neboolyte AI advisor: a small proxy between the website chat and the Claude API.
 // The API key never reaches the browser. It lives in a config file OUTSIDE public_html:
-//   /home/<account>/neboolyte-config.php   (one level above public_html), containing
+//   domains/<domain>/neboolyte-config.php   (next to public_html, not inside it), containing
 //   <?php return ['anthropic_key' => '...', 'model' => 'claude-opus-5-5'];
 // Raw HTTP is used on purpose: the site deploys as a static zip to shared hosting, with no Composer.
 
