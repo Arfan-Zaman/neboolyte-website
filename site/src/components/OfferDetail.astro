@@ -13,13 +13,14 @@ const cta = isP ? `/quote?product=${slug}` : `/book?service=${slug}`;
 ---
 <Base title={`${name} · Neboolyte`} description={lede}>
   <section class="page-head">
-    <img class="art" src={art} alt="" width="1600" height="900" fetchpriority="high" />
-    <div class="veil" aria-hidden="true"></div>
-    <div class="wrap">
+    <div class="wrap head-grid">
+      <div class="head-copy">
       <a class="kicker" href={back[0]}>{back[1]}</a>
       <h1 class="display">{name}</h1>
       <p class="lede">{lede}</p>
       <div class="acts"><a class="btn" href={cta}>{isP ? "Request a quote" : "Book a call"} <Icon name="arrow" size={18} /></a>{isP ? <a class="btn ghost" href={`/book?product=${slug}`}>Book a demo</a> : <a class="btn ghost" href="/quote?product=custom">Get a custom quote</a>}</div>
+      </div>
+      <figure class="head-art"><img src={`/stock/${slug}.webp`} alt="" width="1100" height="1500" fetchpriority="high" /></figure>
     </div>
   </section>
 
@@ -66,6 +67,12 @@ const cta = isP ? `/quote?product=${slug}` : `/book?service=${slug}`;
 </Base>
 <style>
   .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .head-grid { display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(24px, 5vw, 72px) !important; align-items: center; }
+  .head-copy { display: grid; gap: 22px; justify-items: start; }
+  .head-art { margin: 0; aspect-ratio: 4 / 3.4; border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 90px rgba(4, 6, 15, 0.6); transform: rotate(2deg); transition: transform 700ms var(--ease-out); }
+  .head-art:hover { transform: rotate(0deg) scale(1.02); }
+  .head-art img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 860px) { .head-grid { grid-template-columns: minmax(0, 1fr); } .head-art { aspect-ratio: 16 / 10; transform: none; } }
   .two { align-items: start; gap: clamp(24px, 5vw, 70px); }
   .two > div, .block { display: grid; gap: 14px; align-content: start; }
   .big { font: 600 clamp(1.25rem, 2vw, 1.7rem)/1.3 var(--f-display); letter-spacing: -0.025em; max-width: 26ch; }

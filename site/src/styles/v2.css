@@ -1,5 +1,5 @@
 @import "@fontsource-variable/plus-jakarta-sans";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/big-shoulders-display";
 
 /* Neboolyte design system v2 (20 Dec 2026). Loaded after global.css and replaces its look.
    Kept from before: the palette and the logo. Everything else is new:
@@ -15,9 +15,14 @@
   --chrome-dim: #8E99A8;
   --text: #EEF2F6;
   --lemon: #DFFF3C;
+  /* Colour roles: black and navy carry the page (about 60%), indigo is the second colour (about 30%), lemon marks only what matters (about 10%).
+     Indigo sits opposite lemon on the colour wheel and next to navy, so it lifts both. */
+  --ink: #04060F;
+  --navy: #0D1330;
+  --cobalt: #4650F5;
   --f-display: "Plus Jakarta Sans Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
   --f-giant: var(--f-display);
-  --f-serif: "Instrument Serif", "Times New Roman", serif;
+  --f-tall: "Big Shoulders Display Variable", "Arial Narrow", Impact, sans-serif;
   --max: 1240px;
   --gutter: clamp(20px, 4.4vw, 56px);
   --r: 10px;
@@ -28,21 +33,32 @@ main { background: var(--ground) !important; }
 h1, h2, h3 { font-weight: 700; letter-spacing: -0.032em; line-height: 1.08; }
 
 /* Type */
-.display { font-size: clamp(2.2rem, 4.9vw, 4.25rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.02; max-width: 18ch; }
+.display { font-family: var(--f-tall); font-size: clamp(2.9rem, 7vw, 6.4rem); font-weight: 800; text-transform: uppercase; letter-spacing: 0.002em; line-height: 0.9; max-width: 16ch; }
 .accent, .lemon { color: var(--lemon); }
-.display .accent, h1 .accent, h2 .accent { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: -0.015em; font-size: 1.08em; line-height: 0.95; }
+.sec > h2 { font-family: var(--f-tall); text-transform: uppercase; font-weight: 800; letter-spacing: 0.004em; line-height: 0.95; }
+/* The one marked word in a headline: lemon, with a drawn underline. */
+.mark-u { position: relative; color: var(--lemon); white-space: nowrap; }
+.mark-u::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: -0.1em; height: 0.16em; background: no-repeat center / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13c40-9 92-10 150-6 52 4 98 2 144-3' fill='none' stroke='%23DFFF3C' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .lede { font-size: clamp(1.04rem, 1.3vw, 1.2rem); color: var(--chrome); max-width: 52ch; line-height: 1.6; }
 .label { font-size: 0.7rem; letter-spacing: 0.14em; color: var(--chrome-dim); }
 .kicker { gap: 10px; font-size: 0.7rem; letter-spacing: 0.16em; color: var(--chrome); text-decoration: none; }
 .kicker::before { width: 6px; height: 6px; background: var(--lemon); transform: none; border-radius: 1px; }
 
-/* Buttons */
-.btn { font: 650 0.94rem/1 var(--f-display); letter-spacing: -0.005em; padding: 15px 22px; border-radius: 8px; box-shadow: none; background: var(--lemon); color: var(--ground); transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast); }
-.btn:hover { transform: none; box-shadow: none; background: #EBFF7A; }
-.btn:active { transform: translateY(1px); }
+/* Buttons: a pill with the arrow in its own disc. On hover the label lifts and the disc turns. */
+.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 12px; font: 650 0.94rem/1 var(--f-display); letter-spacing: -0.005em; padding: 17px 26px; border: 0; border-radius: 999px; box-shadow: none; background: var(--lemon); color: var(--ground); cursor: pointer; text-decoration: none; transition: color 400ms var(--ease-out), box-shadow 400ms var(--ease-out), transform var(--t-fast); }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--text); transform: translateY(101%); transition: transform 500ms cubic-bezier(0.2, 0.9, 0.2, 1); }
+.btn:hover { transform: none; box-shadow: none; background: var(--lemon); }
+.btn:hover::before { transform: none; }
+.btn:active { transform: scale(0.97); }
+.btn:has(svg) { padding: 7px 7px 7px 24px; }
+.btn svg { width: 40px; height: 40px; padding: 11px; box-sizing: border-box; border-radius: 50%; background: var(--ground); transition: transform 500ms cubic-bezier(0.2, 0.9, 0.2, 1), background 400ms; flex: none; }
+.btn:hover svg { transform: rotate(-45deg); }
 .btn.ghost { background: transparent; color: var(--text); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line-2); }
-.btn.ghost:hover { background: rgba(238, 242, 246, 0.05); box-shadow: inset 0 0 0 1px var(--chrome-dim); }
-.btn.small { padding: 11px 15px; font-size: 0.86rem; border-radius: 7px; }
+.btn.ghost::before { background: var(--lemon); }
+.btn.ghost:hover { background: transparent; color: var(--ground); box-shadow: inset 0 0 0 1px var(--lemon); }
+.btn.ghost svg { background: rgba(238, 242, 246, 0.1); } .btn.ghost:hover svg { background: var(--ground); }
+.btn.small { padding: 13px 20px; font-size: 0.88rem; }
+.btn.small:has(svg) { padding: 5px 5px 5px 18px; } .btn.small svg { width: 34px; height: 34px; padding: 9px; }
 
 /* Surfaces */
 .panel { border-radius: var(--r); background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--t-med), background var(--t-med); transform: none !important; }
@@ -63,13 +79,13 @@ html.js [data-rise] { transform: translateY(14px); transition: opacity 600ms var
 .page-head .art, .page-head .veil, .page-head .scene-art { display: none !important; }
 .page-head > .wrap { gap: 22px; } .page-head > .wrap > * { max-width: none !important; }
 .page-head .display, .page-head .lede { text-shadow: none; }
-.page-head .display { max-width: 20ch; }
+.page-head .display { max-width: 18ch; }
 main > section:first-child:not(.hero):not(.stage):not(.page-head) { padding-top: clamp(140px, 20vh, 200px) !important; }
 
 /* Sections */
 .sec { padding-block: clamp(56px, 8vh, 104px); gap: 28px; }
 .sec + .sec { border-top: 1px solid var(--line); }
-.sec > h2 { font-size: clamp(1.7rem, 3.2vw, 2.75rem); max-width: 24ch; letter-spacing: -0.035em; }
+.sec > h2 { font-size: clamp(2.2rem, 4.6vw, 4rem); max-width: 22ch; }
 .block { padding: 28px; }
 .giant { text-transform: none; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
 .giant .out, .giant.out { color: var(--chrome-dim); -webkit-text-stroke: 0; }
@@ -79,3 +95,36 @@ main > section:first-child:not(.hero):not(.stage):not(.page-head) { padding-top:
 table { font-size: 0.95rem; }
 input, textarea, select { border-radius: 8px !important; }
 ::selection { background: var(--lemon); color: var(--ground); }
+
+/* Pill label that sits above a statement. */
+.pill { display: inline-flex; align-items: center; gap: 8px; font: 600 0.7rem var(--f-display); letter-spacing: 0.12em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text); }
+
+/* ---------- Palette on every inner page (confirmed 20 Dec 2026): charcoal and navy base, indigo second, lemon sparing ---------- */
+main { background: linear-gradient(165deg, #0C0D11 0%, #0A0D18 38%, #080C22 72%, #0B0D12 100%) !important; }
+.page-head { margin: 12px; border-radius: 28px; border: 0; overflow: hidden; padding: clamp(150px, 22vh, 220px) 0 clamp(56px, 9vh, 96px);
+  background: radial-gradient(760px 420px at 84% 18%, rgba(70, 80, 245, 0.42), transparent 70%), radial-gradient(520px 320px at 8% 110%, rgba(70, 80, 245, 0.18), transparent 70%), linear-gradient(150deg, #12141A 0%, #0D1330 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.page-head .kicker { color: var(--text); }
+.page-head .display { font-size: clamp(3rem, 8vw, 7.4rem); }
+.page-head .lede { color: var(--text); opacity: 0.86; }
+main > section:first-child:not(.hero):not(.stage):not(.page-head) { margin: 12px 12px 0; border-radius: 28px; padding-top: clamp(150px, 22vh, 220px) !important; padding-bottom: clamp(40px, 7vh, 80px);
+  background: radial-gradient(760px 420px at 84% 18%, rgba(70, 80, 245, 0.42), transparent 70%), linear-gradient(150deg, #12141A 0%, #0D1330 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12); max-width: none; }
+.sec + .sec { border-top: 0; }
+.sec > .kicker { color: var(--chrome); }
+.panel { border-radius: 22px; background: linear-gradient(160deg, #12151E 0%, #0D1330 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.panel:hover, .panel:focus-within { box-shadow: inset 0 0 0 1px rgba(120, 132, 255, 0.55), 0 18px 50px rgba(8, 10, 34, 0.6); }
+a.panel:hover { background: linear-gradient(160deg, #161A2A 0%, #131A45 100%); box-shadow: inset 0 0 0 1px rgba(120, 132, 255, 0.7), 0 18px 50px rgba(8, 10, 34, 0.6); }
+.panel.fit, .panel.picked { background: var(--cobalt); color: #fff; box-shadow: none; }
+.panel.fit p, .panel.picked p, .panel.fit small, .panel.picked small, .panel.fit li, .panel.picked li { color: rgba(255, 255, 255, 0.9) !important; }
+.panel.fit li::before, .panel.picked li::before { background: var(--lemon) !important; }
+.panel.fit .btn, .panel.picked .btn { background: var(--lemon) !important; color: var(--ground) !important; box-shadow: none !important; }
+.sticker.lemon { border-radius: 999px; padding: 5px 10px; }
+.x-flow li > i, .x-flow i.when { background: var(--cobalt) !important; color: #fff !important; border-radius: 999px !important; box-shadow: none !important; }
+.x-item > b, .block .num { color: var(--lemon); }
+table thead th { background: var(--navy) !important; font-family: var(--f-display); }
+.scroll { border-radius: 22px !important; border-color: rgba(255, 255, 255, 0.1) !important; }
+tbody tr:hover { background: rgba(70, 80, 245, 0.1) !important; }
+details.panel[open] { box-shadow: inset 0 0 0 1px rgba(120, 132, 255, 0.6); }
+input:focus, textarea:focus, select:focus { border-color: var(--cobalt) !important; box-shadow: 0 0 0 3px rgba(70, 80, 245, 0.35) !important; outline: none; }
+.closer { margin: 12px; }
+@media (max-width: 980px) { .page-head, main > section:first-child:not(.hero):not(.stage):not(.page-head) { margin: 8px; border-radius: 22px; } }

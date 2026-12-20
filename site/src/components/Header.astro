@@ -48,10 +48,9 @@ const short = (n: string) => n.replace(" Management System", "").replace(" Syste
 </script>
 
 <style>
-  .top { position: fixed; inset: 0 0 auto 0; z-index: 20; background: rgba(10, 15, 22, 0.82); backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px); border-bottom: 1px solid transparent; transition: border-color var(--t-med), background var(--t-med); }
-  :global(html.scrolled) .top, .top.open { border-bottom-color: var(--line); background: rgba(10, 15, 22, 0.94); }
-  .top::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--lemon); transform-origin: left; transform: scaleX(var(--sp, 0)); opacity: 0.9; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 28px; height: 68px; }
+  .top { position: fixed; inset: 12px 0 auto 0; z-index: 20; padding-inline: 12px; pointer-events: none; }
+  .bar { pointer-events: auto; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; height: 60px; max-width: 1180px; padding-inline: 20px 10px !important; border-radius: 16px; background: rgba(13, 19, 28, 0.86); backdrop-filter: saturate(140%) blur(16px); -webkit-backdrop-filter: saturate(140%) blur(16px); box-shadow: inset 0 0 0 1px var(--line-2), 0 18px 50px rgba(0, 0, 0, 0.35); }
+  .bar::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 0; height: 2px; border-radius: 2px; background: var(--lemon); transform-origin: left; transform: scaleX(var(--sp, 0)); }
   .wm { display: inline-flex; align-items: center; font: 700 1.28rem/1 var(--f-display); letter-spacing: -0.045em; text-decoration: none; flex: none; }
   .wm :global(.wm-mark) { width: 1.55em; margin: 0.06em 0.05em 0; }
   .nav { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 30px); font: 500 0.92rem var(--f-sans); color: var(--chrome); margin-right: auto; margin-left: clamp(8px, 2vw, 28px); }
@@ -78,8 +77,8 @@ const short = (n: string) => n.replace(" Management System", "").replace(" Syste
   .m-only { display: none !important; }
   @media (max-width: 1100px) { .quote { display: none; } }
   @media (max-width: 980px) {
-    .burger { display: block; } .bar { height: 60px; gap: 12px; }
-    .nav { position: absolute; top: 60px; left: 0; right: 0; height: calc(100dvh - 60px); box-sizing: border-box; margin: 0; padding: 18px var(--gutter) 40px; background: var(--ground); display: none; flex-direction: column; align-items: stretch; gap: 0; overflow-y: auto; font-size: 1.15rem; }
+    .burger { display: block; } .bar { height: 56px; gap: 12px; }
+    .nav { position: absolute; top: 68px; left: 0; right: 0; max-height: calc(100dvh - 100px); box-sizing: border-box; margin: 0; padding: 10px 20px 24px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 60px rgba(0,0,0,.6); display: none; flex-direction: column; align-items: stretch; gap: 0; overflow-y: auto; font-size: 1.15rem; }
     .top.open .nav { display: flex; }
     .nav > a, .drop-btn { padding: 16px 0; border-bottom: 1px solid var(--line); justify-content: space-between; color: var(--text); font: 600 1.15rem var(--f-display); width: 100%; box-sizing: border-box; }
     .m-only { display: flex !important; color: var(--lemon) !important; }
