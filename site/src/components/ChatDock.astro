@@ -184,6 +184,18 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
       speechSynthesis.getVoices(); speechSynthesis.addEventListener?.("voiceschanged", () => speechSynthesis.getVoices());
     }
   }
+  // On phones the two buttons step aside while the visitor reads down the page or types in a form, and come back on the way up.
+  {
+    const fabs = document.querySelector<HTMLElement>(".fabs");
+    const small = matchMedia("(max-width: 560px)");
+    if (fabs) {
+      let ly = scrollY;
+      const tuck = (on: boolean) => fabs.classList.toggle("tuck", on && small.matches);
+      addEventListener("scroll", () => { const d = scrollY - ly; if (Math.abs(d) < 8) return; ly = scrollY; const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 80; tuck(d > 0 && scrollY > 240 && !end); }, { passive: true });
+      document.addEventListener("focusin", (e) => { const t = e.target as HTMLElement; if (t.matches("input, textarea, select") && !t.closest("#dock")) tuck(true); });
+      document.addEventListener("focusout", () => tuck(false));
+    }
+  }
 </script>
 
 <style>
@@ -251,5 +263,7 @@ const chat = contact.chat || (import.meta.env.DEV ? "preview" : "");
   form { display: grid; grid-template-columns: auto auto 1fr auto; gap: 8px; padding: 12px; border-top: 1px solid var(--line); align-items: end; }
   textarea { font: 500 0.98rem/1.4 var(--f-sans); color: var(--text); background: var(--ground); border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; min-width: 0; resize: none; max-height: 120px; } textarea:focus { outline: none; border-color: var(--lemon); }
   .send { width: 46px; height: 46px; border: 0; border-radius: 12px; background: var(--lemon); color: var(--ground); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
-  @media (max-width: 560px) { .fab.ai span { display: none; } .fab.ai { width: 54px; padding: 0; justify-content: center; } }
+  .fabs { transition: transform 320ms var(--ease-out, ease), opacity 320ms; }
+  .fabs.tuck { transform: translateY(130%); opacity: 0; pointer-events: none; }
+  @media (max-width: 560px) { .fab.ai span { display: none; } .fab.ai, .fab.wa { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 14px; } .fabs { gap: 8px; } }
 </style>
