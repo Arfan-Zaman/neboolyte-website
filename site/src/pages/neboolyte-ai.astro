@@ -434,6 +434,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
       if (Array.isArray(p.months) && p.months.length >= 3) plan.months = p.months.slice(0, 3).map((m: string[]) => m.slice(0, 3));
       if (Array.isArray(p.plays)) plan.plays = p.plays.slice(0, 6);
       if (p.growth?.levers) plan.growth = p.growth;
+      if (p.truth) plan.truth = p.truth; if (p.stop) plan.stop = p.stop;
       if (Array.isArray(p.compare)) plan.compare = p.compare.filter((c: any) => c.area && c.you).slice(0, 9).map((c: any) => ({ ...c, href: CATALOG.find((k) => k.name.toLowerCase() === String(c.source).toLowerCase() || String(c.source).toLowerCase().includes(k.name.toLowerCase().split(" ")[0]))?.href || "" })); }
     clearInterval(tick); steps.forEach((s) => { s.classList.remove("now"); s.classList.add("ok"); });
     const cat = ["", ...catOf()];
@@ -494,7 +495,14 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
         <button type="button" class="act" data-act="share"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 11 7.6-3.8M8.2 13l7.6 3.8"/></svg>${tr("Share my score")}</button>
         <span class="act-msg" id="act-msg"></span>
       </div>
-      <section class="p-first"><h3>${tr("Do this first, this week")}</h3><p>${esc(p.msgs.first_move)}</p></section>
+      ${(() => { const top = p.help?.[0], L = num(a.leads), B = Math.min(num(a.buy), 10), V = num(a.value), worth = L && V && a.buy && B < 10 ? L / 10 * V : 0;
+        const rows: [string, string, string][] = [];
+        if (p.truth) rows.push(["The honest answer", p.truth, "truth"]);
+        if (p.stop) rows.push(["Stop doing this", p.stop, "stop"]);
+        rows.push(["Do this first, this week", p.msgs.first_move, "first"]);
+        if (worth) rows.push(["What fixing it is worth", `If one more person in every ten who ask you bought, that's about ${money(worth)} more a month, from your own numbers.`, "worth"]);
+        if (top && !partner?.hideHelp) rows.push(["How Neboolyte would do it", `${top.name}: ${top.how}`, "source"]);
+        return `<section class="straight"><h3>Your answer in 30 seconds</h3>${rows.map(([k, t, c], i) => `<div class="st-row ${c}" style="--d:${i * 140}ms"><small>${esc(k)}</small><p>${esc(t)}</p></div>`).join("")}</section>`; })()}
       <section class="p-sec"><h3>${tr("Your six areas")}</h3>${p.bench ? (p.bench.n >= 5 ? `<div class="bench"><b>${p.bench.ahead}%</b><span>You're ahead of ${p.bench.ahead}% of the ${p.bench.n} ${esc(p.bench.label)} that have taken the Neboolyte Growth Check. Their average score is ${p.bench.avg}.</span></div>` : `<p class="note">You're one of the first ${esc(p.bench.label)} to take the check. As more join, your plan will show how you compare with them.</p>`) : ""}<div class="six">${radar(p.s)}<div class="areas">${Object.keys(AREAS).map((k) => `<div class="area${p.weak.includes(k) ? " weak" : ""}" style="--hue:${HUES[k]}"><div class="a-top"><b><i></i>${AREAS[k].name}</b><span>${p.s[k]}</span></div><div class="meter"><i style="--w:${p.s[k]}%"></i></div><small>${AREAS[k].means}</small></div>`).join("")}</div></div></section>
       ${p.audit ? `<section class="p-sec"><h3>${tr("Your website, checked")}</h3>${p.audit.speed != null ? `<div class="speed"><b>${p.audit.speed}</b><span>out of 100: Google's mobile speed score for your site, measured live with Google PageSpeed when you ran this check.</span></div>` : ""}<p class="note">${esc(p.audit.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))} · answered in ${(p.audit.ms / 1000).toFixed(1)} s · ${p.audit.checks.filter((c: any) => c.ok).length} of ${p.audit.checks.length} basics in place</p><div class="checks">${p.audit.checks.map((c: any) => `<div class="chk ${c.ok ? "ok" : "no"}"><i aria-hidden="true">${c.ok ? "✓" : "!"}</i><div><b>${esc(c.label)}</b>${c.ok ? "" : `<small>${esc(c.tip)}</small>`}</div></div>`).join("")}</div></section>` : ""}
       ${p.research?.visibility?.query ? `<section class="p-sec"><h3>${tr("Do customers find you?")}</h3><div class="vis ${p.research.visibility.appears ? "yes" : "no"}"><div class="q"><small>We searched what a buyer would type</small><b>"${esc(p.research.visibility.query)}"</b></div><ol>${(p.research.visibility.top || []).slice(0, 5).map((n: string) => `<li>${esc(n)}</li>`).join("")}</ol>${p.ask?.assistants?.length ? `<div class="assist">${p.ask.assistants.map((x: any) => `<div class="as ${x.appears ? "yes" : "no"}"><b>${esc(x.name)}</b><span>${x.appears ? "Mentions you" : x.names?.length ? `Suggests ${esc(x.names.slice(0, 3).join(", "))}` : "Doesn't name anyone here yet"}</span></div>`).join("")}</div>` : ""}<p>${p.research.visibility.appears ? "You're in the results. The plan helps you move up and stay there." : "You're not in these results yet. The buyers searching this today are finding the businesses above instead."}</p></div></section>` : ""}
@@ -884,6 +892,16 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .lv ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.86rem; color: var(--chrome-2); line-height: 1.45; }
   .speed { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 14px; background: rgba(8, 11, 24, 0.45); box-shadow: inset 0 0 0 1px var(--hair); } .speed b { font: 680 1.6rem var(--f-display); color: #7CC8FF; } .speed span { font-size: 0.86rem; color: var(--chrome-2); line-height: 1.45; }
   @media (max-width: 760px) { .gm-in, .gm-levers, .gm-tot { grid-template-columns: minmax(0, 1fr); } .fn { grid-template-columns: 70px 1fr 80px; } }
+
+  /* The straight answer: the first, plainest thing they read, revealed line by line like a title card. */
+  .straight { display: grid; gap: 0; margin-top: 30px; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, rgba(20, 24, 50, 0.95), rgba(8, 11, 24, 0.95)); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.35), 0 30px 80px rgba(5, 8, 20, 0.5); }
+  .straight h3 { margin: 0; padding: 18px 24px 6px; font: 650 0.95rem var(--f-display); color: #C9C1FF; letter-spacing: 0.01em; }
+  .st-row { display: grid; gap: 4px; padding: 16px 24px; border-top: 1px solid var(--hair); opacity: 0; transform: translateY(10px); transition: opacity 600ms var(--ease-out) var(--d), transform 600ms var(--ease-out) var(--d); }
+  .plan.drawn .st-row { opacity: 1; transform: none; }
+  .st-row small { font: 600 0.74rem var(--f-sans); color: var(--steel); } .st-row p { margin: 0; font: 520 clamp(1.02rem, 1.7vw, 1.15rem)/1.55 var(--f-display); color: var(--chrome); letter-spacing: -0.01em; }
+  .st-row.truth p { font-size: clamp(1.12rem, 2vw, 1.32rem); } .st-row.truth small { color: #C9C1FF; }
+  .st-row.stop small { color: var(--rose); } .st-row.first small { color: var(--lemon); } .st-row.worth small, .st-row.worth p { color: #5EE6D0; } .st-row.source small { color: #7CC8FF; }
+  @media (prefers-reduced-motion: reduce) { .st-row { opacity: 1; transform: none; transition: none; } }
   /* Home */
   .ai-home { max-width: 760px; margin-inline: auto; display: grid; justify-items: center; text-align: center; gap: 22px; }
   .ai-home[hidden], .ai-chat[hidden] { display: none; }
