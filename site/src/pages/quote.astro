@@ -22,7 +22,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     <!-- Home: one big question -->
     <div class="langs" id="langs" role="group" aria-label="Language">{LANGS.map(([k, n]) => <button type="button" data-lang={k}>{n}</button>)}</div>
     <section class="ai-home" id="ai-home">
-      <div class="orb lg" id="orb-home" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="logo3d lg" aria-hidden="true"><canvas id="logo-home"></canvas><div class="orb lg fallback" id="orb-home"><i></i><i></i><i></i></div></div>
       <p class="ai-pill"><span class="brand-name">Neboolyte AI</span> <i data-t>Growth mentor</i> <b data-t>Free</b></p>
       <h1 data-t>Talk through your business. Leave with a plan.</h1>
       <p class="ai-sub" data-t>Tell me what's going on. I'll ask what a mentor with twenty years in business would ask, then build your growth plan: a score, your biggest leaks, a 90-day plan and messages ready to send.</p>
@@ -38,7 +38,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     <!-- The conversation -->
     <section class="ai-chat" id="ai-chat" hidden>
       <div class="chat-head">
-        <div class="orb sm" id="orb-head" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="logo3d sm" aria-hidden="true"><canvas id="logo-head"></canvas><div class="orb sm fallback" id="orb-head"><i></i><i></i><i></i></div></div>
         <div class="ch-name"><b class="brand-name">Neboolyte AI</b><small id="ch-state">Growth mentor</small></div>
         <div class="ch-prog" aria-hidden="true"><i id="ch-fill"></i></div>
         <button type="button" class="ch-reset" id="ch-reset" data-t>Start over</button>
@@ -146,7 +146,20 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   // ---------- The conversation surface ----------
   const thread = $("thread"), cform = $<HTMLFormElement>("gc-form"), cin = $<HTMLTextAreaElement>("gc-in"), csend = cform.querySelector<HTMLButtonElement>(".c-send")!;
   const orbs = [$("orb-home"), $("orb-head")];
-  const mood = (m: "idle" | "think" | "talk", text?: string) => { orbs.forEach((o) => { o.dataset.mood = m; }); if (text) $("ch-state").textContent = text; };
+  const mood = (m: "idle" | "think" | "talk", text?: string) => { orbs.forEach((o) => { o.dataset.mood = m; }); if (m === "think") logos.forEach((l) => l.boost()); if (text) $("ch-state").textContent = text; };
+  // The Neboolyte AI logo: the real 3D mark, violet edition, with its light joint travelling round the loop.
+  // Loaded after the page is interactive; where WebGL is missing, the orb stays in its place.
+  const logos: { boost(): void }[] = [];
+  (async () => {
+    try {
+      const probe = document.createElement("canvas"); if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return;
+      const { createMark3D } = await import("../motion/mark3d");
+      ([["logo-home", "hero", 5], ["logo-head", "front", 4]] as const).forEach(([id, view, lap]) => {
+        const c = document.getElementById(id) as HTMLCanvasElement | null; if (!c) return;
+        logos.push(createMark3D(c, { variant: "ai", view, lap, still: quiet, background: null, onReady: () => c.parentElement!.classList.add("ready") }));
+      });
+    } catch {}
+  })();
   const down = () => requestAnimationFrame(() => thread.lastElementChild?.scrollIntoView({ behavior: quiet ? "auto" : "smooth", block: "end" }));
   const me = (text: string) => { const m = document.createElement("div"); m.className = "m me"; m.innerHTML = `<div class="bub">${esc(text)}</div>`; thread.append(m); down(); };
   const typing = async (ms = 650) => { mood("think", tr("Thinking…")); const t = document.createElement("div"); t.className = "m bot typing"; t.innerHTML = `<div class="orb xs" data-mood="think"><i></i><i></i><i></i></div><div class="bub"><span class="dots"><i></i><i></i><i></i></span></div>`; thread.append(t); down(); await wait(ms); t.remove(); };
@@ -606,6 +619,12 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   @keyframes orb-morph { 0%, 100% { border-radius: 50%; transform: rotate(0deg) scale(1); } 33% { border-radius: 46% 54% 52% 48%; transform: rotate(40deg) scale(0.97); } 66% { border-radius: 54% 46% 47% 53%; transform: rotate(-30deg) scale(1.02); } }
   @keyframes orb-breathe { 0%, 100% { opacity: 0.6; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
 
+
+  /* The 3D logo, with the orb as its fallback until WebGL is ready. */
+  .logo3d { position: relative; } .logo3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms var(--ease-out); }
+  .logo3d.ready canvas { opacity: 1; } .logo3d.ready .fallback { display: none; }
+  .logo3d.lg { width: clamp(260px, 34vw, 420px); aspect-ratio: 2 / 1; margin: -20px 0 -14px; display: grid; place-items: center; }
+  .logo3d.sm { width: 58px; height: 34px; display: grid; place-items: center; }
   /* Home */
   .ai-home { max-width: 760px; margin-inline: auto; display: grid; justify-items: center; text-align: center; gap: 22px; }
   .ai-home[hidden], .ai-chat[hidden] { display: none; }
@@ -762,7 +781,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
 
 
   /* Language switch, plan actions, assistants, playbook, coach, paywall. */
-  .langs { position: relative; z-index: 2; display: flex; justify-content: center; gap: 4px; margin: -40px auto 22px; width: max-content; padding: 4px; border-radius: 999px; background: rgba(18, 22, 44, 0.55); box-shadow: inset 0 0 0 1px var(--hair); }
+  .langs { position: relative; z-index: 2; display: flex; justify-content: center; gap: 4px; margin: 0 auto 4px; width: max-content; padding: 4px; border-radius: 999px; background: rgba(18, 22, 44, 0.55); box-shadow: inset 0 0 0 1px var(--hair); }
   body.ai-on .langs { display: none; }
   .langs button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 999px; font: 550 0.8rem var(--f-sans); color: var(--steel); } .langs button.on { background: var(--chrome-grad); color: #0B0E1A; } .langs button:focus-visible { outline: 2px solid var(--violet); }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
