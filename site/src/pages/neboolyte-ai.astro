@@ -27,12 +27,13 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
       <h1 data-t>Talk through your business. Leave with a plan.</h1>
       <p class="ai-sub" data-t>Tell me what's going on, in your own words. I'll listen, ask what a seasoned mentor would ask, show you the real picture with your own numbers, and build a plan you can act on.</p>
       <form class="composer big" id="home-form">
-        <textarea id="home-in" rows="2" maxlength="2500" placeholder="Tell me about your business, or what isn't working…" data-tph aria-label="Tell me about your business"></textarea>
+        <textarea id="home-in" rows="2" maxlength="6000" placeholder="Tell me about your business, or what isn't working…" data-tph aria-label="Tell me about your business"></textarea>
         <div class="c-row"><button type="button" class="c-mic" id="home-mic" hidden aria-label="Speak instead"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="c-send" aria-label="Start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
       </form>
       <button type="button" class="call-btn" id="call-start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b data-t>Talk to Neboolyte AI</b><small data-t>A friendly voice call. Free.</small></span></button>
       <div class="starters">{starters.map((s) => <button type="button" data-start={s} data-t>{s}</button>)}<button type="button" data-start="" data-t>Just ask me the questions</button></div>
       <p class="ai-fine" id="ai-also"></p>
+      <p class="ai-fine" id="ai-cont" hidden><button type="button" id="ai-cont-b" data-t>Continue your last conversation</button></p>
       <p class="ai-fine" id="ai-last" hidden><span data-t>You have a plan from your last visit.</span> <button type="button" id="ai-open-last" data-t>Open it</button></p>
     </section>
 
@@ -63,13 +64,13 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
       <div class="chat-head">
         <div class="logo3d sm" aria-hidden="true"><canvas id="logo-head"></canvas><div class="orb sm fallback" id="orb-head"><i></i><i></i><i></i></div></div>
         <div class="ch-name"><b class="brand-name">Neboolyte AI</b><small id="ch-state">Growth mentor</small></div>
-        <div class="ch-prog" aria-hidden="true"><i id="ch-fill"></i></div>
+        <div class="ch-prog" aria-hidden="true"><i id="ch-fill"></i></div><button type="button" class="ch-mem" id="ch-mem" hidden title="What Neboolyte AI remembers about your business. Click to forget it."><span></span><b data-t>Forget</b></button>
         <button type="button" class="ch-call" id="ch-call" aria-label="Start a voice call"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><button type="button" class="ch-reset" id="ch-reset" data-t>Start over</button>
       </div>
       <div class="tasks" id="tasks" aria-live="polite"></div>
       <div class="thread" id="thread" aria-live="polite"></div>
       <form class="composer dock" id="gc-form">
-        <textarea id="gc-in" rows="1" maxlength="2500" placeholder="Pick an option above" disabled aria-label="Your answer"></textarea>
+        <textarea id="gc-in" rows="1" maxlength="6000" placeholder="Ask anything about your business…" disabled aria-label="Your answer"></textarea>
         <div class="c-row"><button type="button" class="c-mic" id="gc-mic" hidden aria-label="Speak instead"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="c-send" aria-label="Send" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
       </form>
     </section>
@@ -269,7 +270,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   let pending: ((t: string) => boolean) | null = null;
   const lock = (ui: HTMLElement) => { ui.classList.add("done"); ui.querySelectorAll<HTMLButtonElement | HTMLInputElement>("button, input").forEach((b) => (b.disabled = true)); pending = null; composer(false); };
   const note = (ui: HTMLElement, m: string) => { const s = ui.querySelector(".ui-acts span"); if (s) { s.textContent = m; s.classList.add("bad"); } };
-  cform.addEventListener("submit", (e) => { e.preventDefault(); const t = cin.value.trim(); if (!t || !pending) return; if (pending(t)) { cin.value = ""; grow(cin); } });
+  cform.addEventListener("submit", (e) => { e.preventDefault(); const t = cin.value.trim(); if ((!t && !(chat.on && chat.files.length)) || !pending) return; if (pending(t)) { cin.value = ""; grow(cin); } });
   cin.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); cform.requestSubmit(); } });
   const grow = (t: HTMLTextAreaElement) => { t.style.height = "auto"; t.style.height = `${Math.min(t.scrollHeight, 180)}px`; };
   cin.addEventListener("input", () => grow(cin));
@@ -279,10 +280,10 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   async function begin(opening: string, prefill?: A) {
     $("ai-home").hidden = true; $("ai-chat").hidden = false; document.body.classList.add("ai-on"); scrollTo({ top: 0 });
     thread.innerHTML = ""; a = prefill ? { ...prefill, opening: undefined, story: prefill.story } : {}; at = 0; jobs = {}; found = {}; notes = []; $("tasks").innerHTML = ""; $("gc-form").hidden = false;
-    if (ai) { conv.hist = []; conv.facts = prefill ? { ...prefill } : {}; conv.fails = 0;
-      if (opening) { a.opening = opening; a.story = opening; return chatTurn(opening); }
-      const hi = prefill?.name ? `Welcome back, ${prefill.name}. What's changed since your last check?` : `Hi, I'm Neboolyte AI. Think of me as a mentor who has run businesses for a long time. Tell me about yours: what's going on at the moment?${interest ? ` I see you're interested in ${interest}; we'll get to that.` : ""}`;
-      conv.hist.push({ role: "assistant", content: hi }); await bot(tr(hi)); listenChat(); return;
+    if (AGENT) { chat.msgs = []; chat.profile = prefill ? { ...prefill } : { ...memory() }; chat.files = []; conv.facts = { ...chat.profile }; try { localStorage.removeItem(CHAT); } catch {}
+      if (opening) { a.opening = opening; return send(opening); }
+      const hi = prefill?.name ? `Welcome back, ${prefill.name}. What's changed since your last plan?` : `Hi, I'm Neboolyte AI. Ask me anything about your business, or tell me what's going on, in your own words. I'll give you straight answers, check the facts live, and show you the numbers.${interest ? ` I see you're interested in ${interest}.` : ""}`;
+      await bot(tr(hi)); listenChat(); return;
     }
     if (opening) {
       a.opening = opening; a.story = opening; me(opening);
@@ -297,7 +298,6 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     askNext();
   }
   // ---------- The conversation: no fixed questions, a mentor who listens ----------
-  const conv = { hist: [] as { role: "user" | "assistant"; content: string }[], facts: {} as A, fails: 0 };
   const SRC: Record<string, string> = { you: "What you told me", website: "Your website check", search: "Live web search today", speed: "Google speed test", playbook: "Neboolyte Playbook", neboolyte: "Neboolyte services" };
   const checksText = () => [found.audit ? `Website check of ${found.audit.url}: ${found.audit.checks.filter((c: any) => c.ok).length} of ${found.audit.checks.length} basics in place; missing: ${found.audit.checks.filter((c: any) => !c.ok).map((c: any) => c.label).join(", ") || "nothing"}${found.audit.speed != null ? `; Google mobile speed score ${found.audit.speed} out of 100` : ""}.` : "",
     found.research ? `Live search: when buyers search "${found.research.visibility?.query || ""}", the top results are ${(found.research.visibility?.top || []).join(", ")}; the owner ${found.research.visibility?.appears ? "appears" : "does not appear"}. Competitors: ${found.research.competitors.map((c: any) => `${c.name}${c.rating ? ` (${c.rating} rating${c.reviews ? `, ${c.reviews} reviews` : ""})` : ""}: ${c.strength}`).join(" | ")}.` : "",
@@ -308,35 +308,191 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     if (!v || v.kind === "none" || !v.items?.length) return "";
     const items = v.items.slice(0, 6), nums = items.map((x: any) => num(x.value)), max = Math.max(...nums, 1);
     const head = v.title ? `<b class="vz-t">${esc(v.title)}</b>` : "";
-    if (v.kind === "funnel") return `<div class="vz funnel">${head}${items.map((x: any, i: number) => `<div class="vz-r" style="--i:${i}"><span>${esc(x.label)}</span><div class="vz-b"><i style="--w:${Math.max(4, num(x.value) / max * 100)}%"></i></div><em>${esc(x.value)}</em>${x.note ? `<small>${esc(x.note)}</small>` : ""}</div>`).join("")}</div>`;
+    if (v.kind === "funnel" || v.kind === "bars") return `<div class="vz funnel">${head}${items.map((x: any, i: number) => `<div class="vz-r" style="--i:${i}"><span>${esc(x.label)}</span><div class="vz-b"><i style="--w:${Math.max(4, num(x.value) / max * 100)}%"></i></div><em>${esc(x.value)}</em>${x.note ? `<small>${esc(x.note)}</small>` : ""}</div>`).join("")}</div>`;
+    if (v.kind === "stats") return `<div class="vz stats">${head}<div class="st-g">${items.map((x: any, i: number) => `<div class="st${/^\s*[-–−]/.test(String(x.value)) ? " neg" : ""}" style="--i:${i}"><span>${esc(x.label)}</span><b>${esc(x.value)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</div>`).join("")}</div></div>`;
+    if (v.kind === "compare") return `<div class="vz compare">${head}<div class="cmp-r cmp-h"><span></span><b>${tr("You")}</b><b>${tr("Them")}</b></div>${items.map((x: any, i: number) => `<div class="cmp-r vz-c" style="--i:${i}"><span>${esc(x.label)}</span><em>${esc(x.value || "—")}</em><em class="them">${esc(x.note || "—")}</em></div>`).join("")}</div>`;
     if (v.kind === "steps") return `<div class="vz steps">${head}${items.map((x: any, i: number) => `<div class="vz-s" style="--i:${i}"><i>${i + 1}</i><div><b>${esc(x.label)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</div></div>`).join("")}</div>`;
     const yes = (x: any) => /^(yes|true|✓)$/i.test(String(x.value).trim()), no = (x: any) => /^(no|false|✗)$/i.test(String(x.value).trim());
     return `<div class="vz ${v.kind}">${head}${items.map((x: any, i: number) => `<div class="vz-c ${yes(x) ? "ok" : no(x) ? "no" : ""}" style="--i:${i}"><i aria-hidden="true">${yes(x) ? "✓" : no(x) ? "!" : "•"}</i><span>${esc(x.label)}</span>${!yes(x) && !no(x) && x.value ? `<em>${esc(x.value)}</em>` : ""}${x.note ? `<small>${esc(x.note)}</small>` : ""}</div>`).join("")}</div>`;
   };
-  const listenChat = () => { composer(true, tr("Type your answer")); pending = (t) => { chatTurn(t); return true; }; };
-  const toA = () => { const f = conv.facts; for (const k of ["stage", "what", "biz", "city", "site", "find", "have", "hard", "leads", "buy", "value", "repeat", "trend", "budget", "goal", "name"]) if (f[k] && (!Array.isArray(f[k]) || f[k].length)) a[k] = f[k];
-    a.story = conv.hist.filter((m) => m.role === "user").map((m) => m.content).join(" ").slice(0, 2400); };
-  async function chatTurn(text: string) {
-    me(text); conv.hist.push({ role: "user", content: text }); composer(false, tr("Thinking…")); pending = null;
-    await typing(250);
-    mood("think", tr("Thinking…")); const t = document.createElement("div"); t.className = "m bot typing"; t.innerHTML = `<div class="orb xs" data-mood="think"><i></i><i></i><i></i></div><div class="bub"><span class="dots"><i></i><i></i><i></i></span></div>`; thread.append(t); down();
-    const r = await api({ mode: "talk", messages: conv.hist.slice(-24), facts: conv.facts, lang: LNAME[lang], checks: checksText() }, 45000);
-    t.remove();
-    if (!r?.talk?.reply) {
-      conv.hist.pop(); conv.fails++;
-      if (conv.fails >= 2 && conv.hist.length <= 1) { await bot(tr("Let me ask a few quick questions so your plan fits properly.")); a.opening = text; a.story = text; return askNext(); }
-      await bot("Sorry, I lost you for a second. Could you say that again?"); return listenChat();
+  // ---------- The conversation: a real assistant, streamed from api/agent.php ----------
+  // It answers first, uses tools on its own (web search, website check, competitor research, exact maths, the
+  // Playbook), thinks visibly, shows its sources, draws visuals inside the answer and remembers the conversation.
+  const AGENT = ai ? ai.replace(/intake\.php$/, "agent.php") : "", CHAT = "nb-ai-chat-v1";
+  const chat = { msgs: [] as { role: "user" | "assistant"; content: any }[], profile: {} as A, ctrl: null as AbortController | null, files: [] as { name: string; type: string; data: string; url?: string }[], on: false };
+  const TOOLS: Record<string, string> = { check_website: "Your website check", research_competitors: "Live competitor research", ask_ai_assistants: "AI assistants asked live", growth_math: "Your own numbers", playbook: "Neboolyte Playbook", web_search: "Web search", web_fetch: "A page read in full", recommend_services: "Neboolyte services" };
+  // Markdown, safely: everything is escaped first, then a small set of formats is allowed back.
+  const inl = (s: string) => esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, "$1<em>$2</em>")
+    .replace(/(^|\s)(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, (_m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40)}</a>`)
+    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]*)\)/g, (_m, t, u) => `<a href="${u}"${u.startsWith("/") ? "" : ' target="_blank" rel="noopener"'}>${t.trim() === u ? (u === "/book" ? tr("book a free call") : CATALOG.find((c) => c.href === u)?.name || t) : t}</a>`)
+    .replace(/(^|[\s(])(\/(?:services|products)\/[a-z0-9-]+|\/packages|\/book)(?=[\s).,;:!?]|$)/g, (_m, p, u) => `${p}<a href="${u}">${esc(u === "/book" ? tr("book a free call") : u === "/packages" ? tr("our packages") : CATALOG.find((c) => c.href === u)?.name || u)}</a>`);
+  const md = (src: string) => {
+    const L = src.replace(/\r/g, "").split("\n"); let h = "", i = 0;
+    const cells = (r: string) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    while (i < L.length) {
+      const l = L[i];
+      if (!l.trim()) { i++; continue; }
+      let m;
+      if ((m = /^\s*\*\*([^*]{2,80})\*\*:?\s*$/.exec(l))) { h += `<h4>${inl(m[1])}</h4>`; i++; continue; }
+      if ((m = /^(#{1,4})\s+(.*)/.exec(l))) { const n = Math.min(4, m[1].length + 2); h += `<h${n}>${inl(m[2])}</h${n}>`; i++; continue; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { h += "<hr>"; i++; continue; }
+      if (/^\s*\|.*\|\s*$/.test(l)) { const rows: string[][] = []; while (i < L.length && /^\s*\|.*\|?\s*$/.test(L[i])) { if (!/^\s*\|?\s*:?-{2,}/.test(L[i])) rows.push(cells(L[i])); i++; }
+        h += `<div class="tbl"><table>${rows.map((r, k) => `<tr>${r.map((c) => k ? `<td>${inl(c)}</td>` : `<th>${inl(c)}</th>`).join("")}</tr>`).join("")}</table></div>`; continue; }
+      if (/^\s*>/.test(l)) { let q = ""; while (i < L.length && /^\s*>/.test(L[i])) q += L[i++].replace(/^\s*>\s?/, "") + " "; h += `<blockquote>${inl(q.trim())}</blockquote>`; continue; }
+      if (/^\s*([-*•]|\d+[.)])\s+/.test(l)) { const ol = /^\s*\d/.test(l); const items: string[] = [];
+        while (i < L.length) { const x = L[i];
+          if (/^\s*([-*•]|\d+[.)])\s+/.test(x)) { const t = x.replace(/^\s*([-*•]|\d+[.)])\s+/, ""); if (/^\s{2,}/.test(x) && items.length) items[items.length - 1] += "\n· " + t; else items.push(t); i++; }
+          else if (/^\s{2,}\S/.test(x) && items.length) { items[items.length - 1] += " " + x.trim(); i++; } else break; }
+        h += `<${ol ? "ol" : "ul"}>${items.map((t) => `<li>${t.split("\n").map(inl).join("<br>")}</li>`).join("")}</${ol ? "ol" : "ul"}>`; continue; }
+      let p = l; i++; while (i < L.length && L[i].trim() && !/^(#{1,4}\s|\s*([-*•]|\d+[.)])\s+|\s*\||\s*>|\s*\*\*[^*]{2,80}\*\*:?\s*$)/.test(L[i])) p += " " + L[i++].trim();
+      h += `<p>${inl(p)}</p>`;
     }
-    const x = r.talk; conv.fails = 0;
-    conv.facts = { ...conv.facts, ...Object.fromEntries(Object.entries(x.facts || {}).filter(([, v]) => Array.isArray(v) ? (v as any[]).length : v)) };
-    conv.hist.push({ role: "assistant", content: x.reply }); toA(); kick(); kickAsk();
-    const srcs = (x.sources || []).filter((k: string) => SRC[k]);
-    const bub = await bot(x.reply, `${visualHTML(x.visual)}${srcs.length ? `<div class="srcs"><small>Based on</small>${srcs.map((k: string) => `<span class="src ${k}">${SRC[k]}</span>`).join("")}</div>` : ""}`);
-    linkify(bub.querySelector(".say")!); requestAnimationFrame(() => bub.classList.add("shown"));
-    while (notes.length) { await typing(300); const nb = await bot(notes.shift()!, `<div class="srcs"><small>Based on</small><span class="src search">Live checks</span></div>`); nb.classList.add("shown"); }
-    if (x.ready) return contactCard();
-    listenChat();
+    return h;
+  };
+  const NAMES = CATALOG.filter((c) => !/package$/i.test(c.name)).sort((x, y) => y.name.length - x.name.length);
+  const linkNames = (el: HTMLElement) => { const done = new Set(el.querySelectorAll("a").length ? [...el.querySelectorAll("a")].map((x) => x.getAttribute("href")) : []);
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement?.closest("a, h3, h4, code") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes: Text[] = []; while (walk.nextNode()) nodes.push(walk.currentNode as Text);
+    for (const c of NAMES) { if (done.has(c.href)) continue; for (const t of nodes) { const k = t.data.indexOf(c.name); if (k < 0) continue;
+      const after = t.splitText(k); after.splitText(c.name.length); const l = document.createElement("a"); l.href = c.href; l.textContent = c.name; after.replaceWith(l); done.add(c.href); nodes.splice(nodes.indexOf(t) + 1, 0, l.nextSibling as Text); break; } } };
+  const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*#>|`_]/g, "").replace(/\n{2,}/g, "\n").trim();
+  const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+  const MEM = "nb-ai-memory-v1";
+  const memory = (): A => { try { return JSON.parse(localStorage.getItem(MEM) || "{}") || {}; } catch { return {}; } };
+  const memLine = () => { const f = chat.profile; const bits = [f.biz || f.what, f.city].filter(Boolean).map((x: string) => String(x).slice(0, 40));
+    const el = $("ch-mem"); if (!bits.length) { el.hidden = true; return; } el.hidden = false; el.querySelector("span")!.textContent = `${tr("Remembers")}: ${bits.join(", ")}`; };
+  const save = () => { try { if (Object.keys(chat.profile).length) localStorage.setItem(MEM, JSON.stringify(chat.profile)); localStorage.setItem(CHAT, JSON.stringify({ msgs: chat.msgs.slice(-40), profile: chat.profile, at: Date.now() })); } catch {} };
+  const toA = () => { const f = chat.profile; for (const k of ["stage", "what", "biz", "city", "site", "find", "hard", "leads", "buy", "value", "repeat", "trend", "budget", "name"]) if (f[k] != null && f[k] !== "" && (!Array.isArray(f[k]) || f[k].length)) a[k] = f[k];
+    conv.facts = { ...conv.facts, ...f }; a.story = chat.msgs.filter((m) => m.role === "user").map((m) => typeof m.content === "string" ? m.content : m.content.find((b: any) => b.type === "text")?.text || "").join(" ").slice(0, 2400); };
+  const conv = { facts: {} as A };
+
+  // Composer: send or stop, files, suggestions.
+  const attBox = document.createElement("div"); attBox.className = "att"; cform.prepend(attBox);
+  const showFiles = () => { attBox.innerHTML = chat.files.map((f, i) => `<span class="af">${f.url ? `<img src="${f.url}" alt="">` : `<b>PDF</b>`}<em>${esc(f.name)}</em><button type="button" data-x="${i}" aria-label="Remove">×</button></span>`).join("");
+    attBox.querySelectorAll<HTMLElement>("[data-x]").forEach((b) => b.addEventListener("click", () => { chat.files.splice(+b.dataset.x!, 1); showFiles(); })); };
+  const shrink = (file: File) => new Promise<{ name: string; type: string; data: string; url: string } | null>((ok) => { const img = new Image(); const u = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, 1568 / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height); const d = c.toDataURL("image/jpeg", 0.86); ok({ name: file.name, type: "image/jpeg", data: d.split(",")[1], url: d }); URL.revokeObjectURL(u); };
+    img.onerror = () => ok(null); img.src = u; });
+  const addFiles = async (list: FileList | File[]) => { for (const f of [...list].slice(0, 4 - chat.files.length)) {
+      if (f.type.startsWith("image/")) { const r = await shrink(f); if (r) chat.files.push(r); }
+      else if (f.type === "application/pdf" && f.size < 6e6) { const d = await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(f); }); chat.files.push({ name: f.name, type: f.type, data: d }); }
+    } showFiles(); };
+  const pick = document.createElement("input"); pick.type = "file"; pick.accept = "image/*,application/pdf"; pick.multiple = true; pick.hidden = true; document.body.append(pick);
+  pick.addEventListener("change", () => { if (pick.files) addFiles(pick.files); pick.value = ""; });
+  const clip = document.createElement("button"); clip.type = "button"; clip.className = "c-mic c-clip"; clip.setAttribute("aria-label", "Add a photo or PDF"); clip.title = "Add a photo, screenshot or PDF";
+  clip.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>`;
+  cform.querySelector(".c-row")!.prepend(clip); clip.addEventListener("click", () => pick.click());
+  cin.addEventListener("paste", (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
+  $("ai-chat").addEventListener("dragover", (e) => { if (chat.on) e.preventDefault(); });
+  $("ai-chat").addEventListener("drop", (e) => { if (!chat.on) return; e.preventDefault(); if (e.dataTransfer?.files) addFiles(e.dataTransfer.files); });
+  const STOP = `<svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>`, SEND = csend.innerHTML;
+  const streaming = (on: boolean) => { csend.innerHTML = on ? STOP : SEND; csend.classList.toggle("stop", on); csend.setAttribute("aria-label", on ? "Stop" : "Send"); csend.disabled = false; cin.disabled = false; cform.classList.add("live"); cin.placeholder = on ? tr("Neboolyte AI is answering…") : tr("Ask anything about your business…"); };
+  const listenChat = () => { chat.on = true; root.classList.add("agent"); streaming(false); pending = (t) => { send(t); return true; }; cin.focus({ preventScroll: true }); };
+  cform.addEventListener("submit", (e) => { if (chat.ctrl) { e.preventDefault(); e.stopImmediatePropagation(); chat.ctrl.abort(); } }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chat.ctrl) chat.ctrl.abort(); });
+
+  const meMsg = (text: string, files: typeof chat.files) => { const m = document.createElement("div"); m.className = "m me";
+    m.innerHTML = `<div class="bub">${files.length ? `<span class="m-files">${files.map((f) => f.url ? `<img src="${f.url}" alt="${esc(f.name)}">` : `<span class="pdf">PDF · ${esc(f.name)}</span>`).join("")}</span>` : ""}${esc(text)}</div><button type="button" class="m-edit" aria-label="Edit">${tr("Edit")}</button>`;
+    m.querySelector(".m-edit")!.addEventListener("click", () => { if (chat.ctrl) return; const idx = [...thread.querySelectorAll(".m.me")].indexOf(m); const users = chat.msgs.map((x, k) => x.role === "user" ? k : -1).filter((k) => k >= 0); const cut = users[idx];
+      if (cut == null) return; chat.msgs = chat.msgs.slice(0, cut); let n: Element | null = m; while (n) { const nx: Element | null = n.nextElementSibling; n.remove(); n = nx; } cin.value = text; grow(cin); cin.focus(); save(); });
+    thread.append(m); down(); };
+
+  async function send(text: string, opts: { regen?: boolean } = {}) {
+    if (chat.ctrl) return;
+    const files = opts.regen ? [] : chat.files.splice(0); showFiles();
+    if (!opts.regen) {
+      const content = files.length ? [...files.map((f) => f.type === "application/pdf" ? { type: "document", media_type: f.type, data: f.data, name: f.name } : { type: "image", media_type: f.type, data: f.data }), { type: "text", text: text || "Please look at this." }] : text;
+      meMsg(text, files); chat.msgs.push({ role: "user", content });
+    }
+    thread.querySelectorAll(".sugg, .act-regen").forEach((x) => x.remove());
+    // The answer, built as it streams.
+    const m = document.createElement("div"); m.className = "m bot";
+    m.innerHTML = `<div class="orb xs" data-mood="think"><i></i><i></i><i></i></div><div class="bub ans"><span class="dots live"><i></i><i></i><i></i></span><details class="think" hidden><summary><span class="spin"></span><b>${tr("Thinking")}</b></summary><div class="think-t"></div></details><div class="tools"></div><div class="flow"></div><div class="srcs" hidden></div><div class="sources" hidden></div></div>`;
+    thread.append(m); down(); mood("think", tr("Thinking…"));
+    const bub = m.querySelector<HTMLElement>(".ans")!, flow = bub.querySelector<HTMLElement>(".flow")!, think = bub.querySelector<HTMLDetailsElement>(".think")!, toolsEl = bub.querySelector<HTMLElement>(".tools")!;
+    let seg: HTMLElement | null = null, segText = "", full = "", t0 = performance.now(), thinkEnd = 0, raf = 0, offer = false;
+    const web = new Map<string, string>(), cited = new Set<string>(), used = new Set<string>(); let sugg: string[] = [];
+    const live = () => bub.querySelector(".live")?.remove();
+    const paint = () => { raf = 0; if (seg) { seg.innerHTML = md(segText) + (chat.ctrl ? `<span class="caret"></span>` : ""); } };
+    const textIn = (t: string) => { live(); endThink(); doneTools(); if (!seg) { seg = document.createElement("div"); seg.className = "md"; flow.append(seg); } segText += t; full += t; if (!raf) raf = requestAnimationFrame(paint); };
+    const endThink = () => { if (!think.hidden && !thinkEnd) { thinkEnd = performance.now(); think.classList.add("done"); think.open = false; think.querySelector("b")!.textContent = `${tr("Thought for")} ${Math.max(1, Math.round((thinkEnd - t0) / 1000))}s`; } };
+    const doneTools = () => toolsEl.querySelectorAll(".tl.run").forEach((x) => { x.classList.replace("run", "ok"); });
+    const block = (html: string) => { live(); if (seg) { paint(); seg = null; segText = ""; } const d = document.createElement("div"); d.innerHTML = html; flow.append(...d.childNodes); requestAnimationFrame(() => bub.classList.add("shown")); down(); };
+    const ctrl = new AbortController(); chat.ctrl = ctrl; streaming(true);
+    let failed = "";
+    try {
+      const r = await fetch(AGENT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.msgs.slice(-30), profile: chat.profile, lang: LNAME[lang] }), signal: ctrl.signal });
+      if (!r.ok || !r.body) failed = r.status === 429 ? "A lot of owners are talking to me right now. Give me a minute and try again." : "I couldn't reach my tools just now.";
+      else {
+        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+        for (;;) {
+          const { value, done } = await rd.read(); if (done) break;
+          buf += dec.decode(value, { stream: true }); let k;
+          while ((k = buf.indexOf("\n\n")) >= 0) {
+            const fr = buf.slice(0, k); buf = buf.slice(k + 2); if (!fr.startsWith("data:")) continue;
+            let e: any; try { e = JSON.parse(fr.slice(5)); } catch { continue; }
+            switch (e.type) {
+              case "text": textIn(e.t); break;
+              case "thinking": live(); think.hidden = false; break;
+              case "thought": { const tt = think.querySelector<HTMLElement>(".think-t")!; tt.textContent += e.t; break; }
+              case "tool": live(); endThink(); doneTools(); used.add(e.name); { const s = document.createElement("span"); s.className = "tl run"; s.innerHTML = `<i></i>${esc(tr(e.label))}`; toolsEl.append(s); } mood("think", tr(e.label)); if (seg) { paint(); seg = null; segText = ""; } break;
+              case "sources": (e.items || []).forEach((x: any) => web.set(x.url, x.title)); break;
+              case "cite": cited.add(e.url); web.set(e.url, e.title || web.get(e.url) || e.url); break;
+              case "visual": block(visualHTML(e) + (e.source ? `<small class="vz-src">${esc(tr("Source"))}: ${esc(tr(e.source))}</small>` : "")); break;
+              case "services": block(`<div class="svc">${(e.items || []).map((s: any) => `<a class="svc-c" href="${esc(s.url)}"><b>${esc(s.name)}</b><small>${esc(s.line)}</small><span>${tr("See what's included")}</span></a>`).join("")}</div>`); break;
+              case "profile": chat.profile = { ...chat.profile, ...(e.facts || {}) }; toA(); memLine(); break;
+              case "suggest": sugg = e.replies || []; break;
+              case "offer_plan": offer = true; break;
+              case "error": failed = e.message; break;
+            }
+          }
+        }
+      }
+    } catch (err: any) { if (err?.name !== "AbortError") failed = "The connection dropped."; }
+    chat.ctrl = null; live(); endThink(); doneTools(); paint(); streaming(false); mood("idle", tr("Growth mentor"));
+    bub.querySelector(".caret")?.remove();
+    if (!full.trim()) {
+      if (!failed && ctrl.signal.aborted) failed = "Stopped.";
+      const er = document.createElement("div"); er.className = "m-err"; er.innerHTML = `<span>${esc(tr(failed || "Something went wrong."))}</span><button type="button" class="go">${tr("Try again")}</button>`;
+      bub.append(er); er.querySelector("button")!.addEventListener("click", () => { m.remove(); send("", { regen: true }); }); listenChat(); return;
+    }
+    if (ctrl.signal.aborted) full += "\n\n(Stopped)";
+    chat.msgs.push({ role: "assistant", content: full.trim() }); save();
+    flow.querySelectorAll<HTMLElement>(".md").forEach((el) => linkNames(el));
+    // Where the answer came from.
+    const chips = [...used].map((k) => TOOLS[k]).filter(Boolean); const sEl = bub.querySelector<HTMLElement>(".srcs")!;
+    sEl.innerHTML = `<small>${tr("Based on")}</small><span class="src you">${tr("What you told me")}</span>${chips.map((c) => `<span class="src">${esc(tr(c))}</span>`).join("")}`; sEl.hidden = false;
+    if (web.size) { const list = [...web].sort((x, y) => (cited.has(y[0]) ? 1 : 0) - (cited.has(x[0]) ? 1 : 0)).slice(0, 10); const so = bub.querySelector<HTMLElement>(".sources")!;
+      so.innerHTML = `<button type="button" class="so-t" aria-expanded="false"><span class="so-dots">${list.slice(0, 4).map(([u]) => `<i>${esc(host(u)[0]?.toUpperCase() || "•")}</i>`).join("")}</span>${list.length} ${tr("sources")}${cited.size ? ` · ${cited.size} ${tr("quoted")}` : ""}</button><ol hidden>${list.map(([u, t]) => `<li${cited.has(u) ? ' class="q"' : ""}><a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(host(u))}${cited.has(u) ? ` · ${tr("quoted in the answer")}` : ""}</small></a></li>`).join("")}</ol>`;
+      so.hidden = false; const bt = so.querySelector<HTMLButtonElement>(".so-t")!; bt.addEventListener("click", () => { const ol = so.querySelector("ol")!; ol.hidden = !ol.hidden; bt.setAttribute("aria-expanded", String(!ol.hidden)); }); }
+    // Actions under every answer, like the best assistants.
+    const acts = document.createElement("div"); acts.className = "acts";
+    acts.innerHTML = `<button type="button" data-a="copy" title="Copy">${tr("Copy")}</button><button type="button" data-a="read" title="Read aloud">${tr("Read aloud")}</button><button type="button" data-a="regen" class="act-regen" title="Answer again">${tr("Retry")}</button><button type="button" data-a="up" aria-label="Helpful">👍</button><button type="button" data-a="down" aria-label="Not helpful">👎</button>`;
+    bub.append(acts);
+    acts.addEventListener("click", async (ev) => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return; const k = b.dataset.a;
+      if (k === "copy") { try { await navigator.clipboard.writeText(plain(full)); b.textContent = tr("Copied"); setTimeout(() => (b.textContent = tr("Copy")), 1500); } catch {} }
+      if (k === "read") { if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.textContent = tr("Read aloud"); return; } const u = new SpeechSynthesisUtterance(plain(full)); u.lang = lang === "ar" ? "ar" : lang === "bn" ? "bn-BD" : "en-US"; u.rate = 1.02; u.onend = () => (b.textContent = tr("Read aloud")); speechSynthesis.speak(u); b.textContent = tr("Stop reading"); }
+      if (k === "regen") { if (chat.ctrl) return; chat.msgs.pop(); m.remove(); save(); send("", { regen: true }); }
+      if (k === "up" || k === "down") { acts.querySelectorAll("[data-a=up],[data-a=down]").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+        const q = [...chat.msgs].reverse().find((x) => x.role === "user"); const qt = typeof q?.content === "string" ? q.content : q?.content?.find?.((x: any) => x.type === "text")?.text || "";
+        let note = ""; if (k === "down") note = prompt(tr("What was missing or wrong? (optional)")) || "";
+        fetch(AGENT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "feedback", rating: k, answer: full, question: qt, note }) }).catch(() => {}); }
+    });
+    if (offer && !busy && !plan) { const o = document.createElement("div"); o.className = "offer"; o.innerHTML = `<div><b>${tr("Want this as a full written plan?")}</b><small>${tr("A score, your biggest leaks, a 90-day plan, a competitor comparison and messages ready to send. Free.")}</small></div><button type="button" class="go strong">${tr("Build my plan")}</button>`;
+      bub.append(o); o.querySelector("button")!.addEventListener("click", () => { thread.querySelectorAll(".offer").forEach((x) => x.remove()); toA(); kick(); contactCard(); }); }
+    if (sugg.length) { const s = document.createElement("div"); s.className = "sugg"; s.innerHTML = sugg.map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join(""); bub.append(s);
+      s.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => { if (!chat.ctrl) send(b.textContent || ""); })); }
+    requestAnimationFrame(() => bub.classList.add("shown")); down(); listenChat();
   }
+  $("ch-mem").addEventListener("click", () => { try { localStorage.removeItem(MEM); } catch {} chat.profile = {}; conv.facts = {}; $("ch-mem").hidden = true; });
+  // Rebuild a saved conversation (text only; tools and sources belong to the moment).
+  const restore = (saved: any) => { chat.msgs = saved.msgs || []; chat.profile = saved.profile || {}; toA(); memLine();
+    for (const x of chat.msgs) { if (x.role === "user") { const t = typeof x.content === "string" ? x.content : x.content.find((b: any) => b.type === "text")?.text || ""; meMsg(t, []); }
+      else { const m = document.createElement("div"); m.className = "m bot"; m.innerHTML = `<div class="orb xs"><i></i><i></i><i></i></div><div class="bub ans shown"><div class="flow"><div class="md">${md(String(x.content))}</div></div></div>`; thread.append(m); } }
+    down(); listenChat(); };
   async function contactCard() {
     const bub = await bot(tr("That's everything I need. Where should we keep your plan?"), `<small class="why">${esc(tr("It appears right here, ready to save as a PDF. A person on our team reads it too. No spam, ever."))}</small>`);
     const ui = document.createElement("div"); ui.className = "ui"; bub.append(ui);
@@ -357,7 +513,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   $("home-in").addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter" && !(e as KeyboardEvent).shiftKey) { e.preventDefault(); $<HTMLFormElement>("home-form").requestSubmit(); } });
   $("home-in").addEventListener("input", () => grow($<HTMLTextAreaElement>("home-in")));
   document.querySelectorAll<HTMLButtonElement>("[data-start]").forEach((b) => b.addEventListener("click", () => begin(b.dataset.start ? tr(b.dataset.start) : "")));
-  $("ch-reset").addEventListener("click", () => { $("ai-chat").hidden = true; $("ai-home").hidden = false; document.body.classList.remove("ai-on"); thread.innerHTML = ""; pending = null; $<HTMLTextAreaElement>("home-in").value = ""; mood("idle"); });
+  $("ch-reset").addEventListener("click", () => { chat.ctrl?.abort(); chat.on = false; chat.msgs = []; chat.files = []; showFiles(); try { localStorage.removeItem(CHAT); } catch {} $("ai-cont").hidden = true; $("ai-chat").hidden = true; $("ai-home").hidden = false; document.body.classList.remove("ai-on"); thread.innerHTML = ""; pending = null; $<HTMLTextAreaElement>("home-in").value = ""; mood("idle"); });
 
   // Voice, where the browser has it.
   const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -841,6 +997,8 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   });
 
   // A plan from an earlier visit.
+  try { const sv = JSON.parse(localStorage.getItem(CHAT) || "null"); if (AGENT && sv?.msgs?.length && Date.now() - sv.at < 30 * 864e5) { $("ai-cont").hidden = false;
+    $("ai-cont-b").addEventListener("click", () => { $("ai-home").hidden = true; $("ai-chat").hidden = false; document.body.classList.add("ai-on"); thread.innerHTML = ""; $("tasks").innerHTML = ""; restore(sv); }); } } catch {}
   try { const last = JSON.parse(localStorage.getItem(PLAN) || "null"); if (last?.plan) { $("ai-last").hidden = false; $("ai-open-last").addEventListener("click", () => { $("ai-home").hidden = true; $("ai-chat").hidden = false; document.body.classList.add("ai-on"); a = last.a; plan = last.plan; thread.innerHTML = ""; $("ch-state").textContent = "Your saved plan"; $("ch-fill").style.transform = "scaleX(1)"; render(); }); } } catch {}
 </script>
 
@@ -983,6 +1141,64 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .src.you { color: #C9C1FF; } .src.website, .src.speed { color: #7CC8FF; } .src.search { color: #5EE6D0; } .src.playbook { color: #F6C97B; } .src.neboolyte { color: var(--chrome); }
   .say a { color: #C9C1FF; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(169, 155, 255, 0.5); } .say a:hover { color: #fff; }
   @media (prefers-reduced-motion: reduce) { .vz-r, .vz-s, .vz-c { opacity: 1; transform: none; transition: none; } .vz-b i { transform: none; transition: none; } }
+
+  /* The assistant's answers: streamed, formatted, sourced. */
+  .ans .md { font: 450 1.02rem/1.65 var(--f-sans); color: #DCE1EC; display: grid; gap: 0; max-width: 68ch; }
+  .ans .md > :first-child { margin-top: 0; } .ans .md p { margin: 0 0 0.75em; } .ans .md p:last-child { margin-bottom: 0; }
+  .ans .md h3, .ans .md h4, .ans .md h5, .ans .md h6 { margin: 1.1em 0 0.45em; font: 650 1.08rem/1.3 var(--f-display); letter-spacing: -0.01em; color: var(--chrome); } .ans .md h3 { font-size: 1.2rem; }
+  .ans .md strong { color: #FFFFFF; font-weight: 650; } .ans .md em { color: #C9C1FF; font-style: normal; }
+  .ans .md ul, .ans .md ol { margin: 0 0 0.85em; padding-inline-start: 1.25em; display: grid; gap: 0.35em; } .ans .md li::marker { color: #A99BFF; }
+  .ans .md a { color: #C9C1FF; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(169, 155, 255, 0.5); } .ans .md a:hover { color: #FFFFFF; }
+  .ans .md code { font-size: 0.9em; padding: 1px 6px; border-radius: 6px; background: rgba(233, 236, 242, 0.08); }
+  .ans .md blockquote { margin: 0 0 0.85em; padding: 10px 14px; border-radius: 12px; background: rgba(109, 91, 255, 0.1); box-shadow: inset 3px 0 0 #8B7CFF; color: var(--chrome); }
+  .ans .md hr { border: 0; height: 1px; background: var(--hair-2); margin: 1em 0; }
+  .tbl { overflow-x: auto; margin: 0 0 0.9em; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--hair-2); } .tbl table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  .tbl th, .tbl td { padding: 9px 12px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--hair); } .tbl th { font: 600 0.86rem var(--f-display); color: var(--chrome); background: rgba(233, 236, 242, 0.05); } .tbl tr:last-child td { border-bottom: 0; }
+  .caret { display: inline-block; width: 8px; height: 1.05em; margin-inline-start: 2px; vertical-align: -0.15em; border-radius: 2px; background: #A99BFF; animation: caret 900ms steps(2) infinite; } @keyframes caret { 50% { opacity: 0; } }
+  .think { max-width: 68ch; border-radius: 14px; background: rgba(233, 236, 242, 0.04); box-shadow: inset 0 0 0 1px var(--hair); } .think summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: center; padding: 9px 14px; font: 550 0.86rem var(--f-display); color: var(--chrome-2); } .think summary::-webkit-details-marker { display: none; }
+  .think b { font-weight: 550; } .think:not(.done) b { background: linear-gradient(90deg, #8E97AD 20%, #FFFFFF 45%, #8E97AD 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 1.8s linear infinite; } @keyframes shine { to { background-position: -220% 0; } }
+  .spin { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(169, 155, 255, 0.25); border-top: 2px solid #A99BFF; animation: spin 900ms linear infinite; box-sizing: border-box; } .think.done .spin { animation: none; border: 0; box-shadow: none; background: #5EE6D0; width: 8px; height: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .think-t { padding: 0 14px 12px; font-size: 0.88rem; line-height: 1.55; color: var(--steel); white-space: pre-wrap; max-height: 220px; overflow: auto; } .think:not([open]):not(.done) .think-t { display: none; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; } .tools:empty { display: none; }
+  .tl { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font: 550 0.8rem var(--f-sans); color: var(--chrome-2); background: rgba(233, 236, 242, 0.05); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .tl i { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; } .tl.run i { border: 2px solid rgba(169, 155, 255, 0.3); border-top-color: #A99BFF; animation: spin 800ms linear infinite; } .tl.ok i { background: #5EE6D0; } .tl.ok { color: var(--steel); }
+  .flow { display: grid; gap: 12px; } .vz-src { color: var(--steel); font-size: 0.76rem; margin-top: -6px; }
+  .svc { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; max-width: 640px; }
+  .svc-c { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; text-decoration: none; background: linear-gradient(160deg, rgba(109, 91, 255, 0.14), rgba(20, 24, 50, 0.6)); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.28); transition: transform var(--t-fast), box-shadow var(--t-fast); }
+  .svc-c:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.6); } .svc-c b { font: 650 0.95rem var(--f-display); color: var(--chrome); } .svc-c small { font-size: 0.82rem; line-height: 1.45; color: var(--chrome-2); } .svc-c span { margin-top: 4px; font: 600 0.78rem var(--f-display); color: #C9C1FF; }
+  .sources { max-width: 68ch; } .so-t { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 999px; font: 550 0.8rem var(--f-sans); color: var(--chrome-2); background: rgba(233, 236, 242, 0.05); box-shadow: inset 0 0 0 1px var(--hair-2); } .so-t:hover { color: var(--chrome); }
+  .so-dots { display: inline-flex; } .so-dots i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 0.66rem var(--f-display); font-style: normal; color: #0B0E1A; background: var(--chrome-grad); box-shadow: 0 0 0 2px #0B0E1A; } .so-dots i + i { margin-inline-start: -6px; }
+  .sources ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; counter-reset: so; } .sources li { counter-increment: so; }
+  .sources li a { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 8px 12px; border-radius: 12px; text-decoration: none; background: rgba(233, 236, 242, 0.04); } .sources li a::before { content: counter(so); grid-row: span 2; font: 650 0.78rem var(--f-display); color: var(--steel); padding-top: 2px; }
+  .sources li a:hover { background: rgba(233, 236, 242, 0.08); } .sources li b { font: 550 0.86rem var(--f-sans); color: var(--chrome); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sources li small { font-size: 0.76rem; color: var(--steel); } .sources li.q small { color: #5EE6D0; }
+  .acts { display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: -8px; } .acts button { all: unset; cursor: pointer; padding: 6px 9px; border-radius: 9px; font: 550 0.78rem var(--f-sans); color: var(--steel); } .acts button:hover { color: var(--chrome); background: rgba(233, 236, 242, 0.06); } .acts button.on { color: var(--chrome); background: rgba(109, 91, 255, 0.2); }
+  .acts button:focus-visible, .so-t:focus-visible, .svc-c:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  .m.bot:not(:last-child) .acts { opacity: 0.55; } .m.bot:hover .acts { opacity: 1; }
+  .sugg { display: flex; flex-wrap: wrap; gap: 8px; } .sugg .chip { font-size: 0.88rem; }
+  .offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; max-width: 640px; padding: 16px 18px; border-radius: 18px; background: linear-gradient(135deg, rgba(109, 91, 255, 0.22), rgba(94, 230, 208, 0.08)); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.4); }
+  .offer div { display: grid; gap: 3px; flex: 1 1 260px; } .offer b { font: 650 1rem var(--f-display); color: var(--chrome); } .offer small { font-size: 0.85rem; color: var(--chrome-2); line-height: 1.45; }
+  .m-err { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--chrome-2); }
+  .m.me { position: relative; } .m-edit { all: unset; cursor: pointer; position: absolute; inset-inline-end: 0; bottom: -22px; font: 550 0.74rem var(--f-sans); color: var(--steel); opacity: 0; transition: opacity var(--t-fast); } .m.me:hover .m-edit, .m-edit:focus-visible { opacity: 1; } .m.me:has(~ .m.me) .m-edit { display: none; }
+  .m-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .m-files img { width: 120px; height: 90px; object-fit: cover; border-radius: 10px; } .m-files .pdf { padding: 6px 10px; border-radius: 8px; background: rgba(11, 14, 26, 0.12); font-size: 0.85rem; }
+  .att { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; } .att:empty { display: none; }
+  .af { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 4px; border-radius: 12px; background: rgba(233, 236, 242, 0.06); box-shadow: inset 0 0 0 1px var(--hair-2); font-size: 0.8rem; color: var(--chrome-2); max-width: 220px; }
+  .af img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; } .af > b { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; background: rgba(255, 159, 178, 0.16); color: var(--rose); font-size: 0.7rem; }
+  .af em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .af button { all: unset; cursor: pointer; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--chrome-2); } .af button:hover { background: rgba(233, 236, 242, 0.1); }
+  .c-send.stop { background: rgba(233, 236, 242, 0.12); color: var(--chrome); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  #ai-cont-b { all: unset; cursor: pointer; color: var(--chrome); text-decoration: underline; text-underline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .caret, .spin, .tl.run i, .think:not(.done) b { animation: none; } }
+  .st-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .st { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: rgba(233, 236, 242, 0.05); opacity: 0; transform: translateY(8px); transition: opacity 500ms var(--ease-out) calc(var(--i) * 120ms + 120ms), transform 500ms var(--ease-out) calc(var(--i) * 120ms + 120ms); }
+  .bub.shown .st { opacity: 1; transform: none; } .st span { font-size: 0.78rem; color: var(--steel); } .st b { font: 680 1.35rem/1.2 var(--f-display); color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; } .st small { font-size: 0.76rem; color: #A99BFF; }
+  .cmp-r { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--hair); } .cmp-r:last-child { border-bottom: 0; }
+  .cmp-h b { font: 600 0.76rem var(--f-display); color: var(--steel); } .cmp-r > span { font-size: 0.86rem; color: var(--chrome-2); } .cmp-r em { font: 550 0.9rem var(--f-sans); font-style: normal; color: var(--chrome); } .cmp-r em.them { color: #7CC8FF; }
+  @media (prefers-reduced-motion: reduce) { .st { opacity: 1; transform: none; transition: none; } }
+  .st.neg b { color: #FF9FB2; } .st.neg small { color: var(--steel); }
+  .ai .chat-head { display: flex; } .ai .chat-head .ch-prog { flex: 1; min-width: 12px; } .ai.agent .ch-prog { visibility: hidden; } .ai.agent #tasks { display: none; }
+  .ch-mem { all: unset; cursor: pointer; justify-self: end; display: inline-flex; gap: 8px; align-items: center; max-width: 280px; padding: 5px 10px; border-radius: 999px; font: 500 0.74rem var(--f-sans); color: var(--steel); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .ch-mem[hidden] { display: none; } .ch-mem span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ch-mem b { font-weight: 600; color: #C9C1FF; } .ch-mem:hover { color: var(--chrome); } .ch-mem:focus-visible { outline: 2px solid var(--violet); }
+  @media (max-width: 640px) { .ch-mem { display: none !important; } }
   /* Home */
   .ai-home { max-width: 760px; margin-inline: auto; display: grid; justify-items: center; text-align: center; gap: 22px; }
   .ai-home[hidden], .ai-chat[hidden] { display: none; }
