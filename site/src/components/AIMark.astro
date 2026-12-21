@@ -1,0 +1,69 @@
+---
+// The Neboolyte AI mark: the main Neboolyte loop, closed, with the piece that is lemon on the main logo turned violet.
+// The violet piece travels around the whole loop, passing under and over at the crossing like the band itself.
+// Reduced motion: it rests where the lemon piece sits on the main logo.
+import { VIEW, STROKE, LIGHT, markPath } from "../motion/mark-f.js";
+
+interface Props { class?: string; label?: string; speed?: number; }
+const { class: cls = "", label, speed = 4.2 } = Astro.props;
+const id = "a" + Math.random().toString(36).slice(2, 8);
+const W = 0.034;                                   // half-length of the weave channel at the crossing
+const band = markPath(0.25 + W, 1.25 - W, 240);    // the whole loop except the strand that passes over
+const over = markPath(0.25 - W, 0.25 + W, 40);
+const rest = markPath(LIGHT[0], LIGHT[1], 60);
+---
+<svg class:list={["aimark", cls]} viewBox={`-8 -8 ${VIEW.w + 16} ${VIEW.h + 16}`} data-aimark={id} data-speed={speed} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"}>
+  <defs>
+    <linearGradient id={`${id}c`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={VIEW.w} y2={VIEW.h}>
+      <stop offset="0" stop-color="#7F8A99" /><stop offset="0.28" stop-color="#EEF2F6" /><stop offset="0.52" stop-color="#8D97A5" /><stop offset="0.78" stop-color="#EEF2F6" /><stop offset="1" stop-color="#7F8A99" />
+    </linearGradient>
+    <linearGradient id={`${id}v`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={VIEW.w} y2="0">
+      <stop offset="0" stop-color="#9C8CFF" /><stop offset="0.5" stop-color="#7A66FF" /><stop offset="1" stop-color="#5A44F2" />
+    </linearGradient>
+    <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="-8" y="-8" width={VIEW.w + 16} height={VIEW.h + 16}>
+      <rect x="-8" y="-8" width={VIEW.w + 16} height={VIEW.h + 16} fill="#fff" />
+      <path d={over} fill="none" stroke="#000" stroke-width={STROKE + 7} />
+    </mask>
+    <filter id={`${id}g`} x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+  </defs>
+  <g fill="none" stroke-width={STROKE} stroke-linejoin="round" stroke-linecap="butt">
+    <path d={band} stroke={`url(#${id}c)`} mask={`url(#${id}m)`} />
+    <g mask={`url(#${id}m)`}><path class="pu" d={rest} stroke={`url(#${id}v)`} filter={`url(#${id}g)`} /><path class="pu hl" d={rest} stroke="#E4DEFF" stroke-width={STROKE * 0.28} stroke-opacity="0.55" /></g>
+    <path d={over} stroke={`url(#${id}c)`} />
+    <path class="po" d="" stroke={`url(#${id}v)`} filter={`url(#${id}g)`} /><path class="po hl" d="" stroke="#E4DEFF" stroke-width={STROKE * 0.28} stroke-opacity="0.55" />
+  </g>
+</svg>
+
+<script>
+  import { markPath, LIGHT } from "../motion/mark-f.js";
+  const W = 0.034, L = LIGHT[1] - LIGHT[0];
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The piece is drawn in two parts: the part on the over-strand window sits above the band; the rest is masked so it
+  // dips under at the crossing.
+  const cut = (a: number, b: number, lo: number, hi: number) => { const s = Math.max(a, lo), e = Math.min(b, hi); return e > s ? [s, e] : null; };
+  document.querySelectorAll<SVGSVGElement>("[data-aimark]").forEach((svg) => {
+    if (quiet) return;
+    const pu = svg.querySelectorAll<SVGPathElement>(".pu"), po = svg.querySelectorAll<SVGPathElement>(".po");
+    const period = Number(svg.dataset.speed || 4.2) * 1000;
+    let t0 = performance.now(), on = true;
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) requestAnimationFrame(frame); }).observe(svg);
+    function frame(t: number) {
+      if (!on) return;
+      const u0 = (LIGHT[0] + ((t - t0) % period) / period) % 1, u1 = u0 + L;
+      let upper = "", lower = "";
+      // Over window repeats every 1 in u; test the two copies that can touch [u0, u1].
+      for (const base of [0.25, 1.25]) { const w = cut(u0, u1, base - W, base + W); if (w) upper += markPath(w[0], w[1], 12); }
+      const parts: number[][] = []; let a = u0;
+      for (const base of [0.25, 1.25]) { if (base - W > a && base - W < u1) { parts.push([a, base - W]); a = Math.min(u1, base + W); } else if (a >= base - W && a < base + W) a = Math.min(u1, base + W); }
+      if (a < u1) parts.push([a, u1]);
+      for (const [s, e] of parts) lower += markPath(s, e, 30);
+      pu.forEach((p) => p.setAttribute("d", lower)); po.forEach((p) => p.setAttribute("d", upper));
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+</script>
+
+<style>
+  .aimark { overflow: visible; width: 100%; height: auto; }
+</style>

@@ -1,0 +1,41 @@
+---
+// Design lab (dev only, never published): the Neboolyte AI mark next to the main mark, at the sizes it will be used.
+import Base from "../../layouts/Base.astro";
+import AIMark from "../../components/AIMark.astro";
+import InfinityMark from "../../components/InfinityMark.astro";
+---
+<Base title="Lab · Neboolyte AI mark" description="Neboolyte AI mark options" closer={false}>
+  <div class="lab-ai">
+    <section class="hero">
+      <div class="big"><AIMark label="Neboolyte AI" /></div>
+      <p class="cap">Neboolyte AI: the main loop, closed, with the violet piece travelling around it</p>
+    </section>
+
+    <section class="row">
+      <figure><div class="m"><InfinityMark /></div><figcaption>Main Neboolyte mark (unchanged)</figcaption></figure>
+      <figure><div class="m"><AIMark /></div><figcaption>Neboolyte AI mark</figcaption></figure>
+    </section>
+
+    <section class="row">
+      <figure class="lock"><span class="wm"><span>neb</span><span class="wm-mark"><AIMark /></span><span>lyte</span></span><b>AI</b><figcaption>Lockup: wordmark with the moving loop, plus AI</figcaption></figure>
+      <figure class="lock"><span class="pill"><span class="pm"><AIMark speed={3.4} /></span><span class="pn">Neboolyte AI</span></span><figcaption>Small, in the chat header</figcaption></figure>
+      <figure class="lock"><span class="app"><AIMark speed={3.8} /></span><figcaption>App icon</figcaption></figure>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .lab-ai { padding: 120px var(--gutter) 80px; display: grid; gap: 70px; max-width: 1100px; margin: 0 auto; }
+  .hero { display: grid; justify-items: center; gap: 18px; padding: 70px 20px; border-radius: 28px; background: radial-gradient(60% 70% at 50% 40%, rgba(139, 124, 255, 0.18), transparent 70%), #0A0D1C; }
+  .big { width: min(560px, 80vw); } .cap, figcaption { color: #8A93A3; font-size: 0.9rem; text-align: center; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  figure { margin: 0; display: grid; gap: 14px; justify-items: center; align-content: center; padding: 36px 20px; border-radius: 22px; background: #0D1124; box-shadow: inset 0 0 0 1px rgba(233, 236, 242, 0.08); }
+  .m { width: 220px; }
+  .lock { grid-auto-flow: row; }
+  .wm { display: inline-flex; align-items: center; font: 700 56px/1 var(--f-display); letter-spacing: -0.05em; color: #EEF2F6; }
+  .wm-mark { display: inline-block; width: 96px; margin: 0 -2px; transform: translateY(4px); }
+  .lock b { font: 700 30px var(--f-display); color: #A99BFF; margin-top: -8px; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 16px; background: rgba(12, 15, 32, 0.8); box-shadow: inset 0 0 0 1px rgba(233, 236, 242, 0.1); }
+  .pm { width: 46px; } .pn { font: 650 0.95rem var(--f-display); color: #E9ECF2; }
+  .app { width: 120px; height: 120px; border-radius: 28px; display: grid; place-items: center; padding: 18px; box-sizing: border-box; background: radial-gradient(circle at 30% 20%, #1D2452, #070914); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.3), 0 20px 50px rgba(109, 91, 255, 0.25); }
+</style>
