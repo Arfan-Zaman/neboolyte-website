@@ -439,6 +439,10 @@ foreach ($picked as $p) $playText .= "- [{$p['id']}] {$p['title']}: {$p['when']}
 $schema['required'][] = 'months'; $schema['required'][] = 'plays_used';
 $schema['properties']['months'] = ['type' => 'array', 'items' => ['type' => 'array', 'items' => ['type' => 'string']]];
 $schema['properties']['plays_used'] = ['type' => 'array', 'items' => ['type' => 'string']];
+// A to Z: the owner against the best competitor in each area, why they win, and the Neboolyte source that closes the gap.
+$schema['required'][] = 'compare';
+$schema['properties']['compare'] = ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['area', 'you', 'them', 'why', 'source'],
+    'properties' => ['area' => ['type' => 'string'], 'you' => ['type' => 'string'], 'them' => ['type' => 'string'], 'why' => ['type' => 'string'], 'source' => ['type' => 'string']]]];
 
 $system = <<<TXT
 You are Neboolyte AI, a seasoned business mentor writing the personal parts of a small-business owner's Growth Check from their answers, their website check and their local competitors (when given). Many owners have no business or digital training: write in plain, warm, confident English with no jargon. Be specific to their business, product, customers and city, and use proven small-business methods (fast replies and follow-up, reviews and social proof, a clear offer, one channel done well, repeat customers, measuring results). Never invent facts, numbers, clients or results.
@@ -454,6 +458,7 @@ Return:
 - help: two to four Neboolyte services, products or packages from the company facts below that would fix their biggest problems, using the exact names from the facts, each with "how": one or two sentences on exactly what Neboolyte would do for this business. Order by impact. Never mention a price; pricing is agreed on the free call.
 - months: the 90-day plan as exactly three arrays (weeks 1-4, 5-8, 9-12), each with two or three specific steps for this business, built from the playbook plays below where they fit.
 - plays_used: the ids of the playbook plays you based the plan on.
+- compare: the owner against their competitors, A to Z, in this order where you have anything to say: Brand and look, Website, Google profile and reviews, Social media and content, Ads, Offer and pricing presentation, Enquiry handling and sales follow-up, Repeat customers and loyalty, Running the business (orders, stock, numbers). For each area: you = where the owner stands, from their answers and the website check; them = what the best local competitor does there (from the competitor research; if no competitor research, what the leading businesses of this kind usually do, said as such); why = in one sentence, why that wins customers or profit; source = the Neboolyte service, product or package from the company facts that closes this gap, using its exact name. Leave out any area where neither the owner's answers, the website check nor the research tell you anything (usually five to seven areas remain). Be specific and fair: if the owner is ahead in an area, say so and write "Keep doing this" as the source. Never invent facts about a named competitor.
 If the owner only has an idea, write for testing the idea and finding the first customers.
 $guard
 
