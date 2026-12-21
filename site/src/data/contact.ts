@@ -15,5 +15,8 @@ export const contact = {
   chat: (env.PUBLIC_CHAT_ENDPOINT ?? "").trim(),
   intake: ((env.PUBLIC_INTAKE_ENDPOINT ?? "").trim() || (env.PUBLIC_CHAT_ENDPOINT ?? "").trim().replace(/chat\.php$/, "intake.php").replace(/^(?!.*intake\.php$).*$/, "")),
   linkedin: "https://www.linkedin.com/company/neboolyte",
+  // Growth Check paid switches. Empty = off (the check stays free and no coach offer is shown).
+  gcPaylink: (env.PUBLIC_GC_PAYLINK ?? "").trim(),   // a payment link (e.g. Stripe Payment Link) for the US$5 unlock
+  gcCoach: (env.PUBLIC_GC_COACH ?? "").trim(),       // a page or payment link for the monthly growth coach plan
 };
 export const live = contact.endpoint !== "";

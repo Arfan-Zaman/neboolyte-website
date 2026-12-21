@@ -5,6 +5,8 @@ declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
+require_once __DIR__ . '/learning.php';
+
 function is_post(): bool { return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'; }
 function ago_utc(int $seconds): string { return gmdate('Y-m-d H:i:s', time() - $seconds); }
 function user_names(): array { $o = []; foreach (q('SELECT id, name FROM users ORDER BY name')->fetchAll() as $u) $o[(int) $u['id']] = $u['name']; return $o; }
@@ -90,7 +92,7 @@ function app_inbox(): void {
     echo '<div class="table-wrap"><table class="tbl"><thead><tr><th>Who</th><th>Type</th><th>Stage</th><th>Owner</th><th>Follow-up</th><th>Arrived</th></tr></thead><tbody>';
     foreach ($rows as $r) {
         echo '<tr class="' . ($r['stage'] === 'new' ? 'is-new' : '') . '"><td><a href="' . url('lead', ['id' => $r['id']]) . '"><b>' . e($r['name']) . '</b>' . ($r['business'] ? '<small>' . e($r['business']) . '</small>' : '') . '</a></td>';
-        echo '<td>' . ($r['kind'] === 'quote' ? 'Quote' : 'Call') . '</td><td>' . stage_badge($r['stage']) . '</td><td>' . e($names[(int) $r['owner_id']] ?? '–') . '</td>';
+        echo '<td>' . ($r['kind'] === 'quote' ? 'Quote' : 'Call') . '</td><td>' . stage_badge($r['stage']) . outcome_badge($r['outcome'] ?? null) . '</td><td>' . e($names[(int) $r['owner_id']] ?? '–') . '</td>';
         echo '<td>' . e($r['follow_up'] ?? '') . '</td><td title="' . e(local_time($r['created_at'])) . '">' . e(ago($r['created_at'])) . '</td></tr>';
     }
     echo '</tbody></table></div>';
@@ -135,6 +137,27 @@ function app_lead(): void {
                 q('UPDATE leads SET updated_at = ? WHERE id = ?', [$t, $id]);
                 audit('lead_note', '#' . $id); flash('Note added.');
             }
+        } elseif ($do === 'outcome') {
+            $oc = (string) ($_POST['outcome'] ?? 'open'); if (!isset(NB_OUTCOMES[$oc])) $oc = 'open';
+            $svc = trim(mb_substr((string) ($_POST['outcome_service'] ?? ''), 0, 190));
+            $res = trim(mb_substr((string) ($_POST['outcome_result'] ?? ''), 0, 2000));
+            $sc = trim((string) ($_POST['recheck_score'] ?? ''));
+            $sc = $sc === '' || !is_numeric($sc) ? null : max(0, min(100, (int) $sc));
+            $changes = [];
+            if ($oc !== (string) $l['outcome']) $changes[] = 'Outcome: ' . (NB_OUTCOMES[$l['outcome']] ?? $l['outcome']) . ' → ' . NB_OUTCOMES[$oc];
+            if ($svc !== (string) $l['outcome_service']) $changes[] = $svc === '' ? 'Service sold cleared' : 'Service sold: ' . $svc;
+            if ($res !== (string) $l['outcome_result']) $changes[] = $res === '' ? 'Result after 90 days cleared' : 'Result after 90 days: ' . $res;
+            if ($sc !== ($l['recheck_score'] === null ? null : (int) $l['recheck_score'])) $changes[] = $sc === null ? 'Re-check score cleared' : 'Score at re-check: ' . $sc;
+            if ($changes) {
+                q('UPDATE leads SET outcome = ?, outcome_service = ?, outcome_result = ?, recheck_score = ?, outcome_at = ?, updated_at = ? WHERE id = ?', [$oc, $svc, $res === '' ? null : $res, $sc, $t, $t, $id]);
+                q('INSERT INTO lead_events (lead_id, at, user_id, type, body) VALUES (?, ?, ?, ?, ?)', [$id, $t, $me['id'], 'outcome', implode("\n", $changes)]);
+                audit('lead_outcome', '#' . $id, implode('; ', $changes)); flash('Outcome saved.');
+            }
+        } elseif ($do === 'stop_reminders') {
+            if (reminders_stop_add((string) $l['email'])) {
+                q('INSERT INTO lead_events (lead_id, at, user_id, type, body) VALUES (?, ?, ?, ?, ?)', [$id, $t, $me['id'], 'reminders', 'Growth Check re-check reminders stopped']);
+                audit('reminders_stop', '#' . $id); flash('Re-check reminders stopped for ' . $l['email'] . '.');
+            } else flash('Could not stop reminders: no valid email, or the file could not be saved.');
         } elseif ($do === 'delete' && is_owner()) {
             q('DELETE FROM lead_events WHERE lead_id = ?', [$id]); q('UPDATE chats SET lead_id = NULL WHERE lead_id = ?', [$id]); q('DELETE FROM leads WHERE id = ?', [$id]);
             audit('lead_delete', '#' . $id, $l['name']); flash('Enquiry deleted.'); redirect('inbox');
@@ -147,7 +170,7 @@ function app_lead(): void {
     $data = json_decode((string) $l['data'], true) ?: [];
     page_head($l['name'], 'inbox');
     echo '<p class="crumb"><a href="' . url('inbox') . '">← Enquiries</a></p>';
-    echo '<header class="ph lead-h"><div><h1>' . e($l['name']) . '</h1><p class="muted">' . ($l['business'] ? e($l['business']) . ' · ' : '') . ($l['kind'] === 'quote' ? 'Quote request' : 'Book a call') . ' · ' . e(local_time($l['created_at'])) . '</p></div>' . stage_badge($l['stage']) . '</header>';
+    echo '<header class="ph lead-h"><div><h1>' . e($l['name']) . '</h1><p class="muted">' . ($l['business'] ? e($l['business']) . ' · ' : '') . ($l['kind'] === 'quote' ? 'Quote request' : 'Book a call') . ' · ' . e(local_time($l['created_at'])) . '</p></div><div>' . stage_badge($l['stage']) . outcome_badge($l['outcome'] ?? null) . '</div></header>';
     $phone = $l['phone'] ?: (preg_match('/^[+\d][\d\s()-]{6,}$/', $l['contact']) ? $l['contact'] : '');
     echo '<div class="actions">';
     if ($phone) echo '<a class="btn" href="tel:' . e(preg_replace('/[^\d+]/', '', $phone)) . '">Call</a><a class="btn" href="' . e(wa_link($phone)) . '" target="_blank" rel="noopener">WhatsApp</a>';
@@ -168,6 +191,15 @@ function app_lead(): void {
         echo '</div><button class="btn primary">Save</button></form>';
         echo '<form class="card" method="post" action="' . url('lead', ['id' => $id]) . '">' . csrf_field() . '<input type="hidden" name="do" value="note"><h2>Add a note</h2><label class="field"><span class="sr">Note</span><textarea name="note" rows="3" required placeholder="What happened, what is next"></textarea></label>';
         echo '<label class="check"><input type="checkbox" name="replied" value="1"' . ($l['first_reply_at'] ? ' disabled' : '') . '> This was our first reply to them</label><button class="btn">Add note</button></form>';
+        echo '<form class="card" method="post" action="' . url('lead', ['id' => $id]) . '">' . csrf_field() . '<input type="hidden" name="do" value="outcome"><h2>What happened</h2><p class="muted small">Teaches the Growth Check which advice works. Only scores, services and results are used, never names or contact details.</p><div class="form-grid">';
+        echo '<label class="field"><span>Outcome</span><select name="outcome">'; foreach (NB_OUTCOMES as $k => $v) echo '<option value="' . $k . '"' . ($k === (string) $l['outcome'] ? ' selected' : '') . '>' . e($v) . '</option>'; echo '</select></label>';
+        echo field('Service sold', 'outcome_service', (string) $l['outcome_service'], 'text', 'maxlength="190" placeholder="e.g. New website and Google profile"');
+        echo field('Score at re-check (optional)', 'recheck_score', $l['recheck_score'] === null ? '' : (string) $l['recheck_score'], 'number', 'min="0" max="100" inputmode="numeric"');
+        echo '</div><label class="field"><span>Result after 90 days</span><textarea name="outcome_result" rows="2" maxlength="2000" placeholder="What changed for them, in their words or numbers">' . e((string) $l['outcome_result']) . '</textarea></label><button class="btn">Save outcome</button></form>';
+        if ($l['email'] !== '') {
+            if (reminders_stopped((string) $l['email'])) echo '<article class="card"><h2>Re-check reminders</h2><p class="muted">Stopped. ' . e($l['email']) . ' gets no more 30- or 90-day Growth Check emails.</p></article>';
+            else echo '<form class="card" method="post" action="' . url('lead', ['id' => $id]) . '" data-confirm="Stop all Growth Check re-check emails to this address?">' . csrf_field() . '<input type="hidden" name="do" value="stop_reminders"><h2>Re-check reminders</h2><p class="muted small">If they replied &quot;stop&quot; or asked not to be emailed, stop the 30- and 90-day Growth Check reminders.</p><button class="btn">Stop reminders</button></form>';
+        }
     }
     echo '<article class="card"><h2>Timeline</h2><ol class="timeline">';
     foreach ($events as $ev) echo '<li class="ev-' . e($ev['type']) . '"><p>' . nl2br(e($ev['body'])) . '</p><small>' . e($ev['uname'] ?? 'Website') . ' · ' . e(local_time($ev['at'])) . '</small></li>';
@@ -206,7 +238,7 @@ function app_pipeline(): void {
         }
         redirect('pipeline');
     }
-    $rows = q("SELECT id, name, business, kind, stage, stage_at, value, follow_up FROM leads WHERE stage NOT IN ('won','lost') OR stage_at > ? ORDER BY stage_at ASC", [ago_utc(30 * 86400)])->fetchAll();
+    $rows = q("SELECT id, name, business, kind, stage, stage_at, value, follow_up, outcome FROM leads WHERE stage NOT IN ('won','lost') OR stage_at > ? ORDER BY stage_at ASC", [ago_utc(30 * 86400)])->fetchAll();
     $cols = array_fill_keys(array_keys(NB_STAGES), []);
     foreach ($rows as $r) $cols[$r['stage']][] = $r;
     page_head('Pipeline', 'pipeline');
@@ -219,7 +251,7 @@ function app_pipeline(): void {
             $days = (int) floor((time() - strtotime($c['stage_at'] . ' UTC')) / 86400);
             $stale = !in_array($stage, ['won', 'lost'], true) && $days > (in_array($stage, ['new', 'contacted'], true) ? 3 : 7);
             echo '<article class="pcard' . ($stale ? ' stale' : '') . '"><a href="' . url('lead', ['id' => $c['id']]) . '"><b>' . e($c['name']) . '</b>' . ($c['business'] ? '<small>' . e($c['business']) . '</small>' : '') . '</a>';
-            echo '<p class="meta">' . ($c['kind'] === 'quote' ? 'Quote' : 'Call') . ' · ' . $days . ' day' . ($days === 1 ? '' : 's') . ($stale ? ' <span class="badge warn">stale</span>' : '') . ($c['value'] ? ' · ' . money((int) $c['value']) : '') . '</p>';
+            echo '<p class="meta">' . ($c['kind'] === 'quote' ? 'Quote' : 'Call') . ' · ' . $days . ' day' . ($days === 1 ? '' : 's') . ($stale ? ' <span class="badge warn">stale</span>' : '') . ($c['value'] ? ' · ' . money((int) $c['value']) : '') . outcome_badge($c['outcome'] ?? null) . '</p>';
             if (can_edit()) {
                 echo '<form method="post" action="' . url('pipeline') . '" class="move">' . csrf_field() . '<input type="hidden" name="id" value="' . (int) $c['id'] . '"><label class="sr" for="mv' . (int) $c['id'] . '">Move to</label><select id="mv' . (int) $c['id'] . '" name="stage" data-autosubmit>';
                 foreach (NB_STAGES as $k => $v) echo '<option value="' . $k . '"' . ($k === $stage ? ' selected' : '') . '>' . e($v) . '</option>';
@@ -451,6 +483,75 @@ function app_account(): void {
     echo '<form class="card" method="post" action="' . url('account') . '">' . csrf_field() . '<input type="hidden" name="do" value="others"><h2>Where you are signed in</h2><ul class="list plain">';
     foreach ($sessions as $s) echo '<li>' . e(mb_strimwidth($s['ua'], 0, 70, '…')) . '<small>' . e($s['ip']) . ' · ' . e(ago($s['seen_at'])) . ($s['id'] === $me['sid'] ? ' · this device' : '') . '</small></li>';
     echo '</ul>' . $code . '<button class="btn">Sign out everywhere else</button></form></div></section>';
+    page_foot();
+}
+
+// ---------------- Learning ----------------
+function app_learning(): void {
+    if (is_post()) {
+        require_role('owner');
+        $id = (string) ($_POST['id'] ?? ''); $do = (string) ($_POST['do'] ?? '');
+        if (preg_match('/^[a-z0-9-]{1,60}$/', $id) && in_array($do, ['approve', 'reject'], true)) flash(playbook_decide($id, $do === 'approve'));
+        redirect('learning');
+    }
+    $b = bench_stats();
+    $cost = ai_cost_month();
+    $gc = (int) qv("SELECT COUNT(*) FROM leads WHERE subject LIKE 'Growth Check:%'");
+    $calls = (int) qv("SELECT COUNT(*) FROM leads WHERE subject LIKE 'Call booked from Growth Check%'");
+    $clients = (int) qv("SELECT COUNT(*) FROM leads WHERE outcome = 'client' AND (subject LIKE 'Growth Check:%' OR subject LIKE 'Call booked from Growth Check%')");
+    $outcomes = []; foreach (q("SELECT outcome, COUNT(*) n FROM leads WHERE outcome != 'open' GROUP BY outcome")->fetchAll() as $r) $outcomes[NB_OUTCOMES[$r['outcome']] ?? $r['outcome']] = (int) $r['n'];
+    $pending = playbook_pending();
+    $approved = playbook_overrides();
+    $last = setting('learning_last');
+
+    page_head('Learning', 'learning');
+    echo '<header class="ph"><h1>Learning</h1><p class="muted">How the Growth Check is doing, what it costs, and what it has learned from real outcomes.</p></header>';
+    echo '<section class="kpis">';
+    echo '<article class="kpi"><h2>Growth Checks</h2><p class="num">' . $b['week'] . '</p><p class="muted">this week · ' . $b['all'] . ' all time</p></article>';
+    echo '<article class="kpi"><h2>Average score</h2><p class="num">' . ($b['n'] ? (int) round($b['sum'] / $b['n']) . '<small>/100</small>' : '–') . '</p><p class="muted">across all checks</p></article>';
+    echo '<article class="kpi"><h2>AI cost this month</h2><p class="num">' . e(usd($cost['usd'])) . '</p><p class="muted">' . $cost['calls'] . ' AI call' . ($cost['calls'] === 1 ? '' : 's') . '</p></article>';
+    echo '<article class="kpi"><h2>Cost per check</h2><p class="num">' . ($cost['plans'] ? e(usd($cost['check_usd'] / $cost['plans'])) : '–') . '</p><p class="muted">' . $cost['plans'] . ' finished plan' . ($cost['plans'] === 1 ? '' : 's') . ' this month</p></article>';
+    echo '</section>';
+
+    echo '<section class="grid2"><article class="card"><h2>Growth Check to client</h2>' . bars(['Growth Check enquiries' => $gc, 'Calls booked' => $calls, 'Became a client' => $clients], 'No Growth Check enquiries yet.')
+        . '<p class="muted small">' . ($gc ? round($calls / $gc * 100) . '% booked a call' . ($calls ? ', ' . round($clients / $calls * 100) . '% of those became a client' : '') . '. ' : '') . 'Clients come from the Outcome you set on each enquiry.</p>';
+    echo '<h3>All outcomes recorded</h3>' . bars($outcomes, 'No outcomes recorded yet. Set one on an enquiry under "What happened".') . '</article>';
+    echo '<article class="card"><h2>Average score by industry</h2>';
+    if (!$b['cats']) echo '<p class="muted">No Growth Checks yet.</p>';
+    else {
+        echo '<div class="table-wrap"><table class="tbl dense"><thead><tr><th>Industry</th><th>Checks</th><th>Average</th></tr></thead><tbody>';
+        foreach (array_slice($b['cats'], 0, 15, true) as $cat => [$n, $sum]) echo '<tr><td>' . e($cat) . '</td><td>' . (int) $n . '</td><td>' . (int) round($sum / $n) . '</td></tr>';
+        echo '</tbody></table></div>';
+    }
+    $areas = []; foreach ($b['areas'] as $k => [$n, $sum]) if ($n) $areas[NB_AREAS[$k]] = (int) round($sum / $n);
+    echo '<h3>Average by area</h3>' . bars($areas, 'No area scores yet.') . '</article></section>';
+
+    echo '<section class="card"><h2>Playbook suggestions <span class="muted">(' . count($pending) . ' waiting)</span></h2>';
+    echo '<p class="muted small">Every Monday the nightly job reads the last 30 days of outcomes and asks the AI for better plays. Nothing is used by the Growth Check until the owner approves it.' . ($last !== '' ? ' Last run: ' . e($last) . '.' : '') . '</p>';
+    if (!$pending) echo '<p class="muted">Nothing waiting. Suggestions appear after a Monday run with at least 3 recorded outcomes.</p>';
+    foreach ($pending as $p) {
+        $pid = (string) ($p['id'] ?? '');
+        $risky = play_risky(json_encode($p, JSON_UNESCAPED_UNICODE));
+        $tags = []; foreach ((array) ($p['tags'] ?? []) as $list) foreach ((array) $list as $t) if (is_scalar($t)) $tags[] = (string) $t;
+        echo '<article class="play"><h3>' . e($p['title'] ?? '(untitled)') . (in_array($pid, array_column($approved, 'id'), true) ? ' <span class="badge">improves an approved play</span>' : '') . ($risky ? ' <span class="badge warn">mentions prices or promises</span>' : '') . '</h3>';
+        if (!empty($p['when'])) echo '<p><b>When:</b> ' . e(is_scalar($p['when']) ? $p['when'] : '') . '</p>';
+        echo '<ol class="steps">'; foreach ((array) ($p['steps'] ?? []) as $st) if (is_scalar($st)) echo '<li>' . e($st) . '</li>'; echo '</ol>';
+        if (!empty($p['measure'])) echo '<p><b>How we know it worked:</b> ' . e(is_scalar($p['measure']) ? $p['measure'] : '') . '</p>';
+        echo '<p class="muted small">' . ($tags ? e(implode(' · ', array_slice($tags, 0, 12))) . ' · ' : '') . e(is_scalar($p['source'] ?? null) ? $p['source'] : '') . '</p>';
+        if (is_owner() && preg_match('/^[a-z0-9-]{1,60}$/', $pid)) {
+            echo '<div class="actions">';
+            if (!$risky) echo '<form method="post" action="' . url('learning') . '">' . csrf_field() . '<input type="hidden" name="id" value="' . e($pid) . '"><input type="hidden" name="do" value="approve"><button class="btn primary">Approve</button></form>';
+            echo '<form method="post" action="' . url('learning') . '">' . csrf_field() . '<input type="hidden" name="id" value="' . e($pid) . '"><input type="hidden" name="do" value="reject"><button class="btn">Reject</button></form></div>';
+        }
+        echo '</article>';
+    }
+    if (!is_owner() && $pending) echo '<p class="muted small">Only the owner can approve or reject suggestions.</p>';
+    echo '</section>';
+    if ($approved) {
+        echo '<section class="card"><h2>Approved plays <span class="muted">(' . count($approved) . ')</span></h2><ul class="list plain">';
+        foreach ($approved as $p) echo '<li>' . e(is_scalar($p['title'] ?? null) ? $p['title'] : '') . '<small>' . e(is_scalar($p['source'] ?? null) ? $p['source'] : '') . '</small></li>';
+        echo '</ul></section>';
+    }
     page_foot();
 }
 

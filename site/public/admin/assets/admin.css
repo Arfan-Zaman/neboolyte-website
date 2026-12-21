@@ -170,3 +170,12 @@ dialog::backdrop { background: rgba(5, 7, 12, 0.7); backdrop-filter: blur(3px); 
   .actions .btn { flex: 1 1 30%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Outcomes and the Learning screen */
+.oc-client { color: #BBF7D0; border-color: rgba(74, 222, 128, 0.5); background: rgba(74, 222, 128, 0.1); }
+.oc-nofit { color: var(--dim); }
+.oc-noreply { color: #FDE68A; border-color: rgba(251, 191, 36, 0.35); }
+.play { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+.play:first-of-type { border-top: 0; }
+.play h3 { margin: 0 0 6px; }
+.play .actions { margin-top: 8px; }

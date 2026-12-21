@@ -57,11 +57,11 @@ if (!bump($tmp . '/day-' . gmdate('Ymd'), 90000, PER_DAY)) out(429, ['error' => 
 
 $in = json_decode((string) file_get_contents('php://input', false, null, 0, 40000), true);
 if (!is_array($in)) out(400, ['error' => 'Bad request']);
-$mode = in_array($in['mode'] ?? '', ['audit', 'research', 'plan', 'read', 'bench'], true) ? $in['mode'] : 'read';
+$mode = in_array($in['mode'] ?? '', ['audit', 'research', 'plan', 'read', 'bench', 'save', 'load', 'send', 'ask'], true) ? $in['mode'] : 'read';
 
 // Same request, same answer: cached for a week, so repeats cost nothing.
 $cacheKey = $tmp . '/c-' . hash('sha256', $mode . json_encode($in));
-if ($mode !== 'bench' && is_file($cacheKey) && time() - filemtime($cacheKey) < 7 * 86400) { echo file_get_contents($cacheKey); exit; }
+if (!in_array($mode, ['bench', 'save', 'load', 'send'], true) && is_file($cacheKey) && time() - filemtime($cacheKey) < 7 * 86400) { echo file_get_contents($cacheKey); exit; }
 function done(string $cacheKey, array $body): never { $j = json_encode($body, JSON_UNESCAPED_UNICODE); @file_put_contents($cacheKey, $j); echo $j; exit; }
 
 // ---------------------------------------------------------------- audit (no model)
@@ -140,6 +140,46 @@ if ($mode === 'bench') {
     $avg = [];
     foreach (['offer', 'found', 'trust', 'convert', 'back', 'run'] as $k) { $v = array_filter(array_map(fn ($r) => $r['s'][$k] ?? null, $rows), 'is_int'); if ($v) $avg[$k] = (int) round(array_sum($v) / count($v)); }
     out(200, ['bench' => ['cat' => $cat, 'n' => $n, 'ahead' => (int) round($below / $n * 100), 'avg' => (int) round(array_sum(array_column($rows, 'overall')) / $n), 'areas' => $avg]]);
+}
+
+// ---------------------------------------------------------------- saved plans (no model)
+// A finished plan is kept under an unguessable id, so the owner can reopen it, share it with a partner, or re-check
+// in 30 or 90 days. Stored outside the web root; the admin panel's nightly job sends the re-check reminders.
+$reports = $home . '/neboolyte-ai-usage/reports';
+$validId = fn ($id) => is_string($id) && preg_match('/^[a-z0-9]{16}$/', $id);
+if ($mode === 'save') {
+    $a = is_array($in['a'] ?? null) ? $in['a'] : []; $plan = is_array($in['plan'] ?? null) ? $in['plan'] : [];
+    $blob = json_encode(['a' => $a, 'plan' => $plan], JSON_UNESCAPED_UNICODE);
+    if (!$plan || strlen($blob) > 120000) out(400, ['error' => 'Bad plan']);
+    if (!is_dir($reports)) @mkdir($reports, 0700, true);
+    $id = $validId($in['id'] ?? null) && is_file("$reports/{$in['id']}.json") ? $in['id'] : substr(bin2hex(random_bytes(12)), 0, 16);
+    $old = is_file("$reports/$id.json") ? json_decode((string) file_get_contents("$reports/$id.json"), true) : null;
+    $rec = ['id' => $id, 'created' => $old['created'] ?? gmdate('c'), 'updated' => gmdate('c'), 'a' => $a, 'plan' => $plan, 'consent' => !empty($a['consent']) || !empty($in['consent']),
+        'history' => array_slice(array_merge($old['history'] ?? [], [['at' => gmdate('c'), 'overall' => (int) ($plan['overall'] ?? 0), 's' => $plan['s'] ?? []]]), -24)];
+    @file_put_contents("$reports/$id.json", json_encode($rec, JSON_UNESCAPED_UNICODE), LOCK_EX);
+    out(200, ['id' => $id]);
+}
+if ($mode === 'load') {
+    $id = $in['id'] ?? ''; if (!$validId($id) || !is_file("$reports/$id.json")) out(404, ['error' => 'Not found']);
+    $r = json_decode((string) file_get_contents("$reports/$id.json"), true);
+    out(200, ['report' => ['id' => $id, 'a' => $r['a'] ?? [], 'plan' => $r['plan'] ?? [], 'history' => $r['history'] ?? []]]);
+}
+if ($mode === 'send') {
+    // Emails the owner a link to their plan, through the admin panel's mailer (Hostinger mailbox).
+    $id = $in['id'] ?? ''; if (!$validId($id) || !is_file("$reports/$id.json")) out(404, ['error' => 'Not found']);
+    $r = json_decode((string) file_get_contents("$reports/$id.json"), true); $to = (string) ($r['a']['email'] ?? '');
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) out(400, ['error' => 'No email on this plan']);
+    if (!bump($tmp . '/send-' . $id, 86400, 3)) out(429, ['error' => 'busy']);
+    $core = __DIR__ . '/../admin/lib/core.php'; if (!is_file($core)) out(503, ['error' => 'not set up']);
+    require_once $core;
+    $p = $r['plan']; $name = (string) ($r['a']['name'] ?? '');
+    $link = 'https://' . $host . '/quote?report=' . $id;
+    $body = "Hi $name,\n\nHere is your Neboolyte Growth Check" . (!empty($r['a']['biz']) ? ' for ' . $r['a']['biz'] : '') . ".\n\nGrowth score: " . (int) ($p['overall'] ?? 0) . " out of 100\n"
+        . (!empty($p['msgs']['first_move']) ? "\nDo this first, this week:\n" . $p['msgs']['first_move'] . "\n" : '')
+        . "\nOpen your full plan (score, leaks, 90-day steps and ready-to-send messages):\n$link\n\nCome back in 30 days and re-check to see how far you've moved.\n"
+        . "\nWant help putting it into action? Reply to this email or book a free 30-minute call from your plan.\n\nNeboolyte\nhttps://$host\n";
+    $ok = function_exists('nb_mail') && nb_mail($to, 'Your Neboolyte Growth Check plan', $body);
+    out($ok ? 200 : 502, ['sent' => $ok]);
 }
 
 // ---------------------------------------------------------------- the model, through either provider
@@ -232,6 +272,27 @@ if ($mode === 'research') {
     done($cacheKey, ['research' => $r]);
 }
 
+// ---------------------------------------------------------------- ask (what AI assistants recommend)
+// Asks AI assistants the buyer's question the way a customer would, without web search, and checks whether the business
+// is named. Claude runs on the existing key; ChatGPT and Perplexity run only when their keys are in the config file.
+if ($mode === 'ask') {
+    $q = mb_substr(trim((string) ($in['q'] ?? '')), 0, 200); $biz = mb_substr(trim((string) ($in['biz'] ?? '')), 0, 120);
+    if ($q === '') out(400, ['error' => 'No question']);
+    $sys = 'A customer asks you for a recommendation. Answer as you normally would, naming up to five specific businesses you would suggest. Then output only JSON: {"names":["business name"]}. If you do not know specific businesses there, return {"names":[]}.';
+    $seen = function (array $names) use ($biz): bool { if ($biz === '') return false; $b = mb_strtolower(preg_replace('/\b(llc|ltd|fze|co|the)\b|[^\p{L}\p{N} ]/u', '', $biz)); foreach ($names as $n) { $n = mb_strtolower((string) $n); if ($b !== '' && (str_contains($n, trim($b)) || str_contains(trim($b), $n))) return true; } return false; };
+    $out = [];
+    $r = ask($config, 'anthropic', $home, $capFile, 'ask', (string) ($config['model_read'] ?? 'claude-haiku-5-5'), $sys, $q, ['type' => 'object', 'additionalProperties' => false, 'required' => ['names'], 'properties' => ['names' => ['type' => 'array', 'items' => ['type' => 'string']]]], 400);
+    if (is_array($r)) $out[] = ['name' => 'Claude', 'names' => array_slice($r['names'] ?? [], 0, 5), 'appears' => $seen($r['names'] ?? [])];
+    foreach ([['ChatGPT', 'chatgpt_key', 'https://api.openai.com/v1', $config['chatgpt_model'] ?? 'gpt-4o-mini'], ['Perplexity', 'perplexity_key', 'https://api.perplexity.ai', 'sonar']] as [$label, $k, $base, $model]) {
+        if (empty($config[$k])) continue;
+        $c2 = ['openai_base' => $base, 'openai_key' => $config[$k], 'openai_model' => $model];
+        $r = ask($c2, 'openai', $home, $capFile, 'ask', $model, $sys, $q, ['required' => ['names']], 500);
+        if (is_array($r)) $out[] = ['name' => $label, 'names' => array_slice($r['names'] ?? [], 0, 5), 'appears' => $seen($r['names'] ?? [])];
+    }
+    if (!$out) out(502, ['error' => 'failed']);
+    done($cacheKey, ['ask' => ['q' => $q, 'assistants' => $out]]);
+}
+
 // ---------------------------------------------------------------- read (the opening reflection)
 if ($mode === 'read') {
     $story = mb_substr(trim((string) ($in['story'] ?? '')), 0, 4000);
@@ -256,6 +317,29 @@ $schema = ['type' => 'object', 'additionalProperties' => false,
         'followup' => ['type' => 'string'], 'review_request' => ['type' => 'string'], 'watch_out' => ['type' => 'string'],
         'help' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['name', 'how'], 'properties' => ['name' => ['type' => 'string'], 'how' => ['type' => 'string']]]],
     ]];
+// The Neboolyte Playbook: proven plays in our own words, plus plays approved in the admin panel. The plan is built from
+// the ones that match this owner's industry, stage and weakest areas, so advice is consistent and improves over time.
+$plays = [];
+foreach ([__DIR__ . '/playbook.json', $home . '/neboolyte-ai-usage/playbook-overrides.json'] as $f) { $j = is_file($f) ? json_decode((string) file_get_contents($f), true) : null; if (is_array($j)) $plays = array_merge($plays, $j); }
+$ctx = is_array($in['ctx'] ?? null) ? $in['ctx'] : [];
+$cat = (string) ($ctx['cat'] ?? ''); $stage = (string) ($ctx['stage'] ?? ''); $weak = array_slice(array_map('strval', (array) ($ctx['weak'] ?? [])), 0, 3);
+$scored = [];
+foreach ($plays as $p) {
+    if (!is_array($p) || empty($p['id']) || empty($p['title'])) continue;
+    $t = $p['tags'] ?? []; $sc = 0;
+    foreach ($weak as $i => $w) if (in_array($w, (array) ($t['leaks'] ?? []), true)) $sc += 6 - $i * 2;
+    if (in_array($stage, (array) ($t['stages'] ?? []), true)) $sc += 2;
+    $ind = (array) ($t['industries'] ?? []); if ($ind && in_array($cat, $ind, true)) $sc += 3; elseif ($ind && !in_array($cat, $ind, true)) $sc -= 4;
+    if ($sc > 0) $scored[] = [$sc, $p];
+}
+usort($scored, fn ($x, $y) => $y[0] <=> $x[0]);
+$picked = array_map(fn ($x) => $x[1], array_slice($scored, 0, 8));
+$playText = '';
+foreach ($picked as $p) $playText .= "- [{$p['id']}] {$p['title']}: {$p['when']} Steps: " . implode(' ', (array) ($p['steps'] ?? [])) . " Measure: " . ($p['measure'] ?? '') . "\n";
+$schema['required'][] = 'months'; $schema['required'][] = 'plays_used';
+$schema['properties']['months'] = ['type' => 'array', 'items' => ['type' => 'array', 'items' => ['type' => 'string']]];
+$schema['properties']['plays_used'] = ['type' => 'array', 'items' => ['type' => 'string']];
+
 $system = <<<TXT
 You are Neboolyte AI, a seasoned business mentor writing the personal parts of a small-business owner's Growth Check from their answers, their website check and their local competitors (when given). Many owners have no business or digital training: write in plain, warm, confident English with no jargon. Be specific to their business, product, customers and city, and use proven small-business methods (fast replies and follow-up, reviews and social proof, a clear offer, one channel done well, repeat customers, measuring results). Never invent facts, numbers, clients or results.
 
@@ -268,12 +352,18 @@ Return:
 - review_request: a short message asking a happy customer for a Google review. Use [Name] and [link].
 - watch_out: one sentence on the most common mistake a business like theirs makes next.
 - help: two to four Neboolyte services, products or packages from the company facts below that would fix their biggest problems, using the exact names from the facts, each with "how": one or two sentences on exactly what Neboolyte would do for this business. Order by impact. Never mention a price; pricing is agreed on the free call.
+- months: the 90-day plan as exactly three arrays (weeks 1-4, 5-8, 9-12), each with two or three specific steps for this business, built from the playbook plays below where they fit.
+- plays_used: the ids of the playbook plays you based the plan on.
 If the owner only has an idea, write for testing the idea and finding the first customers.
 $guard
 
+NEBOOLYTE PLAYBOOK (proven plays; prefer these over general advice)
+$playText
 COMPANY FACTS
 $facts
 TXT;
 $r = ask($config, $provider, $home, $capFile, 'plan', (string) ($config['model_plan'] ?? 'claude-sonnet-5-5'), $system, "The owner's Growth Check answers:\n<answers>\n" . $knownText . "</answers>", $schema, 2500);
 if (!$r) out(502, ['error' => 'failed']);
+$used = array_values(array_filter($picked, fn ($p) => in_array($p['id'], (array) ($r['plays_used'] ?? []), true)));
+$r['plays'] = array_map(fn ($p) => ['id' => $p['id'], 'title' => $p['title'], 'source' => $p['source'] ?? ''], $used ?: array_slice($picked, 0, 4));
 done($cacheKey, ['plan' => $r]);

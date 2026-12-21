@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const NB_SCHEMA = 2;
+const NB_SCHEMA = 3;
 const NB_STAGES = ['new' => 'New', 'contacted' => 'Contacted', 'call_booked' => 'Call booked', 'quote_sent' => 'Quote sent', 'won' => 'Won', 'lost' => 'Lost'];
 const NB_ROLES = ['owner' => 'Owner', 'staff' => 'Staff', 'viewer' => 'Viewer'];
 
@@ -179,8 +179,30 @@ function nb_schema_sql(): array {
     ];
 }
 
+/** Columns added after the first release (schema 3: what happened with each enquiry). Added only when missing. */
+function nb_schema_columns(): array {
+    return [
+        'leads' => [
+            'outcome' => "VARCHAR(20) NOT NULL DEFAULT 'open'",
+            'outcome_service' => "VARCHAR(190) NOT NULL DEFAULT ''",
+            'outcome_result' => 'TEXT NULL',
+            'recheck_score' => 'INT NULL',
+            'outcome_at' => 'DATETIME NULL',
+        ],
+    ];
+}
+
 function nb_migrate(): void {
     foreach (nb_schema_sql() as $sql) nb_db()->exec($sql);
+    foreach (nb_schema_columns() as $table => $cols) {
+        $have = q('SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', [$table])->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($cols as $col => $def) {
+            if (in_array($col, $have, true)) continue;
+            // Two requests may migrate at once; a column the other one just added is fine.
+            try { nb_db()->exec("ALTER TABLE `$table` ADD COLUMN `$col` $def"); }
+            catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; }
+        }
+    }
     $defaults = ['schema' => (string) NB_SCHEMA, 'notify_email' => '', 'keep_leads_months' => '24', 'keep_chats_months' => '12', 'store_chats' => '1'];
     foreach ($defaults as $k => $v) q('INSERT IGNORE INTO settings (k, v) VALUES (?, ?)', [$k, $v]);
     setting_set('schema', (string) NB_SCHEMA);

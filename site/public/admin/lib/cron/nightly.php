@@ -5,11 +5,15 @@
 // 2. Deletes enquiries and chats older than the retention settings (won clients are kept).
 // 3. Clears expired sessions and old sign-in attempts.
 // 4. Emails the owner a short morning digest when there is something to act on.
+// 5. Sends Growth Check re-check reminders (30 and 90 days after a saved plan, once each, never after "stop").
+// 6. On Mondays: asks the AI for better playbook plays from the last 30 days of outcomes; they wait for approval.
+// Test the learning step on any day with:  php nightly.php --force-learning
 
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__) . '/core.php';
+require dirname(__DIR__) . '/learning.php';
 
 $db = nb_db();
 if (!$db) { fwrite(STDERR, "No database\n"); exit(1); }
@@ -60,4 +64,7 @@ if ($to !== '' && ($newN || $due)) {
     nb_mail($to, "Neboolyte: $newN new enquir" . ($newN === 1 ? 'y' : 'ies') . ", $due follow-up" . ($due === 1 ? '' : 's') . ' due',
         "Good morning.\n\n$newN enquir" . ($newN === 1 ? 'y is' : 'ies are') . " waiting for a first reply, and $due follow-up" . ($due === 1 ? ' is' : 's are') . " due today.\n\nOpen the admin: https://neboolyte.com/admin/\n");
 }
+// 5. Re-check reminders. 6. Weekly learning. Failures here never stop the backup and digest above.
+try { $sentN = recheck_reminders(); echo "reminders: $sentN sent\n"; } catch (Throwable $e) { error_log('nb-reminders ' . $e->getMessage()); }
+try { echo 'learning: ' . learning_weekly(in_array('--force-learning', $argv ?? [], true)) . "\n"; } catch (Throwable $e) { error_log('nb-learning ' . $e->getMessage()); }
 echo "ok\n";

@@ -1,0 +1,843 @@
+[
+  {
+    "id": "one-clear-main-offer",
+    "title": "Write one clear main offer",
+    "when": "Customers are not sure what you actually sell or why they should pick you, because you list everything you do with equal weight.",
+    "steps": [
+      "Pick the one product or service that most of your money comes from, or that you most want to sell.",
+      "Write one sentence that says who it is for, what they get, and what problem it removes, for example 'Same-day AC repair for villas in Al Barsha'.",
+      "Put that sentence at the top of your website, your Google profile, your WhatsApp Business description and your social media bio.",
+      "Read it to three customers and ask them to repeat back what you do; rewrite it until they can."
+    ],
+    "measure": "Count how many enquiries per week ask for your main offer by name; aim for that number to rise over 4 weeks.",
+    "tags": { "leaks": ["offer"], "stages": ["new", "running"], "industries": [] },
+    "source": "Value proposition (common marketing practice)"
+  },
+  {
+    "id": "good-better-best-packages",
+    "title": "Offer three package levels instead of one price",
+    "when": "Every customer gets the same single option, so price-sensitive people walk away and people who would pay more never get the chance.",
+    "steps": [
+      "Take your most popular service and make a basic version, a standard version and a premium version.",
+      "Make the middle option the one you want most people to choose, and make the premium one include something people truly value, like speed, extra care or a longer guarantee.",
+      "Show all three side by side on your website, price list or menu, with the middle one marked 'most popular'.",
+      "Review which option people pick each month and adjust what goes into each level."
+    ],
+    "measure": "Track your average sale value per customer each month; the goal is for it to go up while the number of sales stays steady.",
+    "tags": { "leaks": ["offer", "convert"], "stages": ["running", "scale"], "industries": [] },
+    "source": "Good-better-best pricing and price anchoring"
+  },
+  {
+    "id": "stack-low-cost-bonuses",
+    "title": "Add bonuses that cost you little but customers value",
+    "when": "Customers compare you on price alone because your offer looks the same as everyone else's.",
+    "steps": [
+      "List ten things you could add that cost you little time or money, such as a free check-up, a how-to guide, priority booking or free delivery in your area.",
+      "Ask three recent customers which of these they would care about most.",
+      "Add the top two or three to your main offer and name each one clearly so people see the full value.",
+      "Use the bonuses instead of a discount when a customer asks for a lower price."
+    ],
+    "measure": "Count how many times a week you give a discount; aim to cut that number while your close rate (sales divided by enquiries) holds or improves.",
+    "tags": { "leaks": ["offer"], "stages": ["new", "running"], "industries": [] },
+    "source": "Hormozi-style offer stacking"
+  },
+  {
+    "id": "simple-guarantee",
+    "title": "Give a clear, simple guarantee",
+    "when": "People like what you offer but hesitate because they are afraid of wasting money if it goes wrong.",
+    "steps": [
+      "Write down the biggest worry customers have before they buy from you.",
+      "Create a guarantee that removes that worry, for example 'if the leak comes back within 30 days, we fix it free'.",
+      "Set clear, fair limits so the guarantee is affordable for you, and write them in plain words.",
+      "Show the guarantee on your quotes, website and WhatsApp messages, close to where people decide."
+    ],
+    "measure": "Compare your close rate for 4 weeks before and 4 weeks after; also count how many guarantee claims you get, so you know the true cost.",
+    "tags": { "leaks": ["offer", "trust"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Risk reversal"
+  },
+  {
+    "id": "ask-why-customers-bought",
+    "title": "Find out the real reason customers buy from you",
+    "when": "You are guessing what to say in your marketing, and your messages do not seem to land.",
+    "steps": [
+      "Call or message five recent customers and ask what was going on in their life when they decided to buy.",
+      "Ask what else they considered, including doing nothing, and why they chose you in the end.",
+      "Write down the exact words they use, and look for the same reasons coming up again and again.",
+      "Rewrite your headline, ads and WhatsApp greeting using those reasons and words."
+    ],
+    "measure": "Run the new wording for 4 weeks and compare enquiries per week with the 4 weeks before.",
+    "tags": { "leaks": ["offer", "convert"], "stages": ["idea", "new", "running"], "industries": [] },
+    "source": "Jobs to be done (Clayton Christensen)"
+  },
+  {
+    "id": "test-a-price-rise",
+    "title": "Test a small price rise on new customers",
+    "when": "You are busy but profit is thin, and you have not changed your prices in a long time.",
+    "steps": [
+      "Work out what each sale really costs you, including materials, staff time, delivery and fees.",
+      "Pick one product or service and raise the price for new customers only by an amount you choose.",
+      "Keep existing customers on the old price for a set period and tell them early before it changes.",
+      "Watch for a few weeks whether new customers still buy at the new price."
+    ],
+    "measure": "Track profit per sale and the number of new sales per week; if profit per sale rises and sales stay roughly steady, keep the new price.",
+    "tags": { "leaks": ["offer", "run"], "stages": ["running", "scale"], "industries": [] },
+    "source": "Value-based pricing"
+  },
+  {
+    "id": "bundle-for-bigger-orders",
+    "title": "Create bundles that make each order bigger",
+    "when": "Customers usually buy one item and leave, even though they often need related things.",
+    "steps": [
+      "Look at past orders and find items that people often buy together or need together.",
+      "Group them into a named bundle, for example a 'new baby kit' at a pharmacy or a 'family Friday meal' at a restaurant.",
+      "Price the bundle so it feels like better value than buying each item alone, while keeping your profit.",
+      "Show the bundle at the point of sale: on the menu, at the counter, in the WhatsApp catalogue or at checkout online."
+    ],
+    "measure": "Track average order value (total sales divided by number of orders) each week; aim for it to rise.",
+    "tags": { "leaks": ["offer", "convert"], "stages": ["running", "scale"], "industries": ["food", "retail", "health", "beauty"] },
+    "source": "Product bundling and average order value"
+  },
+  {
+    "id": "pick-one-customer-group",
+    "title": "Focus on one type of customer first",
+    "when": "You try to sell to everyone, so your message is vague and you cannot afford to reach all of them.",
+    "steps": [
+      "List your best customers from the past year: the ones who paid well, paid on time and were easy to work with.",
+      "Find what they have in common, such as area, type of business, age group or the problem they had.",
+      "Rewrite your main message so it speaks directly to that group.",
+      "Spend your next month of marketing time and budget only where that group can be found."
+    ],
+    "measure": "Count enquiries from your chosen group each week and how many become sales; aim for both to rise over 8 weeks.",
+    "tags": { "leaks": ["offer", "found"], "stages": ["idea", "new", "running"], "industries": [] },
+    "source": "Positioning (Al Ries and Jack Trout)"
+  },
+  {
+    "id": "complete-google-business-profile",
+    "title": "Fill in every part of your Google Business Profile",
+    "when": "People search for your type of business nearby on Google Maps, but you do not show up or your listing looks empty.",
+    "steps": [
+      "Claim or create your free Google Business Profile and verify it.",
+      "Choose the most accurate main category, then add every service, your opening hours, service areas, phone, WhatsApp link and website.",
+      "Upload at least ten real, clear photos: outside, inside, team, products and finished work.",
+      "Write a business description in plain words that says what you do and which areas you serve."
+    ],
+    "measure": "In the profile's performance section, watch calls, direction requests and website clicks each month; aim for a steady rise.",
+    "tags": { "leaks": ["found"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Local SEO (Google Business Profile guidelines)"
+  },
+  {
+    "id": "weekly-google-profile-updates",
+    "title": "Post on your Google profile every week",
+    "when": "Your Google listing exists but looks inactive, and competitors with fresher listings appear above you.",
+    "steps": [
+      "Set a fixed time each week, for example Sunday evening, to update your Google profile.",
+      "Add one new photo of real work, products or happy customers (with their permission).",
+      "Write one short post about an offer, a new item, a seasonal tip or a recent job.",
+      "Answer any new questions in the questions section and check your hours are still correct, especially around holidays like Eid or Christmas."
+    ],
+    "measure": "Count how many weeks in a row you posted, and watch profile views and calls month to month.",
+    "tags": { "leaks": ["found"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Local SEO (Google Business Profile guidelines)"
+  },
+  {
+    "id": "same-name-address-phone-everywhere",
+    "title": "Make your name, address and phone match everywhere",
+    "when": "Your business details are different on Google, Facebook, directories and your website, which confuses both customers and search engines.",
+    "steps": [
+      "Write down the exact official version of your business name, address and phone number.",
+      "Search your business name online and list every place it appears, including directories, maps, social media and marketplaces.",
+      "Update each one to match exactly, including spelling, unit number and phone format.",
+      "Keep the list so you can update all of them quickly if you ever move or change number."
+    ],
+    "measure": "Count how many listings match out of the total you found; aim for all of them.",
+    "tags": { "leaks": ["found", "trust"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Local SEO citation consistency (NAP: name, address, phone)"
+  },
+  {
+    "id": "page-per-service-and-area",
+    "title": "Make one web page for each main service and area",
+    "when": "You offer several services in several areas, but your website has one general page, so you rarely show up when people search for a specific service near them.",
+    "steps": [
+      "List your top services and the main areas or suburbs you serve.",
+      "Create a separate page for each main service, and for your biggest areas, written for that exact search, for example 'Kitchen renovation in Parramatta'.",
+      "On each page, explain the service, show real photos from that area if you have them, add prices or price ranges if you are comfortable, and include a clear contact button.",
+      "Link these pages from your home page and your Google profile."
+    ],
+    "measure": "Use free Google Search Console to watch how many people find each page from search each month.",
+    "tags": { "leaks": ["found"], "stages": ["running", "scale"], "industries": ["trades", "services", "health", "beauty", "property", "education"] },
+    "source": "Local SEO (location and service pages)"
+  },
+  {
+    "id": "answer-real-customer-questions",
+    "title": "Publish honest answers to the questions customers ask",
+    "when": "Customers ask you the same questions again and again, and nobody finds you online before they are ready to buy.",
+    "steps": [
+      "Write down every question customers ask you for two weeks, including about price, timing, problems and comparisons.",
+      "Pick the five most common and write a plain, honest answer to each as a page or post on your website.",
+      "Include the hard topics others avoid, like what affects the price and when you are not the right fit.",
+      "Share each answer on WhatsApp and social media when the question comes up."
+    ],
+    "measure": "Count how many visitors those answer pages get each month, and how many new enquiries mention them.",
+    "tags": { "leaks": ["found", "trust"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "They Ask, You Answer (Marcus Sheridan)"
+  },
+  {
+    "id": "get-recommended-by-ai-assistants",
+    "title": "Make it easy for AI assistants to recommend you",
+    "when": "More people ask ChatGPT, Gemini or similar AI assistants for recommendations, and your business never gets mentioned.",
+    "steps": [
+      "Ask two or three AI assistants questions a customer would ask, such as 'best used car dealer in Sharjah', and note who they recommend and why.",
+      "Make sure your website clearly states in plain text what you do, where, for whom, your opening hours and what makes you different.",
+      "Keep your details identical on Google, directories and social media, and keep collecting reviews, because these assistants draw on what is written about you across the web.",
+      "Add a page of questions and answers about your business and industry, written the way customers actually ask.",
+      "Repeat the same AI questions every month and note whether you appear."
+    ],
+    "measure": "Each month, count how many of your test questions (for example 10) mention your business; aim for that count to rise.",
+    "tags": { "leaks": ["found"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Generative engine optimisation (being visible in AI answers)"
+  },
+  {
+    "id": "list-on-the-right-marketplaces",
+    "title": "List your business where your customers already search",
+    "when": "Your customers use specific apps or portals to find businesses like yours, and you are missing or poorly listed there.",
+    "steps": [
+      "Ask customers which apps or sites they used before they found you, and check where your competitors are listed.",
+      "Pick the two that matter most for your industry and country, for example a food delivery app, a property portal, a car classifieds site or a local tradie directory.",
+      "Create a complete listing with real photos, clear prices or price ranges, and fast contact options.",
+      "Check the listing every week to reply to messages and reviews."
+    ],
+    "measure": "Count enquiries or orders per week from each listing, and drop any that bring nothing after 8 weeks.",
+    "tags": { "leaks": ["found"], "stages": ["new", "running"], "industries": [] },
+    "source": "Common small-business practice"
+  },
+  {
+    "id": "weekly-short-videos",
+    "title": "Post one short phone video every week",
+    "when": "Your social media is quiet or only shows posters, and people scroll past without stopping.",
+    "steps": [
+      "Pick one simple video type you can repeat, such as behind the scenes, a quick tip, a finished job or a customer question answered.",
+      "Film it on your phone in good daylight, under one minute, and say the main point in the first few seconds.",
+      "Add short captions on screen, because many people watch without sound.",
+      "Post it on Instagram Reels, TikTok or Facebook, and to your WhatsApp status, at the same time each week."
+    ],
+    "measure": "Count how many weeks in a row you posted, and track enquiries that say they saw a video.",
+    "tags": { "leaks": ["found", "trust"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Content consistency (common social media practice)"
+  },
+  {
+    "id": "property-listing-quality",
+    "title": "Make every property listing complete and easy to judge",
+    "when": "Your property listings get views but few serious enquiries, because buyers or tenants cannot judge the property from what you show.",
+    "steps": [
+      "Shoot bright, straight photos of every room in daylight, plus the view, building entrance and parking.",
+      "Add a simple floor plan and a short walk-through video filmed on your phone.",
+      "Write the description with the facts people filter by first: size, price, payment plan or cheques, service charges, nearby schools and transport.",
+      "Check that the listing has any permit or registration number your local rules require, and remove listings that are no longer available."
+    ],
+    "measure": "Track enquiries per listing per week; aim for your listings to beat your own past average.",
+    "tags": { "leaks": ["found", "trust"], "stages": ["new", "running", "scale"], "industries": ["property"] },
+    "source": "Common real estate listing practice"
+  },
+  {
+    "id": "car-video-walkarounds",
+    "title": "Film a video walk-around for every car you list",
+    "when": "Buyers message you with the same basic questions about each car, or travel to see it and walk away disappointed.",
+    "steps": [
+      "Film a two to three minute phone video of each car: outside all around, close-ups of any marks, interior, boot, engine running and the dashboard with mileage.",
+      "Say the key facts out loud: year, mileage, service history, number of owners and any known issues.",
+      "Add the video to the listing on your website and classifieds, and send it on WhatsApp to every enquiry.",
+      "Ask buyers who visit whether the video was accurate, and keep it honest."
+    ],
+    "measure": "Compare how many enquiries turn into test drives, and how many test drives turn into sales, before and after adding videos.",
+    "tags": { "leaks": ["found", "trust", "convert"], "stages": ["new", "running", "scale"], "industries": ["cars"] },
+    "source": "Common car dealer practice"
+  },
+  {
+    "id": "ask-every-happy-customer-for-a-review",
+    "title": "Ask every happy customer for a Google review",
+    "when": "You have happy customers but only a handful of reviews, so new people trust competitors with more reviews.",
+    "steps": [
+      "Get your direct Google review link from your Business Profile and turn it into a short link or QR code.",
+      "Ask for the review at the happy moment: when the job is finished, the order is collected or the customer thanks you.",
+      "Send a short WhatsApp or SMS message the same day with the link, using the customer's name.",
+      "Never pay for reviews or write fake ones; follow the review platform's rules."
+    ],
+    "measure": "Count new Google reviews per month; set a target number, such as one review for every ten customers served.",
+    "tags": { "leaks": ["trust", "found"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Social proof (Robert Cialdini)"
+  },
+  {
+    "id": "reply-to-every-review",
+    "title": "Reply to every review, good and bad",
+    "when": "Reviews sit unanswered, and one angry review is the first thing new customers read.",
+    "steps": [
+      "Check your reviews twice a week and reply to each one within a few days.",
+      "Thank good reviewers by name and mention what they bought, in one or two warm sentences.",
+      "For bad reviews, stay calm, apologise for their experience, and invite them to contact you directly to fix it.",
+      "If a bad review shows a real problem, fix the problem inside the business, not just the reply."
+    ],
+    "measure": "Track the share of reviews you have replied to (aim for all of them) and your average star rating each quarter.",
+    "tags": { "leaks": ["trust"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Common small-business practice"
+  },
+  {
+    "id": "close-the-review-gap",
+    "title": "Close the review gap with your top competitors",
+    "when": "Competitors near you have many more reviews or a higher rating, so they win the customer before you get a chance.",
+    "steps": [
+      "Search your main service on Google Maps and write down the review count and rating of the top three businesses.",
+      "Set a target to match the third place within a few months, then the first.",
+      "Turn on a simple review request after every sale, using the review play above.",
+      "Read competitors' bad reviews to find what customers dislike, and make sure you do the opposite."
+    ],
+    "measure": "Each month, write down your review count against the three competitors; the gap should shrink.",
+    "tags": { "leaks": ["trust", "found"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Competitive benchmarking"
+  },
+  {
+    "id": "before-and-after-proof",
+    "title": "Show before and after photos of real jobs",
+    "when": "Customers cannot picture the quality of your work, so they choose whoever is cheapest.",
+    "steps": [
+      "Make it a team rule to take a 'before' photo at the start of every job, and an 'after' photo from the same angle at the end.",
+      "Keep photos in one shared folder sorted by job type.",
+      "Post the best pairs on your Google profile, website and social media, with one line on what was done.",
+      "Send relevant pairs to new enquiries on WhatsApp when you quote."
+    ],
+    "measure": "Count how many before and after pairs you publish each month, and compare your quote-to-job rate before and after.",
+    "tags": { "leaks": ["trust", "convert"], "stages": ["new", "running", "scale"], "industries": ["trades", "beauty", "health", "cars", "services"] },
+    "source": "Social proof (Robert Cialdini)"
+  },
+  {
+    "id": "customer-story-case-studies",
+    "title": "Turn three happy customers into short stories",
+    "when": "You say you are good, but you have no real examples that show it.",
+    "steps": [
+      "Pick three customers whose problem was common and whose result was clear.",
+      "Ask permission, then write each story in three parts: the problem they had, what you did, and what changed for them.",
+      "Add a photo and, if they agree, their name, business or area.",
+      "Put the stories on your website, in your quotes and in your social media."
+    ],
+    "measure": "Track how many enquiries mention a story, and how many quotes with a story attached become sales.",
+    "tags": { "leaks": ["trust", "convert"], "stages": ["running", "scale"], "industries": [] },
+    "source": "Problem-solution-result case studies (common marketing practice)"
+  },
+  {
+    "id": "consistent-brand-basics",
+    "title": "Use the same logo, colours and name everywhere",
+    "when": "Your shop sign, social media, invoices and website all look different, so the business feels less professional.",
+    "steps": [
+      "Choose one version of your logo, two or three main colours and one or two fonts.",
+      "Write them on a one-page brand sheet with the exact colour codes and save the logo files in one shared folder.",
+      "Update your social media pictures, WhatsApp profile, Google profile, invoices, quotes and signage to match.",
+      "Give the brand sheet to anyone who designs or prints for you."
+    ],
+    "measure": "List every place your brand appears and count how many match the brand sheet; aim for all of them.",
+    "tags": { "leaks": ["trust"], "stages": ["idea", "new", "running"], "industries": [] },
+    "source": "Brand consistency (common branding practice)"
+  },
+  {
+    "id": "show-real-faces",
+    "title": "Show the real people behind the business",
+    "when": "Your online presence uses stock photos or only logos, so people feel they are dealing with a faceless company.",
+    "steps": [
+      "Take clear, friendly photos of the owner and each team member at work.",
+      "Add an 'about us' section with short, warm lines about who you are and why you do this work.",
+      "Use real team photos on your Google profile, website and social media instead of stock images.",
+      "Record a short welcome video of the owner explaining what customers can expect."
+    ],
+    "measure": "Compare how many website visitors contact you before and after, using a simple count of enquiries per 100 visitors.",
+    "tags": { "leaks": ["trust"], "stages": ["new", "running"], "industries": [] },
+    "source": "Liking principle (Robert Cialdini)"
+  },
+  {
+    "id": "show-licences-and-credentials",
+    "title": "Display your licences, registrations and credentials",
+    "when": "Customers worry whether you are properly licensed, qualified or insured, especially for health, property, money or home work.",
+    "steps": [
+      "List every licence, registration, certification and insurance your business holds, such as a trade licence, health authority licence, real estate registration or business number.",
+      "Show them clearly on your website footer, quotes, invoices and Google profile.",
+      "Add a short line explaining what each one means for the customer, for example 'licensed by the health authority, so our pharmacists are qualified'.",
+      "Keep them current and set reminders before each one expires."
+    ],
+    "measure": "Count how many customers ask about licences or qualifications before buying; the number should fall.",
+    "tags": { "leaks": ["trust"], "stages": ["new", "running", "scale"], "industries": ["health", "property", "trades", "cars", "education", "services"] },
+    "source": "Trust signals (common practice)"
+  },
+  {
+    "id": "reply-within-five-minutes",
+    "title": "Reply to every new enquiry within minutes",
+    "when": "Enquiries come in but you reply hours later, by which time the customer has already contacted someone else.",
+    "steps": [
+      "Set a target reply time for new enquiries, for example within 5 minutes during working hours, a common rule of thumb.",
+      "Turn on notifications for every channel enquiries arrive through, and decide who answers each one.",
+      "Prepare short saved replies that greet the customer by name and ask one helpful question.",
+      "Set an automatic out-of-hours reply that says when you will answer."
+    ],
+    "measure": "For one week, write down the time each enquiry came in and when you replied; track your average reply time and aim to hit your target.",
+    "tags": { "leaks": ["convert"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Speed-to-lead research"
+  },
+  {
+    "id": "set-up-whatsapp-business",
+    "title": "Set up WhatsApp Business properly",
+    "when": "Customers message you on WhatsApp but you use a personal account, so messages get lost and you have no catalogue, labels or quick replies.",
+    "steps": [
+      "Install the free WhatsApp Business app on a business phone number and fill in your profile, hours, address and website.",
+      "Add a catalogue with photos, short descriptions and prices or price ranges for your main products or services.",
+      "Create a greeting message, an away message and quick replies for your five most common questions.",
+      "Use labels such as 'new enquiry', 'quote sent', 'paid' and 'follow up' to track every chat."
+    ],
+    "measure": "Each week, count chats labelled 'new enquiry' and how many move to 'paid'; aim for that share to rise.",
+    "tags": { "leaks": ["convert", "run"], "stages": ["new", "running"], "industries": [] },
+    "source": "Common small-business practice"
+  },
+  {
+    "id": "follow-up-plan",
+    "title": "Follow up every quote at least three times",
+    "when": "You send quotes or prices and then wait, and most people never reply.",
+    "steps": [
+      "Decide a simple follow-up schedule, for example day 1, day 3 and day 7 after the quote.",
+      "Write a different short message for each one: check they received it, answer a common question, then ask if they want to go ahead or close the file.",
+      "Note each follow-up date in a calendar, notebook or tracking sheet so none are missed.",
+      "Stop politely after the last one, and leave the door open for later."
+    ],
+    "measure": "Track your quote-to-sale rate (sales divided by quotes sent) each month; aim for it to rise.",
+    "tags": { "leaks": ["convert"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Sales follow-up cadence (common sales practice)"
+  },
+  {
+    "id": "objection-answer-sheet",
+    "title": "Write down answers to the top five objections",
+    "when": "Customers say 'too expensive', 'I'll think about it' or 'I found it cheaper', and you or your team do not know what to say.",
+    "steps": [
+      "List the five reasons customers give for not buying, using notes from real conversations.",
+      "For each, write a calm, honest answer: show you understand, then explain the value or offer a smaller option.",
+      "Share the sheet with everyone who talks to customers and practise saying the answers out loud.",
+      "Update it each month with new objections and the answers that worked best."
+    ],
+    "measure": "Track how many enquiries become sales each month; also count how often each objection appears.",
+    "tags": { "leaks": ["convert"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Objection handling (feel-felt-found method)"
+  },
+  {
+    "id": "fast-phone-friendly-website",
+    "title": "Make your website fast on phones with one clear button",
+    "when": "Most visitors use their phone, but your site is slow, hard to read or does not show clearly how to contact you.",
+    "steps": [
+      "Open your website on your own phone using mobile data and note anything slow, small or confusing.",
+      "Run a free speed check such as Google PageSpeed Insights and fix the biggest problems, often large images.",
+      "Choose one main action, such as 'Message us on WhatsApp' or 'Book now', and show that button clearly on every page.",
+      "Make phone numbers and addresses tap-to-call and tap-to-map."
+    ],
+    "measure": "Track enquiries per 100 website visitors each month; aim for it to rise.",
+    "tags": { "leaks": ["convert", "found"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Conversion rate optimisation and Google Core Web Vitals"
+  },
+  {
+    "id": "property-enquiry-response-speed",
+    "title": "Answer every property enquiry fast, with the details ready",
+    "when": "Buyers and tenants send enquiries to several agents at once, and the agent who answers first with useful details wins the viewing.",
+    "steps": [
+      "Set a team target for answering portal and WhatsApp enquiries, for example within a few minutes during working hours.",
+      "Prepare a saved reply for each live listing with the video link, floor plan, price, payment terms and available viewing times.",
+      "Ask two qualifying questions early, such as budget and move-in date, so you focus on serious people.",
+      "Book a viewing time in the first conversation whenever you can."
+    ],
+    "measure": "Track average reply time and the number of viewings booked per 10 enquiries each week.",
+    "tags": { "leaks": ["convert"], "stages": ["new", "running", "scale"], "industries": ["property"] },
+    "source": "Speed-to-lead research"
+  },
+  {
+    "id": "car-finance-first-listings",
+    "title": "Show the monthly payment next to the car price",
+    "when": "Most of your buyers pay by monthly instalments, but your listings only show the full price, so buyers do not know if they can afford the car.",
+    "steps": [
+      "Work with your finance partners to estimate a typical monthly payment for each car, with the deposit and term stated.",
+      "Show the 'from' monthly figure clearly next to the full price on every listing, with a note that it depends on approval.",
+      "Add a simple 'check my finance' button that starts a WhatsApp chat or short form.",
+      "Prepare a checklist of documents buyers need for finance so they come ready."
+    ],
+    "measure": "Count finance enquiries per week and how many become approved sales; aim for both to rise.",
+    "tags": { "leaks": ["convert", "offer"], "stages": ["running", "scale"], "industries": ["cars"] },
+    "source": "Common car dealer practice"
+  },
+  {
+    "id": "simple-lead-tracker",
+    "title": "Track every enquiry in one simple list",
+    "when": "Enquiries come through calls, WhatsApp, Instagram and walk-ins, and nobody knows who was followed up or why people did not buy.",
+    "steps": [
+      "Create one shared sheet or free simple CRM (a customer list tool) with columns for name, contact, where they came from, what they want, stage and next step date.",
+      "Add every enquiry the same day it arrives, from every channel.",
+      "Spend ten minutes each morning checking who needs a follow-up today.",
+      "At month end, note where your paying customers came from and why lost ones said no."
+    ],
+    "measure": "Count enquiries, sales and close rate each month by source, so you know which channel brings real customers.",
+    "tags": { "leaks": ["convert", "run"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Sales pipeline management"
+  },
+  {
+    "id": "missed-call-text-back",
+    "title": "Send a message back to every missed call",
+    "when": "You miss calls while working, serving customers or driving, and many of those callers never try again.",
+    "steps": [
+      "Turn on your phone's or phone system's missed-call message, or set a habit of checking missed calls every hour.",
+      "Send a short WhatsApp or SMS: say sorry you missed them, ask what they need, and say when you will call back.",
+      "Call back at the time you promised.",
+      "Note missed calls in your lead tracker so none are forgotten."
+    ],
+    "measure": "Count missed calls each week and how many you reached back within an hour; aim to reach nearly all of them.",
+    "tags": { "leaks": ["convert"], "stages": ["new", "running"], "industries": ["trades", "health", "beauty", "cars", "services", "food"] },
+    "source": "Common small-business practice"
+  },
+  {
+    "id": "clinic-no-show-reminders",
+    "title": "Send appointment reminders to cut no-shows",
+    "when": "Patients or clients book appointments but do not turn up, leaving empty slots and lost income.",
+    "steps": [
+      "Send an automatic reminder by WhatsApp or SMS one or two days before each appointment, and again a few hours before.",
+      "Ask them to reply to confirm, and make it easy to reschedule instead of just not coming.",
+      "Keep a short waiting list of people who want an earlier slot, and offer them any cancellations.",
+      "Consider a fair, clearly stated deposit or cancellation policy for appointments that are often missed."
+    ],
+    "measure": "Track your no-show rate (missed appointments divided by booked appointments) each week; aim for it to fall.",
+    "tags": { "leaks": ["convert", "run"], "stages": ["new", "running", "scale"], "industries": ["health", "beauty", "education", "services"] },
+    "source": "Appointment reminder systems (common clinic practice)"
+  },
+  {
+    "id": "keep-your-own-customer-list",
+    "title": "Build your own customer contact list",
+    "when": "You serve many customers but have no way of contacting them again, so every sale starts from zero.",
+    "steps": [
+      "Ask every customer for permission to save their name and WhatsApp number or email, and note what they bought.",
+      "Keep the list in one safe place, such as a sheet, your till system or a simple CRM, and follow your local privacy rules.",
+      "Add a simple reason for joining, such as order updates, birthday treats or early access to offers.",
+      "Message the list only with useful things and make it easy for people to opt out."
+    ],
+    "measure": "Count how many customers are on your list each month, and what share of sales come from people already on it.",
+    "tags": { "leaks": ["back"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Customer database marketing (owned audience)"
+  },
+  {
+    "id": "thank-you-and-check-in",
+    "title": "Send a thank-you and check-in after each sale",
+    "when": "Customers buy once and you never speak again, so they forget you or go elsewhere next time.",
+    "steps": [
+      "Send a short thank-you message on the day of the sale, by WhatsApp, SMS or email.",
+      "Send a check-in a few days later asking if everything is fine and if they have any questions.",
+      "Fix any small problem quickly when they reply.",
+      "In the check-in, mention one helpful next step, such as how to care for the product or when their next service is due."
+    ],
+    "measure": "Track repeat purchase rate: of customers in a month, how many buy again within 90 days.",
+    "tags": { "leaks": ["back", "trust"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Customer onboarding and after-sales care (common practice)"
+  },
+  {
+    "id": "pharmacy-refill-reminders",
+    "title": "Remind regular customers when their medicine runs out",
+    "when": "Customers on regular medicines buy from you once, then buy their refill from whichever pharmacy is closest that day.",
+    "steps": [
+      "With the customer's permission, note the medicine and how many days the pack lasts when they buy it.",
+      "Send a friendly WhatsApp or SMS reminder a few days before it runs out, asking if they want it ready to collect or delivered.",
+      "Keep the reminder general and private; do not write sensitive health details in the message.",
+      "Prepare the order when they reply so collection or delivery is quick."
+    ],
+    "measure": "Count how many reminders are sent each week and how many lead to a refill with you; aim for that share to rise.",
+    "tags": { "leaks": ["back"], "stages": ["new", "running", "scale"], "industries": ["health", "retail"] },
+    "source": "Refill reminder programmes (common pharmacy practice)"
+  },
+  {
+    "id": "service-due-reminders",
+    "title": "Remind customers when their next service is due",
+    "when": "Your service needs repeating, like a car service, AC clean, haircut or check-up, but customers forget and go elsewhere.",
+    "steps": [
+      "For each service, decide the usual gap before the next one, for example every few months.",
+      "Record the date of each customer's last service and calculate their next due date.",
+      "Send a reminder a week or two before it is due, with an easy way to book.",
+      "Offer to book the next visit before the customer leaves."
+    ],
+    "measure": "Track how many customers come back within their due window each month; aim for that number to rise.",
+    "tags": { "leaks": ["back"], "stages": ["running", "scale"], "industries": ["cars", "trades", "beauty", "health", "services"] },
+    "source": "Customer lifetime value (common service business practice)"
+  },
+  {
+    "id": "ask-for-referrals-simply",
+    "title": "Ask happy customers to refer one friend",
+    "when": "Most of your best customers came from word of mouth, but you never actually ask for it, so it happens by luck.",
+    "steps": [
+      "Ask for a referral at the happy moment, right after a good result or a thank-you.",
+      "Make it specific: 'Do you know one person who needs this too?'",
+      "Give them something easy to forward, like a WhatsApp message with your link and a short description.",
+      "Thank every person who refers, and consider a small, fair reward for both the referrer and the new customer."
+    ],
+    "measure": "Count new customers per month who came from a referral, and track the number of referrals you asked for.",
+    "tags": { "leaks": ["back", "found"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Referral marketing"
+  },
+  {
+    "id": "simple-loyalty-reward",
+    "title": "Start a simple loyalty reward",
+    "when": "Customers like you but have no extra reason to choose you over a nearby competitor next time.",
+    "steps": [
+      "Choose one simple reward, such as the sixth coffee free, a free add-on after five visits or a birthday treat.",
+      "Track it with a stamp card, your till system or a note against the customer's number.",
+      "Tell every customer about it at the till, on receipts and on WhatsApp.",
+      "Review after three months whether loyal customers are visiting more often."
+    ],
+    "measure": "Track how often each regular customer visits per month, before and after the reward starts.",
+    "tags": { "leaks": ["back"], "stages": ["running", "scale"], "industries": ["food", "beauty", "retail", "health", "cars"] },
+    "source": "Customer loyalty programmes"
+  },
+  {
+    "id": "win-back-lapsed-customers",
+    "title": "Win back customers who stopped coming",
+    "when": "Your customer list has many people who used to buy regularly but have not bought for months.",
+    "steps": [
+      "Sort your customer list by last purchase date, and find people who have not bought for longer than usual.",
+      "Put the ones who bought most often or spent most at the top.",
+      "Send a personal message: say you miss them, ask if anything went wrong, and give a reason to return, such as something new or a welcome-back offer.",
+      "Listen to any complaints and fix what you can."
+    ],
+    "measure": "Count how many of the customers you messaged buy again within 30 days.",
+    "tags": { "leaks": ["back"], "stages": ["running", "scale"], "industries": [] },
+    "source": "RFM analysis (recency, frequency, monetary value)"
+  },
+  {
+    "id": "festival-pre-order-calendar",
+    "title": "Plan a pre-order calendar for festivals and busy days",
+    "when": "Big days like Eid, Ramadan iftar, Pohela Boishakh, Diwali, Christmas, Mother's Day and school events bring rushes you are not ready for, and some customers order elsewhere.",
+    "steps": [
+      "Mark every festival, holiday and local event that affects your sales on a twelve-month calendar.",
+      "For each one, create a special menu or product set and open pre-orders a few weeks ahead.",
+      "Announce pre-orders to your customer list, WhatsApp status and social media, with a clear last order date.",
+      "Use the pre-order numbers to plan ingredients, stock and staff, and take a deposit where sensible."
+    ],
+    "measure": "Count pre-orders for each festival and compare with the same festival last year.",
+    "tags": { "leaks": ["back", "convert", "run"], "stages": ["new", "running", "scale"], "industries": ["food", "retail", "beauty"] },
+    "source": "Seasonal demand planning (common practice)"
+  },
+  {
+    "id": "weekly-five-numbers",
+    "title": "Check five key numbers every week",
+    "when": "You only find out how the business is doing when the bank balance surprises you.",
+    "steps": [
+      "Pick five numbers that matter most, for example enquiries, sales, average sale value, cash in the bank and money owed to you.",
+      "Write them in a simple sheet each week, at the same time.",
+      "Look at the trend over the last four weeks, not just this week.",
+      "Pick one number that looks weakest and choose one action to improve it next week."
+    ],
+    "measure": "Count how many weeks in a row you filled in the sheet; the habit itself is the first goal.",
+    "tags": { "leaks": ["run"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "Key performance indicators (one-page dashboard)"
+  },
+  {
+    "id": "simple-cash-flow-forecast",
+    "title": "Forecast your cash for the next 13 weeks",
+    "when": "You are profitable on paper but often short of cash to pay rent, suppliers or salaries.",
+    "steps": [
+      "In a sheet, list each of the next 13 weeks across the top.",
+      "For each week, write the money you expect to come in and the money that must go out, such as rent, salaries, suppliers, loans and fees.",
+      "Look for weeks where cash goes too low, and act early: chase unpaid invoices, ask for deposits, or move a supplier payment by agreement.",
+      "Update the sheet every week with what really happened."
+    ],
+    "measure": "Track the lowest cash balance in your forecast each week; aim to keep it above a safety amount you set.",
+    "tags": { "leaks": ["run"], "stages": ["new", "running", "scale"], "industries": [] },
+    "source": "13-week cash flow forecast"
+  },
+  {
+    "id": "separate-and-set-aside-money",
+    "title": "Separate business money and set aside profit first",
+    "when": "Business and personal money are mixed, so you never know what you really earn or how much you can safely spend.",
+    "steps": [
+      "Open a separate bank account for the business if you do not have one, and run all business money through it.",
+      "Open one more account for tax and one for profit or savings.",
+      "Every time money comes in, move a set share, chosen by you, into the tax and profit accounts first.",
+      "Run the business on what is left, and adjust costs if it is not enough."
+    ],
+    "measure": "Check the balance of your profit and tax accounts each month; they should grow steadily.",
+    "tags": { "leaks": ["run"], "stages": ["new", "running"], "industries": [] },
+    "source": "Profit First (Mike Michalowicz)"
+  },
+  {
+    "id": "find-your-best-twenty-percent",
+    "title": "Find the few customers and products that make most of your profit",
+    "when": "You are busy with many small jobs or products and do not know which ones are actually worth your time.",
+    "steps": [
+      "List your sales from the last few months by customer and by product or service.",
+      "Sort them from highest profit to lowest.",
+      "Find the small group at the top that brings most of the profit; this is often roughly the top fifth, a well-known rule of thumb.",
+      "Spend more effort finding and keeping customers like those, and review whether low-profit items or customers are worth keeping."
+    ],
+    "measure": "Track profit per month and the share of it coming from your top group of customers or products.",
+    "tags": { "leaks": ["run", "offer"], "stages": ["running", "scale"], "industries": [] },
+    "source": "Pareto principle (80/20 rule)"
+  },
+  {
+    "id": "write-down-key-processes",
+    "title": "Write down how your key jobs are done",
+    "when": "Everything depends on you, quality changes depending on who does the work, and you cannot take a day off.",
+    "steps": [
+      "List the five tasks that happen most often, such as taking an order, doing a job, handling a complaint or closing the till.",
+      "For each, write a short checklist or record a phone video while you do it.",
+      "Ask a team member to follow it while you watch, and fix any step that confuses them.",
+      "Keep all checklists in one shared folder and update them when something changes."
+    ],
+    "measure": "Count how many of your key tasks have a written checklist, and how many days per month the business runs without you stepping in.",
+    "tags": { "leaks": ["run"], "stages": ["running", "scale"], "industries": [] },
+    "source": "The E-Myth (Michael Gerber) and standard operating procedures"
+  },
+  {
+    "id": "automate-one-repeated-task",
+    "title": "Automate one boring task each month",
+    "when": "You or your team spend hours each week on repeated admin like typing invoices, sending reminders or copying details between apps.",
+    "steps": [
+      "For one week, write down every repeated task and roughly how long it takes.",
+      "Pick the one that takes the most time and follows the same steps each time.",
+      "Use a tool you already have, such as your booking system, accounting app, WhatsApp Business quick replies or a simple automation tool, to do it automatically.",
+      "Check the automation works correctly for two weeks before fully trusting it."
+    ],
+    "measure": "Write down the hours per week saved; aim to free up a set number of hours each month.",
+    "tags": { "leaks": ["run"], "stages": ["running", "scale"], "industries": [] },
+    "source": "Process automation (common small-business practice)"
+  },
+  {
+    "id": "make-your-first-hire-well",
+    "title": "Plan your first or next hire with a simple scorecard",
+    "when": "You are too busy to grow, but you are worried about hiring the wrong person.",
+    "steps": [
+      "Write down the tasks you will hand over, and the results the new person must deliver in their first 90 days.",
+      "List the skills and attitudes needed to get those results, and the ones that would be a deal-breaker.",
+      "Give shortlisted people a small paid practical task similar to the real work.",
+      "Check references, follow your local employment and visa rules, and plan a clear first-week training using your written checklists."
+    ],
+    "measure": "At 30, 60 and 90 days, score the new person against the results you wrote down.",
+    "tags": { "leaks": ["run"], "stages": ["running", "scale"], "industries": [] },
+    "source": "Job scorecard method from 'Who' (Geoff Smart and Randy Street)"
+  },
+  {
+    "id": "set-stock-reorder-points",
+    "title": "Set a reorder point for your top-selling items",
+    "when": "You often run out of popular items while slow items sit on the shelf tying up cash.",
+    "steps": [
+      "List the items you sell most and the items that bring most of your profit.",
+      "For each, note how many you sell in a normal week and how long your supplier takes to deliver.",
+      "Set a reorder point: the stock level at which you must reorder, covering the delivery time plus a small safety buffer you choose.",
+      "Check stock against these points on a fixed day each week, and stop reordering items that have not sold for months."
+    ],
+    "measure": "Count how many times per month a top item runs out; aim for zero.",
+    "tags": { "leaks": ["run"], "stages": ["running", "scale"], "industries": ["retail", "food", "health", "beauty", "cars"] },
+    "source": "Reorder point and ABC inventory analysis"
+  },
+  {
+    "id": "talk-to-potential-customers-first",
+    "title": "Talk to 20 potential customers before you build",
+    "when": "You have a business idea but do not yet know if people truly have the problem or would pay to solve it.",
+    "steps": [
+      "Write down who you think your customer is and the problem you believe they have.",
+      "Find 20 such people through friends, community groups, markets or online groups, and ask for 15 minutes.",
+      "Ask about their past behaviour, not your idea: how they deal with the problem today, what it costs them and what they have tried.",
+      "Write down what they actually said and look for patterns before deciding anything."
+    ],
+    "measure": "Count how many of the 20 describe the problem as serious and already spend time or money on it.",
+    "tags": { "leaks": ["offer"], "stages": ["idea"], "industries": [] },
+    "source": "The Mom Test (Rob Fitzpatrick) and customer discovery (Steve Blank)"
+  },
+  {
+    "id": "pre-sell-before-you-build",
+    "title": "Take a few real orders before you invest",
+    "when": "You are about to spend savings on a shop, stock or equipment without proof that people will buy.",
+    "steps": [
+      "Describe your offer simply, with a price and a date when it will be ready.",
+      "Offer it to the people you interviewed and your wider network, and ask for a deposit or firm order.",
+      "Deliver the first orders in the simplest possible way, even by hand or from home if your local rules allow.",
+      "Only spend big money once you have a number of paid orders you set in advance."
+    ],
+    "measure": "Count paid pre-orders or deposits against the target number you set before starting.",
+    "tags": { "leaks": ["offer", "convert"], "stages": ["idea"], "industries": [] },
+    "source": "Minimum viable product (The Lean Startup, Eric Ries)"
+  },
+  {
+    "id": "first-ten-customers-by-hand",
+    "title": "Win your first ten customers personally",
+    "when": "You have just started and are waiting for ads or social media to bring customers, but nothing is happening.",
+    "steps": [
+      "Write a list of 50 people you know, or can reach, who might need what you sell or know someone who does.",
+      "Message or meet each one personally, explain what you have started and ask if it could help them or someone they know.",
+      "Give your first customers an excellent, very personal experience, even if it does not scale yet.",
+      "Ask each happy customer for a review and one referral."
+    ],
+    "measure": "Count paying customers; the target is ten, then count how many came back or referred someone.",
+    "tags": { "leaks": ["found", "convert"], "stages": ["idea", "new"], "industries": [] },
+    "source": "Do things that don't scale (Paul Graham)"
+  },
+  {
+    "id": "one-page-test-offer",
+    "title": "Test demand with a simple one-page offer",
+    "when": "You want to know which of a few ideas, products or prices people want most, without building everything.",
+    "steps": [
+      "Create a simple one-page website, Instagram post or WhatsApp catalogue item for each idea, with a clear description and price.",
+      "Add one clear action, such as 'pre-order', 'join the waiting list' or 'message us'.",
+      "Share each one with similar people, or run a very small ad budget you can afford to lose.",
+      "Compare which idea gets the most real sign-ups or messages, then focus on that one."
+    ],
+    "measure": "Count sign-ups or messages per 100 people who saw each version.",
+    "tags": { "leaks": ["offer", "found"], "stages": ["idea"], "industries": [] },
+    "source": "Smoke test (lean startup practice)"
+  },
+  {
+    "id": "study-five-competitors",
+    "title": "Study five competitors before you launch",
+    "when": "You are starting a business but do not know what others charge, what customers like about them, or what they do badly.",
+    "steps": [
+      "Find five businesses your customers might choose instead of you, using Google Maps, marketplaces and social media.",
+      "For each, write down their prices, main offer, number of reviews and how fast they reply to a message.",
+      "Read their bad reviews and list the complaints that come up most.",
+      "Decide one or two clear ways you will be better, and build your offer around them."
+    ],
+    "measure": "You should end with a one-page table of five competitors and at least two clear reasons a customer would choose you.",
+    "tags": { "leaks": ["offer"], "stages": ["idea", "new"], "industries": [] },
+    "source": "Competitor analysis (common practice)"
+  },
+  {
+    "id": "one-page-business-plan",
+    "title": "Fit your business plan on one page",
+    "when": "Your idea lives in your head, and you cannot explain clearly who it is for, how it makes money or what it will cost.",
+    "steps": [
+      "On one page, write: the customer, their problem, your solution, why you are different, and how customers will find you.",
+      "Add how you will make money, your main costs, and the one number that shows the business is working.",
+      "Show it to three people you trust and ask what is unclear or unrealistic.",
+      "Update it every month as you learn from real customers."
+    ],
+    "measure": "You can explain the whole plan in under two minutes, and you update it at least once a month.",
+    "tags": { "leaks": ["offer", "run"], "stages": ["idea", "new"], "industries": [] },
+    "source": "Lean Canvas (Ash Maurya)"
+  },
+  {
+    "id": "market-stall-pop-up-test",
+    "title": "Try a pop-up, stall or small trial before a full launch",
+    "when": "You want to open a food business, shop or service but are not sure the location, product or price will work.",
+    "steps": [
+      "Find a low-cost way to sell for a short time, such as a weekend market, a pop-up in a friend's shop, a community event or a home-based trial where your local rules allow.",
+      "Sell a small, focused range and try different prices on different days.",
+      "Talk to every customer: ask what made them stop, what they would change and if they would come back.",
+      "Collect contact details so you can tell them when you launch."
+    ],
+    "measure": "Record sales per day, best-selling items and the number of contacts collected for each trial day.",
+    "tags": { "leaks": ["offer", "found"], "stages": ["idea"], "industries": ["food", "retail", "beauty"] },
+    "source": "Common small-business practice"
+  },
+  {
+    "id": "check-unit-economics",
+    "title": "Check you make money on each sale",
+    "when": "You are planning prices without knowing what each sale really costs you, so you might be busy but losing money.",
+    "steps": [
+      "For one typical sale, add up every direct cost: materials, packaging, delivery, payment fees, platform commission and staff time.",
+      "Subtract that from your price to see what you keep on each sale.",
+      "Add up your fixed monthly costs, such as rent, licence, phone and salaries, and divide by what you keep per sale to find how many sales you need each month to break even.",
+      "If that number looks unrealistic, change the price, the costs or the offer before launching."
+    ],
+    "measure": "Know two numbers: what you keep per sale and your monthly break-even number of sales; compare real sales against break-even each month.",
+    "tags": { "leaks": ["offer", "run"], "stages": ["idea", "new"], "industries": [] },
+    "source": "Unit economics and break-even analysis"
+  }
+]

@@ -37,6 +37,7 @@ function nav_items(): array {
         'inbox' => ['Enquiries', 'M3 7l9 6 9-6M3 7v10h18V7'],
         'pipeline' => ['Pipeline', 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v5h-4z'],
         'chats' => ['AI chats', 'M4 5h16v11H8l-4 4z'],
+        'learning' => ['Learning', 'M4 19V9M10 19V5M16 19v-7M22 19H2'],
     ];
     if (is_owner()) {
         $items['users'] = ['Users', 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6'];
@@ -53,7 +54,7 @@ function page_head(string $title, string $active = ''): void {
     $me = $GLOBALS['ME'] ?? null;
     $flash = take_flash();
     echo '<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">';
-    echo '<title>' . e($title) . ' · Neboolyte admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="' . url('assets/admin.css') . '?v=1"></head>';
+    echo '<title>' . e($title) . ' · Neboolyte admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="' . url('assets/admin.css') . '?v=2"></head>';
     echo '<body class="' . ($me ? 'app' : 'bare') . '">';
     if ($me) {
         $newCount = (int) qv("SELECT COUNT(*) FROM leads WHERE stage = 'new'");

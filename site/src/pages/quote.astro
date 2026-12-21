@@ -8,6 +8,7 @@
 import Base from "../layouts/Base.astro";
 import { products, services } from "../data/offer";
 import { contact } from "../data/contact";
+import { LANGS } from "../data/growth-i18n";
 const productNames = Object.fromEntries(products.map((p) => [p.slug, p.name]));
 // What the AI may recommend, with where each one is explained. No prices anywhere on this page.
 const catalog = [...services.map((s) => ({ name: s.name, href: `/services/${s.slug}` })), ...products.map((p) => ({ name: p.name, href: `/products/${p.slug}` })),
@@ -15,31 +16,32 @@ const catalog = [...services.map((s) => ({ name: s.name, href: `/services/${s.sl
 const starters = ["My sales dropped this year", "I have an idea, not a business yet", "Ads cost more than they bring", "I want to start selling online"];
 ---
 <Base closer={false} title="Neboolyte AI · Talk through your business" description="Tell Neboolyte AI about your business. It asks what a seasoned mentor would ask, then builds your growth plan: a score, your biggest leaks, a 90-day plan and messages ready to send. Free for now.">
-  <div class="ai" id="ai" data-endpoint={contact.endpoint} data-key={contact.key} data-email={contact.email} data-ai={contact.intake} data-products={JSON.stringify(productNames)} data-catalog={JSON.stringify(catalog)}>
+  <div class="ai" id="ai" data-endpoint={contact.endpoint} data-key={contact.key} data-email={contact.email} data-ai={contact.intake} data-products={JSON.stringify(productNames)} data-catalog={JSON.stringify(catalog)} data-paylink={contact.gcPaylink} data-coach={contact.gcCoach}>
     <div class="ai-aura" aria-hidden="true"></div>
 
     <!-- Home: one big question -->
+    <div class="langs" id="langs" role="group" aria-label="Language">{LANGS.map(([k, n]) => <button type="button" data-lang={k}>{n}</button>)}</div>
     <section class="ai-home" id="ai-home">
       <div class="orb lg" id="orb-home" aria-hidden="true"><i></i><i></i><i></i></div>
-      <p class="ai-pill"><span>Neboolyte AI</span> Growth mentor <b>Free</b></p>
-      <h1>Talk through your business. Leave with a plan.</h1>
-      <p class="ai-sub">Tell me what's going on. I'll ask what a mentor with twenty years in business would ask, then build your growth plan: a score, your biggest leaks, a 90-day plan and messages ready to send.</p>
+      <p class="ai-pill"><span class="brand-name">Neboolyte AI</span> <i data-t>Growth mentor</i> <b data-t>Free</b></p>
+      <h1 data-t>Talk through your business. Leave with a plan.</h1>
+      <p class="ai-sub" data-t>Tell me what's going on. I'll ask what a mentor with twenty years in business would ask, then build your growth plan: a score, your biggest leaks, a 90-day plan and messages ready to send.</p>
       <form class="composer big" id="home-form">
-        <textarea id="home-in" rows="2" maxlength="2500" placeholder="Tell me about your business, or what isn't working…" aria-label="Tell me about your business"></textarea>
+        <textarea id="home-in" rows="2" maxlength="2500" placeholder="Tell me about your business, or what isn't working…" data-tph aria-label="Tell me about your business"></textarea>
         <div class="c-row"><button type="button" class="c-mic" id="home-mic" hidden aria-label="Speak instead"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="c-send" aria-label="Start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
       </form>
-      <div class="starters">{starters.map((s) => <button type="button" data-start={s}>{s}</button>)}<button type="button" data-start="">Just ask me the questions</button></div>
+      <div class="starters">{starters.map((s) => <button type="button" data-start={s} data-t>{s}</button>)}<button type="button" data-start="" data-t>Just ask me the questions</button></div>
       <p class="ai-fine" id="ai-also"></p>
-      <p class="ai-fine" id="ai-last" hidden>You have a plan from your last visit. <button type="button" id="ai-open-last">Open it</button></p>
+      <p class="ai-fine" id="ai-last" hidden><span data-t>You have a plan from your last visit.</span> <button type="button" id="ai-open-last" data-t>Open it</button></p>
     </section>
 
     <!-- The conversation -->
     <section class="ai-chat" id="ai-chat" hidden>
       <div class="chat-head">
         <div class="orb sm" id="orb-head" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="ch-name"><b>Neboolyte AI</b><small id="ch-state">Growth mentor</small></div>
+        <div class="ch-name"><b class="brand-name">Neboolyte AI</b><small id="ch-state">Growth mentor</small></div>
         <div class="ch-prog" aria-hidden="true"><i id="ch-fill"></i></div>
-        <button type="button" class="ch-reset" id="ch-reset">Start over</button>
+        <button type="button" class="ch-reset" id="ch-reset" data-t>Start over</button>
       </div>
       <div class="tasks" id="tasks" aria-live="polite"></div>
       <div class="thread" id="thread" aria-live="polite"></div>
@@ -52,14 +54,32 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
 </Base>
 
 <script>
+  import { DICT, type Lang } from "../data/growth-i18n";
   type A = Record<string, any>;
+  // Language: chosen on the page, else the browser's. The AI answers in whatever language the owner writes in.
+  let lang: Lang = (() => { try { const s = localStorage.getItem("nb-gc-lang"); if (s === "ar" || s === "bn" || s === "en") return s; } catch {} const n = (navigator.language || "en").slice(0, 2); return n === "ar" ? "ar" : n === "bn" ? "bn" : "en"; })();
+  const tr = (s: string) => (s && DICT[lang][s]) || s;
+  const LNAME: Record<Lang, string> = { en: "English", ar: "Arabic", bn: "Bengali" };
+  const applyLang = () => {
+    const box = document.getElementById("ai")!; box.setAttribute("dir", lang === "ar" ? "rtl" : "ltr"); box.setAttribute("lang", lang);
+    document.querySelectorAll<HTMLElement>("[data-t]").forEach((el) => { el.dataset.en ||= el.textContent || ""; el.textContent = tr(el.dataset.en); });
+    document.querySelectorAll<HTMLTextAreaElement>("[data-tph]").forEach((el) => { el.dataset.en ||= el.placeholder; el.placeholder = tr(el.dataset.en); });
+    document.querySelectorAll<HTMLElement>("[data-lang]").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+  };
+  document.querySelectorAll<HTMLElement>("[data-lang]").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang as Lang; try { localStorage.setItem("nb-gc-lang", lang); } catch {} applyLang(); }));
+  applyLang();
   const root = document.getElementById("ai")!;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const { endpoint = "", key = "", ai = "" } = root.dataset;
   const PRODUCTS: Record<string, string> = JSON.parse(root.dataset.products || "{}");
   const CATALOG: { name: string; href: string }[] = JSON.parse(root.dataset.catalog || "[]");
   // Background tools that run while the visitor keeps answering.
-  let jobs: Record<string, Promise<any>> = {}, found: { audit?: any; research?: any } = {}, notes: string[] = [];
+  let jobs: Record<string, Promise<any>> = {}, found: { audit?: any; research?: any; ask?: any } = {}, notes: string[] = [];
+  // Re-check: the earlier plan's score and id, so progress shows and the same saved report grows a history.
+  let prev: { overall: number; at: number } | null = null, prevId = "";
+  // Partner (white-label) mode and the paid switches. All off unless configured.
+  const PAYLINK = root.dataset.paylink || "", COACH = root.dataset.coach || "";
+  let partner: { name?: string; email?: string; hideHelp?: boolean } | null = null;
   const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PLAN = "nb-growthcheck-plan-v2", TICKS = "nb-growthcheck-ticks";
   const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -105,6 +125,21 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     { id: "contact", kind: "contact", ask: () => "That's everything I need. Where should we keep your plan?", why: "It appears right here, ready to save as a PDF. A person on our team reads it too. No spam, ever.",
       fields: () => [["name", "First name", "given-name"], ["email", "Email", "email"], ["phone", "WhatsApp (optional)", "tel"]] },
   ];
+  // Industry editions: one extra question that matters most in this line of business, with its own weight in the score.
+  const CATS: [RegExp, string, string][] = [[/cake|bak|caf|restaur|food|catering|coffee|lunch|kitchen|grocer/, "food", "food businesses"], [/car|auto|motor|vehicle|garage|tyre/, "cars", "motoring businesses"], [/clinic|dental|pharm|health|doctor|physio|hospital/, "health", "health businesses"], [/salon|beauty|spa|barber|nail|gym|fitness/, "beauty", "beauty and fitness businesses"], [/real estate|property|apartment|villa|rent|broker/, "property", "property businesses"], [/school|tutor|course|class|training|academy/, "education", "education businesses"], [/clean|plumb|electric|repair|build|renovat|maintenance|install/, "trades", "trades and home services"], [/shop|store|retail|fashion|cloth|boutique|online|ecommerce|jewel/, "retail", "shops and online stores"], [/law|account|consult|agency|marketing|design|insurance/, "services", "professional services"]];
+  const catOf = (): [string, string] => { const t = `${a.what || ""} ${a.biz || ""}`.toLowerCase(); const c = CATS.find(([re]) => re.test(t)); return c ? [c[1], c[2]] : ["other", "small businesses"]; };
+  const IND: Record<string, { q: string; why: string; area: string }> = {
+    food: { q: "Can customers pre-order or order online for collection or delivery?", why: "Pre-orders turn busy days into planned days and lift the average order.", area: "run" },
+    cars: { q: "Do your listings show the monthly finance price, not just the full price?", why: "Most buyers shop by monthly payment. Listings without it lose them to dealers who show it.", area: "convert" },
+    health: { q: "Do patients get a reminder before their appointment?", why: "Reminders cut no-shows, which are pure lost income.", area: "run" },
+    beauty: { q: "Can clients book online at any time, even at midnight?", why: "Many bookings are made outside opening hours. If they can't book, they book elsewhere.", area: "convert" },
+    property: { q: "How fast do you reply to a new enquiry on a listing?", why: "In property, the first agent to reply usually gets the viewing.", area: "convert" },
+    education: { q: "Do parents or students get regular progress updates?", why: "Visible progress is what keeps families enrolled and makes them recommend you.", area: "back" },
+    trades: { q: "Do you show before-and-after photos of real jobs?", why: "Proof of real work is the fastest way to win trust in trades.", area: "trust" },
+    retail: { q: "Can people order from you on WhatsApp or online?", why: "Customers browse on their phones first. If they can't order there, many won't come in.", area: "convert" },
+    services: { q: "Do you have written case studies or client results you can show?", why: "People buying a service want proof it worked for someone like them.", area: "trust" },
+  };
+  Qs.splice(Qs.findIndex((q) => q.id === "find"), 0, { id: "ind", kind: "one", show: () => !idea() && !!IND[catOf()[0]], ask: () => IND[catOf()[0]]?.q || "", why: "", opts: () => [["yes", "Yes"], ["some", "Sometimes, or partly"], ["no", "Not yet"]] });
   const visible = () => Qs.filter((q) => !q.show || q.show());
   const label = (id: string, v: string) => Qs.find((q) => q.id === id)?.opts?.().find(([x]) => x === v)?.[1] || v;
 
@@ -114,10 +149,10 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   const mood = (m: "idle" | "think" | "talk", text?: string) => { orbs.forEach((o) => { o.dataset.mood = m; }); if (text) $("ch-state").textContent = text; };
   const down = () => requestAnimationFrame(() => thread.lastElementChild?.scrollIntoView({ behavior: quiet ? "auto" : "smooth", block: "end" }));
   const me = (text: string) => { const m = document.createElement("div"); m.className = "m me"; m.innerHTML = `<div class="bub">${esc(text)}</div>`; thread.append(m); down(); };
-  const typing = async (ms = 650) => { mood("think", "Thinking…"); const t = document.createElement("div"); t.className = "m bot typing"; t.innerHTML = `<div class="orb xs" data-mood="think"><i></i><i></i><i></i></div><div class="bub"><span class="dots"><i></i><i></i><i></i></span></div>`; thread.append(t); down(); await wait(ms); t.remove(); };
+  const typing = async (ms = 650) => { mood("think", tr("Thinking…")); const t = document.createElement("div"); t.className = "m bot typing"; t.innerHTML = `<div class="orb xs" data-mood="think"><i></i><i></i><i></i></div><div class="bub"><span class="dots"><i></i><i></i><i></i></span></div>`; thread.append(t); down(); await wait(ms); t.remove(); };
   // The mentor's words arrive a few words at a time, the way a person speaks.
   const bot = async (text: string, extra = "") => {
-    mood("talk", "Growth mentor");
+    mood("talk", tr("Growth mentor"));
     const m = document.createElement("div"); m.className = "m bot"; m.innerHTML = `<div class="orb xs"><i></i><i></i><i></i></div><div class="bub"><p class="say"></p>${extra}</div>`; thread.append(m); down();
     const p = m.querySelector<HTMLElement>(".say")!;
     if (quiet) p.textContent = text; else { const w = text.split(/(\s+)/); for (let i = 0; i < w.length; i++) { p.textContent += w[i]; if (i % 6 === 0) await wait(28); } }
@@ -134,21 +169,25 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   };
   const api = (body: any, ms = 70000) => fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) }).then((r) => r.ok ? r.json() : null).catch(() => null);
   const kick = () => {
-    if (a.site && /\./.test(a.site)) task("audit", "Checking your website…", () => api({ mode: "audit", url: a.site }, 30000).then((r) => r?.audit?.reachable ? r.audit : null), (r) => { found.audit = r; const ok = r.checks.filter((c: any) => c.ok).length; return `I've finished looking at your website: ${ok} of ${r.checks.length} basics are in place. I'll show you the gaps in your plan.`; });
-    if (a.what && a.city) task("research", "Researching your local market…", () => api({ mode: "research", what: a.what, city: a.city, biz: a.biz || "" }).then((r) => r?.research?.competitors?.length ? r.research : null), (r) => { found.research = r; const v = r.visibility; const seen = v?.query ? (v.appears ? ` Good news: when someone searches "${v.query}", you show up.` : ` When someone searches "${v.query}", you don't show up yet, but ${v.top?.[0] || "a competitor"} does. That's fixable.`) : ""; return `I've looked at your market in ${a.city.split(",")[0]} and found ${r.competitors.length} competitor${r.competitors.length > 1 ? "s" : ""} worth knowing about.${seen}`; });
+    if (a.site && /\./.test(a.site)) task("audit", tr("Checking your website…"), () => api({ mode: "audit", url: a.site }, 30000).then((r) => r?.audit?.reachable ? r.audit : null), (r) => { found.audit = r; const ok = r.checks.filter((c: any) => c.ok).length; return `I've finished looking at your website: ${ok} of ${r.checks.length} basics are in place. I'll show you the gaps in your plan.`; });
+    if (a.what && a.city) task("research", tr("Researching your local market…"), () => api({ mode: "research", what: a.what, city: a.city, biz: a.biz || "" }).then((r) => r?.research?.competitors?.length ? r.research : null), (r) => { found.research = r; const v = r.visibility; const seen = v?.query ? (v.appears ? ` Good news: when someone searches "${v.query}", you show up.` : ` When someone searches "${v.query}", you don't show up yet, but ${v.top?.[0] || "a competitor"} does. That's fixable.`) : ""; return `I've looked at your market in ${a.city.split(",")[0]} and found ${r.competitors.length} competitor${r.competitors.length > 1 ? "s" : ""} worth knowing about.${seen}`; });
   };
+  const kickAsk = () => { const v = found.research?.visibility; if (!v?.query) return;
+    task("ask", "Asking AI assistants about you…", () => api({ mode: "ask", q: v.query, biz: a.biz || "" }, 40000).then((r) => r?.ask?.assistants?.length ? r.ask : null), (r) => { found.ask = r; const names = r.assistants.map((x: any) => x.name).join(", "); const yes = r.assistants.filter((x: any) => x.appears).map((x: any) => x.name);
+      return yes.length ? `I also asked ${names} "${r.q}". ${yes.join(" and ")} mentioned you.` : `I also asked ${names} "${r.q}" the way a customer would.${a.biz ? ` They didn't mention ${a.biz} yet.` : ""} That's what the plan fixes.`; }); };
   async function askNext() {
-    const list = visible(); progress(); kick();
+    const list = visible(); progress(); kick(); kickAsk();
     while (notes.length) { await typing(350); await bot(notes.shift()!); }
     if (at >= list.length) return build();
     const q = list[at]; await typing(at === 0 ? 450 : 700);
-    const bub = await bot(q.ask(), q.why ? `<small class="why">${esc(q.why)}</small>` : "");
+    const why = q.id === "ind" ? IND[catOf()[0]]?.why : q.why;
+    const bub = await bot(tr(q.ask()), why ? `<small class="why">${esc(tr(why))}</small>` : "");
     const ui = document.createElement("div"); ui.className = "ui"; bub.append(ui);
     if (q.kind === "one" || q.kind === "many") {
-      const pre: string[] = q.kind === "many" ? (a[q.id] || []) : [];
-      ui.innerHTML = `<div class="chips">${q.opts!().map(([v, t]) => `<button type="button" class="chip${pre.includes(v) ? " on" : ""}" data-v="${esc(v)}" aria-pressed="${pre.includes(v)}">${esc(t)}</button>`).join("")}</div>`
-        + (q.kind === "many" ? `<div class="ui-acts"><button type="button" class="go" data-done>Done</button>${q.optional ? `<button type="button" class="lnk" data-skip>Skip</button>` : ""}<span>${pre.length ? "I've picked what I heard. Change anything." : "Pick all that apply."}</span></div>` : "");
-      composer(false, q.kind === "many" ? "Pick all that apply, then Done" : "Pick one above");
+      const pre: string[] = q.kind === "many" ? (a[q.id] || []) : a[q.id] ? [a[q.id]] : [];
+      ui.innerHTML = `<div class="chips">${q.opts!().map(([v, t]) => `<button type="button" class="chip${pre.includes(v) ? " on" : ""}" data-v="${esc(v)}" aria-pressed="${pre.includes(v)}">${esc(tr(t))}</button>`).join("")}</div>`
+        + (q.kind === "many" ? `<div class="ui-acts"><button type="button" class="go" data-done>Done</button>${q.optional ? `<button type="button" class="lnk" data-skip>Skip</button>` : ""}<span>${pre.length ? tr("I've picked what I heard. Change anything.") : tr("Pick all that apply.")}</span></div>` : "");
+      composer(false, q.kind === "many" ? tr("Pick all that apply, then Done") : tr("Pick one above"));
       ui.querySelectorAll<HTMLButtonElement>(".chip").forEach((c, i) => {
         if (!quiet) c.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: i * 35, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
         c.addEventListener("click", () => {
@@ -158,35 +197,35 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
       });
       ui.querySelector("[data-done]")?.addEventListener("click", () => {
         const v = [...ui.querySelectorAll<HTMLElement>(".chip.on")].map((c) => c.dataset.v!);
-        if (!v.length && !q.optional) return note(ui, "Pick at least one, even a rough fit.");
-        a[q.id] = v; lock(ui); me(v.length ? v.map((x) => label(q.id, x)).join(", ") : "None of these yet"); at++; askNext();
+        if (!v.length && !q.optional) return note(ui, tr("Pick at least one, even a rough fit."));
+        a[q.id] = v; lock(ui); me(v.length ? v.map((x) => tr(label(q.id, x))).join(", ") : "—"); at++; askNext();
       });
-      ui.querySelector("[data-skip]")?.addEventListener("click", () => { a[q.id] = []; lock(ui); me("Skip"); at++; askNext(); });
+      ui.querySelector("[data-skip]")?.addEventListener("click", () => { a[q.id] = []; lock(ui); me(tr("Skip")); at++; askNext(); });
     } else if (q.kind === "text") {
-      if (q.optional) { ui.innerHTML = `<div class="ui-acts"><button type="button" class="lnk" data-skip>Skip</button></div>`; ui.querySelector("[data-skip]")!.addEventListener("click", () => { lock(ui); me("Skip"); at++; askNext(); }); }
-      composer(true, q.ph?.() || "Type your answer");
+      if (q.optional) { ui.innerHTML = `<div class="ui-acts"><button type="button" class="lnk" data-skip>Skip</button></div>`; ui.querySelector("[data-skip]")!.addEventListener("click", () => { lock(ui); me(tr("Skip")); at++; askNext(); }); }
+      composer(true, tr(q.ph?.() || "Type your answer"));
       pending = (text) => { if (q.id === "what" && text.length < 4) return false; a[q.id] = text; lock(ui); me(text); at++; askNext(); return true; };
     } else if (q.kind === "nums") {
-      ui.innerHTML = `<div class="card">${q.fields!().map(([k, l, ph]) => `<label class="nrow"><span>${esc(l)}</span><input inputmode="decimal" name="${k}" placeholder="${esc(ph)}" /></label>`).join("")}<p class="worth"></p></div><div class="ui-acts"><button type="button" class="go" data-done>Use these</button><button type="button" class="lnk" data-skip>Skip</button></div>`;
-      composer(false, "Fill in the numbers above");
+      ui.innerHTML = `<div class="card">${q.fields!().map(([k, l, ph]) => `<label class="nrow"><span>${esc(tr(l))}</span><input inputmode="decimal" name="${k}" placeholder="${esc(ph)}" /></label>`).join("")}<p class="worth"></p></div><div class="ui-acts"><button type="button" class="go" data-done>Use these</button><button type="button" class="lnk" data-skip>Skip</button></div>`;
+      composer(false, tr("Fill in the numbers above"));
       const worth = ui.querySelector<HTMLElement>(".worth")!;
       ui.addEventListener("input", () => { const g = (k: string) => ui.querySelector<HTMLInputElement>(`[name=${k}]`)?.value || ""; const L = num(g("leads")), b = num(g("buy")), v = num(g("value"));
         worth.innerHTML = L && v && g("buy") ? `One more buyer in ten would be about <b>${money(L / 10 * v)} more a month</b>.` : ""; });
       ui.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
-      ui.querySelector("[data-done]")!.addEventListener("click", () => { const vals = q.fields!().map(([k, l]) => { const v = ui.querySelector<HTMLInputElement>(`[name=${k}]`)!.value.trim(); a[k] = v; return v ? `${l}: ${v}` : ""; }).filter(Boolean); lock(ui); me(vals.join(" · ") || "Skip"); at++; askNext(); });
-      ui.querySelector("[data-skip]")!.addEventListener("click", () => { lock(ui); me("Skip"); at++; askNext(); });
+      ui.querySelector("[data-done]")!.addEventListener("click", () => { const vals = q.fields!().map(([k, l]) => { const v = ui.querySelector<HTMLInputElement>(`[name=${k}]`)!.value.trim(); a[k] = v; return v ? `${l}: ${v}` : ""; }).filter(Boolean); lock(ui); me(vals.join(" · ") || tr("Skip")); at++; askNext(); });
+      ui.querySelector("[data-skip]")!.addEventListener("click", () => { lock(ui); me(tr("Skip")); at++; askNext(); });
     } else {
-      ui.innerHTML = `<div class="card">${q.fields!().map(([k, ph, ac]) => `<input name="${k}" placeholder="${esc(ph)}" autocomplete="${ac}" ${k === "email" ? 'type="email"' : k === "phone" ? 'type="tel"' : ""} value="${esc(a[k] || "")}" />`).join("")}<small class="hint" hidden></small><label class="consent"><input type="checkbox" name="consent" /><span>Neboolyte may contact me about my plan. See the <a href="/privacy">Privacy page</a>.</span></label></div><p class="err" hidden></p><div class="ui-acts"><button type="button" class="go strong" data-done>Build my plan</button></div>`;
-      composer(false, "Fill in the card above");
+      ui.innerHTML = `<div class="card">${q.fields!().map(([k, ph, ac]) => `<input name="${k}" placeholder="${esc(tr(ph))}" autocomplete="${ac}" ${k === "email" ? 'type="email"' : k === "phone" ? 'type="tel"' : ""} value="${esc(a[k] || "")}" />`).join("")}<small class="hint" hidden></small><label class="consent"><input type="checkbox" name="consent" /><span>${lang === "ar" ? "توافق على أن تتواصل معك Neboolyte بشأن خطتك. راجع" : lang === "bn" ? "আমার প্ল্যান নিয়ে Neboolyte আমার সাথে যোগাযোগ করতে পারে। দেখুন" : "Neboolyte may contact me about my plan. See the"} <a href="/privacy">${lang === "ar" ? "صفحة الخصوصية" : lang === "bn" ? "প্রাইভেসি পেজ" : "Privacy page"}</a>.</span></label></div><p class="err" hidden></p><div class="ui-acts"><button type="button" class="go strong" data-done>Build my plan</button></div>`;
+      composer(false, tr("Fill in the card above"));
       emailHint(ui); ui.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
       ui.querySelector("[data-done]")!.addEventListener("click", () => {
         const g = (k: string) => ui.querySelector<HTMLInputElement>(`[name=${k}]`)!; const e = ui.querySelector<HTMLElement>(".err")!; const bad = (m: string) => { e.textContent = m; e.hidden = false; };
         a.name = g("name").value.trim(); a.email = g("email").value.trim(); a.phone = g("phone").value.trim();
-        if (!a.name) return bad("Add your first name.");
-        if (!a.email && !a.phone) return bad("Add an email or WhatsApp number, so we can reach you.");
-        if (a.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) return bad("That email doesn't look right.");
-        if (a.phone && a.phone.replace(/\D/g, "").length < 8) return bad("Add the WhatsApp number with its country code.");
-        if (!g("consent").checked) return bad("Tick the box so we can follow up on your plan.");
+        if (!a.name) return bad(tr("Add your first name."));
+        if (!a.email && !a.phone) return bad(tr("Add an email or WhatsApp number, so we can reach you."));
+        if (a.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) return bad(tr("That email doesn't look right."));
+        if (a.phone && a.phone.replace(/\D/g, "").length < 8) return bad(tr("Add the WhatsApp number with its country code."));
+        if (!g("consent").checked) return bad(tr("Tick the box so we can follow up on your plan."));
         lock(ui); me(`${a.name}, ${[a.email, a.phone].filter(Boolean).join(", ")}`); at++; askNext();
       });
     }
@@ -201,25 +240,25 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
 
   // ---------- Opening: the visitor's own words ----------
   const PAINMAP: Record<string, string> = { few_leads: "few", leads_not_converting: "convert", low_repeat: "once", ads_wasting: "ads", weak_brand: "brand", stock_or_orders_chaos: "stock", slow_operations: "manual", no_time: "time", low_online_visibility: "few" };
-  async function begin(opening: string) {
+  async function begin(opening: string, prefill?: A) {
     $("ai-home").hidden = true; $("ai-chat").hidden = false; document.body.classList.add("ai-on"); scrollTo({ top: 0 });
-    thread.innerHTML = ""; a = {}; at = 0; jobs = {}; found = {}; notes = []; $("tasks").innerHTML = "";
+    thread.innerHTML = ""; a = prefill ? { ...prefill, opening: undefined, story: prefill.story } : {}; at = 0; jobs = {}; found = {}; notes = []; $("tasks").innerHTML = ""; $("gc-form").hidden = false;
     if (opening) {
       a.opening = opening; a.story = opening; me(opening);
-      await typing(300); mood("think", "Reading what you wrote…");
+      await typing(300); mood("think", tr("Reading what you wrote…"));
       let reflect = "";
       if (ai && opening.length >= 12) {
-        try { const r = await fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story: opening, known: interest ? { "Asked about": interest } : {} }), signal: AbortSignal.timeout(30000) }); const b = await r.json(); const rd = b.read;
+        try { const r = await fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story: opening, known: { Language: LNAME[lang], ...(interest ? { "Asked about": interest } : {}) } }), signal: AbortSignal.timeout(30000) }); const b = await r.json(); const rd = b.read;
           if (rd) { reflect = rd.diagnosis || ""; const pains = (rd.pains || []).map((p: string) => PAINMAP[p]).filter(Boolean); if (pains.length) a.hard = [...new Set(pains)]; if (rd.trend === "losing") a.trend = "down"; } } catch {}
       }
-      await bot(reflect ? `${reflect} Let me ask a few quick questions so your plan fits properly.` : "Thank you, that helps. Let me ask a few quick questions so your plan fits your business properly.");
+      await bot(reflect ? `${reflect} Let me ask a few quick questions so your plan fits properly.` : tr("Thank you, that helps. Let me ask a few quick questions so your plan fits your business properly."));
     } else await bot(`Hi. I'm Neboolyte AI. I'll ask about a dozen quick questions, the kind a good mentor would ask, then build your growth plan right here.${interest ? ` I see you're interested in ${interest}; we'll cover that at the end.` : ""}`);
     askNext();
   }
   $<HTMLFormElement>("home-form").addEventListener("submit", (e) => { e.preventDefault(); const t = $<HTMLTextAreaElement>("home-in").value.trim(); begin(t); });
   $("home-in").addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter" && !(e as KeyboardEvent).shiftKey) { e.preventDefault(); $<HTMLFormElement>("home-form").requestSubmit(); } });
   $("home-in").addEventListener("input", () => grow($<HTMLTextAreaElement>("home-in")));
-  document.querySelectorAll<HTMLButtonElement>("[data-start]").forEach((b) => b.addEventListener("click", () => begin(b.dataset.start!)));
+  document.querySelectorAll<HTMLButtonElement>("[data-start]").forEach((b) => b.addEventListener("click", () => begin(b.dataset.start ? tr(b.dataset.start) : "")));
   $("ch-reset").addEventListener("click", () => { $("ai-chat").hidden = true; $("ai-home").hidden = false; document.body.classList.remove("ai-on"); thread.innerHTML = ""; pending = null; $<HTMLTextAreaElement>("home-in").value = ""; mood("idle"); });
 
   // Voice, where the browser has it.
@@ -259,6 +298,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     const b = num(a.buy); s.convert = (a.buy ? 18 + Math.min(b, 10) * 9 : 42) + (has("hard", "convert") ? -16 : 0) + (has("find", "whatsapp") ? 8 : 0) + (has("have", "list") ? 6 : 0);
     s.back = ({ once: 18, year: 44, month: 66, week: 82, unsure: 32 } as Record<string, number>)[a.repeat] ?? 34; s.back += (has("have", "list") ? 16 : 0) + (has("hard", "once") ? -12 : 0);
     s.run = 30 + (has("have", "track") ? 24 : 0) + (has("have", "pay") ? 16 : 0) + (has("hard", "manual") ? -14 : 6) + (has("hard", "stock") ? -14 : 0) + (has("hard", "time") ? -8 : 0) + (has("hard", "ads") ? -8 : 0);
+    const ind = IND[catOf()[0]]; if (ind && a.ind) s[ind.area] += a.ind === "yes" ? 8 : a.ind === "no" ? -10 : 0;
     if (idea()) { s.convert = 30 + (num(a.value) ? 10 : 0); s.back = 30 + (has("have", "list") ? 20 : 0); }
     for (const k in s) s[k] = clamp(s[k]);
     return { s, overall: Math.round(Object.values(s).reduce((x, y) => x + y, 0) / 6) };
@@ -347,22 +387,28 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     const bub = await bot(`Thank you, ${a.name}. Give me a moment while I build your plan.`, `<ol class="steps"><li>Reading your answers</li><li>Scoring six areas of your business</li><li>Finding the biggest leaks</li><li>Writing your 90-day plan and messages</li></ol>`);
     mood("think", "Building your plan…");
     const steps = [...bub.querySelectorAll("li")]; let i = 0; const tick = setInterval(() => { steps[i - 1]?.classList.replace("now", "ok"); steps[i]?.classList.add("now"); i++; if (i > steps.length) clearInterval(tick); }, quiet ? 30 : 750);
-    await Promise.race([Promise.allSettled(Object.values(jobs)), new Promise((ok) => setTimeout(ok, 25000))]);
-    plan = write(); plan.audit = found.audit || null; plan.research = found.research || null; const known = answersText();
-    const aiP = ai ? fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "plan", known }), signal: AbortSignal.timeout(45000) }).then((r) => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+    await Promise.race([Promise.allSettled(Object.values(jobs)), new Promise((ok) => setTimeout(ok, 25000))]); kickAsk();
+    await Promise.race([Promise.allSettled(Object.values(jobs)), new Promise((ok) => setTimeout(ok, 15000))]);
+    plan = write(); plan.audit = found.audit || null; plan.research = found.research || null; plan.ask = found.ask || null; plan.lang = lang; if (prev) plan.prev = prev; if (prevId) plan.id = prevId; const known = answersText();
+    const aiP = ai ? fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "plan", known: { ...known, Language: LNAME[lang] }, ctx: { cat: catOf()[0], stage: a.stage, weak: plan.weak } }), signal: AbortSignal.timeout(45000) }).then((r) => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
     const [res] = await Promise.all([aiP, wait(3200)]);
     if (res?.plan) { const p = res.plan; plan.ai = true; for (const k of ["diagnosis", "first_move", "pitch", "followup", "review_request", "watch_out"]) if (p[k]) plan.msgs[k] = p[k]; if (Array.isArray(p.hooks) && p.hooks.length) plan.msgs.hooks = p.hooks.slice(0, 3);
       const help = (p.help || []).map((h: any) => ({ name: h.name, how: h.how, href: CATALOG.find((c) => c.name.toLowerCase() === String(h.name).toLowerCase() || String(h.name).toLowerCase().includes(c.name.toLowerCase().split(" ")[0]))?.href || "/services" })).filter((h: any) => h.name && h.how);
-      if (help.length) plan.help = help.slice(0, 4); }
+      if (help.length) plan.help = help.slice(0, 4);
+      if (Array.isArray(p.months) && p.months.length >= 3) plan.months = p.months.slice(0, 3).map((m: string[]) => m.slice(0, 3));
+      if (Array.isArray(p.plays)) plan.plays = p.plays.slice(0, 6); }
     clearInterval(tick); steps.forEach((s) => { s.classList.remove("now"); s.classList.add("ok"); });
-    const txt = `${a.what || ""} ${a.biz || ""}`.toLowerCase();
-    const CATS: [RegExp, string, string][] = [[/cake|bak|caf|restaur|food|catering|coffee|lunch|kitchen/, "food", "food businesses"], [/car|auto|motor|vehicle|garage|tyre/, "cars", "motoring businesses"], [/clinic|dental|pharm|health|doctor|physio|hospital/, "health", "health businesses"], [/salon|beauty|spa|barber|nail|gym|fitness/, "beauty", "beauty and fitness businesses"], [/real estate|property|apartment|villa|rent|broker/, "property", "property businesses"], [/school|tutor|course|class|training|academy/, "education", "education businesses"], [/clean|plumb|electric|repair|build|renovat|maintenance|install/, "trades", "trades and home services"], [/shop|store|retail|fashion|cloth|boutique|online|ecommerce|jewel/, "retail", "shops and online stores"], [/law|account|consult|agency|marketing|design|insurance/, "services", "professional services"]];
-    const cat = CATS.find(([re]) => re.test(txt)) || [/x/, "other", "small businesses"];
+    const cat = ["", ...catOf()];
     if (ai) { const bres = await api({ mode: "bench", cat: cat[1], country: (a.city || "").split(",").pop()?.trim() || "", overall: plan.overall, scores: plan.s }, 8000); if (bres?.bench) plan.bench = { ...bres.bench, label: cat[2] }; }
     try { localStorage.setItem(PLAN, JSON.stringify({ a, plan })); } catch {}
-    sendLead(known); mood("idle", "Your plan is ready"); busy = false;
-    await typing(400); await bot("Here's your plan. Start with the one thing to do this week; the rest is your next 90 days.");
-    render();
+    mood("idle", "Your plan is ready"); busy = false;
+    await typing(400); await bot(tr("Here's your plan. Start with the one thing to do this week; the rest is your next 90 days."));
+    render(); await saveReport(); sendLead(known);
+  }
+  async function saveReport() {
+    if (!ai || !plan) return;
+    const r = await api({ mode: "save", id: plan.id || "", a: { ...a, consent: true }, plan }, 15000);
+    if (r?.id) { plan.id = r.id; try { localStorage.setItem(PLAN, JSON.stringify({ a, plan })); } catch {} const u = new URL(location.href); u.searchParams.set("report", r.id); u.searchParams.delete("recheck"); history.replaceState(null, "", u); }
   }
   async function post(fields: Record<string, string>) {
     if (!endpoint) return true;
@@ -374,6 +420,10 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     f.growth_score = `${plan.overall}/100. ` + Object.entries(plan.s).map(([k, v]) => `${AREAS[k].name} ${v}`).join(", ");
     f.biggest_leaks = plan.weak.map((k: string) => PLAYBOOK[k].leak).join("; ");
     f.suggested_fit = plan.fit; f.diagnosis = String(plan.msgs.diagnosis || "").slice(0, 2900);
+    if (plan.prev) f.recheck = `Re-check: ${plan.prev.overall} -> ${plan.overall}`;
+    if (partner?.name) { f.partner = partner.name; f.subject = `[${partner.name}] ${f.subject}`; }
+    if (plan.id) f.report = plan.id;
+    f.category = catOf()[0]; f.language = LNAME[lang];
     post(f);
   }
 
@@ -395,40 +445,56 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     const el = document.createElement("article"); el.className = "plan"; el.id = "plan";
     el.innerHTML = `
       <header class="p-head">
-        <p class="p-meta">Growth plan for ${esc(a.biz || a.name)} · ${esc(today)}</p>
+        <p class="p-meta">Growth plan for ${esc(a.biz || a.name)} · ${esc(today)}${p.prev ? ` <span class="delta ${p.overall >= p.prev.overall ? "up" : "down"}">${p.overall >= p.prev.overall ? "+" : ""}${p.overall - p.prev.overall} since ${esc(new Date(p.prev.at).toLocaleDateString(undefined, { day: "numeric", month: "short" }))}</span>` : ""}</p>
         <div class="p-score"><div class="dial">${ring(p.overall)}<div><b>0</b><small>growth score</small></div></div>
           <div class="p-verdict"><h2>${esc(vt)}</h2><p>${esc(vs)}</p>${p.msgs.diagnosis ? `<p class="diag">${esc(p.msgs.diagnosis)}</p>` : ""}</div></div>
       </header>
-      <section class="p-first"><h3>Do this first, this week</h3><p>${esc(p.msgs.first_move)}</p></section>
-      <section class="p-sec"><h3>Your six areas</h3>${p.bench ? (p.bench.n >= 5 ? `<div class="bench"><b>${p.bench.ahead}%</b><span>You're ahead of ${p.bench.ahead}% of the ${p.bench.n} ${esc(p.bench.label)} that have taken the Neboolyte Growth Check. Their average score is ${p.bench.avg}.</span></div>` : `<p class="note">You're one of the first ${esc(p.bench.label)} to take the check. As more join, your plan will show how you compare with them.</p>`) : ""}<div class="six">${radar(p.s)}<div class="areas">${Object.keys(AREAS).map((k) => `<div class="area${p.weak.includes(k) ? " weak" : ""}" style="--hue:${HUES[k]}"><div class="a-top"><b><i></i>${AREAS[k].name}</b><span>${p.s[k]}</span></div><div class="meter"><i style="--w:${p.s[k]}%"></i></div><small>${AREAS[k].means}</small></div>`).join("")}</div></div></section>
-      ${p.audit ? `<section class="p-sec"><h3>Your website, checked</h3><p class="note">${esc(p.audit.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))} · answered in ${(p.audit.ms / 1000).toFixed(1)} s · ${p.audit.checks.filter((c: any) => c.ok).length} of ${p.audit.checks.length} basics in place</p><div class="checks">${p.audit.checks.map((c: any) => `<div class="chk ${c.ok ? "ok" : "no"}"><i aria-hidden="true">${c.ok ? "✓" : "!"}</i><div><b>${esc(c.label)}</b>${c.ok ? "" : `<small>${esc(c.tip)}</small>`}</div></div>`).join("")}</div></section>` : ""}
-      ${p.research?.visibility?.query ? `<section class="p-sec"><h3>Do customers find you?</h3><div class="vis ${p.research.visibility.appears ? "yes" : "no"}"><div class="q"><small>We searched what a buyer would type</small><b>"${esc(p.research.visibility.query)}"</b></div><ol>${(p.research.visibility.top || []).slice(0, 5).map((n: string) => `<li>${esc(n)}</li>`).join("")}</ol><p>${p.research.visibility.appears ? "You're in the results. The plan helps you move up and stay there." : "You're not in these results yet. The buyers searching this today are finding the businesses above instead."}</p></div></section>` : ""}
-      ${p.research?.competitors?.length ? `<section class="p-sec"><h3>Your local competition</h3>${p.research.market ? `<p>${esc(p.research.market)}</p>` : ""}${(() => { const rows = [{ name: a.biz || "You", rating: p.research.you?.rating, reviews: p.research.you?.reviews, me: true }, ...p.research.competitors].filter((r: any) => r.rating || r.reviews); if (rows.length < 2) return ""; const max = Math.max(...rows.map((r: any) => Number(r.reviews) || 0), 1);
+      <div class="acts" id="acts">
+        ${a.email ? `<button type="button" class="act" data-act="email"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>${tr("Email me my plan")}</button>` : ""}
+        <button type="button" class="act" data-act="wa"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>${tr("Send to my WhatsApp")}</button>
+        <button type="button" class="act" data-act="remind"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>${tr("Remind me in 30 days")}</button>
+        <button type="button" class="act" data-act="share"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 11 7.6-3.8M8.2 13l7.6 3.8"/></svg>${tr("Share my score")}</button>
+        <span class="act-msg" id="act-msg"></span>
+      </div>
+      <section class="p-first"><h3>${tr("Do this first, this week")}</h3><p>${esc(p.msgs.first_move)}</p></section>
+      <section class="p-sec"><h3>${tr("Your six areas")}</h3>${p.bench ? (p.bench.n >= 5 ? `<div class="bench"><b>${p.bench.ahead}%</b><span>You're ahead of ${p.bench.ahead}% of the ${p.bench.n} ${esc(p.bench.label)} that have taken the Neboolyte Growth Check. Their average score is ${p.bench.avg}.</span></div>` : `<p class="note">You're one of the first ${esc(p.bench.label)} to take the check. As more join, your plan will show how you compare with them.</p>`) : ""}<div class="six">${radar(p.s)}<div class="areas">${Object.keys(AREAS).map((k) => `<div class="area${p.weak.includes(k) ? " weak" : ""}" style="--hue:${HUES[k]}"><div class="a-top"><b><i></i>${AREAS[k].name}</b><span>${p.s[k]}</span></div><div class="meter"><i style="--w:${p.s[k]}%"></i></div><small>${AREAS[k].means}</small></div>`).join("")}</div></div></section>
+      ${p.audit ? `<section class="p-sec"><h3>${tr("Your website, checked")}</h3><p class="note">${esc(p.audit.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))} · answered in ${(p.audit.ms / 1000).toFixed(1)} s · ${p.audit.checks.filter((c: any) => c.ok).length} of ${p.audit.checks.length} basics in place</p><div class="checks">${p.audit.checks.map((c: any) => `<div class="chk ${c.ok ? "ok" : "no"}"><i aria-hidden="true">${c.ok ? "✓" : "!"}</i><div><b>${esc(c.label)}</b>${c.ok ? "" : `<small>${esc(c.tip)}</small>`}</div></div>`).join("")}</div></section>` : ""}
+      ${p.research?.visibility?.query ? `<section class="p-sec"><h3>${tr("Do customers find you?")}</h3><div class="vis ${p.research.visibility.appears ? "yes" : "no"}"><div class="q"><small>We searched what a buyer would type</small><b>"${esc(p.research.visibility.query)}"</b></div><ol>${(p.research.visibility.top || []).slice(0, 5).map((n: string) => `<li>${esc(n)}</li>`).join("")}</ol>${p.ask?.assistants?.length ? `<div class="assist">${p.ask.assistants.map((x: any) => `<div class="as ${x.appears ? "yes" : "no"}"><b>${esc(x.name)}</b><span>${x.appears ? "Mentions you" : x.names?.length ? `Suggests ${esc(x.names.slice(0, 3).join(", "))}` : "Doesn't name anyone here yet"}</span></div>`).join("")}</div>` : ""}<p>${p.research.visibility.appears ? "You're in the results. The plan helps you move up and stay there." : "You're not in these results yet. The buyers searching this today are finding the businesses above instead."}</p></div></section>` : ""}
+      ${p.research?.competitors?.length ? `<section class="p-sec"><h3>${tr("Your local competition")}</h3>${p.research.market ? `<p>${esc(p.research.market)}</p>` : ""}${(() => { const rows = [{ name: a.biz || "You", rating: p.research.you?.rating, reviews: p.research.you?.reviews, me: true }, ...p.research.competitors].filter((r: any) => r.rating || r.reviews); if (rows.length < 2) return ""; const max = Math.max(...rows.map((r: any) => Number(r.reviews) || 0), 1);
         return `<div class="board"><div class="b-h"><span>Google reviews</span><span>Rating</span></div>${rows.map((r: any) => `<div class="b-row${r.me ? " me" : ""}"><span class="b-n">${esc(r.name)}${r.me ? " (you)" : ""}</span><div class="b-bar"><i style="--w:${Math.max(3, (Number(r.reviews) || 0) / max * 100)}%"></i><em>${r.reviews ? Number(r.reviews).toLocaleString() : "not found"}</em></div><b>${r.rating ? `${Number(r.rating).toFixed(1)} ★` : "–"}</b></div>`).join("")}</div>`; })()}<div class="rivals">${p.research.competitors.map((c: any) => `<div class="rival"><b>${esc(c.name)}</b>${c.url ? `<a href="${esc(/^https?:/.test(c.url) ? c.url : "https://" + c.url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(String(c.url).replace(/^https?:\/\//, "").replace(/\/$/, "").slice(0, 40))}</a>` : ""}<p><span>Doing well</span>${esc(c.strength)}</p>${c.gap ? `<p class="gap"><span>Where you can win</span>${esc(c.gap)}</p>` : ""}</div>`).join("")}</div><p class="note">Found by Neboolyte AI with a live web search today. Check anything important yourself.</p></section>` : ""}
-      <section class="p-sec"><h3>Your three biggest leaks</h3><ol class="leaks">${p.weak.map((k: string) => `<li><b>${PLAYBOOK[k].leak}</b><p>${PLAYBOOK[k].why}</p></li>`).join("")}</ol></section>
-      <section class="p-sec"><h3>Your 90-day plan</h3><p class="note">Tick steps as you go. Progress is saved on this device.</p>
+      <section class="p-sec"><h3>${tr("Your three biggest leaks")}</h3><ol class="leaks">${p.weak.map((k: string) => `<li><b>${PLAYBOOK[k].leak}</b><p>${PLAYBOOK[k].why}</p></li>`).join("")}</ol></section>
+      <section class="p-sec"><h3>${tr("Your 90-day plan")}</h3><p class="note">Tick steps as you go. Progress is saved on this device.</p>
         <div class="months">${p.months.map((m: string[], i: number) => `<div class="month"><h4>${["Weeks 1 to 4", "Weeks 5 to 8", "Weeks 9 to 12"][i]}</h4>${m.map((t, j) => `<label class="task"><input type="checkbox" data-tick="${i}-${j}"${done.includes(`${i}-${j}`) ? " checked" : ""}/><span>${esc(t)}</span></label>`).join("")}</div>`).join("")}</div></section>
+      ${p.plays?.length ? `<section class="p-sec"><h3>${tr("Proven methods behind your plan")}</h3><div class="plays">${p.plays.map((x: any) => `<div class="play"><b>${esc(x.title)}</b>${x.source ? `<small>${esc(x.source)}</small>` : ""}</div>`).join("")}</div><p class="note">From the Neboolyte Playbook: growth methods we use with clients, matched to your business.</p></section>` : ""}
       ${p.money.length ? `<section class="p-sec"><h3>What closing one leak is worth</h3><div class="money">${p.money.map(([l, v]: string[]) => `<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div><p class="note">Simple maths on your own numbers. A guide, not a promise.</p></section>` : ""}
-      <section class="p-sec"><h3>How to split your budget</h3><div class="split">${p.split.map(([l, pc]: [string, number]) => `<div class="s-row"><span>${esc(l)}</span><div class="meter"><i style="--w:${pc}%"></i></div><b>${pc}%${p.B ? `<small>${money(p.B * pc / 100)}</small>` : ""}</b></div>`).join("")}</div></section>
-      <section class="p-sec"><h3>Ready to use today</h3><p class="note">${p.ai ? "Written by Neboolyte AI from your answers. Read and adjust before you send." : "Templates filled in from your answers. Adjust the words so they sound like you."}</p>
+      <section class="p-sec"><h3>${tr("How to split your budget")}</h3><div class="split">${p.split.map(([l, pc]: [string, number]) => `<div class="s-row"><span>${esc(l)}</span><div class="meter"><i style="--w:${pc}%"></i></div><b>${pc}%${p.B ? `<small>${money(p.B * pc / 100)}</small>` : ""}</b></div>`).join("")}</div></section>
+      <section class="p-sec"><h3>${tr("Ready to use today")}</h3><p class="note">${p.ai ? "Written by Neboolyte AI from your answers. Read and adjust before you send." : "Templates filled in from your answers. Adjust the words so they sound like you."}</p>
         <div class="msgs">
           ${p.msgs.pitch ? `<div class="msg"><div class="m-top"><b>Your one-line pitch</b>${copy("m-pitch")}</div><p id="m-pitch">${esc(p.msgs.pitch)}</p><small>Top of your website, bio and Google profile.</small></div>` : ""}
           <div class="msg"><div class="m-top"><b>Three ad opening lines</b>${copy("m-hooks")}</div><p id="m-hooks">${p.msgs.hooks.map((h: string) => esc(h)).join("<br>")}</p><small>Test all three; keep the one that brings messages.</small></div>
           <div class="msg"><div class="m-top"><b>Follow-up for people who didn't buy</b>${copy("m-follow")}</div><p id="m-follow">${esc(p.msgs.followup)}</p><small>Send after one day, on WhatsApp.</small></div>
           <div class="msg"><div class="m-top"><b>Review request</b>${copy("m-review")}</div><p id="m-review">${esc(p.msgs.review_request)}</p><small>Send to your ten happiest customers this week.</small></div>
         </div></section>
-      <section class="p-sec watch"><h3>Watch out for</h3><p>${esc(p.msgs.watch_out)}</p></section>
-      <section class="p-sec"><h3>How Neboolyte can help</h3><p>You can do the plan yourself. If you'd rather have it done with you, these are what would make the biggest difference for your business, in order.</p>
+      <section class="p-sec watch"><h3>${tr("Watch out for")}</h3><p>${esc(p.msgs.watch_out)}</p></section>
+      ${COACH ? `<section class="p-sec"><a class="coach" href="${esc(COACH)}" target="_blank" rel="noopener"><b>Monthly growth coach</b><span>A re-check every month, new steps each time, and your score tracked over time.</span><small>See the coach plan</small></a></section>` : ""}
+      <section class="p-sec${partner?.hideHelp ? " hidden-sec" : ""}"><h3>${tr("How Neboolyte can help")}</h3><p>You can do the plan yourself. If you'd rather have it done with you, these are what would make the biggest difference for your business, in order.</p>
         <div class="helps">${(p.help || []).map((h: any, i: number) => `<a class="hp" href="${esc(h.href)}" style="--hue:${["#A99BFF", "#5EE6D0", "#7CC8FF", "#F6C97B"][i % 4]}"><span class="hp-n">${i + 1}</span><b>${esc(h.name)}</b><p>${esc(h.how)}</p><small>How it works</small></a>`).join("")}</div></section>
       <section class="p-sec help"><h3>Talk it through: a free 30-minute call</h3><p>We go through this plan with you, look at your business properly and agree what to do first. Price comes last, on the call, once we both know what you need. No obligation.</p>
         <div class="book" id="book">
           <div class="pick"><span>Pick a day</span><div class="chips">${days.map((d) => `<button type="button" class="chip" data-g="day" data-v="${esc(d)}">${esc(d)}</button>`).join("")}</div></div>
           <div class="pick"><span>Time of day</span><div class="chips">${["Morning", "Afternoon", "Evening"].map((d) => `<button type="button" class="chip" data-g="slot" data-v="${d}">${d}</button>`).join("")}</div></div>
           <div class="pick"><span>Also quote me for <small>(optional)</small></span><div class="chips">${[interest, "Website", "Branding", "Ads and social", "AI commercial ads", "Online store", "AI agent and automation", "A management system", "A full monthly package"].filter(Boolean).map((d, i) => `<button type="button" class="chip${i === 0 && interest ? " on" : ""}" data-g="want" data-v="${esc(d)}">${esc(d)}</button>`).join("")}</div></div>
-          <div class="ui-acts"><button type="button" class="go strong" id="book-go">Book my free call</button><span id="book-msg">We confirm the exact time by message, in your time zone.</span></div>
+          <div class="ui-acts"><button type="button" class="go strong" id="book-go">${tr("Book my free call")}</button><span id="book-msg">We confirm the exact time by message, in your time zone.</span></div>
         </div></section>
-      <footer class="p-foot"><button type="button" class="go" id="p-print">Save as PDF</button><button type="button" class="lnk" id="p-again">Start a new check</button>
+      <footer class="p-foot"><button type="button" class="go" id="p-print">${tr("Save as PDF")}</button><button type="button" class="lnk" id="p-again">${tr("Start a new check")}</button>
         <p>Scores come from your answers and a simple model built on common small-business patterns: a starting point for a conversation, not an audit.</p></footer>`;
+    const paid = () => { try { return JSON.parse(localStorage.getItem("nb-gc-paid") || "[]").includes(p.id || "local"); } catch { return false; } };
+    if (PAYLINK && !paid()) {
+      el.classList.add("locked");
+      const lock = document.createElement("div"); lock.className = "paywall";
+      lock.innerHTML = `<b>Unlock your full plan</b><p>Your 90-day plan, money maths, competitor scoreboard and ready-to-send messages.</p><a class="go strong" href="${esc(PAYLINK)}${PAYLINK.includes("?") ? "&" : "?"}client_reference_id=${encodeURIComponent(p.id || "")}">Unlock for US$5</a>`;
+      el.querySelector(".leaks")?.closest("section")?.after(lock);
+    }
     thread.append(el); $("gc-form").hidden = true;
     el.scrollIntoView({ behavior: quiet ? "auto" : "smooth", block: "start" });
     // One orchestrated moment: the score counts up as the dial and meters fill.
@@ -440,6 +506,23 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     el.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => btn.addEventListener("click", () => navigator.clipboard?.writeText($(btn.dataset.copy!).innerText).then(() => { btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1600); })));
     el.querySelectorAll<HTMLButtonElement>(".book .chip").forEach((c) => c.addEventListener("click", () => { if (c.dataset.g !== "want") el.querySelectorAll<HTMLElement>(`.book .chip[data-g="${c.dataset.g}"]`).forEach((x) => x.classList.remove("on")); c.classList.toggle("on", c.dataset.g === "want" ? !c.classList.contains("on") : true); }));
     $("p-print").addEventListener("click", () => print());
+    const msg = (t: string) => { $("act-msg").textContent = t; };
+    const link = () => { const u = new URL(location.origin + location.pathname); if (p.id) u.searchParams.set("report", p.id); return u.toString(); };
+    el.querySelectorAll<HTMLButtonElement>("[data-act]").forEach((b) => b.addEventListener("click", async () => {
+      const act = b.dataset.act;
+      if (act === "email") { if (!p.id) await saveReport(); b.disabled = true; msg("Sending…"); const r = await api({ mode: "send", id: p.id }, 20000); msg(r?.sent ? `Sent to ${a.email}.` : "That didn't send. Try again, or save it as a PDF."); b.disabled = false; }
+      if (act === "wa") { if (!p.id) await saveReport(); const txt = `My Neboolyte Growth Check: ${p.overall}/100. First step: ${p.msgs.first_move}\n\nFull plan: ${link()}`; const num = (a.phone || "").replace(/\D/g, ""); open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, "_blank", "noopener"); }
+      if (act === "remind") {
+        if (!p.id) await saveReport();
+        const d = new Date(Date.now() + 30 * 864e5); d.setHours(10, 0, 0, 0); const f = (x: Date) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        const u = new URL(link()); u.searchParams.set("recheck", "1");
+        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Neboolyte//Growth Check//EN", "BEGIN:VEVENT", `UID:${p.id || Date.now()}-30@neboolyte.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(d)}`, `DTEND:${f(new Date(d.getTime() + 15 * 6e4))}`, "SUMMARY:Re-check my Neboolyte Growth Check", `DESCRIPTION:Last score ${p.overall}/100. Re-check here: ${u}`, `URL:${u}`, "BEGIN:VALARM", "TRIGGER:-PT0M", "ACTION:DISPLAY", "DESCRIPTION:Growth Check re-check", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+        const aEl = document.createElement("a"); aEl.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); aEl.download = "growth-check-recheck.ics"; aEl.click(); msg("Added. Open the file to put it in your calendar.");
+      }
+      if (act === "share") { const blob = await card(p); const file = new File([blob], "my-growth-score.png", { type: "image/png" });
+        if ((navigator as any).canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: `My business Growth Score is ${p.overall}/100. Get yours free:`, url: location.origin + "/quote" }); } catch {} }
+        else { const aEl = document.createElement("a"); aEl.href = URL.createObjectURL(blob); aEl.download = "my-growth-score.png"; aEl.click(); msg("Saved the image. Post it anywhere."); } }
+    }));
     $("p-again").addEventListener("click", () => { try { localStorage.removeItem(PLAN); localStorage.removeItem(TICKS); } catch {} $("gc-form").hidden = false; $("ch-reset").click(); $("ai-last").hidden = true; });
     $("book-go").addEventListener("click", async () => {
       const g = (k: string) => [...el.querySelectorAll<HTMLElement>(`.book .chip.on[data-g="${k}"]`)].map((c) => c.dataset.v!);
@@ -452,6 +535,46 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
       else { btn.disabled = false; msg.textContent = `That didn't go through. Try again${root.dataset.email ? `, or email ${root.dataset.email}` : ""}.`; msg.classList.add("bad"); }
     });
   }
+
+  // The share card: a 1080x1350 image of the score, ready for Instagram, WhatsApp status or LinkedIn.
+  async function card(p: any): Promise<Blob> {
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const x = c.getContext("2d")!;
+    const g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, "#141936"); g.addColorStop(1, "#06080F"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    const glow = x.createRadialGradient(540, 520, 40, 540, 520, 520); glow.addColorStop(0, "rgba(139,124,255,0.45)"); glow.addColorStop(1, "rgba(139,124,255,0)"); x.fillStyle = glow; x.fillRect(0, 0, 1080, 1350);
+    x.lineWidth = 34; x.lineCap = "round"; x.strokeStyle = "rgba(233,236,242,0.08)"; x.beginPath(); x.arc(540, 560, 300, 0, Math.PI * 2); x.stroke();
+    const rg = x.createLinearGradient(240, 260, 840, 860); rg.addColorStop(0, "#5EE6D0"); rg.addColorStop(0.5, "#A99BFF"); rg.addColorStop(1, "#E9ECF2"); x.strokeStyle = rg;
+    x.beginPath(); x.arc(540, 560, 300, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.overall / 100); x.stroke();
+    x.textAlign = "center"; x.fillStyle = "#FFFFFF"; x.font = "700 220px Sora, Arial, sans-serif"; x.fillText(String(p.overall), 540, 630);
+    x.fillStyle = "#B7BECB"; x.font = "500 44px Inter, Arial, sans-serif"; x.fillText("out of 100", 540, 700);
+    x.fillStyle = "#E9ECF2"; x.font = "650 64px Sora, Arial, sans-serif"; x.fillText("My Growth Score", 540, 1000);
+    x.fillStyle = "#8A93A3"; x.font = "500 40px Inter, Arial, sans-serif"; x.fillText("Get yours free in 4 minutes", 540, 1080);
+    x.fillStyle = "#DFFF3C"; x.font = "650 44px Sora, Arial, sans-serif"; x.fillText("neboolyte.com/quote", 540, 1150);
+    x.fillStyle = "#B7BECB"; x.font = "600 34px Sora, Arial, sans-serif"; x.fillText(partner?.name || "Neboolyte AI", 540, 140);
+    return new Promise((ok) => c.toBlob((b) => ok(b!), "image/png"));
+  }
+
+  // Opening a saved plan by link (?report=), and the 30/90-day re-check (&recheck=1).
+  (async () => {
+    let id = params.get("report") || "";
+    if (!id && params.get("paid") === "1") { try { id = JSON.parse(localStorage.getItem(PLAN) || "null")?.plan?.id || ""; } catch {} }
+    if (!id || !/^[a-z0-9]{16}$/.test(id) || !ai) return;
+    if (params.get("paid") === "1") { try { const l = JSON.parse(localStorage.getItem("nb-gc-paid") || "[]"); l.push(id); localStorage.setItem("nb-gc-paid", JSON.stringify(l)); } catch {} }
+    const r = await api({ mode: "load", id }, 15000); if (!r?.report?.plan) return;
+    a = r.report.a || {}; plan = { ...r.report.plan, id };
+    $("ai-home").hidden = true; $("ai-chat").hidden = false; document.body.classList.add("ai-on"); thread.innerHTML = ""; $("ch-fill").style.transform = "scaleX(1)";
+    if (params.get("recheck") === "1") {
+      prev = { overall: plan.overall, at: plan.at }; prevId = id;
+      const bub = await bot(`Welcome back${a.name ? `, ${a.name}` : ""}. Your score was ${plan.overall} on ${new Date(plan.at).toLocaleDateString(undefined, { day: "numeric", month: "long" })}. Let's see what's changed. I'll keep your earlier answers so you only change what's different.`);
+      const ui = document.createElement("div"); ui.className = "ui"; ui.innerHTML = `<div class="ui-acts"><button type="button" class="go strong">Start my re-check</button></div>`; bub.append(ui);
+      ui.querySelector("button")!.addEventListener("click", () => begin("", a));
+    } else { $("ch-state").textContent = "Your saved plan"; render(); }
+  })();
+
+  // Partner (white-label) mode: /quote?partner=name loads /api/partners/name.json ({ name, email, hideHelp }).
+  (async () => {
+    const slug = params.get("partner"); if (!slug || !/^[a-z0-9-]{2,40}$/.test(slug)) return;
+    try { const r = await fetch(`/api/partners/${slug}.json`); if (!r.ok) return; partner = await r.json(); document.querySelectorAll(".brand-name").forEach((el) => (el.textContent = `${partner!.name} AI`)); } catch {}
+  })();
 
   // A plan from an earlier visit.
   try { const last = JSON.parse(localStorage.getItem(PLAN) || "null"); if (last?.plan) { $("ai-last").hidden = false; $("ai-open-last").addEventListener("click", () => { $("ai-home").hidden = true; $("ai-chat").hidden = false; document.body.classList.add("ai-on"); a = last.a; plan = last.plan; thread.innerHTML = ""; $("ch-state").textContent = "Your saved plan"; $("ch-fill").style.transform = "scaleX(1)"; render(); }); } } catch {}
@@ -637,6 +760,28 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .hp b { font: 640 1.08rem var(--f-display); color: var(--chrome); } .hp p { margin: 0; font-size: 0.92rem; line-height: 1.55; color: var(--chrome-2); } .hp small { font: 600 0.8rem var(--f-display); color: var(--hue); }
   .p-first { box-shadow: inset 0 0 0 1px rgba(223, 255, 60, 0.35); background: linear-gradient(135deg, rgba(223, 255, 60, 0.08), rgba(139, 124, 255, 0.14)); } .p-first h3 { color: var(--lemon); }
 
+
+  /* Language switch, plan actions, assistants, playbook, coach, paywall. */
+  .langs { position: relative; z-index: 2; display: flex; justify-content: center; gap: 4px; margin: -40px auto 22px; width: max-content; padding: 4px; border-radius: 999px; background: rgba(18, 22, 44, 0.55); box-shadow: inset 0 0 0 1px var(--hair); }
+  body.ai-on .langs { display: none; }
+  .langs button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 999px; font: 550 0.8rem var(--f-sans); color: var(--steel); } .langs button.on { background: var(--chrome-grad); color: #0B0E1A; } .langs button:focus-visible { outline: 2px solid var(--violet); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+  .act { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; font: 550 0.86rem var(--f-display); color: var(--chrome); background: rgba(18, 22, 44, 0.6); box-shadow: inset 0 0 0 1px var(--hair-2); transition: box-shadow var(--t-fast), background var(--t-fast); }
+  .act:hover { box-shadow: inset 0 0 0 1px var(--violet); background: rgba(109, 91, 255, 0.14); } .act:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; } .act:disabled { opacity: 0.5; }
+  .act-msg { font-size: 0.84rem; color: #5EE6D0; }
+  .delta { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 8px; font: 650 0.8rem var(--f-display); } .delta.up { color: #0B0E1A; background: #5EE6D0; } .delta.down { color: #0B0E1A; background: var(--rose); }
+  .assist { display: grid; gap: 8px; } .as { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(233, 236, 242, 0.04); }
+  .as b { font: 620 0.9rem var(--f-display); color: var(--chrome); } .as span { font-size: 0.86rem; color: var(--chrome-2); } .as.yes span { color: #5EE6D0; } .as.no b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rose); margin-right: 8px; vertical-align: middle; } .as.yes b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #5EE6D0; margin-right: 8px; vertical-align: middle; }
+  .plays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .play { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: rgba(8, 11, 24, 0.45); box-shadow: inset 0 0 0 1px var(--hair); }
+  .play b { font: 600 0.92rem var(--f-display); color: var(--chrome); } .play small { font-size: 0.78rem; color: #C9C1FF; }
+  .coach { display: grid; gap: 6px; padding: 22px; border-radius: 20px; text-decoration: none; background: linear-gradient(135deg, rgba(94, 230, 208, 0.14), rgba(139, 124, 255, 0.16)); box-shadow: inset 0 0 0 1px rgba(94, 230, 208, 0.35); }
+  .coach b { font: 650 1.1rem var(--f-display); color: var(--chrome); } .coach span { color: var(--chrome-2); font-size: 0.92rem; } .coach small { color: #5EE6D0; font: 600 0.82rem var(--f-display); }
+  .hidden-sec { display: none !important; }
+  .plan.locked .paywall ~ * { filter: blur(7px); pointer-events: none; user-select: none; }
+  .paywall { position: relative; z-index: 2; display: grid; gap: 10px; justify-items: center; text-align: center; margin: 24px 0; padding: 28px; border-radius: 22px; background: linear-gradient(160deg, rgba(139, 124, 255, 0.25), rgba(10, 13, 28, 0.9)); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.5); }
+  .paywall b { font: 680 1.4rem var(--f-display); color: var(--chrome); } .paywall p { margin: 0; color: var(--chrome-2); max-width: 44ch; }
+  .ai[dir="rtl"] .say, .ai[dir="rtl"] .why, .ai[dir="rtl"] .composer textarea { text-align: right; } .ai[dir="rtl"] .m.me { justify-content: flex-start; } .ai[dir="rtl"] .composer.big { text-align: right; }
+  @media (max-width: 560px) { .plays { grid-template-columns: minmax(0, 1fr); } .as { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
   @media (max-width: 560px) { .b-h { padding-left: 0; } .b-row { grid-template-columns: minmax(0, 1fr) 56px; row-gap: 6px; } .b-n { grid-column: 1 / -1; white-space: normal; } .b-row .b-bar { grid-column: 1; } }
   @media (max-width: 560px) { .composer.big { grid-template-columns: minmax(0, 1fr); padding: 14px 12px 12px 18px; } .composer.big .c-row { justify-self: end; } }
   @media (max-width: 760px) {
@@ -648,6 +793,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     .m.bot .orb.xs { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .orb i, .composer::before, .dots i, .c-mic.on, .steps li.now::before { animation: none !important; } .m, .plan { animation: none; } .ring .rf, .meter i, .ch-prog i { transition: none; } }
+  @media print { .acts, .langs, .paywall { display: none !important; } .plan.locked .paywall ~ * { filter: none; } }
   @media print {
     body > header, body > footer, .ai-aura, .chat-head, .m, .composer, .help, .p-foot button, .copy, .ai-home { display: none !important; }
     html, body, .ai { background: #fff !important; } .ai { padding: 0; min-height: 0; } .plan { box-shadow: none; background: #fff; padding: 0; }
