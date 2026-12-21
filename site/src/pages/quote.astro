@@ -205,7 +205,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   };
   const api = (body: any, ms = 70000) => fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) }).then((r) => r.ok ? r.json() : null).catch(() => null);
   const kick = () => {
-    if (a.site && /\./.test(a.site)) task("audit", tr("Checking your website…"), () => api({ mode: "audit", url: a.site }, 30000).then((r) => r?.audit?.reachable ? r.audit : null), (r) => { found.audit = r; const ok = r.checks.filter((c: any) => c.ok).length; return `I've finished looking at your website: ${ok} of ${r.checks.length} basics are in place. I'll show you the gaps in your plan.`; });
+    if (a.site && /\./.test(a.site)) task("audit", tr("Checking your website…"), () => api({ mode: "audit", url: a.site, speed: true }, 60000).then((r) => r?.audit?.reachable ? r.audit : null), (r) => { found.audit = r; const ok = r.checks.filter((c: any) => c.ok).length; return `I've finished looking at your website: ${ok} of ${r.checks.length} basics are in place. I'll show you the gaps in your plan.`; });
     if (a.what && a.city) task("research", tr("Researching your local market…"), () => api({ mode: "research", what: a.what, city: a.city, biz: a.biz || "" }).then((r) => r?.research?.competitors?.length ? r.research : null), (r) => { found.research = r; const v = r.visibility; const seen = v?.query ? (v.appears ? ` Good news: when someone searches "${v.query}", you show up.` : ` When someone searches "${v.query}", you don't show up yet, but ${v.top?.[0] || "a competitor"} does. That's fixable.`) : ""; return `I've looked at your market in ${a.city.split(",")[0]} and found ${r.competitors.length} competitor${r.competitors.length > 1 ? "s" : ""} worth knowing about.${seen}`; });
   };
   const kickAsk = () => { const v = found.research?.visibility; if (!v?.query) return;
@@ -426,13 +426,14 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     await Promise.race([Promise.allSettled(Object.values(jobs)), new Promise((ok) => setTimeout(ok, 25000))]); kickAsk();
     await Promise.race([Promise.allSettled(Object.values(jobs)), new Promise((ok) => setTimeout(ok, 15000))]);
     plan = write(); plan.audit = found.audit || null; plan.research = found.research || null; plan.ask = found.ask || null; plan.lang = lang; if (prev) plan.prev = prev; if (prevId) plan.id = prevId; const known = answersText();
-    const aiP = ai ? fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "plan", known: { ...known, Language: LNAME[lang] }, ctx: { cat: catOf()[0], stage: a.stage, weak: plan.weak } }), signal: AbortSignal.timeout(45000) }).then((r) => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+    const aiP = ai ? fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "plan", known: { ...known, Language: LNAME[lang] }, ctx: { cat: catOf()[0], stage: a.stage, weak: plan.weak } }), signal: AbortSignal.timeout(100000) }).then((r) => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
     const [res] = await Promise.all([aiP, wait(3200)]);
     if (res?.plan) { const p = res.plan; plan.ai = true; for (const k of ["diagnosis", "first_move", "pitch", "followup", "review_request", "watch_out"]) if (p[k]) plan.msgs[k] = p[k]; if (Array.isArray(p.hooks) && p.hooks.length) plan.msgs.hooks = p.hooks.slice(0, 3);
       const help = (p.help || []).map((h: any) => ({ name: h.name, how: h.how, href: CATALOG.find((c) => c.name.toLowerCase() === String(h.name).toLowerCase() || String(h.name).toLowerCase().includes(c.name.toLowerCase().split(" ")[0]))?.href || "/services" })).filter((h: any) => h.name && h.how);
       if (help.length) plan.help = help.slice(0, 4);
       if (Array.isArray(p.months) && p.months.length >= 3) plan.months = p.months.slice(0, 3).map((m: string[]) => m.slice(0, 3));
       if (Array.isArray(p.plays)) plan.plays = p.plays.slice(0, 6);
+      if (p.growth?.levers) plan.growth = p.growth;
       if (Array.isArray(p.compare)) plan.compare = p.compare.filter((c: any) => c.area && c.you).slice(0, 9).map((c: any) => ({ ...c, href: CATALOG.find((k) => k.name.toLowerCase() === String(c.source).toLowerCase() || String(c.source).toLowerCase().includes(k.name.toLowerCase().split(" ")[0]))?.href || "" })); }
     clearInterval(tick); steps.forEach((s) => { s.classList.remove("now"); s.classList.add("ok"); });
     const cat = ["", ...catOf()];
@@ -495,7 +496,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
       </div>
       <section class="p-first"><h3>${tr("Do this first, this week")}</h3><p>${esc(p.msgs.first_move)}</p></section>
       <section class="p-sec"><h3>${tr("Your six areas")}</h3>${p.bench ? (p.bench.n >= 5 ? `<div class="bench"><b>${p.bench.ahead}%</b><span>You're ahead of ${p.bench.ahead}% of the ${p.bench.n} ${esc(p.bench.label)} that have taken the Neboolyte Growth Check. Their average score is ${p.bench.avg}.</span></div>` : `<p class="note">You're one of the first ${esc(p.bench.label)} to take the check. As more join, your plan will show how you compare with them.</p>`) : ""}<div class="six">${radar(p.s)}<div class="areas">${Object.keys(AREAS).map((k) => `<div class="area${p.weak.includes(k) ? " weak" : ""}" style="--hue:${HUES[k]}"><div class="a-top"><b><i></i>${AREAS[k].name}</b><span>${p.s[k]}</span></div><div class="meter"><i style="--w:${p.s[k]}%"></i></div><small>${AREAS[k].means}</small></div>`).join("")}</div></div></section>
-      ${p.audit ? `<section class="p-sec"><h3>${tr("Your website, checked")}</h3><p class="note">${esc(p.audit.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))} · answered in ${(p.audit.ms / 1000).toFixed(1)} s · ${p.audit.checks.filter((c: any) => c.ok).length} of ${p.audit.checks.length} basics in place</p><div class="checks">${p.audit.checks.map((c: any) => `<div class="chk ${c.ok ? "ok" : "no"}"><i aria-hidden="true">${c.ok ? "✓" : "!"}</i><div><b>${esc(c.label)}</b>${c.ok ? "" : `<small>${esc(c.tip)}</small>`}</div></div>`).join("")}</div></section>` : ""}
+      ${p.audit ? `<section class="p-sec"><h3>${tr("Your website, checked")}</h3>${p.audit.speed != null ? `<div class="speed"><b>${p.audit.speed}</b><span>out of 100: Google's mobile speed score for your site, measured live with Google PageSpeed when you ran this check.</span></div>` : ""}<p class="note">${esc(p.audit.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))} · answered in ${(p.audit.ms / 1000).toFixed(1)} s · ${p.audit.checks.filter((c: any) => c.ok).length} of ${p.audit.checks.length} basics in place</p><div class="checks">${p.audit.checks.map((c: any) => `<div class="chk ${c.ok ? "ok" : "no"}"><i aria-hidden="true">${c.ok ? "✓" : "!"}</i><div><b>${esc(c.label)}</b>${c.ok ? "" : `<small>${esc(c.tip)}</small>`}</div></div>`).join("")}</div></section>` : ""}
       ${p.research?.visibility?.query ? `<section class="p-sec"><h3>${tr("Do customers find you?")}</h3><div class="vis ${p.research.visibility.appears ? "yes" : "no"}"><div class="q"><small>We searched what a buyer would type</small><b>"${esc(p.research.visibility.query)}"</b></div><ol>${(p.research.visibility.top || []).slice(0, 5).map((n: string) => `<li>${esc(n)}</li>`).join("")}</ol>${p.ask?.assistants?.length ? `<div class="assist">${p.ask.assistants.map((x: any) => `<div class="as ${x.appears ? "yes" : "no"}"><b>${esc(x.name)}</b><span>${x.appears ? "Mentions you" : x.names?.length ? `Suggests ${esc(x.names.slice(0, 3).join(", "))}` : "Doesn't name anyone here yet"}</span></div>`).join("")}</div>` : ""}<p>${p.research.visibility.appears ? "You're in the results. The plan helps you move up and stay there." : "You're not in these results yet. The buyers searching this today are finding the businesses above instead."}</p></div></section>` : ""}
       ${p.research?.competitors?.length ? `<section class="p-sec"><h3>${tr("Your local competition")}</h3>${p.research.market ? `<p>${esc(p.research.market)}</p>` : ""}${(() => { const rows = [{ name: a.biz || "You", rating: p.research.you?.rating, reviews: p.research.you?.reviews, me: true }, ...p.research.competitors].filter((r: any) => r.rating || r.reviews); if (rows.length < 2) return ""; const max = Math.max(...rows.map((r: any) => Number(r.reviews) || 0), 1);
         return `<div class="board"><div class="b-h"><span>Google reviews</span><span>Rating</span></div>${rows.map((r: any) => `<div class="b-row${r.me ? " me" : ""}"><span class="b-n">${esc(r.name)}${r.me ? " (you)" : ""}</span><div class="b-bar"><i style="--w:${Math.max(3, (Number(r.reviews) || 0) / max * 100)}%"></i><em>${r.reviews ? Number(r.reviews).toLocaleString() : "not found"}</em></div><b>${r.rating ? `${Number(r.rating).toFixed(1)} ★` : "–"}</b></div>`).join("")}</div>`; })()}<div class="rivals">${p.research.competitors.map((c: any) => `<div class="rival"><b>${esc(c.name)}</b>${c.url ? `<a href="${esc(/^https?:/.test(c.url) ? c.url : "https://" + c.url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(String(c.url).replace(/^https?:\/\//, "").replace(/\/$/, "").slice(0, 40))}</a>` : ""}<p><span>Doing well</span>${esc(c.strength)}</p>${c.gap ? `<p class="gap"><span>Where you can win</span>${esc(c.gap)}</p>` : ""}</div>`).join("")}</div><p class="note">Found by Neboolyte AI with a live web search today. Check anything important yourself.</p></section>` : ""}
@@ -503,7 +504,22 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
       <section class="p-sec"><h3>${tr("Your 90-day plan")}</h3><p class="note">Tick steps as you go. Progress is saved on this device.</p>
         <div class="months">${p.months.map((m: string[], i: number) => `<div class="month"><h4>${["Weeks 1 to 4", "Weeks 5 to 8", "Weeks 9 to 12"][i]}</h4>${m.map((t, j) => `<label class="task"><input type="checkbox" data-tick="${i}-${j}"${done.includes(`${i}-${j}`) ? " checked" : ""}/><span>${esc(t)}</span></label>`).join("")}</div>`).join("")}</div></section>
       ${p.plays?.length ? `<section class="p-sec"><h3>${tr("Proven methods behind your plan")}</h3><div class="plays">${p.plays.map((x: any) => `<div class="play"><b>${esc(x.title)}</b>${x.source ? `<small>${esc(x.source)}</small>` : ""}</div>`).join("")}</div><p class="note">From the Neboolyte Playbook: growth methods we use with clients, matched to your business.</p></section>` : ""}
-      ${p.money.length ? `<section class="p-sec"><h3>What closing one leak is worth</h3><div class="money">${p.money.map(([l, v]: string[]) => `<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div><p class="note">Simple maths on your own numbers. A guide, not a promise.</p></section>` : ""}
+      <section class="p-sec gm" id="gm"><h3>How your business can grow: the numbers</h3>
+        ${p.growth?.headline ? `<p class="gm-head">${esc(p.growth.headline)}</p>` : ""}
+        <p class="note">Built only from your own numbers. Change them if they're not right. Move a slider to set a target and see what it's worth; nothing here is a forecast or a promise.</p>
+        <div class="gm-in">
+          <label><span>Enquiries a month</span><input data-gm="L" inputmode="decimal" value="${esc(a.leads || "")}" placeholder="Your number" /></label>
+          <label><span>Buyers out of every 10</span><input data-gm="B" inputmode="decimal" value="${esc(a.buy || "")}" placeholder="Your number" /></label>
+          <label><span>Average sale, US$</span><input data-gm="V" inputmode="decimal" value="${esc(a.value || "")}" placeholder="Your number" /></label>
+        </div>
+        <div class="gm-out" id="gm-out"></div>
+        <div class="gm-levers">${([["leads", "More people asking", "Enquiries", "%", 0, 100, 5], ["convert", "More of them buying", "Buyers out of 10", "", 0, 3, 0.5], ["value", "A bigger average sale", "Average sale", "%", 0, 40, 5], ["repeat", "Customers buying again", "Of each month's buyers, buy once more", "%", 0, 50, 5]] as [string, string, string, string, number, number, number][]).map(([k, title, lab, unit, mn, mx, st]) => { const g = p.growth?.levers?.find((x: any) => x.key === k); return `<div class="lv" data-k="${k}">
+          <div class="lv-top"><b>${title}</b>${g ? `<span class="conf ${esc(g.confidence)}">${g.confidence === "high" ? "Backed by your numbers" : g.confidence === "medium" ? "Based on your answers" : "General pattern"}</span>` : ""}</div>
+          <label class="lv-sl"><span>${lab}: <em data-lvv="${k}">no change</em></span><input type="range" min="${mn}" max="${mx}" step="${st}" value="0" data-lv="${k}" data-unit="${unit}" aria-label="${esc(title)} target" /></label>
+          <p class="lv-gain" data-lvg="${k}"></p>
+          ${g ? `<p class="lv-why">${esc(g.why)}</p><p class="lv-ev"><small>Based on</small>${esc(g.evidence)}</p>${g.actions?.length ? `<ul>${g.actions.slice(0, 3).map((x: string) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}` : ""}
+        </div>`; }).join("")}</div>
+      </section>
       <section class="p-sec"><h3>${tr("How to split your budget")}</h3><div class="split">${p.split.map(([l, pc]: [string, number]) => `<div class="s-row"><span>${esc(l)}</span><div class="meter"><i style="--w:${pc}%"></i></div><b>${pc}%${p.B ? `<small>${money(p.B * pc / 100)}</small>` : ""}</b></div>`).join("")}</div></section>
       <section class="p-sec"><h3>${tr("Ready to use today")}</h3><p class="note">${p.ai ? "Written by Neboolyte AI from your answers. Read and adjust before you send." : "Templates filled in from your answers. Adjust the words so they sound like you."}</p>
         <div class="msgs">
@@ -550,6 +566,28 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     el.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => btn.addEventListener("click", () => navigator.clipboard?.writeText($(btn.dataset.copy!).innerText).then(() => { btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1600); })));
     el.querySelectorAll<HTMLButtonElement>(".book .chip").forEach((c) => c.addEventListener("click", () => { if (c.dataset.g !== "want") el.querySelectorAll<HTMLElement>(`.book .chip[data-g="${c.dataset.g}"]`).forEach((x) => x.classList.remove("on")); c.classList.toggle("on", c.dataset.g === "want" ? !c.classList.contains("on") : true); }));
     $("p-print").addEventListener("click", () => print());
+    // Growth model: plain arithmetic on the owner's own numbers. Monthly sales = enquiries x (buyers / 10) x average sale.
+    // Each slider is a target the owner sets; the page shows what that target is worth, never a prediction.
+    const gm = el.querySelector<HTMLElement>("#gm")!, gin = (k: string) => num(gm.querySelector<HTMLInputElement>(`[data-gm="${k}"]`)!.value), lv = (k: string) => Number(gm.querySelector<HTMLInputElement>(`[data-lv="${k}"]`)!.value);
+    const fmt = (n: number) => money(Math.max(0, n));
+    const calc = () => {
+      const L = gin("L"), B = Math.min(gin("B"), 10), V = gin("V"), out = $("gm-out");
+      gm.querySelectorAll<HTMLInputElement>("[data-lv]").forEach((r) => { const k = r.dataset.lv!, v = Number(r.value); gm.querySelector<HTMLElement>(`[data-lvv="${k}"]`)!.textContent = v ? (k === "convert" ? `+${v} (${Math.min(10, B + v)} of 10)` : `+${v}%`) : "no change"; });
+      if (!L || !V || !gm.querySelector<HTMLInputElement>('[data-gm="B"]')!.value) { out.innerHTML = `<p class="gm-empty">Add your three numbers above to see your growth model. Rough numbers are fine; they stay on your screen.</p>`; gm.querySelectorAll<HTMLElement>("[data-lvg]").forEach((x) => (x.textContent = "")); return; }
+      const now = L * (B / 10) * V;
+      const L2 = L * (1 + lv("leads") / 100), B2 = Math.min(10, B + lv("convert")), V2 = V * (1 + lv("value") / 100), R2 = lv("repeat") / 100;
+      const buyers2 = L2 * (B2 / 10), target = buyers2 * V2 * (1 + R2);
+      // What each target adds on its own, from today's numbers.
+      const solo: Record<string, number> = { leads: now * lv("leads") / 100, convert: L * (Math.min(10, B + lv("convert")) - B) / 10 * V, value: now * lv("value") / 100, repeat: now * R2 };
+      Object.entries(solo).forEach(([k, v]) => { gm.querySelector<HTMLElement>(`[data-lvg="${k}"]`)!.textContent = v > 0 ? `On its own: +${fmt(v)} a month (${fmt(v * 12)} a year)` : ""; });
+      const w = (x: number, m: number) => `${Math.max(2, Math.min(100, (x / m) * 100))}%`, mx = Math.max(L, L2);
+      out.innerHTML = `<div class="gm-funnel">
+          <div class="fn"><span>Enquiries</span><div class="fb"><i class="now" style="width:${w(L, mx)}"></i><i class="tgt" style="width:${w(L2, mx)}"></i></div><b>${Math.round(L)}${L2 > L ? ` → ${Math.round(L2)}` : ""}</b></div>
+          <div class="fn"><span>Buyers</span><div class="fb"><i class="now" style="width:${w(L * B / 10, mx)}"></i><i class="tgt" style="width:${w(buyers2, mx)}"></i></div><b>${Math.round(L * B / 10)}${buyers2 > L * B / 10 + 0.5 ? ` → ${Math.round(buyers2)}` : ""}</b></div>
+        </div>
+        <div class="gm-tot"><div><small>Sales a month today</small><b>${fmt(now)}</b><em>from your numbers</em></div><div class="up"><small>With your targets</small><b>${fmt(target)}</b><em>${target > now ? `+${fmt(target - now)} a month, +${fmt((target - now) * 12)} a year` : "move a slider below"}</em></div></div>`;
+    };
+    gm.addEventListener("input", calc); calc();
     const msg = (t: string) => { $("act-msg").textContent = t; };
     const link = () => { const u = new URL(location.origin + location.pathname); if (p.id) u.searchParams.set("report", p.id); return u.toString(); };
     el.querySelectorAll<HTMLButtonElement>("[data-act]").forEach((b) => b.addEventListener("click", async () => {
@@ -821,6 +859,31 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .promise .pr-grid div { display: grid; gap: 6px; align-content: start; padding: 18px; border-radius: 18px; background: linear-gradient(160deg, rgba(94, 230, 208, 0.1), rgba(8, 11, 24, 0.5)); box-shadow: inset 0 0 0 1px rgba(94, 230, 208, 0.3); }
   .promise b { font: 650 1rem var(--f-display); color: var(--chrome); } .promise .pr-grid p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--chrome-2); }
   @media (max-width: 760px) { .cmp-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "area" "you" "them" "why" "src"; } .promise .pr-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Growth model */
+  .gm-head { color: var(--chrome) !important; font: 500 1.05rem/1.55 var(--f-display) !important; }
+  .gm-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .gm-in label { display: grid; gap: 6px; font-size: 0.84rem; color: var(--chrome-2); }
+  .gm-in input { all: unset; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: rgba(8, 11, 24, 0.6); box-shadow: inset 0 0 0 1px var(--hair-2); font: 600 1.05rem var(--f-display); color: var(--chrome); font-variant-numeric: tabular-nums; } .gm-in input:focus { box-shadow: inset 0 0 0 1.5px var(--violet); }
+  .gm-out { display: grid; gap: 16px; padding: 18px; border-radius: 18px; background: rgba(8, 11, 24, 0.5); box-shadow: inset 0 0 0 1px var(--hair); }
+  .gm-empty { margin: 0; color: var(--chrome-2); }
+  .gm-funnel { display: grid; gap: 10px; } .fn { display: grid; grid-template-columns: 90px 1fr 90px; gap: 12px; align-items: center; } .fn span { font-size: 0.86rem; color: var(--chrome-2); } .fn b { font: 600 0.9rem var(--f-display); color: var(--chrome); text-align: right; font-variant-numeric: tabular-nums; }
+  .fb { position: relative; height: 14px; border-radius: 7px; background: rgba(233, 236, 242, 0.05); overflow: hidden; } .fb i { position: absolute; inset: 0 auto 0 0; border-radius: 7px; transition: width 500ms var(--ease-out); } .fb .tgt { background: linear-gradient(90deg, rgba(94, 230, 208, 0.25), rgba(94, 230, 208, 0.55)); } .fb .now { background: linear-gradient(90deg, #6D5BFF, #C9C1FF); z-index: 1; }
+  .gm-tot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .gm-tot div { display: grid; gap: 2px; padding: 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--hair); }
+  .gm-tot small { font-size: 0.78rem; color: var(--steel); } .gm-tot b { font: 680 1.6rem var(--f-display); letter-spacing: -0.03em; color: var(--chrome); font-variant-numeric: tabular-nums; } .gm-tot em { font-style: normal; font-size: 0.82rem; color: var(--chrome-2); }
+  .gm-tot .up { box-shadow: inset 0 0 0 1px rgba(94, 230, 208, 0.4); background: rgba(94, 230, 208, 0.06); } .gm-tot .up b { color: #5EE6D0; }
+  .gm-levers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .lv { display: grid; gap: 10px; align-content: start; padding: 18px; border-radius: 18px; background: rgba(8, 11, 24, 0.45); box-shadow: inset 0 0 0 1px var(--hair); }
+  .lv-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; } .lv-top b { font: 640 1rem var(--f-display); color: var(--chrome); }
+  .conf { font: 600 0.7rem var(--f-sans); padding: 3px 8px; border-radius: 7px; } .conf.high { background: rgba(94, 230, 208, 0.16); color: #5EE6D0; } .conf.medium { background: rgba(139, 124, 255, 0.18); color: #C9C1FF; } .conf.low { background: rgba(233, 236, 242, 0.08); color: var(--steel); }
+  .lv-sl { display: grid; gap: 6px; font-size: 0.84rem; color: var(--chrome-2); } .lv-sl em { font-style: normal; color: var(--chrome); font-weight: 600; }
+  .lv-sl input[type=range] { width: 100%; accent-color: #8B7CFF; }
+  .lv-gain { margin: 0; min-height: 1.2em; font: 600 0.88rem var(--f-display); color: #5EE6D0; }
+  .lv-why { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--chrome); }
+  .lv-ev { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--chrome-2); padding-left: 10px; border-left: 2px solid rgba(169, 155, 255, 0.5); } .lv-ev small { display: block; font: 600 0.7rem var(--f-sans); color: var(--steel); }
+  .lv ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.86rem; color: var(--chrome-2); line-height: 1.45; }
+  .speed { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 14px; background: rgba(8, 11, 24, 0.45); box-shadow: inset 0 0 0 1px var(--hair); } .speed b { font: 680 1.6rem var(--f-display); color: #7CC8FF; } .speed span { font-size: 0.86rem; color: var(--chrome-2); line-height: 1.45; }
+  @media (max-width: 760px) { .gm-in, .gm-levers, .gm-tot { grid-template-columns: minmax(0, 1fr); } .fn { grid-template-columns: 70px 1fr 80px; } }
   /* Home */
   .ai-home { max-width: 760px; margin-inline: auto; display: grid; justify-items: center; text-align: center; gap: 22px; }
   .ai-home[hidden], .ai-chat[hidden] { display: none; }

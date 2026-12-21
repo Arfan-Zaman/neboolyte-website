@@ -218,7 +218,7 @@ function ask(array $config, string $provider, string $home, string $capFile, str
     $body = ['model' => $model, 'max_tokens' => $maxTokens,
         'system' => [['type' => 'text', 'text' => $system, 'cache_control' => ['type' => 'ephemeral']]],
         'messages' => [['role' => 'user', 'content' => $user]], 'fallbacks' => 'default'];
-    $body['output_config'] = ['effort' => 'low'];
+    $body['output_config'] = ['effort' => in_array($mode, ['plan', 'review'], true) ? 'medium' : 'low'];
     if ($schema && !$tools) $body['output_config']['format'] = ['type' => 'json_schema', 'schema' => $schema];
     if ($tools) $body['tools'] = $tools;
     $searches = 0; $in = 0; $outT = 0; $text = '';
@@ -246,6 +246,34 @@ function jsonFrom(string $t): ?array {
     if ($a === false || $b === false) return null;
     $j = json_decode(substr($t, $a, $b - $a + 1), true); return is_array($j) ? $j : null;
 }
+// ---- Fact guard: no invented numbers ------------------------------------------------------------------------
+// Every number in what the AI writes must come from the owner's own data or our checks. A sentence carrying a
+// figure, percentage or price that does not appear in the source data is removed before the owner sees it.
+// Small counts (up to 12) and plan timings (14, 30, 60, 90 days, 24 hours) are allowed: they are steps, not facts.
+function numsIn(string $t): array {
+    preg_match_all('/\d[\d,]*(?:\.\d+)?/', $t, $m);
+    return array_values(array_unique(array_map(function ($n) { $n = str_replace(',', '', $n); if (str_contains($n, '.')) $n = rtrim(rtrim($n, '0'), '.'); return $n === '' ? '0' : $n; }, $m[0])));
+}
+function guardText(string $t, array $allowed): string {
+    $parts = preg_split('/(?<=[.!?؟।])\s+/u', $t) ?: [$t]; $keep = [];
+    foreach ($parts as $sen) {
+        $ok = true;
+        foreach (numsIn($sen) as $n) {
+            $f = (float) $n;
+            if (in_array($n, $allowed, true)) continue;
+            if ($f <= 12 && !preg_match('/' . preg_quote($n, '/') . '\s*%|[$€£]\s*' . preg_quote($n, '/') . '|' . preg_quote($n, '/') . '\s*(k|m|aed|usd|bdt|aud|dollars?|dirhams?|taka)\b/i', $sen)) continue;
+            if (in_array((int) $f, [14, 24, 30, 60, 90], true) && $f == (int) $f && !preg_match('/%|[$€£]/', $sen)) continue;
+            $ok = false; break;
+        }
+        if ($ok) $keep[] = $sen;
+    }
+    return trim(implode(' ', $keep));
+}
+function guardAll($v, array $allowed) {
+    if (is_string($v)) return guardText($v, $allowed);
+    if (is_array($v)) { $o = []; foreach ($v as $k => $x) { $g = guardAll($x, $allowed); if ($g === '' && is_int($k)) continue; $o[$k] = $g; } return array_is_list($v) ? array_values($o) : $o; }
+    return $v;
+}
 $known = is_array($in['known'] ?? null) ? array_slice($in['known'], 0, 40) : [];
 $knownText = '';
 foreach ($known as $k => $v) if (is_string($k) && (is_string($v) || is_numeric($v)) && trim((string) $v) !== '') $knownText .= '- ' . mb_substr($k, 0, 40) . ': ' . mb_substr((string) $v, 0, 900) . "\n";
@@ -268,7 +296,12 @@ if ($mode === 'research') {
     $tools = [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 5]];
     $r = ask($config, $provider, $home, $capFile, 'research', (string) ($config['model_research'] ?? 'claude-haiku-5-5'), $system, $user, null, 2000, $tools);
     if (!$r) out(502, ['error' => 'failed']);
-    $r['competitors'] = array_values(array_filter(array_slice($r['competitors'] ?? [], 0, 3), fn ($c) => is_array($c) && !empty($c['name'])));
+    $r['competitors'] = array_values(array_filter(array_slice($r['competitors'] ?? [], 0, 3), function ($c) {
+        if (!is_array($c) || empty($c['name'])) return false;
+        if (!empty($c['url'])) { $h = parse_url(preg_match('~^https?://~i', $c['url']) ? $c['url'] : 'https://' . $c['url'], PHP_URL_HOST); if (!$h || !@gethostbynamel($h)) return false; }  // a site that does not exist is not a real competitor
+        foreach (['rating', 'reviews'] as $k) if (isset($c[$k]) && !is_numeric($c[$k])) unset($c[$k]);
+        return true;
+    }));
     done($cacheKey, ['research' => $r]);
 }
 
@@ -440,7 +473,14 @@ $schema['required'][] = 'months'; $schema['required'][] = 'plays_used';
 $schema['properties']['months'] = ['type' => 'array', 'items' => ['type' => 'array', 'items' => ['type' => 'string']]];
 $schema['properties']['plays_used'] = ['type' => 'array', 'items' => ['type' => 'string']];
 // A to Z: the owner against the best competitor in each area, why they win, and the Neboolyte source that closes the gap.
-$schema['required'][] = 'compare';
+$schema['required'][] = 'compare'; $schema['required'][] = 'growth';
+// The four levers of the growth model; the page does the arithmetic from the owner's numbers, the AI explains each one.
+$schema['properties']['growth'] = ['type' => 'object', 'additionalProperties' => false, 'required' => ['headline', 'levers'], 'properties' => [
+    'headline' => ['type' => 'string'],
+    'levers' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['key', 'why', 'evidence', 'actions', 'confidence'], 'properties' => [
+        'key' => ['type' => 'string', 'enum' => ['leads', 'convert', 'value', 'repeat']], 'why' => ['type' => 'string'], 'evidence' => ['type' => 'string'],
+        'actions' => ['type' => 'array', 'items' => ['type' => 'string']], 'confidence' => ['type' => 'string', 'enum' => ['high', 'medium', 'low']]]]],
+]];
 $schema['properties']['compare'] = ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['area', 'you', 'them', 'why', 'source'],
     'properties' => ['area' => ['type' => 'string'], 'you' => ['type' => 'string'], 'them' => ['type' => 'string'], 'why' => ['type' => 'string'], 'source' => ['type' => 'string']]]];
 
@@ -458,6 +498,7 @@ Return:
 - help: two to four Neboolyte services, products or packages from the company facts below that would fix their biggest problems, using the exact names from the facts, each with "how": one or two sentences on exactly what Neboolyte would do for this business. Order by impact. Never mention a price; pricing is agreed on the free call.
 - months: the 90-day plan as exactly three arrays (weeks 1-4, 5-8, 9-12), each with two or three specific steps for this business, built from the playbook plays below where they fit.
 - plays_used: the ids of the playbook plays you based the plan on.
+- growth: the growth analysis. headline = one sentence naming the lever with the most room for this business and why. levers = all four, in order of opportunity: leads (more people asking), convert (more of them buying), value (a bigger average sale), repeat (customers buying again). For each: why = one sentence on why this lever matters for this business; evidence = what this is based on, quoting the owner's own answer, the website check or the competitor research (say "not enough data" when that is the case); actions = two or three specific steps; confidence = high when backed by their numbers or checks, medium when backed by their answers, low when it is a general pattern. Do not calculate money here; the page does that from their numbers.
 - compare: the owner against their competitors, A to Z, in this order where you have anything to say: Brand and look, Website, Google profile and reviews, Social media and content, Ads, Offer and pricing presentation, Enquiry handling and sales follow-up, Repeat customers and loyalty, Running the business (orders, stock, numbers). For each area: you = where the owner stands, from their answers and the website check; them = what the best local competitor does there (from the competitor research; if no competitor research, what the leading businesses of this kind usually do, said as such); why = in one sentence, why that wins customers or profit; source = the Neboolyte service, product or package from the company facts that closes this gap, using its exact name. Leave out any area where neither the owner's answers, the website check nor the research tell you anything (usually five to seven areas remain). Be specific and fair: if the owner is ahead in an area, say so and write "Keep doing this" as the source. Never invent facts about a named competitor.
 If the owner only has an idea, write for testing the idea and finding the first customers.
 $guard
@@ -467,8 +508,15 @@ $playText
 COMPANY FACTS
 $facts
 TXT;
-$r = ask($config, $provider, $home, $capFile, 'plan', (string) ($config['model_plan'] ?? 'claude-sonnet-5-5'), $system, "The owner's Growth Check answers:\n<answers>\n" . $knownText . "</answers>", $schema, 2500);
+$answers = "The owner's Growth Check answers:\n<answers>\n" . $knownText . "</answers>";
+$r = ask($config, $provider, $home, $capFile, 'plan', (string) ($config['model_plan'] ?? 'claude-sonnet-5-5'), $system, $answers, $schema, 6000);
 if (!$r) out(502, ['error' => 'failed']);
+// A senior reviewer checks the draft against the owner's data and the rules, and returns a corrected plan in the same shape.
+$review = "You are a senior business adviser reviewing a junior colleague's growth plan for a small-business owner, before it is sent. Check every statement against the owner's answers and the checks below. Fix or remove anything that: is generic and could apply to any business; claims a fact, number or competitor detail that the data does not support; does not fit their stage, budget or industry; promises results; mentions any Neboolyte price; or names a Neboolyte service that is not in the company facts. Make the plan more specific to this business where you can, using only the data. Keep everything that is already good, keep the same structure and the same languages, and return the full corrected plan.\n$guard\n\nCOMPANY FACTS\n$facts";
+$checked = ask($config, $provider, $home, $capFile, 'review', (string) ($config['model_review'] ?? ($config['model_plan'] ?? 'claude-sonnet-5-5')), $review, $answers . "\n\nDraft plan to review:\n" . json_encode($r, JSON_UNESCAPED_UNICODE), $schema, 6000);
+if (is_array($checked) && !empty($checked['diagnosis'])) { $r = $checked; $r['reviewed'] = true; }
+$r = guardAll($r, numsIn($knownText));
+$r['guarded'] = true;
 $used = array_values(array_filter($picked, fn ($p) => in_array($p['id'], (array) ($r['plays_used'] ?? []), true)));
 $r['plays'] = array_map(fn ($p) => ['id' => $p['id'], 'title' => $p['title'], 'source' => $p['source'] ?? ''], $used ?: array_slice($picked, 0, 4));
 done($cacheKey, ['plan' => $r]);
