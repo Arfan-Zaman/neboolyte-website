@@ -1,6 +1,6 @@
 ---
 // Lab page: the Neboolyte mark as a 3D object, full screen. Also used for logo renders.
-// ?still=1 stops all motion (clean renders). ?view=front|hero picks the camera angle. ?intro=1 plays the rings joining.
+// ?still=1 stops all motion (clean renders). ?view=front|hero picks the camera angle. ?intro=1 plays the rings joining. ?ai=1 shows the Neboolyte AI edition.
 ---
 <!doctype html>
 <html lang="en-AU">
@@ -22,7 +22,8 @@
         still: q.has("still") || matchMedia("(prefers-reduced-motion: reduce)").matches,
         intro: q.has("intro"),
         view: q.get("view") === "front" ? "front" : "hero",
-        background: 0x0a0f16,
+        background: q.has("transparent") ? null : 0x0a0f16,
+        variant: q.has("ai") ? "ai" : "main",
       });
     </script>
   </body>

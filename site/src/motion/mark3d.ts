@@ -9,6 +9,10 @@ export interface Mark3DOptions {
   view?: "hero" | "front";
   background?: number | null; // null = transparent, so the page shows through
   onReady?: () => void;
+  // "ai": the Neboolyte AI edition. The loop is closed, the lemon light turns violet, and the violet piece
+  // travels around the whole loop as a glowing sleeve, over and under at the crossing.
+  variant?: "main" | "ai";
+  lap?: number;               // seconds per lap of the travelling piece (ai)
 }
 
 const S = 1 / 40;       // viewBox units to world units
@@ -20,7 +24,10 @@ const LINE_R = R * 0.085, LINE_Z = R * 1.86, LEMON_R = R * 0.86;
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
 export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}) {
-  const { intro = false, still = false, view = "hero", background = null } = opts;
+  const { intro = false, still = false, view = "hero", background = null, variant = "main", lap = 5 } = opts;
+  const AI = variant === "ai";
+  const ACC = AI ? 0x8b7cff : 0xdfff3c, ACC_HOT = AI ? 0xe4deff : 0xf6ffc4, ACC_RGB = AI ? "139,124,255" : "223,255,60";
+  const PIECE_R = AI ? R * 1.09 : LEMON_R, PIECE_L = LIGHT[1] - LIGHT[0];
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: still });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -41,7 +48,7 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
   panel(2.5, 10, [13, -2, 3], 0xe8edf3, 1.4);
   panel(10, 2, [0, -11, 6], 0x8fa2ba, 0.9);
   panel(18, 9, [0, 1, 15], 0xdde3ea, 0.9);
-  panel(4, 3, [9, 8, 7], 0xdfff3c, 1.6);
+  panel(4, 3, [9, 8, 7], ACC, 1.6);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(studio, 0.04).texture;
   pmrem.dispose();
@@ -50,8 +57,8 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
 
   const chromeMat = new THREE.MeshPhysicalMaterial({ color: 0xd3d9e1, metalness: 1, roughness: 0.17, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.5 });
   const darkMat = new THREE.MeshPhysicalMaterial({ color: 0x2a3442, metalness: 1, roughness: 0.32, envMapIntensity: 0.8 });
-  const lemonMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xdfff3c, emissiveIntensity: 1, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.55, toneMapped: false });
-  const lineMat = new THREE.MeshBasicMaterial({ color: 0xdfff3c, toneMapped: false });
+  const lemonMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: ACC, emissiveIntensity: AI ? 1.25 : 1, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.55, toneMapped: false });
+  const lineMat = new THREE.MeshBasicMaterial({ color: ACC, toneMapped: false });
 
   const P = (u: number, p: number) => {
     const [x, y] = markPointAt(u, p);
@@ -70,7 +77,12 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
   // The band is swept in three pieces that meet at the crossing, so it can start life as two separate rings.
   const E = 0.022;
   const X = 1e-4;   // stay just inside each lobe at the crossing, so a piece never straddles both rings
-  const sweeps = [
+  const sweeps = (AI ? [
+    { u0: 0.75 + X, u1: 1.25 - X, r: R, mat: chromeMat, z: 0 },
+    { u0: 1.25 + X, u1: 1.75 - X, r: R, mat: chromeMat, z: 0 },
+    { u0: 0.75 + X, u1: 1.25 - X, r: LINE_R, mat: lineMat, z: LINE_Z },
+    { u0: 1.25 + X, u1: 1.75 - X, r: LINE_R, mat: lineMat, z: LINE_Z },
+  ] : [
     { u0: GAP[1], u1: 1.25 - X, r: R, mat: chromeMat, z: 0 },
     { u0: 1.25 + X, u1: 1.75 - X, r: R, mat: chromeMat, z: 0 },
     { u0: 1.75 + X, u1: GAP[0] + 1, r: R, mat: chromeMat, z: 0 },
@@ -78,31 +90,46 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
     { u0: 1.25 + X, u1: 1.75 - X, r: LINE_R, mat: lineMat, z: LINE_Z },
     { u0: 1.75 + X, u1: GAP[0] + 1 - E, r: LINE_R, mat: lineMat, z: LINE_Z },
     { u0: LIGHT[0], u1: LIGHT[1], r: LEMON_R, mat: lemonMat, z: 0 },
-  ].map((s) => { const mesh = new THREE.Mesh(new THREE.BufferGeometry(), s.mat); mesh.position.z = s.z; mark.add(mesh); return { ...s, mesh }; });
+  ]).map((s) => { const mesh = new THREE.Mesh(new THREE.BufferGeometry(), s.mat); mesh.position.z = s.z; mark.add(mesh); return { ...s, mesh }; });
 
   const ball = (r: number, mat: THREE.Material) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), mat); mark.add(m); return m; };
-  const caps = [
+  const caps = AI ? [] : [
     { m: ball(R, chromeMat), u: GAP[1], z: 0 }, { m: ball(R, chromeMat), u: GAP[0] + 1, z: 0 },
     { m: ball(LEMON_R, lemonMat), u: LIGHT[0], z: 0 }, { m: ball(LEMON_R, lemonMat), u: LIGHT[1], z: 0 },
     { m: ball(LINE_R, lineMat), u: GAP[1] + E, z: LINE_Z }, { m: ball(LINE_R, lineMat), u: GAP[0] + 1 - E, z: LINE_Z },
   ];
-  const collars = ([[GAP[1], 0.004], [GAP[0] + 1, -0.004]] as const).map(([u, du]) => {
+  const collars = (AI ? [] : [[GAP[1], 0.004], [GAP[0] + 1, -0.004]] as const).map(([u, du]) => {
     const m = new THREE.Mesh(new THREE.TorusGeometry(R * 1.03, R * 0.13, 20, 60), darkMat); mark.add(m); return { m, u, du };
   });
 
   // Soft halo around the lemon piece, and the light it throws on the chrome.
   const gc = document.createElement("canvas"); gc.width = gc.height = 256;
   const g2 = gc.getContext("2d")!; const grad = g2.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, "rgba(223,255,60,0.30)"); grad.addColorStop(0.4, "rgba(223,255,60,0.09)"); grad.addColorStop(1, "rgba(223,255,60,0)");
+  grad.addColorStop(0, `rgba(${ACC_RGB},0.30)`); grad.addColorStop(0.4, `rgba(${ACC_RGB},0.09)`); grad.addColorStop(1, `rgba(${ACC_RGB},0)`);
   g2.fillStyle = grad; g2.fillRect(0, 0, 256, 256);
   const haloTex = new THREE.CanvasTexture(gc);
   const haloMat = new THREE.SpriteMaterial({ map: haloTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   const halos = Array.from({ length: 11 }, () => { const sp = new THREE.Sprite(haloMat); sp.scale.setScalar(1.15); rig.add(sp); return sp; });
-  const glow = new THREE.PointLight(0xdfff3c, 7, 3.4, 2); rig.add(glow);
-  const pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: 0xf6ffc4, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  const glow = new THREE.PointLight(ACC, AI ? 9 : 7, 3.4, 2); rig.add(glow);
+  const pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: ACC_HOT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   pulse.scale.setScalar(0.62); rig.add(pulse);
   const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-3, 4, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0x9fb4d0, 0.7); rim.position.set(4, -2, -4); scene.add(rim);
+
+  // The travelling piece (ai): a short glowing sleeve, rebuilt each frame where it is on the loop.
+  const piece = AI ? new THREE.Mesh(new THREE.BufferGeometry(), lemonMat) : null;
+  const pieceCaps = AI ? [ball(PIECE_R, lemonMat), ball(PIECE_R, lemonMat)] : [];
+  if (piece) mark.add(piece);
+  function placePiece(u0: number, p: number) {
+    if (!piece) return;
+    const n = 40, pts = Array.from({ length: n + 1 }, (_, i) => P(u0 + (PIECE_L * i) / n, p));
+    piece.geometry.dispose();
+    piece.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), n, PIECE_R, 28, false);
+    pieceCaps[0].position.copy(pts[0]); pieceCaps[1].position.copy(pts[n]);
+    halos.forEach((sp, i) => { const q = P(u0 + (PIECE_L * i) / (halos.length - 1), p); sp.position.set(q.x, q.y, q.z * FLAT); });
+    const mid = P(u0 + PIECE_L / 2, p); glow.position.set(mid.x, mid.y, mid.z * FLAT + 0.5);
+  }
+  let pieceU = LIGHT[0];
 
   // Build (or rebuild) every piece at intro progress p.
   function build(p: number, fine: boolean) {
@@ -114,11 +141,12 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
     }
     for (const c of caps) { const q = P(c.u, p); c.m.position.set(q.x, q.y, q.z + c.z); }
     for (const c of collars) { c.m.position.copy(P(c.u + c.du, p)); c.m.lookAt(mark.localToWorld(P(c.u + c.du * 2, p))); }
+    if (AI) { placePiece(pieceU, p); return; }
     halos.forEach((sp, i) => { const q = P(LIGHT[0] + ((LIGHT[1] - LIGHT[0]) * i) / (halos.length - 1), p); sp.position.set(q.x, q.y, q.z * FLAT); });
     const mid = P((LIGHT[0] + LIGHT[1]) / 2, p); glow.position.set(mid.x, mid.y, 0.5);
   }
 
-  const C0 = GAP[1] + 0.03, C1 = GAP[0] + 1 - 0.03;
+  const C0 = AI ? 0 : GAP[1] + 0.03, C1 = AI ? 1 : GAP[0] + 1 - 0.03;
   const placePulse = (k: number) => { const q = P(C0 + (C1 - C0) * k, 1); pulse.position.set(q.x, q.y, (q.z + R * 1.9) * FLAT); };
 
   const base = view === "front" ? { x: 0, y: 0, z: 0 } : { x: -0.42, y: 0.34, z: -0.04 };
@@ -163,6 +191,7 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
       haloMat.opacity = 0.85 + Math.sin(t * 1.6) * 0.15;
       pulseK = (pulseK + dt * (now < boostUntil ? 0.9 : pulseSpeed)) % 1;
       placePulse(pulseK);
+      if (AI && p === 1) { pieceU = (pieceU + dt * (now < boostUntil ? 3 : 1) / lap) % 1; placePiece(pieceU, 1); }
     }
     renderer.render(scene, camera);
     if (!still && visible && !document.hidden) schedule();
