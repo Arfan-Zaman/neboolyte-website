@@ -1,5 +1,5 @@
 <?php
-// Neboolyte AI Growth Check: the backend behind /quote. One endpoint, four tools, chosen by "mode":
+// Neboolyte AI Growth Check: the backend behind /neboolyte-ai. One endpoint, four tools, chosen by "mode":
 //   audit     Reads the visitor's own website and checks what customers judge (no AI model, no token cost).
 //   research  Finds local competitors with the model's web search tool (Anthropic provider only).
 //   read      Reads what the owner wrote and reflects it back (fast, cheap model).
@@ -173,7 +173,7 @@ if ($mode === 'send') {
     $core = __DIR__ . '/../admin/lib/core.php'; if (!is_file($core)) out(503, ['error' => 'not set up']);
     require_once $core;
     $p = $r['plan']; $name = (string) ($r['a']['name'] ?? '');
-    $link = 'https://' . $host . '/quote?report=' . $id;
+    $link = 'https://' . $host . '/neboolyte-ai?report=' . $id;
     $body = "Hi $name,\n\nHere is your Neboolyte Growth Check" . (!empty($r['a']['biz']) ? ' for ' . $r['a']['biz'] : '') . ".\n\nGrowth score: " . (int) ($p['overall'] ?? 0) . " out of 100\n"
         . (!empty($p['msgs']['first_move']) ? "\nDo this first, this week:\n" . $p['msgs']['first_move'] . "\n" : '')
         . "\nOpen your full plan (score, leaks, 90-day steps and ready-to-send messages):\n$link\n\nCome back in 30 days and re-check to see how far you've moved.\n"

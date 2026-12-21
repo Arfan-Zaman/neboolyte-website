@@ -177,7 +177,7 @@ function recheck_reminders(): int {
             $name = trim(explode(' ', trim((string) ($r['a']['name'] ?? '')))[0] ?? '');
             $biz = trim((string) ($r['a']['biz'] ?? ''));
             $score = (int) ($r['plan']['overall'] ?? 0);
-            $link = 'https://' . $host . '/quote?report=' . rawurlencode($id) . '&recheck=1';
+            $link = 'https://' . $host . '/neboolyte-ai?report=' . rawurlencode($id) . '&recheck=1';
             $body = 'Hi' . ($name !== '' ? ' ' . $name : '') . ",\n\n"
                 . "It's been $mark days since your Neboolyte Growth Check" . ($biz !== '' ? ' for ' . $biz : '') . ".\n\n"
                 . "Your last growth score: $score out of 100.\n\n"
