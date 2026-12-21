@@ -641,7 +641,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     setTimeout(finish, 2500 + text.split(/\s+/).length * 420);
     if (call.tts && ai) {
       try {
-        const r = await fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "tts", text }), signal: AbortSignal.timeout(15000) });
+        const r = await fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "tts", text, lang }), signal: AbortSignal.timeout(15000) });
         if (r.ok && (r.headers.get("content-type") || "").includes("audio")) {
           const au = new Audio(URL.createObjectURL(await r.blob())); call.audio = au; au.onended = finish; au.onerror = finish; await au.play(); return;
         }

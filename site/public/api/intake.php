@@ -335,10 +335,28 @@ TXT;
 }
 
 // ---------------------------------------------------------------- tts (a natural voice, when a voice service is set up)
-// Optional: 'elevenlabs_key' (+ 'elevenlabs_voice') or 'tts_openai_key' in the config file. Without either, the page uses
-// the best voice built into the visitor's device.
+// Optional, first one set wins: 'google_tts_key' (Google Cloud Text-to-Speech; 1 million characters a month free on its
+// Chirp 3 HD voices), 'elevenlabs_key' (+ 'elevenlabs_voice') or 'tts_openai_key'. Without any, the page uses the best
+// voice built into the visitor's device.
 if ($mode === 'tts') {
     $text = trim(mb_substr((string) ($in['text'] ?? ''), 0, 600)); if ($text === '') out(400, ['error' => 'No text']);
+    $lang = in_array($in['lang'] ?? '', ['en', 'ar', 'bn'], true) ? $in['lang'] : 'en';
+    if (!empty($config['google_tts_key'])) {
+        // A warm Chirp 3 HD voice per language; if a voice name is not available, Google's default voice for the language.
+        $loc = ['en' => 'en-US', 'ar' => 'ar-XA', 'bn' => 'bn-IN'][$lang];
+        $name = (string) ($config['google_tts_voice_' . $lang] ?? ($loc . '-Chirp3-HD-' . ($config['google_tts_persona'] ?? 'Aoede')));
+        $call = function (array $voice) use ($config, $text) {
+            $ch = curl_init('https://texttospeech.googleapis.com/v1/text:synthesize?key=' . rawurlencode((string) $config['google_tts_key']));
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['content-type: application/json', 'referer: https://' . ($_SERVER['HTTP_HOST'] ?? 'neboolyte.com') . '/'],
+                CURLOPT_POSTFIELDS => json_encode(['input' => ['text' => $text], 'voice' => $voice, 'audioConfig' => ['audioEncoding' => 'MP3', 'speakingRate' => 1.0]])]);
+            $r = json_decode((string) curl_exec($ch), true); $st = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+            return $st < 400 && !empty($r['audioContent']) ? base64_decode($r['audioContent']) : null;
+        };
+        $audio = $call(['languageCode' => $loc, 'name' => $name]) ?? $call(['languageCode' => $loc]);
+        if (!$audio) out(502, ['error' => 'failed']);
+        logUse($home, 'tts', 'google-tts', mb_strlen($text), 0, 0);
+        header('Content-Type: audio/mpeg'); echo $audio; exit;
+    }
     if (!empty($config['elevenlabs_key'])) {
         $voice = preg_replace('/[^A-Za-z0-9]/', '', (string) ($config['elevenlabs_voice'] ?? 'EXAVITQu4vr4xnSDxMaL'));
         $ch = curl_init("https://api.elevenlabs.io/v1/text-to-speech/$voice?output_format=mp3_44100_64");
