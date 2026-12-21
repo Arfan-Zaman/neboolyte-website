@@ -27,7 +27,7 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
   const { intro = false, still = false, view = "hero", background = null, variant = "main", lap = 5 } = opts;
   const AI = variant === "ai";
   const ACC = AI ? 0x8b7cff : 0xdfff3c, ACC_HOT = AI ? 0xe4deff : 0xf6ffc4, ACC_RGB = AI ? "139,124,255" : "223,255,60";
-  const PIECE_R = AI ? R * 1.09 : LEMON_R, PIECE_L = LIGHT[1] - LIGHT[0];
+  const PIECE_L = LIGHT[1] - LIGHT[0];
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: still });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -77,12 +77,7 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
   // The band is swept in three pieces that meet at the crossing, so it can start life as two separate rings.
   const E = 0.022;
   const X = 1e-4;   // stay just inside each lobe at the crossing, so a piece never straddles both rings
-  const sweeps = (AI ? [
-    { u0: 0.75 + X, u1: 1.25 - X, r: R, mat: chromeMat, z: 0 },
-    { u0: 1.25 + X, u1: 1.75 - X, r: R, mat: chromeMat, z: 0 },
-    { u0: 0.75 + X, u1: 1.25 - X, r: LINE_R, mat: lineMat, z: LINE_Z },
-    { u0: 1.25 + X, u1: 1.75 - X, r: LINE_R, mat: lineMat, z: LINE_Z },
-  ] : [
+  const sweeps = (AI ? [] : [
     { u0: GAP[1], u1: 1.25 - X, r: R, mat: chromeMat, z: 0 },
     { u0: 1.25 + X, u1: 1.75 - X, r: R, mat: chromeMat, z: 0 },
     { u0: 1.75 + X, u1: GAP[0] + 1, r: R, mat: chromeMat, z: 0 },
@@ -98,7 +93,7 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
     { m: ball(LEMON_R, lemonMat), u: LIGHT[0], z: 0 }, { m: ball(LEMON_R, lemonMat), u: LIGHT[1], z: 0 },
     { m: ball(LINE_R, lineMat), u: GAP[1] + E, z: LINE_Z }, { m: ball(LINE_R, lineMat), u: GAP[0] + 1 - E, z: LINE_Z },
   ];
-  const collars = (AI ? [] : [[GAP[1], 0.004], [GAP[0] + 1, -0.004]] as const).map(([u, du]) => {
+  const collars = ([[GAP[1], 0.004], [GAP[0] + 1, -0.004]] as const).map(([u, du]) => {
     const m = new THREE.Mesh(new THREE.TorusGeometry(R * 1.03, R * 0.13, 20, 60), darkMat); mark.add(m); return { m, u, du };
   });
 
@@ -109,25 +104,37 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
   g2.fillStyle = grad; g2.fillRect(0, 0, 256, 256);
   const haloTex = new THREE.CanvasTexture(gc);
   const haloMat = new THREE.SpriteMaterial({ map: haloTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
-  const halos = Array.from({ length: 11 }, () => { const sp = new THREE.Sprite(haloMat); sp.scale.setScalar(1.15); rig.add(sp); return sp; });
+  const halos = Array.from({ length: AI ? 26 : 11 }, () => { const sp = new THREE.Sprite(haloMat); sp.scale.setScalar(AI ? 0.95 : 1.15); rig.add(sp); return sp; });
+  if (AI) haloMat.color.setScalar(0.5);   // more, softer halos, so the glow stays even when the joint is seen edge-on
   const glow = new THREE.PointLight(ACC, AI ? 9 : 7, 3.4, 2); rig.add(glow);
   const pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: ACC_HOT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   pulse.scale.setScalar(0.62); rig.add(pulse);
   const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-3, 4, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0x9fb4d0, 0.7); rim.position.set(4, -2, -4); scene.add(rim);
 
-  // The travelling piece (ai): a short glowing sleeve, rebuilt each frame where it is on the loop.
-  const piece = AI ? new THREE.Mesh(new THREE.BufferGeometry(), lemonMat) : null;
-  const pieceCaps = AI ? [ball(PIECE_R, lemonMat), ball(PIECE_R, lemonMat)] : [];
-  if (piece) mark.add(piece);
-  function placePiece(u0: number, p: number) {
-    if (!piece) return;
-    const n = 40, pts = Array.from({ length: n + 1 }, (_, i) => P(u0 + (PIECE_L * i) / n, p));
-    piece.geometry.dispose();
-    piece.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), n, PIECE_R, 28, false);
-    pieceCaps[0].position.copy(pts[0]); pieceCaps[1].position.copy(pts[n]);
-    halos.forEach((sp, i) => { const q = P(u0 + (PIECE_L * i) / (halos.length - 1), p); sp.position.set(q.x, q.y, q.z * FLAT); });
-    const mid = P(u0 + PIECE_L / 2, p); glow.position.set(mid.x, mid.y, mid.z * FLAT + 0.5);
+  // The travelling joint (ai). The band, its light line and the lemon-shaped piece are each built once as a tube two
+  // laps long; every frame only a window of each is drawn, so the gap in the steel, its collars and the glowing piece
+  // inside it all move together round the loop, exactly as the joint looks on the main logo.
+  const LAP = 420, RAD = 36;
+  const lapTube = (r: number, mat: THREE.Material, z: number) => {
+    const pts = Array.from({ length: LAP * 2 + 1 }, (_, i) => P(i / LAP, 1));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), LAP * 2, r, RAD, false), mat);
+    m.position.z = z; mark.add(m); return m;
+  };
+  const show = (m: THREE.Mesh | null, u0: number, len: number) => { if (!m) return; const a = Math.round((((u0 % 1) + 1) % 1) * LAP); m.geometry.setDrawRange(a * RAD * 6, Math.max(0, Math.round(len * LAP)) * RAD * 6); };
+  const bandAI = AI ? lapTube(R, chromeMat, 0) : null, lineAI = AI ? lapTube(LINE_R, lineMat, LINE_Z) : null, pieceAI = AI ? lapTube(LEMON_R, lemonMat, 0) : null;
+  const jointCaps = AI ? [ball(R, chromeMat), ball(R, chromeMat), ball(LEMON_R, lemonMat), ball(LEMON_R, lemonMat), ball(LINE_R, lineMat), ball(LINE_R, lineMat)] : [];
+  const lead = LIGHT[0] - GAP[0], tail = GAP[1] - LIGHT[1], gapLen = GAP[1] - GAP[0];
+  function placePiece(u: number) {
+    if (!AI) return;
+    const g0 = u - lead, g1 = g0 + gapLen;                    // the open part of the steel around the piece
+    show(bandAI, g1, 1 - gapLen); show(lineAI, g1 + E, 1 - gapLen - 2 * E); show(pieceAI, u, PIECE_L);
+    const at = (k: number) => P(k, 1);
+    [g1, g0 + 1, u, u + PIECE_L, g1 + E, g0 + 1 - E].forEach((k, i) => { const q = at(k); jointCaps[i].position.set(q.x, q.y, q.z + (i >= 4 ? LINE_Z : 0)); });
+    collars[0].m.position.copy(at(g1 + 0.004)); collars[0].m.lookAt(mark.localToWorld(at(g1 + 0.008)));
+    collars[1].m.position.copy(at(g0 + 1 - 0.004)); collars[1].m.lookAt(mark.localToWorld(at(g0 + 1 - 0.008)));
+    halos.forEach((sp, i) => { const q = at(u + (PIECE_L * i) / (halos.length - 1)); sp.position.set(q.x, q.y, q.z * FLAT); });
+    const mid = at(u + PIECE_L / 2); glow.position.set(mid.x, mid.y, mid.z * FLAT + 0.5);
   }
   let pieceU = LIGHT[0];
 
@@ -141,7 +148,7 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
     }
     for (const c of caps) { const q = P(c.u, p); c.m.position.set(q.x, q.y, q.z + c.z); }
     for (const c of collars) { c.m.position.copy(P(c.u + c.du, p)); c.m.lookAt(mark.localToWorld(P(c.u + c.du * 2, p))); }
-    if (AI) { placePiece(pieceU, p); return; }
+    if (AI) { placePiece(pieceU); return; }
     halos.forEach((sp, i) => { const q = P(LIGHT[0] + ((LIGHT[1] - LIGHT[0]) * i) / (halos.length - 1), p); sp.position.set(q.x, q.y, q.z * FLAT); });
     const mid = P((LIGHT[0] + LIGHT[1]) / 2, p); glow.position.set(mid.x, mid.y, 0.5);
   }
@@ -162,7 +169,7 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
   }
 
   // ---- State and loop ----
-  let p = intro && !still ? 0 : 1;
+  let p = intro && !still && !AI ? 0 : 1;
   let introStart = -1, pulseK = 0.36, pulseSpeed = 0.16, boostUntil = 0, last = 0;
   let visible = true, running = false, destroyed = false;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -191,7 +198,7 @@ export function createMark3D(canvas: HTMLCanvasElement, opts: Mark3DOptions = {}
       haloMat.opacity = 0.85 + Math.sin(t * 1.6) * 0.15;
       pulseK = (pulseK + dt * (now < boostUntil ? 0.9 : pulseSpeed)) % 1;
       placePulse(pulseK);
-      if (AI && p === 1) { pieceU = (pieceU + dt * (now < boostUntil ? 3 : 1) / lap) % 1; placePiece(pieceU, 1); }
+      if (AI) { pieceU = (pieceU + dt * (now < boostUntil ? 3 : 1) / lap) % 1; placePiece(pieceU); }
     }
     renderer.render(scene, camera);
     if (!still && visible && !document.hidden) schedule();
