@@ -125,10 +125,10 @@ $tools = [
         'input_schema' => ['type' => 'object', 'properties' => ['what' => ['type' => 'string'], 'city' => ['type' => 'string'], 'business_name' => ['type' => 'string']], 'required' => ['what', 'city']]],
     ['name' => 'ask_ai_assistants', 'description' => "Ask AI assistants a buyer's question (for example 'best bakery in Dubai Marina') the way a customer would, and see whether they recommend the owner's business.",
         'input_schema' => ['type' => 'object', 'properties' => ['question' => ['type' => 'string'], 'business_name' => ['type' => 'string']], 'required' => ['question']]],
-    ['name' => 'growth_math', 'description' => "Exact arithmetic on the owner's own numbers: monthly sales today = enquiries x (buyers per 10 / 10) x average sale, and what targets would add. Always use this instead of calculating money yourself. Only pass numbers the owner gave you. It shows the owner its own charts, so don't repeat them with show_visual.",
+    ['name' => 'growth_math', 'description' => "Exact arithmetic on the owner's own numbers: monthly sales today = enquiries x (buyers per 10 / 10) x average sale, and what targets would add. Always use this instead of calculating money yourself. Only pass numbers the owner gave you. It shows the owner its own charts, so don't repeat them with show_visual. (check_website also shows its own checklist.)",
         'input_schema' => ['type' => 'object', 'properties' => [
             'enquiries_per_month' => ['type' => 'number'], 'buyers_per_10' => ['type' => 'number'], 'average_sale' => ['type' => 'number'], 'currency' => ['type' => 'string', 'description' => "As the owner says it: AED, US$, taka, rupees..."], 'enquiry_word' => ['type' => 'string', 'description' => "What the first number counts, in plain words: enquiries, visitors, messages, calls"],
-            'more_enquiries_pct' => ['type' => 'number'], 'more_buyers_per_10' => ['type' => 'number'], 'bigger_sale_pct' => ['type' => 'number'], 'repeat_pct' => ['type' => 'number'], 'monthly_costs' => ['type' => 'number']],
+            'more_enquiries_pct' => ['type' => 'number'], 'more_buyers_per_10' => ['type' => 'number'], 'bigger_sale_pct' => ['type' => 'number'], 'repeat_pct' => ['type' => 'number'], 'monthly_costs' => ['type' => 'number', 'description' => 'Only costs the owner gave'], 'costs_include_stock' => ['type' => 'boolean', 'description' => 'true only if the monthly costs include what they pay for the goods they sell']],
             'required' => ['enquiries_per_month', 'buyers_per_10', 'average_sale']]],
     ['name' => 'playbook', 'description' => "Look up proven growth methods from the Neboolyte Playbook for a problem. Use it before recommending how to fix something, and cite it as 'Neboolyte Playbook'.",
         'input_schema' => ['type' => 'object', 'properties' => ['problem' => ['type' => 'string', 'enum' => ['offer', 'found', 'trust', 'convert', 'back', 'run']], 'industry' => ['type' => 'string'], 'stage' => ['type' => 'string']], 'required' => ['problem']]],
@@ -203,12 +203,14 @@ function runTool(string $name, array $x, array &$profile): array {
             if (!$r) return ['error' => 'The website could not be checked.'];
             if (!empty($r['social'])) return ['note' => 'That is a social media page, not a website; social pages cannot be checked this way.'];
             if (empty($r['reachable'])) return ['note' => 'The website did not load when checked.'];
+            if (($x['whose'] ?? 'own') !== 'competitor') emit(['type' => 'facts', 'site' => ['url' => (string) ($r['url'] ?? $x['url']), 'ok' => count(array_filter($r['checks'], fn ($c) => $c['ok'])), 'total' => count($r['checks']), 'speed' => $r['speed'] ?? null, 'missing' => array_values(array_map(fn ($c) => $c['label'], array_filter($r['checks'], fn ($c) => !$c['ok'])))], 'checked' => gmdate('j M')]);
             emit(['type' => 'visual', 'kind' => 'checklist', 'title' => (($x['whose'] ?? 'own') === 'competitor' ? 'Website check: ' . preg_replace('#^https?://(www\.)?#', '', rtrim((string) ($r['url'] ?? $x['url']), '/')) : 'Your website check'), 'source' => 'Website check, live today', 'items' => array_map(fn ($c) => ['label' => $c['label'], 'value' => $c['ok'] ? 'yes' : 'no'], $r['checks'])]);
             return $r;
         }
         case 'research_competitors': {
             $r = ($GLOBALS['pre'] ?? null)['research'] ?? null;
             if (!$r) return ['note' => 'No competitors could be verified right now.'];
+            emit(['type' => 'facts', 'competitors' => array_map(fn ($c) => ['name' => (string) ($c['name'] ?? ''), 'rating' => $c['rating'] ?? null, 'reviews' => $c['reviews'] ?? null, 'url' => (string) ($c['url'] ?? ''), 'strength' => mb_substr((string) ($c['strength'] ?? ''), 0, 140)], array_slice((array) ($r['competitors'] ?? []), 0, 3)), 'checked' => gmdate('j M')]);
             if (trim((string) ($x['business_name'] ?? '')) === '') { unset($r['you']); if (isset($r['visibility'])) { $r['visibility']['appears'] = null; $r['visibility']['owner_check'] = "Not checked: the owner's business name is unknown, so do not say whether they appear. Ask for the name if it matters."; } }
             return $r;
         }
@@ -228,7 +230,7 @@ function runTool(string $name, array $x, array &$profile): array {
             if (isset($x['monthly_costs'])) { $out['monthly_costs'] = (float) $x['monthly_costs']; $out['left_after_costs_now'] = round($now - (float) $x['monthly_costs'], 2); }
             $unit = mb_substr(trim((string) ($x['enquiry_word'] ?? '')) ?: 'enquiries', 0, 20);
             $stats = [['label' => ucfirst($unit) . ' a month', 'value' => number_format($L)], ['label' => 'Buyers a month', 'value' => (string) round($L * $B / 10, 1), 'note' => round($B, 1) . ' in every 10'], ['label' => 'Sales a month', 'value' => money0($now, $cur), 'note' => 'average sale ' . money0($V, $cur)]];
-            if (isset($x['monthly_costs'])) $stats[] = ['label' => 'Left after costs', 'value' => money0($now - (float) $x['monthly_costs'], $cur), 'note' => 'costs ' . money0((float) $x['monthly_costs'], $cur)];
+            if (isset($x['monthly_costs'])) $stats[] = ['label' => 'After the costs you listed', 'value' => money0($now - (float) $x['monthly_costs'], $cur), 'note' => 'costs ' . money0((float) $x['monthly_costs'], $cur) . (empty($x['costs_include_stock']) ? ', not counting what you pay for stock' : '')];
             emit(['type' => 'visual', 'kind' => 'stats', 'title' => 'Your month today', 'source' => 'Your own numbers', 'items' => $stats]);
             if ($target > $now) emit(['type' => 'visual', 'kind' => 'bars', 'title' => 'Sales a month: today and with the targets', 'source' => 'Your own numbers, worked out exactly', 'items' => [['label' => 'Today', 'value' => money0($now, $cur)], ['label' => 'With the targets', 'value' => money0($target, $cur), 'note' => '+' . money0(($target - $now) * 12, $cur) . ' a year']]]);
             return $out;
@@ -366,18 +368,18 @@ foreach (array_slice($messages, -12) as $m) {
     $t = is_string($m['content']) ? $m['content'] : implode(' ', array_map(fn ($b) => $b['type'] === 'text' ? $b['text'] : '', $m['content']));
     $t = trim($t); if ($t !== '') $talk[] = strtoupper($m['role'] === 'user' ? 'owner' : 'mentor') . ': ' . mb_substr($t, 0, 2500);
 }
-$schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['profile', 'replies', 'offer_plan'], 'properties' => [
+$schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['profile', 'replies', 'offer_plan', 'steps'], 'properties' => [
     'profile' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['stage', 'what', 'biz', 'city', 'site', 'leads', 'buy', 'value', 'budget', 'name', 'find', 'hard', 'repeat', 'trend', 'notes'], 'properties' => [
         'stage' => ['type' => 'string', 'enum' => ['', 'idea', 'new', 'running', 'scale']], 'what' => ['type' => 'string'], 'biz' => ['type' => 'string'], 'city' => ['type' => 'string'], 'site' => ['type' => 'string'],
         'leads' => ['type' => 'number'], 'buy' => ['type' => 'number'], 'value' => ['type' => 'number'], 'budget' => ['type' => 'string'], 'name' => ['type' => 'string'],
         'find' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['walkin', 'word', 'social', 'google', 'market', 'ads', 'whatsapp', 'none']]],
         'hard' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['start', 'money', 'sure', 'brand', 'online', 'time', 'few', 'convert', 'once', 'ads', 'price', 'manual', 'stock']]],
         'repeat' => ['type' => 'string', 'enum' => ['', 'once', 'year', 'month', 'week', 'unsure']], 'trend' => ['type' => 'string', 'enum' => ['', 'down', 'flat', 'up', 'unsure']], 'notes' => ['type' => 'array', 'items' => ['type' => 'string']]]],
-    'replies' => ['type' => 'array', 'items' => ['type' => 'string']], 'offer_plan' => ['type' => 'boolean']]];
+    'replies' => ['type' => 'array', 'items' => ['type' => 'string']], 'offer_plan' => ['type' => 'boolean'], 'steps' => ['type' => 'array', 'items' => ['type' => 'string']]]];
 $ask = "Known so far: " . json_encode($profile, JSON_UNESCAPED_UNICODE) . "\n\nConversation:\n" . implode("\n\n", $talk) . "\n\n" .
     "1) profile: only what the OWNER has explicitly stated about their business (keep known values unless the owner corrected them; empty string, 0 or [] when unknown). Never infer: trend only if they said sales are going up or down; hard only for problems they named; find only for channels they named. notes: up to 8 short facts in the owner's own words (e.g. \"2 chairs\", \"no-shows on Tuesdays\", \"rent 80,000 taka\"), newest first, nothing the mentor said. leads = enquiries or visitors per MONTH (convert: per day x 30, per week x 4.3), buy = buyers out of every 10 of them (decimals allowed: 9 of 120 = 0.75), value = average sale amount. Only figures the owner stated, never the mentor's examples or suggestions. find = how customers find them (market = marketplaces like Dubizzle, Daraz, Amazon). hard = their problems: start=not sure how to start, money=little money, sure=unsure the idea works, brand=no brand, online=weak online, time=no time, few=too few enquiries, convert=enquiries don't buy or go quiet, once=customers don't come back, ads=ads waste money, price=price pressure, manual=too much manual work, stock=stock problems.\n" .
     "2) replies: two or three short things the owner would most likely want to say or ask next, written as the OWNER speaking to the mentor (not the mentor asking), in the owner's language, under eight words each, with NO numbers or amounts (offer e.g. 'I'll share my numbers' or 'I don't track that yet' instead), specific to this conversation: an answer to the question the mentor just asked (with a realistic placeholder the owner can edit only if the owner has not given it yet) or a natural next question. Never repeat something the owner already said.\n" .
-    "3) offer_plan: true if we know what they sell and their main problem, or they asked for a plan.";
+    "3) offer_plan: true if we know what they sell and their main problem, or they asked for a plan.\n4) steps: the one to three most important concrete actions the mentor recommended in its LAST answer, each an instruction under nine words in the owner's language (empty if none).";
 $ch = curl_init('https://api.anthropic.com/v1/messages');
 curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25,
     CURLOPT_POSTFIELDS => json_encode(['model' => 'claude-haiku-5-5', 'max_tokens' => 900, 'thinking' => ['type' => 'disabled'], 'output_config' => ['format' => ['type' => 'json_schema', 'schema' => $schema]], 'messages' => [['role' => 'user', 'content' => $ask]]]),
@@ -393,6 +395,8 @@ if (is_array($book)) {
     $reps = array_slice(array_values(array_filter(array_map(fn ($r) => trim(mb_substr((string) $r, 0, 60)), (array) ($book['replies'] ?? [])), fn ($r) => $r !== '' && !preg_match('/[0-9\x{0966}-\x{096F}\x{09E6}-\x{09EF}\x{0660}-\x{0669}\x{06F0}-\x{06F9}]/u', $r))), 0, 3);
     if ($reps) emit(['type' => 'suggest', 'replies' => $reps]);
     if (!empty($book['offer_plan'])) emit(['type' => 'offer_plan']);
+    $st = array_slice(array_values(array_filter(array_map(fn ($r) => trim(mb_substr((string) $r, 0, 80)), (array) ($book['steps'] ?? [])))), 0, 3);
+    if ($st) emit(['type' => 'steps', 'items' => $st]);
 }
 
 // Cost: logged with the other AI calls; counted against the daily cap.

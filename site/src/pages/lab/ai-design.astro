@@ -1,0 +1,215 @@
+---
+// Lab page: three design directions for the Neboolyte AI chat, on one real conversation (the Dhaka boutique test).
+// ?v=a Studio Light · ?v=b Midnight Aurora · ?v=c Living Business Board. Not linked from the site.
+import "@fontsource-variable/sora";
+import "@fontsource-variable/inter";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+  <title>Neboolyte AI · design directions</title>
+</head>
+<body data-v="a">
+  <div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="grain"></span></div>
+
+  <nav class="switch" aria-label="Design direction">
+    <button data-to="a">A · Studio Light</button><button data-to="b">B · Midnight Aurora</button><button data-to="c">C · Living Business Board</button>
+  </nav>
+
+  <div class="app">
+    <header class="top">
+      <div class="brand"><span class="logo"><canvas id="logo"></canvas></span><div><b>Neboolyte AI</b><small>Growth mentor</small></div></div>
+      <div class="top-r"><span class="mem"><i></i>Remembers: Boutique, Dhanmondi</span><button class="ghost">Voice call</button><button class="ghost">New chat</button></div>
+    </header>
+
+    <div class="stage">
+      <main class="convo">
+        <div class="msg me"><p>Stock costs me around 2.2 lakh a month. So am I losing money? Show me.</p></div>
+
+        <article class="msg ai">
+          <div class="run">
+            <span class="think"><i></i>Thought for 4s</span>
+            <span class="step ok"><i></i>Worked out your numbers</span>
+            <span class="step ok"><i></i>Checked the Neboolyte Playbook</span>
+          </div>
+
+          <p class="lead">Yes. You are losing about <mark>50,000 taka every month</mark>. The shop isn't short of visitors; it's short of buyers, and stock is eating what's left.</p>
+
+          <section class="viz">
+            <header><b>Your month today</b><small>From your own numbers, worked out exactly</small></header>
+            <div class="tiles">
+              <div class="tile"><span>Visitors</span><b data-n="250">250</b><small>a month</small></div>
+              <div class="tile"><span>Buyers</span><b data-n="70">70</b><small>2.8 in every 10</small></div>
+              <div class="tile"><span>Sales</span><b>3,50,000</b><small>taka a month</small></div>
+              <div class="tile neg"><span>Left after costs</span><b>−50,000</b><small>costs 4,00,000 taka</small></div>
+            </div>
+            <div class="flow-bar" role="img" aria-label="Costs 4,00,000 taka against sales 3,50,000 taka">
+              <div class="fb-row"><span>Sales</span><div class="fb"><i style="--w:87.5%"></i></div><em>3,50,000</em></div>
+              <div class="fb-row cost"><span>Costs</span><div class="fb"><i style="--w:100%"></i></div><em>4,00,000</em></div>
+            </div>
+          </section>
+
+          <h3>Where the money goes</h3>
+          <ul>
+            <li><b>Stock, 2,20,000 taka</b> — the biggest cost, more than half your sales.</li>
+            <li><b>Rent, 80,000</b> · <b>staff, 60,000</b> · <b>other, 40,000</b>.</li>
+          </ul>
+          <h3>The way back</h3>
+          <ol>
+            <li><b>One more buyer in every 10 visitors</b> adds about 1,25,000 taka a month, with no new customers.</li>
+            <li><b>Buy less, sell what's old.</b> Clear slow stock before you reorder.</li>
+            <li><b>Win back mall shoppers</b> with WhatsApp new-arrival messages to past buyers.</li>
+          </ol>
+
+          <div class="svc"><a href="/products/inventory"><b>Inventory Management System</b><small>See what sells and what sits, across every branch.</small></a></div>
+
+          <footer class="meta">
+            <div class="based"><small>Based on</small><span>What you told me</span><span>Your own numbers</span><span>Neboolyte Playbook</span></div>
+            <div class="acts"><button>Copy</button><button>Read aloud</button><button>Retry</button><button aria-label="Helpful">👍</button><button aria-label="Not helpful">👎</button></div>
+          </footer>
+          <div class="sugg"><button>Which stock should I clear first?</button><button>I'll share last month's sales</button><button>Build my full plan</button></div>
+        </article>
+      </main>
+
+      <!-- Direction C only: the business builds itself into a live board as you talk -->
+      <aside class="board" aria-label="Your business, live">
+        <header><b>Your business, live</b><small>Builds itself from the conversation</small></header>
+        <div class="card id"><span class="k">Business</span><b>Clothing boutique</b><small>Dhanmondi, Dhaka · running · sales down since a mall opened 2 km away</small></div>
+        <div class="card pl"><span class="k">This month</span><div class="pl-row"><span>Sales</span><b>3,50,000</b></div><div class="pl-row"><span>Costs</span><b>4,00,000</b></div><div class="pl-row tot"><span>Result</span><b class="neg">−50,000 taka</b></div></div>
+        <div class="card"><span class="k">Funnel</span><div class="fun"><div style="--w:100%"><span>250 visitors</span></div><div style="--w:28%"><span>70 buyers</span></div></div></div>
+        <div class="card"><span class="k">Competitors found</span><div class="comp"><span>Artisan Outfitters</span><em>4.1 ★ · 782 reviews</em></div><div class="comp"><span>Le Reve</span><em>4.0 ★ · 275 reviews</em></div><small class="src">Live competitor research, 21 Dec</small></div>
+        <div class="card plan"><span class="k">Plan, pinned</span><label><input type="checkbox" checked /> Count visitors and buyers for 2 weeks</label><label><input type="checkbox" /> Clear slow stock before reordering</label><label><input type="checkbox" /> WhatsApp past buyers about new arrivals</label></div>
+        <button class="build">Turn this into my full plan</button>
+      </aside>
+    </div>
+
+    <form class="composer" onsubmit="return false">
+      <div class="edge" aria-hidden="true"></div>
+      <button type="button" class="c-ic" aria-label="Add a photo or PDF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg></button>
+      <textarea rows="1" placeholder="Ask anything about your business…"></textarea>
+      <button type="button" class="c-ic" aria-label="Speak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button type="button" class="send" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </form>
+    <p class="fine">Neboolyte AI checks facts live and shows its sources. A person on our team reads every plan.</p>
+  </div>
+
+<script>
+  const q = new URLSearchParams(location.search); const set = (v: string) => { document.body.dataset.v = v; document.querySelectorAll<HTMLElement>("[data-to]").forEach((b) => b.classList.toggle("on", b.dataset.to === v)); history.replaceState(null, "", `?v=${v}`); };
+  set(["a", "b", "c"].includes(q.get("v") || "") ? q.get("v")! : "a");
+  document.querySelectorAll<HTMLElement>("[data-to]").forEach((b) => b.addEventListener("click", () => set(b.dataset.to!)));
+  if (q.has("clean")) document.querySelector(".switch")?.remove();
+  (async () => { try { const c = document.getElementById("logo") as HTMLCanvasElement; const p = document.createElement("canvas"); if (!(p.getContext("webgl2") || p.getContext("webgl"))) return;
+    const { createMark3D } = await import("../../motion/mark3d"); createMark3D(c, { variant: "ai", view: "front", lap: 4, background: null, still: matchMedia("(prefers-reduced-motion: reduce)").matches }); } catch {} })();
+  requestAnimationFrame(() => document.body.classList.add("in"));
+</script>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { margin: 0; min-height: 100vh; font: 450 16px/1.6 "Inter Variable", system-ui, sans-serif; transition: background 500ms, color 500ms; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; } .bg i { position: absolute; border-radius: 50%; filter: blur(90px); transition: background 600ms, opacity 600ms; }
+  .b1 { width: 55vw; height: 55vw; left: -15vw; top: -20vw; } .b2 { width: 45vw; height: 45vw; right: -12vw; top: 10vh; } .b3 { width: 50vw; height: 40vw; left: 20vw; bottom: -25vw; }
+  .grain { position: absolute; inset: 0; opacity: 0.05; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>"); }
+  .switch { position: fixed; z-index: 30; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(20, 22, 40, 0.82); backdrop-filter: blur(14px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); }
+  .switch button { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 10px; font: 600 0.8rem "Sora Variable", sans-serif; color: #B8BED0; white-space: nowrap; } .switch button.on { background: #fff; color: #0D1330; }
+  .app { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 72px 24px 24px; display: grid; gap: 18px; min-height: 100vh; grid-template-rows: auto 1fr auto auto; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; } .brand b { display: block; font: 650 1.02rem/1.2 "Sora Variable", sans-serif; letter-spacing: -0.02em; } .brand small { font-size: 0.8rem; opacity: 0.6; }
+  .logo { width: 46px; height: 46px; display: block; } .logo canvas { width: 100%; height: 100%; display: block; }
+  .top-r { display: flex; gap: 8px; align-items: center; } .mem { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; padding: 7px 12px; border-radius: 12px; } .mem i { width: 7px; height: 7px; border-radius: 50%; }
+  .ghost { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 12px; font: 600 0.82rem "Sora Variable", sans-serif; }
+  .stage { display: grid; gap: 24px; align-items: start; }
+  .convo { display: grid; gap: 22px; max-width: 760px; width: 100%; margin: 0 auto; }
+  .msg.me { justify-self: end; max-width: 78%; } .msg.me p { margin: 0; padding: 12px 18px; border-radius: 20px 20px 6px 20px; font-weight: 500; }
+  .msg.ai { display: grid; gap: 16px; }
+  .run { display: flex; flex-wrap: wrap; gap: 8px; } .run > span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 550; } .run i { width: 8px; height: 8px; border-radius: 50%; }
+  .lead { margin: 0; font: 560 clamp(1.25rem, 2.2vw, 1.55rem)/1.4 "Sora Variable", sans-serif; letter-spacing: -0.02em; text-wrap: pretty; }
+  .msg.ai h3 { margin: 6px 0 -6px; font: 650 1.05rem "Sora Variable", sans-serif; letter-spacing: -0.01em; } .msg.ai ul, .msg.ai ol { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; }
+  .viz { display: grid; gap: 14px; padding: 20px; border-radius: 20px; } .viz header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; } .viz header b { font: 650 0.98rem "Sora Variable", sans-serif; } .viz header small { font-size: 0.76rem; opacity: 0.65; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .tile { display: grid; gap: 2px; padding: 14px; border-radius: 14px; } .tile span { font-size: 0.76rem; opacity: 0.7; } .tile b { font: 700 1.45rem/1.15 "Sora Variable", sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } .tile small { font-size: 0.74rem; opacity: 0.7; }
+  .flow-bar { display: grid; gap: 8px; } .fb-row { display: grid; grid-template-columns: 64px 1fr 84px; gap: 12px; align-items: center; font-size: 0.85rem; } .fb-row em { font-style: normal; font-weight: 650; text-align: end; font-variant-numeric: tabular-nums; }
+  .fb { height: 12px; border-radius: 6px; overflow: hidden; } .fb i { display: block; height: 100%; width: var(--w); border-radius: 6px; transform-origin: left; transform: scaleX(0); transition: transform 1100ms cubic-bezier(.2,.8,.2,1) 300ms; } body.in .fb i { transform: scaleX(1); }
+  .svc a { display: grid; gap: 3px; max-width: 420px; padding: 14px 18px; border-radius: 16px; text-decoration: none; color: inherit; } .svc b { font: 650 0.95rem "Sora Variable", sans-serif; } .svc small { font-size: 0.84rem; opacity: 0.75; }
+  .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+  .based { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .based small { font-size: 0.74rem; opacity: 0.6; margin-inline-end: 2px; } .based span { font-size: 0.74rem; padding: 3px 10px; border-radius: 10px; }
+  .acts { display: flex; gap: 2px; } .acts button { all: unset; cursor: pointer; padding: 6px 9px; border-radius: 9px; font-size: 0.78rem; opacity: 0.65; } .acts button:hover { opacity: 1; }
+  .sugg { display: flex; flex-wrap: wrap; gap: 8px; } .sugg button { all: unset; cursor: pointer; padding: 9px 15px; border-radius: 14px; font-size: 0.86rem; font-weight: 550; }
+  .composer { position: relative; max-width: 760px; width: 100%; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px; align-items: end; padding: 10px; border-radius: 24px; }
+  .composer textarea { all: unset; min-height: 26px; padding: 10px 6px; font-size: 1rem; } .c-ic, .send { all: unset; cursor: pointer; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; } .edge { position: absolute; inset: -1.5px; border-radius: 25px; pointer-events: none; padding: 1.5px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .fine { margin: 0; text-align: center; font-size: 0.74rem; opacity: 0.55; }
+  .board { display: none; }
+  @keyframes travel { to { --ang: 360deg; } } @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes drift { 50% { transform: translate(4vw, 3vh) scale(1.08); } }
+
+  /* ---------- A · Studio Light: porcelain, frosted white, navy ink, indigo, a lemon highlighter ---------- */
+  [data-v=a] { background: #F2F4FA; color: #0D1330; }
+  [data-v=a] .b1 { background: rgba(70, 80, 245, 0.16); } [data-v=a] .b2 { background: rgba(139, 124, 255, 0.18); } [data-v=a] .b3 { background: rgba(94, 230, 208, 0.12); } [data-v=a] .grain { opacity: 0.035; }
+  [data-v=a] .mem, [data-v=a] .ghost { background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 0 0 1px rgba(13, 19, 48, 0.08); color: #3A4266; } [data-v=a] .mem i { background: #4650F5; }
+  [data-v=a] .msg.me p { background: #0D1330; color: #F2F4FA; box-shadow: 0 10px 24px -12px rgba(13, 19, 48, 0.5); }
+  [data-v=a] .run > span { background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 1px rgba(13, 19, 48, 0.07); color: #4A5275; } [data-v=a] .think i { background: #8B7CFF; } [data-v=a] .step i { background: #14B8A6; }
+  [data-v=a] mark { background: linear-gradient(transparent 55%, #DFFF3C 55%, #DFFF3C 92%, transparent 92%); color: inherit; padding: 0 2px; }
+  [data-v=a] .viz { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(20px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 0 0 1px rgba(13, 19, 48, 0.06), 0 24px 48px -24px rgba(70, 80, 245, 0.28); }
+  [data-v=a] .tile { background: #F5F6FC; } [data-v=a] .tile.neg b { color: #E5484D; }
+  [data-v=a] .fb { background: #E8EAF4; } [data-v=a] .fb i { background: linear-gradient(90deg, #4650F5, #8B7CFF); } [data-v=a] .cost .fb i { background: linear-gradient(90deg, #F59E9E, #E5484D); }
+  [data-v=a] .msg.ai li::marker { color: #4650F5; font-weight: 700; } [data-v=a] .msg.ai b { color: #0D1330; }
+  [data-v=a] .svc a { background: linear-gradient(135deg, rgba(70, 80, 245, 0.08), rgba(255, 255, 255, 0.7)); box-shadow: inset 0 0 0 1px rgba(70, 80, 245, 0.2); } [data-v=a] .svc b { color: #2E37C8; }
+  [data-v=a] .based span { background: rgba(70, 80, 245, 0.08); color: #2E37C8; }
+  [data-v=a] .sugg button { background: rgba(255, 255, 255, 0.75); box-shadow: inset 0 0 0 1px rgba(13, 19, 48, 0.1); } [data-v=a] .sugg button:hover { box-shadow: inset 0 0 0 1px #4650F5; }
+  [data-v=a] .composer { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); box-shadow: 0 0 0 1px rgba(13, 19, 48, 0.08), 0 24px 60px -24px rgba(13, 19, 48, 0.3); }
+  [data-v=a] .edge { background: conic-gradient(from var(--ang), transparent 0 70%, #8B7CFF 82%, #4650F5 90%, transparent 100%); animation: travel 3.2s linear infinite; }
+  [data-v=a] .c-ic { color: #5A6280; } [data-v=a] .send { background: #0D1330; color: #fff; }
+
+  /* ---------- B · Midnight Aurora: deep blue-black, drifting aurora, frosted glass, lemon numbers ---------- */
+  [data-v=b] { background: #06080F; color: #E8ECF3; }
+  [data-v=b] .b1 { background: rgba(70, 80, 245, 0.34); animation: drift 22s ease-in-out infinite; } [data-v=b] .b2 { background: rgba(139, 124, 255, 0.24); animation: drift 28s ease-in-out infinite reverse; } [data-v=b] .b3 { background: rgba(45, 212, 191, 0.12); animation: drift 34s ease-in-out infinite; }
+  [data-v=b] .mem, [data-v=b] .ghost { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); color: #B9C0D0; } [data-v=b] .mem i { background: #DFFF3C; box-shadow: 0 0 10px #DFFF3C; }
+  [data-v=b] .msg.me p { background: linear-gradient(160deg, rgba(70, 80, 245, 0.55), rgba(70, 80, 245, 0.3)); box-shadow: inset 0 0 0 1px rgba(150, 160, 255, 0.35); color: #fff; }
+  [data-v=b] .run > span { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); color: #AEB6C8; } [data-v=b] .think i { background: #8B7CFF; box-shadow: 0 0 8px #8B7CFF; } [data-v=b] .step i { background: #2DD4BF; }
+  [data-v=b] mark { background: none; color: #DFFF3C; }
+  [data-v=b] .lead { color: #fff; }
+  [data-v=b] .viz { background: linear-gradient(160deg, rgba(25, 30, 60, 0.7), rgba(12, 14, 28, 0.6)); backdrop-filter: blur(24px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 30px 60px -30px rgba(70, 80, 245, 0.5); }
+  [data-v=b] .tile { background: rgba(255, 255, 255, 0.04); } [data-v=b] .tile b { color: #fff; } [data-v=b] .tile.neg b { color: #FF8A9A; }
+  [data-v=b] .fb { background: rgba(255, 255, 255, 0.06); } [data-v=b] .fb i { background: linear-gradient(90deg, #4650F5, #8B7CFF, #DFFF3C); } [data-v=b] .cost .fb i { background: linear-gradient(90deg, #7A2E4A, #FF8A9A); }
+  [data-v=b] .msg.ai li::marker { color: #8B7CFF; } [data-v=b] .msg.ai b { color: #fff; } [data-v=b] .msg.ai { color: #C9D0DD; }
+  [data-v=b] .svc a { background: rgba(70, 80, 245, 0.12); box-shadow: inset 0 0 0 1px rgba(139, 124, 255, 0.35); } [data-v=b] .svc b { color: #DFFF3C; }
+  [data-v=b] .based span { background: rgba(255, 255, 255, 0.05); color: #C4CBDA; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+  [data-v=b] .sugg button { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); } [data-v=b] .sugg button:hover { box-shadow: inset 0 0 0 1px #8B7CFF; }
+  [data-v=b] .composer { background: rgba(14, 17, 32, 0.72); backdrop-filter: blur(24px); box-shadow: 0 30px 80px -30px rgba(70, 80, 245, 0.55); }
+  [data-v=b] .edge { background: conic-gradient(from var(--ang), rgba(255,255,255,0.08) 0 62%, #4650F5 74%, #8B7CFF 84%, #DFFF3C 90%, rgba(255,255,255,0.08) 100%); animation: travel 3.6s linear infinite; }
+  [data-v=b] .c-ic { color: #9AA3B5; } [data-v=b] .send { background: #DFFF3C; color: #0A0F16; box-shadow: 0 0 24px rgba(223, 255, 60, 0.35); }
+  [data-v=b] .switch button.on { background: #DFFF3C; }
+
+  /* ---------- C · Living Business Board: dusk indigo, the conversation on the left, the business building itself on the right ---------- */
+  [data-v=c] { background: linear-gradient(160deg, #191D45 0%, #0F1330 45%, #0A0D1E 100%); color: #E6EAF4; }
+  [data-v=c] .bg { background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px); background-size: 26px 26px; }
+  [data-v=c] .b1 { background: rgba(70, 80, 245, 0.28); } [data-v=c] .b2 { background: rgba(223, 255, 60, 0.05); } [data-v=c] .b3 { background: rgba(139, 124, 255, 0.16); }
+  [data-v=c] .stage { grid-template-columns: minmax(0, 1fr) 380px; } [data-v=c] .convo { margin: 0; max-width: 720px; } [data-v=c] .composer { margin: 0; max-width: 720px; } [data-v=c] .fine { text-align: start; max-width: 720px; }
+  [data-v=c] .mem, [data-v=c] .ghost { background: rgba(255, 255, 255, 0.06); color: #C2C8DA; } [data-v=c] .mem i { background: #DFFF3C; }
+  [data-v=c] .msg.me p { background: #EEF2F6; color: #0D1330; }
+  [data-v=c] .run > span { background: rgba(255, 255, 255, 0.06); color: #B3BAD0; } [data-v=c] .think i { background: #8B7CFF; } [data-v=c] .step i { background: #DFFF3C; }
+  [data-v=c] mark { background: none; color: #DFFF3C; } [data-v=c] .lead { color: #fff; } [data-v=c] .msg.ai b { color: #fff; } [data-v=c] .msg.ai { color: #C7CEDF; } [data-v=c] .msg.ai li::marker { color: #DFFF3C; }
+  [data-v=c] .viz { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); } [data-v=c] .tile { background: rgba(13, 19, 48, 0.6); } [data-v=c] .tile.neg b { color: #FF8A9A; }
+  [data-v=c] .fb { background: rgba(255, 255, 255, 0.07); } [data-v=c] .fb i { background: #4650F5; } [data-v=c] .cost .fb i { background: #FF8A9A; }
+  [data-v=c] .svc a { background: rgba(70, 80, 245, 0.2); box-shadow: inset 0 0 0 1px rgba(70, 80, 245, 0.5); }
+  [data-v=c] .based span { background: rgba(255, 255, 255, 0.06); } [data-v=c] .sugg button { background: rgba(255, 255, 255, 0.07); } [data-v=c] .sugg button:hover { background: rgba(70, 80, 245, 0.35); }
+  [data-v=c] .composer { background: rgba(13, 19, 48, 0.85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 50px -20px rgba(0, 0, 0, 0.6); } [data-v=c] .edge { display: none; }
+  [data-v=c] .c-ic { color: #9AA3B5; } [data-v=c] .send { background: #DFFF3C; color: #0A0F16; }
+  [data-v=c] .board { display: grid; gap: 12px; position: sticky; top: 24px; padding: 18px; border-radius: 22px; background: rgba(238, 242, 246, 0.96); color: #0D1330; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7); }
+  .board > header b { display: block; font: 700 1.05rem "Sora Variable", sans-serif; letter-spacing: -0.02em; } .board > header small { font-size: 0.78rem; color: #5A6280; }
+  .board .card { display: grid; gap: 6px; padding: 14px; border-radius: 16px; background: #fff; box-shadow: 0 1px 0 rgba(13, 19, 48, 0.04), 0 0 0 1px rgba(13, 19, 48, 0.06); opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 600ms, transform 600ms cubic-bezier(.2,.8,.2,1); }
+  body.in[data-v=c] .board .card { opacity: 1; transform: none; } .board .card:nth-child(3) { transition-delay: 150ms; } .board .card:nth-child(4) { transition-delay: 300ms; } .board .card:nth-child(5) { transition-delay: 450ms; } .board .card:nth-child(6) { transition-delay: 600ms; }
+  .board .k { font: 600 0.7rem "Sora Variable", sans-serif; color: #4650F5; } .board .id b { font: 650 1.05rem "Sora Variable", sans-serif; } .board small { font-size: 0.78rem; color: #5A6280; }
+  .pl-row { display: flex; justify-content: space-between; font-size: 0.9rem; } .pl-row b { font-variant-numeric: tabular-nums; } .pl-row.tot { padding-top: 6px; border-top: 1px dashed rgba(13, 19, 48, 0.15); } .neg { color: #E5484D; }
+  .fun { display: grid; gap: 6px; } .fun div { width: var(--w); min-width: 120px; padding: 6px 10px; border-radius: 8px; background: linear-gradient(90deg, #4650F5, #8B7CFF); color: #fff; font-size: 0.8rem; font-weight: 600; }
+  .comp { display: flex; justify-content: space-between; gap: 8px; font-size: 0.86rem; } .comp em { font-style: normal; color: #5A6280; } .src { font-size: 0.72rem !important; color: #14B8A6 !important; }
+  .plan label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.86rem; } .plan input { accent-color: #4650F5; margin-top: 4px; }
+  .build { all: unset; cursor: pointer; text-align: center; padding: 13px; border-radius: 14px; background: #0D1330; color: #DFFF3C; font: 650 0.9rem "Sora Variable", sans-serif; }
+
+  @media (max-width: 980px) { [data-v=c] .stage { grid-template-columns: 1fr; } [data-v=c] .board { position: static; } }
+  @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } .top-r .mem, .top-r .ghost:first-child { display: none; } .switch { top: auto; bottom: 10px; } .switch button { padding: 8px 9px; font-size: 0.72rem; } .app { padding-top: 24px; } }
+  @media (prefers-reduced-motion: reduce) { .bg i, .edge { animation: none !important; } .fb i, .board .card { transition: none; } }
+</style>
+</body>
+</html>
