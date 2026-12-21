@@ -54,7 +54,9 @@ const short = (n: string) => n.replace(" Management System", "").replace(" Syste
   .nav-ai i { width: 7px; height: 7px; border-radius: 50%; background: #8B7CFF; box-shadow: 0 0 8px #8B7CFF; animation: navai 2.4s ease-in-out infinite; }
   @keyframes navai { 50% { box-shadow: 0 0 2px #8B7CFF; opacity: 0.6; } }
   @media (prefers-reduced-motion: reduce) { .nav-ai i { animation: none; } }
-  .top { position: fixed; inset: 12px 0 auto 0; z-index: 20; padding-inline: 12px; pointer-events: none; }
+  /* The bar sits inside the first card with an even 12px margin, then settles to 12px from the top once the page scrolls. */
+  .top { position: fixed; inset: 24px 0 auto 0; z-index: 20; padding-inline: 24px; pointer-events: none; transition: top 300ms cubic-bezier(.2, .8, .2, 1), padding 300ms cubic-bezier(.2, .8, .2, 1); }
+  :global(html.scrolled) .top { top: 12px; padding-inline: 12px; }
   .bar { pointer-events: auto; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; height: 60px; max-width: 1180px; padding-inline: 20px 10px !important; border-radius: 16px; background: rgba(13, 19, 28, 0.86); backdrop-filter: saturate(140%) blur(16px); -webkit-backdrop-filter: saturate(140%) blur(16px); box-shadow: inset 0 0 0 1px var(--line-2), 0 18px 50px rgba(0, 0, 0, 0.35); }
   .bar::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 0; height: 2px; border-radius: 2px; background: var(--lemon); transform-origin: left; transform: scaleX(var(--sp, 0)); }
   .wm { display: inline-flex; align-items: center; font: 700 1.28rem/1 var(--f-display); letter-spacing: -0.045em; text-decoration: none; flex: none; }

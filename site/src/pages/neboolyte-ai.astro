@@ -25,7 +25,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     <div class="ai-aura" aria-hidden="true"></div>
 
     <!-- Home: one big question -->
-    <div class="langs" id="langs" role="group" aria-label="Language">{LANGS.map(([k, n]) => <button type="button" data-lang={k}>{n}</button>)}</div>
+    <div class="langs" id="langs" role="group" aria-label="Language">{LANGS.map(([k, n]) => <button type="button" data-lang={k} aria-label={n} title={n}><span class="ln">{n}</span><span class="ls" aria-hidden="true">{k.toUpperCase()}</span></button>)}</div>
     <section class="ai-home" id="ai-home">
       <div class="logo3d lg" aria-hidden="true"><canvas id="logo-home"></canvas><div class="orb lg fallback" id="orb-home"><i></i><i></i><i></i></div></div>
       <p class="ai-pill"><span class="brand-name">Neboolyte AI</span> <i data-t>Growth mentor</i> <b data-t>Free</b></p>
@@ -422,12 +422,12 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     thread.querySelectorAll(".sugg, .act-regen").forEach((x) => x.remove());
     // The answer, built as it streams.
     const m = document.createElement("div"); m.className = "m bot";
-    m.innerHTML = `<div class="orb xs" data-mood="think"><i></i><i></i><i></i></div><div class="bub ans"><span class="dots live"><i></i><i></i><i></i></span><details class="think" hidden><summary><span class="spin"></span><b>${tr("Thinking")}</b></summary><div class="think-t"></div></details><div class="tools"></div><div class="flow"></div><div class="srcs" hidden></div><div class="sources" hidden></div></div>`;
+    m.innerHTML = `<div class="orb xs" data-mood="think"><i></i><i></i><i></i></div><div class="bub ans"><span class="dots pending"><i></i><i></i><i></i></span><details class="think" hidden><summary><span class="spin"></span><b>${tr("Thinking")}</b></summary><div class="think-t"></div></details><div class="tools"></div><div class="flow"></div><div class="srcs" hidden></div><div class="sources" hidden></div></div>`;
     thread.append(m); down(); mood("think", tr("Thinking…"));
     const bub = m.querySelector<HTMLElement>(".ans")!, flow = bub.querySelector<HTMLElement>(".flow")!, think = bub.querySelector<HTMLDetailsElement>(".think")!, toolsEl = bub.querySelector<HTMLElement>(".tools")!;
     let seg: HTMLElement | null = null, segText = "", full = "", t0 = performance.now(), thinkEnd = 0, raf = 0, offer = false;
     const web = new Map<string, string>(), cited = new Set<string>(), used = new Set<string>(); let sugg: string[] = [];
-    const live = () => bub.querySelector(".live")?.remove();
+    const live = () => bub.querySelector(".pending")?.remove();
     const paint = () => { raf = 0; if (seg) { seg.innerHTML = md(segText) + (chat.ctrl ? `<span class="caret"></span>` : ""); } };
     const textIn = (t: string) => { live(); endThink(); doneTools(); if (!seg) { seg = document.createElement("div"); seg.className = "md"; flow.append(seg); } segText += t; full += t; if (!raf) raf = requestAnimationFrame(paint); };
     const endThink = () => { if (!think.hidden && !thinkEnd) { thinkEnd = performance.now(); think.classList.add("done"); think.open = false; think.querySelector("b")!.textContent = `${tr("Thought for")} ${Math.max(1, Math.round((thinkEnd - t0) / 1000))}s`; } };
@@ -535,7 +535,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   const restore = (saved: any) => { chat.msgs = saved.msgs || []; chat.profile = saved.profile || {}; Object.assign(board, { comp: [], site: null, stats: null, steps: [], done: {}, web: [], checked: "" }, saved.board || {}); toA(); memLine(); renderBoard();
     for (const x of chat.msgs) { if (x.role === "user") { const t = typeof x.content === "string" ? x.content : x.content.find((b: any) => b.type === "text")?.text || ""; meMsg(t, []); }
       else { const m = document.createElement("div"); m.className = "m bot"; m.innerHTML = `<div class="orb xs"><i></i><i></i><i></i></div><div class="bub ans shown"><div class="flow"><div class="md">${md(String(x.content))}</div></div></div>`; thread.append(m); } }
-    down(); listenChat(); };
+    down(); listenChat(); renderBoard(); };
   async function contactCard() {
     const bub = await bot(tr("That's everything I need. Where should we keep your plan?"), `<small class="why">${esc(tr("It appears right here, ready to save as a PDF. A person on our team reads it too. No spam, ever."))}</small>`);
     const ui = document.createElement("div"); ui.className = "ui"; bub.append(ui);
@@ -1056,7 +1056,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     --chrome-grad: linear-gradient(180deg, #FFFFFF 0%, #DCE0E8 45%, #AEB5C3 100%);
     position: relative; min-height: calc(100dvh - 60px); padding: clamp(92px, 13vh, 140px) var(--gutter) 40px; overflow: clip; color: var(--chrome); }
   .ai-aura { position: absolute; inset: -10% -20% auto; height: 110vh; pointer-events: none; z-index: 0;
-    background: radial-gradient(40% 45% at 50% 18%, rgba(139, 124, 255, 0.26), transparent 70%), radial-gradient(30% 35% at 22% 40%, rgba(70, 80, 245, 0.18), transparent 70%), radial-gradient(28% 30% at 80% 35%, rgba(var(--tint), 0.07), transparent 70%); filter: blur(10px); }
+    background: radial-gradient(40% 45% at 50% 18%, rgba(139, 124, 255, 0.26), transparent 70%), radial-gradient(30% 35% at 22% 40%, rgba(70, 80, 245, 0.18), transparent 70%), radial-gradient(28% 30% at 80% 35%, rgba(var(--tint), 0.07), transparent 70%); will-change: transform; contain: strict; }
   .ai > section { position: relative; z-index: 1; }
 
   /* The orb: a living chrome-and-violet sphere. Idle it breathes; thinking it spins faster; talking it pulses. */
@@ -1092,7 +1092,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .ai > section.call { position: fixed; z-index: 60; } .call[hidden] { display: none !important; }
   .call-top { width: 100%; max-width: 760px; display: flex; align-items: center; gap: 10px; color: var(--chrome); }
   .call-top b { font: 650 0.98rem var(--f-display); } .call-top small { color: var(--steel); font-variant-numeric: tabular-nums; margin-right: auto; }
-  .live { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); animation: orb-breathe 1.6s ease-in-out infinite; }
+  .call-top .live { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); animation: orb-breathe 1.6s ease-in-out infinite; }
   .call-end { all: unset; cursor: pointer; padding: 9px 16px; border-radius: 999px; background: #E5484D; color: var(--bright); font: 650 0.88rem var(--f-display); } .call-end:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .call-stage { all: unset; cursor: pointer; position: relative; display: grid; place-items: center; align-self: center; width: min(560px, 92vw); }
   .call-stage .logo3d.lg { width: 100%; margin: 0; transition: transform 600ms var(--ease-out), filter 600ms; }
@@ -1216,8 +1216,8 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .sources ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; counter-reset: so; } .sources li { counter-increment: so; }
   .sources li a { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 8px 12px; border-radius: 12px; text-decoration: none; background: rgba(var(--tint), 0.04); } .sources li a::before { content: counter(so); grid-row: span 2; font: 650 0.78rem var(--f-display); color: var(--steel); padding-top: 2px; }
   .sources li a:hover { background: rgba(var(--tint), 0.08); } .sources li b { font: 550 0.86rem var(--f-sans); color: var(--chrome); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sources li small { font-size: 0.76rem; color: var(--steel); } .sources li.q small { color: var(--mint); }
-  .acts { display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: -8px; } .acts button { all: unset; cursor: pointer; padding: 6px 9px; border-radius: 9px; font: 550 0.78rem var(--f-sans); color: var(--steel); } .acts button:hover { color: var(--chrome); background: rgba(var(--tint), 0.06); } .acts button.on { color: var(--chrome); background: rgba(109, 91, 255, 0.2); }
-  .acts button:focus-visible, .so-t:focus-visible, .svc-c:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  .ai .acts { display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: -8px; } .ai .acts button { all: unset; cursor: pointer; padding: 6px 9px; border-radius: 9px; font: 550 0.78rem var(--f-sans); color: var(--steel); } .ai .acts button:hover { color: var(--chrome); background: rgba(var(--tint), 0.06); } .ai .acts button.on { color: var(--chrome); background: rgba(109, 91, 255, 0.2); }
+  .ai .acts button:focus-visible, .so-t:focus-visible, .svc-c:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
   .m.bot:not(:last-child) .acts { opacity: 0.55; } .m.bot:hover .acts { opacity: 1; }
   .sugg { display: flex; flex-wrap: wrap; gap: 8px; } .sugg .chip { font-size: 0.88rem; }
   .offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; max-width: 640px; padding: 16px 18px; border-radius: 18px; background: linear-gradient(135deg, rgba(109, 91, 255, 0.22), rgba(94, 230, 208, 0.08)); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.4); }
@@ -1277,6 +1277,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   /* ---------- The live board ---------- */
   .chat-body { display: block; } .board, .board-open { display: none; }
   .ai[data-theme=board].agent .ai-chat { max-width: 1240px; }
+  body.ai-on main { z-index: 4; } body.ai-on .ai > section.ai-chat { z-index: 5; }
   .ai[data-theme=board].agent .chat-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
   .ai[data-theme=board].agent .board { color-scheme: light; display: grid; gap: 10px; position: sticky; top: 168px; max-height: calc(100dvh - 190px); overflow: auto; padding: 16px; border-radius: 22px; background: #EEF2F6; color: #0D1330; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7); }
   .board header { display: grid; gap: 2px; position: relative; padding: 2px 4px 6px; } .board header b { font: 700 1.02rem var(--f-display); letter-spacing: -0.02em; color: #0D1330; } .board header small { font-size: 0.76rem; line-height: 1.4; color: #5A6280; padding-inline-end: 26px; }
@@ -1309,7 +1310,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .ai[data-theme=light] { --chrome: #0D1330; --chrome-2: #3A4266; --steel: #656D8C; --violet: #5B4DE0; --violet-2: #4650F5; --rose: #E5484D;
     --hair: rgba(13, 19, 48, 0.08); --hair-2: rgba(13, 19, 48, 0.14); --glass: rgba(255, 255, 255, 0.74); --chrome-grad: linear-gradient(180deg, #1B2356 0%, #0D1330 100%);
     --tint: 13, 19, 48; --well: 255, 255, 255; --mint: #0E9F8A; --link: #3B44D6; --sky: #1F6FD1; --gold: #A86A12; --lav: #5B4DE0; --bright: #0D1330; --on-chrome: #FFFFFF; color: var(--chrome); }
-  .ai[data-theme=light] .ai-aura { background: radial-gradient(42% 46% at 50% 14%, rgba(139, 124, 255, 0.28), transparent 70%), radial-gradient(30% 36% at 18% 42%, rgba(70, 80, 245, 0.16), transparent 70%), radial-gradient(30% 34% at 84% 38%, rgba(94, 230, 208, 0.2), transparent 70%); filter: blur(24px); }
+  .ai[data-theme=light] .ai-aura { background: radial-gradient(42% 46% at 50% 14%, rgba(139, 124, 255, 0.28), transparent 70%), radial-gradient(30% 36% at 18% 42%, rgba(70, 80, 245, 0.16), transparent 70%), radial-gradient(30% 34% at 84% 38%, rgba(94, 230, 208, 0.2), transparent 72%); }
   .ai[data-theme=light] .ans .md { color: #2A3150; } .ai[data-theme=light] .ans .md em { color: #4650F5; }
   .ai[data-theme=light] .ans .md > p:first-child strong { background: linear-gradient(transparent 58%, rgba(223, 255, 60, 0.85) 58%, rgba(223, 255, 60, 0.85) 92%, transparent 92%); }
   .ai[data-theme=light] .m.me .bub { background: #0D1330; color: #F2F4FA; box-shadow: 0 12px 26px -14px rgba(13, 19, 48, 0.6); }
@@ -1331,6 +1332,8 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .ai[data-theme=board] { --well: 14, 18, 44; background: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 26px 26px, linear-gradient(170deg, #1A1E48 0%, #10143A 40%, #0A0D1E 100%); }
   .ai[data-theme=board] .ai-aura { background: radial-gradient(40% 45% at 30% 10%, rgba(70, 80, 245, 0.3), transparent 70%), radial-gradient(30% 30% at 85% 40%, rgba(223, 255, 60, 0.05), transparent 70%); }
   .ai[data-theme=board] .m.me .bub { background: #EEF2F6; color: #0D1330; }
+  .ch-reset { white-space: nowrap; }
+  @media (max-width: 520px) { .ai .chat-head { gap: 8px; padding: 8px 10px; } .ch-name small { display: none; } .ch-call, .ch-ic { width: 34px !important; height: 34px !important; } .ch-reset { font-size: 0.78rem; } .chat-head .logo3d.sm { width: 34px; height: 34px; } }
   @media (max-width: 760px) { .looks-g { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .look small { display: none; } .sw { height: 64px; } }
   @media (prefers-reduced-motion: reduce) { .composer.thinking .edge, .ai[data-theme=aurora] .ai-aura, .bc { animation: none; } }
   /* Home */
@@ -1366,7 +1369,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
 
   /* The conversation */
   .ai-chat { max-width: 820px; margin-inline: auto; display: grid; gap: 18px; }
-  .chat-head { position: sticky; top: 84px; z-index: 5; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; background: rgba(var(--well), 0.72); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px var(--hair); }
+  .chat-head { position: sticky; top: 88px; z-index: 5; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; background: rgba(var(--well), 0.72); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px var(--hair); }
   .ch-name { display: grid; line-height: 1.2; } .ch-name b { font: 650 0.95rem var(--f-display); color: var(--chrome); } .ch-name small { font-size: 0.78rem; color: var(--steel); }
   .ch-prog { height: 3px; border-radius: 3px; background: var(--hair); overflow: hidden; margin-inline: 12px; } .ch-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--violet-2), #FFFFFF); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-out); }
   .ch-reset { all: unset; cursor: pointer; font: 550 0.84rem var(--f-display); color: var(--steel); } .ch-reset:hover { color: var(--chrome); }
@@ -1490,9 +1493,10 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
 
   /* Language switch, plan actions, assistants, playbook, coach, paywall. */
   .langs { position: relative; z-index: 2; display: flex; justify-content: center; gap: 4px; margin: 0 auto 4px; width: max-content; padding: 4px; border-radius: 999px; background: rgba(var(--well), 0.55); box-shadow: inset 0 0 0 1px var(--hair); }
-  body.ai-on .langs { display: none; }
+  body.ai-on .langs { display: none; } .langs .ls { display: none; }
+  @media (max-width: 520px) { .langs .ln { display: none; } .langs .ls { display: inline; } .langs button { padding: 6px 11px; font-weight: 650; letter-spacing: 0.04em; } }
   .langs button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 999px; font: 550 0.8rem var(--f-sans); color: var(--steel); } .langs button.on { background: var(--chrome-grad); color: var(--on-chrome); } .langs button:focus-visible { outline: 2px solid var(--violet); }
-  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+  .ai #acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
   .act { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; font: 550 0.86rem var(--f-display); color: var(--chrome); background: rgba(var(--well), 0.6); box-shadow: inset 0 0 0 1px var(--hair-2); transition: box-shadow var(--t-fast), background var(--t-fast); }
   .act:hover { box-shadow: inset 0 0 0 1px var(--violet); background: rgba(109, 91, 255, 0.14); } .act:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; } .act:disabled { opacity: 0.5; }
   .act-msg { font-size: 0.84rem; color: var(--mint); }
@@ -1520,7 +1524,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     .m.bot .orb.xs { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .orb i, .composer::before, .dots i, .c-mic.on, .steps li.now::before { animation: none !important; } .m, .plan { animation: none; } .ring .rf, .meter i, .ch-prog i { transition: none; } }
-  @media print { .acts, .langs, .paywall { display: none !important; } .plan.locked .paywall ~ * { filter: none; } }
+  @media print { .ai #acts, .ai .acts, .langs, .paywall { display: none !important; } .plan.locked .paywall ~ * { filter: none; } }
   @media print {
     body > header, body > footer, .ai-aura, .chat-head, .m, .composer, .help, .p-foot button, .copy, .ai-home { display: none !important; }
     html, body, .ai { background: #fff !important; } .ai { padding: 0; min-height: 0; } .plan { box-shadow: none; background: #fff; padding: 0; }
