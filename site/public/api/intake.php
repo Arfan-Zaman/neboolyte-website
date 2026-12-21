@@ -57,11 +57,11 @@ if (!bump($tmp . '/day-' . gmdate('Ymd'), 90000, PER_DAY)) out(429, ['error' => 
 
 $in = json_decode((string) file_get_contents('php://input', false, null, 0, 40000), true);
 if (!is_array($in)) out(400, ['error' => 'Bad request']);
-$mode = in_array($in['mode'] ?? '', ['audit', 'research', 'plan', 'read'], true) ? $in['mode'] : 'read';
+$mode = in_array($in['mode'] ?? '', ['audit', 'research', 'plan', 'read', 'bench'], true) ? $in['mode'] : 'read';
 
 // Same request, same answer: cached for a week, so repeats cost nothing.
 $cacheKey = $tmp . '/c-' . hash('sha256', $mode . json_encode($in));
-if (is_file($cacheKey) && time() - filemtime($cacheKey) < 7 * 86400) { echo file_get_contents($cacheKey); exit; }
+if ($mode !== 'bench' && is_file($cacheKey) && time() - filemtime($cacheKey) < 7 * 86400) { echo file_get_contents($cacheKey); exit; }
 function done(string $cacheKey, array $body): never { $j = json_encode($body, JSON_UNESCAPED_UNICODE); @file_put_contents($cacheKey, $j); echo $j; exit; }
 
 // ---------------------------------------------------------------- audit (no model)
@@ -119,6 +119,27 @@ if ($mode === 'audit') {
         if (is_numeric($perf)) $res['speed'] = (int) round($perf * 100);
     }
     done($cacheKey, ['audit' => $res]);
+}
+
+// ---------------------------------------------------------------- bench (Neboolyte's own data, no model)
+// Every finished Growth Check adds one anonymous line (category, country, scores; no names or contact details),
+// so each owner can be compared with others in the same line of business. No other AI has this data.
+if ($mode === 'bench') {
+    $cat = preg_replace('/[^a-z]/', '', strtolower((string) ($in['cat'] ?? ''))) ?: 'other';
+    $country = mb_substr(preg_replace('/[^\p{L} ]/u', '', (string) ($in['country'] ?? '')), 0, 40);
+    $sc = is_array($in['scores'] ?? null) ? array_map('intval', array_slice($in['scores'], 0, 6, true)) : [];
+    $overall = max(0, min(100, (int) ($in['overall'] ?? 0)));
+    $file = $home . '/neboolyte-ai-usage/bench.jsonl';
+    if (!is_dir(dirname($file))) @mkdir(dirname($file), 0700, true);
+    $rows = [];
+    if (is_file($file)) foreach (array_slice(file($file, FILE_IGNORE_NEW_LINES) ?: [], -20000) as $l) { $j = json_decode($l, true); if (is_array($j) && ($j['cat'] ?? '') === $cat) $rows[] = $j; }
+    if ($overall > 0) @file_put_contents($file, json_encode(['at' => gmdate('Y-m-d'), 'cat' => $cat, 'country' => $country, 'overall' => $overall, 's' => $sc]) . "\n", FILE_APPEND | LOCK_EX);
+    $n = count($rows);
+    if ($n < 5) out(200, ['bench' => ['cat' => $cat, 'n' => $n]]);
+    $below = count(array_filter($rows, fn ($r) => ($r['overall'] ?? 0) < $overall));
+    $avg = [];
+    foreach (['offer', 'found', 'trust', 'convert', 'back', 'run'] as $k) { $v = array_filter(array_map(fn ($r) => $r['s'][$k] ?? null, $rows), 'is_int'); if ($v) $avg[$k] = (int) round(array_sum($v) / count($v)); }
+    out(200, ['bench' => ['cat' => $cat, 'n' => $n, 'ahead' => (int) round($below / $n * 100), 'avg' => (int) round(array_sum(array_column($rows, 'overall')) / $n), 'areas' => $avg]]);
 }
 
 // ---------------------------------------------------------------- the model, through either provider
@@ -197,10 +218,15 @@ if ($mode === 'research') {
     if ($provider !== 'anthropic') done($cacheKey, ['research' => null]);
     $what = mb_substr(trim((string) ($in['what'] ?? '')), 0, 300); $city = mb_substr(trim((string) ($in['city'] ?? '')), 0, 120); $biz = mb_substr(trim((string) ($in['biz'] ?? '')), 0, 120);
     if ($what === '' || $city === '') out(400, ['error' => 'Need what and where']);
-    $system = "You research a small business's local market for a growth plan. Use web search (at most three searches) to find up to three real, currently operating competitors in the same city that sell something similar, and what each visibly does well online (reviews, website, ordering, social, offers). Prefer businesses with a website or Google listing. Do not include the owner's own business. If you cannot verify a competitor, leave it out rather than guess.\n\nThen answer with only a JSON object: {\"competitors\":[{\"name\":\"\",\"url\":\"\",\"strength\":\"one sentence\",\"gap\":\"one sentence on where the owner can beat them\"}],\"market\":\"two sentences on what buyers in this market expect\"}. " . $guard;
+    $system = "You research a small business's local market for a growth plan, using web search (at most five searches). Do three things.\n"
+        . "1. Visibility test: search the exact question a local buyer would type, such as \"best [what they sell] in [city]\". Record that query, the business names that come up first (up to five), and whether the owner's business appears among them.\n"
+        . "2. Competitors: up to three real, currently operating competitors in the same city that sell something similar, what each visibly does well online, and where the owner can beat them. Include each one's Google rating and number of reviews only if a search result shows them.\n"
+        . "3. The owner: if the business is named, look for its own Google rating and review count.\n"
+        . "Never guess a rating or a count: use null when you did not see it. Do not include the owner's own business as a competitor. If you cannot verify a competitor, leave it out.\n\n"
+        . "Answer with only a JSON object: {\"visibility\":{\"query\":\"\",\"top\":[\"name\"],\"appears\":false},\"you\":{\"rating\":null,\"reviews\":null},\"competitors\":[{\"name\":\"\",\"url\":\"\",\"rating\":null,\"reviews\":null,\"strength\":\"one sentence\",\"gap\":\"one sentence on where the owner can beat them\"}],\"market\":\"two sentences on what buyers in this market expect\"}. " . $guard;
     $user = "Business: " . ($biz ?: 'not named') . "\nSells: $what\nCity: $city";
-    $tools = [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 3]];
-    $r = ask($config, $provider, $home, $capFile, 'research', (string) ($config['model_research'] ?? 'claude-haiku-5-5'), $system, $user, null, 1500, $tools);
+    $tools = [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 5]];
+    $r = ask($config, $provider, $home, $capFile, 'research', (string) ($config['model_research'] ?? 'claude-haiku-5-5'), $system, $user, null, 2000, $tools);
     if (!$r) out(502, ['error' => 'failed']);
     $r['competitors'] = array_values(array_filter(array_slice($r['competitors'] ?? [], 0, 3), fn ($c) => is_array($c) && !empty($c['name'])));
     done($cacheKey, ['research' => $r]);
