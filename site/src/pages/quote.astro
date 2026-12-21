@@ -630,7 +630,10 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   };
   const pickVoice = () => {
     const code = LCODE[lang].slice(0, 2), vs = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(code));
-    const score = (v: SpeechSynthesisVoice) => (/natural|neural|premium|enhanced|online/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/samantha|ava|allison|serena|karen|daniel|moira|libby|sonia|aria|jenny|emma|zira|hoda|tanishaa|nabanita/i.test(v.name) ? 2 : 0);
+    // Natural-sounding voices first: Edge's "Online (Natural)" voices, Apple's Premium/Enhanced and Siri voices, then
+    // Google's voices in Chrome. The plain robotic system voices come last.
+    const score = (v: SpeechSynthesisVoice) => (/natural|neural/i.test(v.name) ? 9 : 0) + (/premium|enhanced|siri/i.test(v.name) ? 7 : 0) + (/online/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 4 : 0)
+      + (/ava|emma|aria|jenny|sonia|libby|natasha|samantha|serena|karen|allison|zoe|hoda|salma|tanishaa|nabanita/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1) - (/compact|novelty|bad news|bells|whisper|zarvox|albert/i.test(v.name) ? 10 : 0);
     return vs.sort((x, y) => score(y) - score(x))[0] || null;
   };
   const speak = (text: string) => new Promise<void>(async (done) => {
@@ -649,8 +652,14 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
       } catch { call.tts = false; }
     }
     if (!("speechSynthesis" in window)) return finish();
-    const u = new SpeechSynthesisUtterance(text); u.lang = LCODE[lang]; const v = pickVoice(); if (v) u.voice = v; u.rate = 1; u.pitch = 1;
-    u.onend = finish; u.onerror = finish; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    // Sentence by sentence, with a short breath between, at a relaxed pace: closer to how a person talks on a call.
+    const v = pickVoice(), parts = text.match(/[^.!?؟।]+[.!?؟।]*\s*/g) || [text];
+    speechSynthesis.cancel();
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part.trim()); u.lang = LCODE[lang]; if (v) u.voice = v; u.rate = 0.97; u.pitch = 1.02;
+      if (i === parts.length - 1) { u.onend = finish; u.onerror = finish; } else u.onend = () => { speechSynthesis.pause(); setTimeout(() => speechSynthesis.resume(), 160); };
+      speechSynthesis.speak(u);
+    });
   });
   const hush = () => { try { speechSynthesis.cancel(); } catch {} if (call.audio) { call.audio.pause(); call.audio = null; } call.speaking = false; callEl.classList.remove("speaking"); };
   const listen = () => {
@@ -696,6 +705,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     for (const m of transcript) { if (m.role === "user") me(m.content); else { const d = document.createElement("div"); d.className = "m bot"; d.innerHTML = `<div class="orb xs"><i></i><i></i><i></i></div><div class="bub"><p class="say"></p></div>`; d.querySelector(".say")!.textContent = m.content; thread.append(d); } }
     return withPlan;
   };
+  if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.("voiceschanged", () => speechSynthesis.getVoices()); }
   $("call-start").addEventListener("click", startCall);
   $("ch-call").addEventListener("click", startCall);
   $("call-end").addEventListener("click", endCall);
