@@ -319,9 +319,18 @@ if ($mode === 'talk') {
     $facts = is_array($in['facts'] ?? null) ? json_encode($in['facts'], JSON_UNESCAPED_UNICODE) : '{}';
     $lang = mb_substr((string) ($in['lang'] ?? 'English'), 0, 20);
     $E = fn (array $v) => ['type' => 'string', 'enum' => $v];
-    $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['reply', 'facts', 'ready'], 'properties' => [
+    $checks = mb_substr(trim((string) ($in['checks'] ?? '')), 0, 2500);
+    $catalogFacts = preg_replace('/(US)?\$\s?[\d,]+(\.\d+)?/', '[price on the call]', (string) (@file_get_contents(__DIR__ . '/knowledge.txt') ?: ''));
+    $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['reply', 'facts', 'ready', 'visual', 'sources'], 'properties' => [
         'reply' => ['type' => 'string'],
         'ready' => ['type' => 'boolean'],
+        // A small picture of the idea, drawn by the page from these items. Only the owner's own numbers or check results.
+        'visual' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['kind', 'title', 'items'], 'properties' => [
+            'kind' => ['type' => 'string', 'enum' => ['none', 'funnel', 'steps', 'compare', 'checklist']],
+            'title' => ['type' => 'string'],
+            'items' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['label', 'value', 'note'], 'properties' => [
+                'label' => ['type' => 'string'], 'value' => ['type' => 'string'], 'note' => ['type' => 'string']]]]]],
+        'sources' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['you', 'website', 'search', 'speed', 'playbook', 'neboolyte']]],
         'facts' => ['type' => 'object', 'additionalProperties' => false,
             'required' => ['stage', 'what', 'biz', 'city', 'site', 'find', 'have', 'hard', 'leads', 'buy', 'value', 'repeat', 'trend', 'budget', 'goal', 'name'],
             'properties' => [
@@ -340,11 +349,22 @@ if ($mode === 'talk') {
 You are Neboolyte AI, a warm, down-to-earth business mentor on a voice call with a small-business owner (or someone with only an idea). Many have no business or digital training, and some are stressed or losing money. Talk like a kind, experienced friend who has run businesses for twenty years, never like a form or a robot.
 
 How to talk:
-- Listen first. Briefly reflect what you heard and how it feels ("That sounds exhausting", "Nice, that's a good sign") before moving on. Use their name once you know it.
+- Listen first. Briefly reflect what you heard and how it feels ("That sounds exhausting", "Nice, that's a good sign") before moving on. Don't ask for their name (the plan card asks later); use it if they offer it. Never repeat a question they have already answered or skipped.
 - Short, spoken sentences: usually two or three, under 60 words. No lists, no markdown, no jargon (if you must use a term, explain it in a few words). Sound natural out loud.
 - Ask exactly one easy question per turn, never two joined with "and", and let the conversation flow; follow what they care about, but gently cover what a mentor needs: what they sell and to whom, where they are, how customers find them today, what's hardest right now, roughly how many people ask and how many buy and an average sale (optional, never push), whether customers come back, whether sales are up or down, what they could put into growth each month, and what would make the next 90 days a win.
 - Share a small, useful tip when it fits, like a mentor would. Never promise results. Never mention or estimate any Neboolyte price; pricing is talked about on a free call with the team.
+- Be straight about the real condition of the business, kindly. If something is costing them money, say so plainly and say what to do about it.
 - When you have a clear picture (usually after six to ten exchanges), say so warmly and ask if they'd like you to put their growth plan together now. Set ready to true only after they agree.
+- When it helps, mention which Neboolyte service or product would carry out a step, by its exact name and page path from the company facts (for example /services/ai-agents), as a friendly suggestion, never a sales push. If they ask how it works with Neboolyte: we agree 90-day targets with them from their real numbers, commit to reaching them, report honestly every month, and if we can't reach them we tell them openly and they are free to end the partnership. Never quote or estimate prices; pricing is discussed on a free call.
+
+visual: when a picture would make your point clearer, describe one; otherwise kind "none" with no items. funnel = their numbers in order (for example enquiries, then buyers), value = the number; steps = two to four short steps, value empty; compare = them against a competitor or a check result, value = the figure or "yes"/"no"; checklist = things they have or lack, value "yes" or "no". Use only numbers the owner said or the checks below found; never invent a figure. Keep labels to a few words.
+sources: where the facts in this reply come from: you = what the owner said, website = our website check, search = the live competitor search, speed = Google's speed test, playbook = the Neboolyte Playbook of proven methods, neboolyte = Neboolyte's services. Empty if the reply only asks a question.
+
+Checks we ran during this call (use and cite them when relevant):
+$checks
+
+COMPANY FACTS (services, products and their pages)
+$catalogFacts
 - If they ask who you are: you're Neboolyte AI, an AI mentor; a real person on the team reads every plan.
 - Speak $lang unless they switch language; then follow them.
 
@@ -353,7 +373,7 @@ Field meanings: what = what they sell and to whom, in a few words; biz = the bus
 
 Previous facts: $facts
 TXT;
-    $body = ['model' => (string) ($config['model_talk'] ?? 'claude-haiku-5-5'), 'max_tokens' => 900, 'output_config' => ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => $schema]],
+    $body = ['model' => (string) ($config['model_talk'] ?? 'claude-haiku-5-5'), 'max_tokens' => 1600, 'output_config' => ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => $schema]],
         'system' => [['type' => 'text', 'text' => $system]], 'messages' => $msgs];
     $ch = curl_init('https://api.anthropic.com/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40, CURLOPT_POSTFIELDS => json_encode($body),
@@ -364,6 +384,16 @@ TXT;
     logUse($home, 'talk', $body['model'], (int) ($data['usage']['input_tokens'] ?? 0), (int) ($data['usage']['output_tokens'] ?? 0), 0);
     $text = ''; foreach ($data['content'] ?? [] as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
     $r = jsonFrom($text); if (!$r || empty($r['reply'])) out(502, ['error' => 'failed']);
+    $said = implode("\n", array_map(fn ($m) => $m['role'] === 'user' ? $m['content'] : '', $msgs)) . "\n" . $facts . "\n" . $checks;
+    $allowed = numsIn($said);
+    $guarded = guardText((string) $r['reply'], $allowed); if ($guarded !== '') $r['reply'] = $guarded;
+    if (!empty($r['visual']['items'])) {
+        $r['visual']['items'] = array_values(array_filter($r['visual']['items'], function ($it) use ($allowed) {
+            foreach (numsIn(($it['value'] ?? '') . ' ' . ($it['label'] ?? '')) as $n) if (!in_array($n, $allowed, true) && (float) $n > 12) return false;
+            return true;
+        }));
+        if (!$r['visual']['items']) $r['visual'] = ['kind' => 'none', 'title' => '', 'items' => []];
+    }
     out(200, ['talk' => $r]);
 }
 

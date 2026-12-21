@@ -5,6 +5,8 @@ export type Lang = "en" | "ar" | "bn";
 export const LANGS: [Lang, string][] = [["en", "English"], ["ar", "العربية"], ["bn", "বাংলা"]];
 
 const ar: Record<string, string> = {
+  "Tell me what's going on, in your own words. I'll listen, ask what a seasoned mentor would ask, show you the real picture with your own numbers, and build a plan you can act on.":
+    "أخبرني بما يحدث بكلماتك. سأستمع إليك، وأسألك ما يسأله مرشد متمرّس، وأريك الصورة الحقيقية بأرقامك أنت، ثم أبني لك خطة يمكنك تنفيذها.",
   "Growth mentor": "مرشد النمو",
   "Free": "مجاناً",
   "Talk through your business. Leave with a plan.": "تحدّث عن عملك. واخرج بخطة.",
@@ -174,6 +176,8 @@ const ar: Record<string, string> = {
 };
 
 const bn: Record<string, string> = {
+  "Tell me what's going on, in your own words. I'll listen, ask what a seasoned mentor would ask, show you the real picture with your own numbers, and build a plan you can act on.":
+    "নিজের ভাষায় বলুন কী হচ্ছে। আমি মন দিয়ে শুনব, একজন অভিজ্ঞ মেন্টর যা জিজ্ঞেস করতেন তাই জিজ্ঞেস করব, আপনার নিজের সংখ্যা দিয়ে আসল চিত্রটা দেখাব, আর এমন একটা প্ল্যান বানাব যা আপনি কাজে লাগাতে পারবেন।",
   "Growth mentor": "গ্রোথ মেন্টর",
   "Free": "বিনামূল্যে",
   "Talk through your business. Leave with a plan.": "আপনার ব্যবসার কথা বলুন। একটি পরিকল্পনা নিয়ে যান।",
