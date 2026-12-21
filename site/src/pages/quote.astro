@@ -1,179 +1,663 @@
 ---
-// Guided quote request for the management systems and Enterprise. Four short steps; the answers arrive as one tidy brief.
+// The growth intake: quote request and call booking in one. Five steps, with a growth brief beside the form that
+// reads the answers as they come in (where growth is leaking, what fits, how complete the brief is).
+// "Read my situation" sends the visitor's own words to public/api/intake.php (Claude) when that is set up,
+// and otherwise reads them on the page, so the form always works, including on the static preview.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import { products, services } from "../data/offer";
-import { productDetails } from "../data/offer-details";
+import { products } from "../data/offer";
 import { contact, live } from "../data/contact";
+
 const short = (n: string) => n.replace(" Management System", "").replace(" System", "");
-const needs = [{ id: "custom", name: "A custom package", text: "Only the services you need. Less than Starter, or a different mix." }, ...products.map((p) => ({ id: p.slug, name: short(p.name), text: p.lede })),
-  { id: "starter", name: "Starter package", text: "Website, branding, search, social and ad creative." },
-  { id: "business", name: "Business package", text: "Starter plus AI agents, CRM and managed ads." },
-  { id: "enterprise", name: "Enterprise package", text: "Marketing, AI agents and a system, run together." },
-  { id: "other", name: "Something else", text: "A custom app, AI tool or integration." }];
-const modules: Record<string, string[]> = { custom: ["Website", "Branding", ...services.map((s) => s.name), "Social media handling", "Video and static ad content", "CRM and dashboard"], ...Object.fromEntries(products.map((p) => [p.slug, productDetails[p.slug].included.map(([t]) => t)])) };
+type Need = { id: string; name: string };
+const groups: { id: string; name: string; hint: string; items: Need[] }[] = [
+  { id: "pkg", name: "A growth package", hint: "Marketing, content and reporting run for you every month.", items: [
+    { id: "pkg-starter", name: "Starter package" }, { id: "pkg-business", name: "Business package" },
+    { id: "pkg-enterprise", name: "Enterprise package" }, { id: "pkg-custom", name: "A custom package, only what I need" }] },
+  { id: "sales", name: "Sales and leads", hint: "More enquiries, and more of them turning into sales.", items: [
+    { id: "lead-gen", name: "Lead generation" }, { id: "ai-agent", name: "AI agent that answers and books" },
+    { id: "crm", name: "CRM and sales pipeline" }, { id: "followup", name: "Automatic follow-ups" }] },
+  { id: "shop", name: "E-commerce and orders", hint: "Selling online, and handling the orders that come in.", items: [
+    { id: "store", name: "Online store build" }, { id: "listings", name: "Product listings and photos" },
+    { id: "marketplace", name: "Amazon, Noon or Daraz set-up" }, { id: "orders", name: "Order and delivery tracking" },
+    { id: "cart", name: "Abandoned cart recovery" }] },
+  { id: "brand", name: "Branding", hint: "How you look and sound, everywhere people meet you.", items: [
+    { id: "brand-id", name: "Brand identity and logo" }, { id: "website", name: "Website" }, { id: "packaging", name: "Packaging and print" }] },
+  { id: "mkt", name: "Marketing", hint: "Being found, and being chosen.", items: [
+    { id: "social", name: "Social media handling" }, { id: "ads", name: "Meta and Google ads" }, { id: "seo", name: "SEO, AEO and GEO" },
+    { id: "campaigns", name: "Email and WhatsApp campaigns" }, { id: "content", name: "Content from my footage" }, { id: "reviews", name: "Reviews and reputation" }] },
+  { id: "film", name: "AI commercial ads", hint: "Film-quality ads made with AI, quoted per production.", items: [
+    { id: "ai-video", name: "AI video commercial" }, { id: "ai-static", name: "Static ad set" }, { id: "ai-ugc", name: "UGC-style ads" }] },
+  { id: "sys", name: "A management system", hint: "Built to order around how you work. Priced by quote.", items: products.map((p) => ({ id: `sys-${p.slug}`, name: short(p.name) })) },
+  { id: "build", name: "Something built", hint: "Apps, AI and the technical side.", items: [
+    { id: "automation", name: "AI automation" }, { id: "custom-ai", name: "Custom AI on my data" }, { id: "mobile-app", name: "Mobile app" },
+    { id: "custom-dev", name: "Custom web app or portal" }, { id: "security", name: "Security check" }, { id: "hosting", name: "Domain, hosting and email" }] },
+];
+const names = Object.fromEntries(groups.flatMap((g) => g.items.map((i) => [i.id, i.name])));
+
+const moods = [["losing", "Losing money"], ["flat", "Stuck, not growing"], ["messy", "Growing, but it's chaos"], ["new", "Just starting"], ["online", "Moving online"]];
+const pains = [
+  ["few_leads", "Not enough enquiries"], ["leads_not_converting", "Enquiries don't buy"], ["low_repeat", "Customers buy once"],
+  ["ads_wasting", "Ads cost more than they earn"], ["weak_brand", "We look smaller than we are"], ["low_online_visibility", "Hard to find on Google or in AI answers"],
+  ["cart_abandonment", "Shoppers leave at checkout"], ["stock_or_orders_chaos", "Orders and stock are a mess"], ["slow_operations", "Too much manual work"],
+  ["no_time", "No time for marketing"], ["bad_reviews", "Reviews hurt us"], ["cash_flow", "Cash is tight"],
+];
+const goalsList = [
+  ["more_sales", "More sales"], ["more_leads", "More enquiries"], ["more_orders", "More online orders"], ["launch_online_store", "Start selling online"],
+  ["build_brand", "A brand people trust"], ["ai_commercial_ads", "Ads that stop the scroll"], ["repeat_customers", "Customers who come back"],
+  ["automate", "Less manual work"], ["management_system", "One system for the business"], ["expand", "A new city or country"],
+];
 const q = {
-  team: ["1 to 10", "11 to 50", "51 to 200", "Over 200"],
-  sites: ["1 location", "2 to 5", "6 or more"],
-  users: ["Under 5", "5 to 20", "21 to 100", "Over 100"],
-  when: ["As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Just exploring"],
-  budget: ["Under $1,000 a month", "Under $5,000", "$5,000 to $15,000", "$15,000 to $40,000", "Over $40,000", "Not sure yet"],
-  reach: ["Email", "Phone call", "WhatsApp"],
+  team: ["Just me", "2 to 10", "11 to 50", "51 to 200", "Over 200"],
+  sites: ["Online only", "1 location", "2 to 5", "6 or more"],
+  online: [["yes", "Yes"], ["planning", "Not yet, but I want to"], ["no", "No"]],
+  platform: ["Shopify", "WooCommerce", "Amazon, Noon or Daraz", "Instagram or Facebook shop", "Own website", "WhatsApp orders", "Nothing yet"],
+  orders: ["Under 50", "50 to 300", "300 to 2,000", "Over 2,000"],
+  revenue: ["Under $5k", "$5k to $20k", "$20k to $100k", "$100k to $500k", "Over $500k", "Rather not say"],
+  trend: [["losing", "Going down"], ["flat", "Flat"], ["growing", "Going up"], ["new", "Too new to tell"]],
+  budget: ["Under $1,000", "$1,000 to $2,500", "$2,500 to $5,000", "$5,000 to $15,000", "Over $15,000", "Help me decide"],
+  when: ["This week", "This month", "In 1 to 3 months", "Just exploring"],
+  reach: ["Email", "Phone call", "WhatsApp", "Video call"],
+  slot: ["Morning", "Afternoon", "Evening"],
 };
-const steps = ["What you need", "Your business", "What it must do", "Timing and contact"];
+const industries = ["Restaurant or café", "Retail shop", "Online store", "Fashion and clothing", "Beauty salon or spa", "Clinic or dental", "Pharmacy", "Hospital or diagnostic", "Real estate", "Used cars or dealership", "Car detailing or repair", "Construction or trades", "School or tutoring", "Courier or logistics", "Hotel or travel", "Gym or fitness", "Law or accounting", "Manufacturing", "Wholesale or distribution", "Agency or consulting"];
+const steps = ["Your story", "Your business", "Numbers and pain", "What you want", "Book and send"];
 ---
-<Base title="Request a quote · Neboolyte" description="Tell us what you need in four short steps and get a quote for a custom package, a management system or Enterprise.">
-  <section class="wrap sec top">
-    <span class="kicker">Request a quote</span>
-    <h1 class="display">Four short steps. <span class="accent">One fixed-price quote.</span></h1>
-    <p class="lede">Mostly taps, about three minutes. Pick a system, Enterprise, or build your own package from only the services you need. We reply with a written scope and a price.</p>
+<Base closer={false} title="Growth intake and quote · Neboolyte" description="Tell us what's going on in your business. Get a first read in minutes, a written plan and a fixed-price quote, and book a free call in the same form.">
+  <section class="wrap sec top" id="intake-top">
+    <span class="kicker">Quote and growth call</span>
+    <h1 class="display">Tell us where it hurts. <span class="accent">We'll show you where it grows.</span></h1>
+    <p class="lede">Five short steps, mostly taps. As you answer, the brief on the right reads your business. You leave with a written plan, a fixed price and a call booked.</p>
   </section>
 
-  <section class="wrap sec">
-    <form class="panel form" id="qform" novalidate data-endpoint={contact.endpoint} data-key={contact.key} data-email={contact.email} data-modules={JSON.stringify(modules)}>
-      <ol class="prog" aria-hidden="true">{steps.map((s, i) => <li class:list={{ on: i === 0 }}><i>0{i + 1}</i>{s}</li>)}</ol>
+  <section class="wrap intake" id="intake" data-endpoint={contact.endpoint} data-key={contact.key} data-email={contact.email} data-ai={contact.intake} data-names={JSON.stringify(names)}>
+    <form class="panel form" id="qform" novalidate>
+      <ol class="prog">{steps.map((s, i) => <li class:list={{ on: i === 0 }}><button type="button" data-goto={i} tabindex={i === 0 ? 0 : -1}><i>{i + 1}</i><span>{s}</span></button></li>)}</ol>
+      <p class="resume" id="q-resume" hidden>We kept your answers from your last visit. <button type="button" id="q-reset">Start over</button></p>
 
+      <!-- 1 · Story -->
       <fieldset class="step on" data-step="0">
-        <legend>What do you need a quote for? <small>Pick one or more.</small></legend>
-        <div class="cards">{needs.map((n) => <label class="card"><input type="checkbox" name="need" value={n.id} data-name={n.name} /><span><b>{n.name}</b><small>{n.text}</small></span></label>)}</div>
+        <legend>What's going on in your business right now?</legend>
+        <div class="opts mood">{moods.map(([v, t]) => <label class="opt"><input type="radio" name="mood" value={v} /><span>{t}</span></label>)}</div>
+        <div class="field story">
+          <label for="q-story">In your own words <small>The more honest, the better the plan. Any language is fine.</small></label>
+          <textarea id="q-story" name="story" rows="6" maxlength="4000" placeholder="For example: we run two clothing shops in Dubai. Sales dropped about 30% since last year, Instagram ads cost a lot but few people buy, and we want to start selling online properly."></textarea>
+          <div class="story-bar">
+            <button type="button" class="mic" id="q-mic" hidden aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak instead</span></button>
+            <span class="count" id="q-count">0 / 4000</span>
+          </div>
+        </div>
+        <div class="read-row">
+          <button type="button" class="btn ai" id="q-read"><span class="spark" aria-hidden="true"></span><span class="t">Read my situation</span></button>
+          <small>We read it and fill in what we can. You can change anything.</small>
+        </div>
+        <div class="readout" id="q-readout" hidden aria-live="polite">
+          <div class="ro-head"><b id="q-ro-src">First read</b><small id="q-ro-note"></small></div>
+          <p id="q-ro-text"></p>
+          <div id="q-ro-qs"></div>
+        </div>
       </fieldset>
 
+      <!-- 2 · Business -->
       <fieldset class="step" data-step="1">
         <legend>About your business</legend>
-        <div class="field"><label for="q-ind">What does your business do?</label><input id="q-ind" name="industry" placeholder="For example: pharmacy chain, courier company, private school" /></div>
+        <div class="two">
+          <div class="field"><label for="q-biz">Business name</label><input id="q-biz" name="business" autocomplete="organization" /></div>
+          <div class="field"><label for="q-ind">What do you do?</label><input id="q-ind" name="industry" list="q-inds" placeholder="Start typing, for example pharmacy" /><datalist id="q-inds">{industries.map((i) => <option value={i} />)}</datalist></div>
+          <div class="field"><label for="q-site">Website or Instagram <small>So we can look before the call</small></label><input id="q-site" name="site" inputmode="url" placeholder="yourbusiness.com or @yourbusiness" /></div>
+          <div class="field"><label for="q-country">Country and city</label><input id="q-country" name="country" autocomplete="country-name" /></div>
+        </div>
         <div class="field"><span class="lab">How many people work there?</span><div class="opts">{q.team.map((v) => <label class="opt"><input type="radio" name="team" value={v} /><span>{v}</span></label>)}</div></div>
-        <div class="field"><span class="lab">How many locations?</span><div class="opts">{q.sites.map((v) => <label class="opt"><input type="radio" name="sites" value={v} /><span>{v}</span></label>)}</div></div>
-        <div class="field"><span class="lab">How many people will use it?</span><div class="opts">{q.users.map((v) => <label class="opt"><input type="radio" name="users" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="field"><span class="lab">Locations</span><div class="opts">{q.sites.map((v) => <label class="opt"><input type="radio" name="sites" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="field"><span class="lab">Do you sell online?</span><div class="opts">{q.online.map(([v, t]) => <label class="opt"><input type="radio" name="online" value={v} /><span>{t}</span></label>)}</div></div>
+        <div class="reveal" id="q-shop" hidden>
+          <div class="field"><span class="lab">Where do you sell, or want to?</span><div class="opts">{q.platform.map((v) => <label class="opt"><input type="checkbox" name="platform" value={v} /><span>{v}</span></label>)}</div></div>
+          <div class="field"><span class="lab">Online orders a month</span><div class="opts">{q.orders.map((v) => <label class="opt"><input type="radio" name="orders" value={v} /><span>{v}</span></label>)}</div></div>
+          <div class="two">
+            <div class="field"><label for="q-aov">Average order value</label><input id="q-aov" name="aov" inputmode="decimal" placeholder="For example 45" /></div>
+            <div class="field"><label for="q-skus">How many products?</label><input id="q-skus" name="skus" inputmode="numeric" placeholder="For example 120" /></div>
+          </div>
+        </div>
       </fieldset>
 
+      <!-- 3 · Numbers and pain -->
       <fieldset class="step" data-step="2">
-        <legend>What must it do? <small>Tick what matters. Leave the rest.</small></legend>
-        <div id="q-mods"></div>
-        <div class="field"><label for="q-now">What do you use today?</label><input id="q-now" name="current" placeholder="For example: Excel, paper, an old system" /></div>
-        <div class="field"><label for="q-link">Anything it must connect to?</label><input id="q-link" name="connect" placeholder="For example: accounting software, payment gateway, SMS" /></div>
-        <div class="field"><label for="q-pain">What is the biggest problem you want fixed?</label><textarea id="q-pain" name="problem" rows="3"></textarea></div>
+        <legend>Where does it hurt? <small>Tick all that are true.</small></legend>
+        <div class="opts pains">{pains.map(([v, t]) => <label class="opt"><input type="checkbox" name="pain" value={v} /><span>{t}</span></label>)}</div>
+        <div class="field"><span class="lab">Monthly revenue <small>Kept private. It helps us size the plan.</small></span><div class="opts">{q.revenue.map((v) => <label class="opt"><input type="radio" name="revenue" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="field"><span class="lab">Compared with last year, sales are</span><div class="opts">{q.trend.map(([v, t]) => <label class="opt"><input type="radio" name="trend" value={v} /><span>{t}</span></label>)}</div></div>
+        <div class="calc">
+          <div class="calc-head"><b>What one small fix is worth</b><small>Optional. Rough numbers are fine.</small></div>
+          <div class="three">
+            <div class="field"><label for="q-leads">Enquiries a month</label><input id="q-leads" name="leads" inputmode="numeric" placeholder="80" /></div>
+            <div class="field"><label for="q-close">Out of 10, how many buy?</label><input id="q-close" name="close" inputmode="decimal" placeholder="2" /></div>
+            <div class="field"><label for="q-value">Average sale</label><input id="q-value" name="value" inputmode="decimal" placeholder="300" /></div>
+          </div>
+          <p class="calc-out" id="q-calc" aria-live="polite">Fill in the three numbers to see it.</p>
+        </div>
+        <div class="two">
+          <div class="field"><label for="q-tried">What have you tried already?</label><input id="q-tried" name="tried" placeholder="For example: boosted posts, a freelancer, an agency" /></div>
+          <div class="field"><label for="q-rival">A competitor doing it well</label><input id="q-rival" name="rival" placeholder="Name or website" /></div>
+        </div>
       </fieldset>
 
+      <!-- 4 · What you want -->
       <fieldset class="step" data-step="3">
-        <legend>Timing and contact</legend>
-        <div class="field"><span class="lab">When do you need it?</span><div class="opts">{q.when.map((v) => <label class="opt"><input type="radio" name="when" value={v} /><span>{v}</span></label>)}</div></div>
-        <div class="field"><span class="lab">Rough budget <small>(monthly for a package, one-off for a system)</small></span><div class="opts">{q.budget.map((v) => <label class="opt"><input type="radio" name="budget" value={v} /><span>{v}</span></label>)}</div></div>
+        <legend>What do you want more of?</legend>
+        <div class="opts">{goalsList.map(([v, t]) => <label class="opt"><input type="checkbox" name="goal" value={v} /><span>{t}</span></label>)}</div>
+        <div class="needs-head">
+          <span class="lab">What should we quote? <small>Pick anything. Not sure is fine too.</small></span>
+          <button type="button" class="btn ghost small" id="q-take" hidden>Tick what you suggest</button>
+        </div>
+        <div class="groups">{groups.map((g) => (
+          <div class="group" data-group={g.id}>
+            <div class="g-head"><b>{g.name}</b><small>{g.hint}</small></div>
+            <div class="opts">{g.items.map((i) => <label class="opt need"><input type="checkbox" name="need" value={i.id} /><span>{i.name}<em class="sug">Suggested</em></span></label>)}</div>
+          </div>
+        ))}</div>
+        <div class="field"><label for="q-win">What would make the next 90 days a win?</label><input id="q-win" name="win" placeholder="For example: 40 more orders a month, or the phone ringing again" /></div>
+      </fieldset>
+
+      <!-- 5 · Book and send -->
+      <fieldset class="step" data-step="4">
+        <legend>Budget, timing and your free call</legend>
+        <div class="field"><span class="lab">Monthly budget you're comfortable with</span><div class="opts">{q.budget.map((v) => <label class="opt"><input type="radio" name="budget" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="field"><span class="lab">When do you want to start?</span><div class="opts">{q.when.map((v) => <label class="opt"><input type="radio" name="when" value={v} /><span>{v}</span></label>)}</div></div>
+        <div class="book">
+          <div class="calc-head"><b>Book your 30-minute growth call</b><small id="q-tz">Free. We confirm the exact time by message.</small></div>
+          <div class="opts days" id="q-days"></div>
+          <div class="opts">{q.slot.map((v) => <label class="opt"><input type="radio" name="slot" value={v} /><span>{v}</span></label>)}</div>
+        </div>
         <div class="two">
           <div class="field"><label for="q-name">Your name</label><input id="q-name" name="name" autocomplete="name" required /></div>
-          <div class="field"><label for="q-biz">Business name</label><input id="q-biz" name="business" autocomplete="organization" required /></div>
-          <div class="field"><label for="q-contact">Email or phone</label><input id="q-contact" name="contact" autocomplete="email" required /></div>
-          <div class="field"><label for="q-country">Country</label><input id="q-country" name="country" autocomplete="country-name" /></div>
+          <div class="field"><label for="q-role">Your role</label><input id="q-role" name="role" autocomplete="organization-title" placeholder="Owner, manager…" /></div>
+          <div class="field"><label for="q-email">Email</label><input id="q-email" name="email" type="email" autocomplete="email" /><small class="hint" id="q-email-hint" hidden></small></div>
+          <div class="field"><label for="q-phone">Phone or WhatsApp</label><input id="q-phone" name="phone" type="tel" autocomplete="tel" placeholder="With country code" /></div>
         </div>
         <div class="field"><span class="lab">Best way to reach you</span><div class="opts">{q.reach.map((v) => <label class="opt"><input type="radio" name="reach" value={v} /><span>{v}</span></label>)}</div></div>
+        <label class="consent"><input type="checkbox" name="consent" value="yes" /><span>Use my details to prepare my quote and call. Nothing else, as the <a href="/privacy">Privacy page</a> says.</span></label>
         <div class="trap" aria-hidden="true"><label for="q-web">Leave this empty</label><input id="q-web" name="website" tabindex="-1" autocomplete="off" /></div>
       </fieldset>
 
       <p class="err" id="q-err" role="alert" hidden></p>
-      <div class="nav"><button type="button" class="btn ghost small" id="q-back" hidden>Back</button><button type="button" class="btn" id="q-next">Next <Icon name="arrow" size={18} /></button><button type="submit" class="btn" id="q-send" hidden>Send my request <Icon name="arrow" size={18} /></button></div>
+      <div class="nav">
+        <button type="button" class="btn ghost small" id="q-back" hidden>Back</button>
+        <button type="button" class="btn" id="q-next">Next <Icon name="arrow" size={18} /></button>
+        <button type="submit" class="btn" id="q-send" hidden>Send and book my call <Icon name="arrow" size={18} /></button>
+        <span class="keys" aria-hidden="true">Saved as you go</span>
+      </div>
       {!live && <p class="label">Preview mode: this form is not connected yet, so nothing is sent.</p>}
     </form>
 
+    <!-- The brief: reads the answers live. -->
+    <aside class="panel brief" id="brief" aria-label="Your growth brief">
+      <button type="button" class="b-toggle" id="b-toggle" aria-expanded="false"><span>Your growth brief</span><b id="b-mini">0%</b></button>
+      <div class="b-body">
+        <div class="b-top">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="r-bg" /><circle cx="60" cy="60" r="52" class="r-fg" id="b-ring" /></svg>
+          <div class="b-score"><b id="b-pct">0%</b><small>brief complete</small></div>
+        </div>
+        <p class="b-line" id="b-line">Start with your story. The brief fills in as you go.</p>
+        <div class="b-sec" id="b-leaks-wrap" hidden><h3>Where growth is leaking</h3><ol class="leaks" id="b-leaks"></ol></div>
+        <div class="b-sec" id="b-fit-wrap" hidden><h3>What fits</h3><p class="fit" id="b-fit"></p><ul class="sugs" id="b-sugs"></ul></div>
+        <div class="b-sec" id="b-worth-wrap" hidden><h3>Worth checking first</h3><p id="b-worth"></p></div>
+        <p class="b-foot">A first read from your answers, not a promise. Your quote comes from a person, after the call.</p>
+      </div>
+    </aside>
+
     <div class="panel done" id="q-done" hidden>
-      <span class="kicker">Request received</span>
+      <span class="kicker">Sent</span>
       <h2 id="q-thanks">Thank you.</h2>
-      <p class="lede">We read it, then reply with a written scope and a fixed price. Here is what you sent:</p>
+      <p class="lede" id="q-next-line">We read everything before we reply. Within one business day you get a time for your call, then a written plan and a fixed price.</p>
       <pre id="q-brief"></pre>
+      <div class="nav"><button type="button" class="btn ghost small" id="q-copy">Copy my brief</button><button type="button" class="btn ghost small" id="q-dl">Download it</button></div>
     </div>
   </section>
 </Base>
 
 <script>
-  const form = document.getElementById("qform") as HTMLFormElement, steps = [...form.querySelectorAll<HTMLElement>(".step")], prog = [...form.querySelectorAll<HTMLElement>(".prog li")];
-  const next = document.getElementById("q-next")!, back = document.getElementById("q-back")!, send = document.getElementById("q-send") as HTMLButtonElement, err = document.getElementById("q-err")!;
-  const mods = document.getElementById("q-mods")!, MODS: Record<string, string[]> = JSON.parse(form.dataset.modules || "{}");
-  const { endpoint = "", key = "", email = "" } = form.dataset;
-  let at = 0, busy = false;
-  const picked = () => [...form.querySelectorAll<HTMLInputElement>('input[name="need"]:checked')];
+  type Read = { industry?: string; sells_online?: string; trend?: string; pains?: string[]; goals?: string[]; diagnosis?: string; questions?: string[]; plan?: string; suggest?: string[]; urgency?: string };
+  const root = document.getElementById("intake")!, form = document.getElementById("qform") as HTMLFormElement;
+  const steps = [...form.querySelectorAll<HTMLElement>(".step")], prog = [...form.querySelectorAll<HTMLElement>(".prog li")];
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const next = $("q-next"), back = $("q-back"), send = $<HTMLButtonElement>("q-send"), err = $("q-err");
+  const { endpoint = "", key = "", email: mailbox = "", ai = "" } = root.dataset;
+  const NAMES: Record<string, string> = JSON.parse(root.dataset.names || "{}");
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STORE = "nb-intake-v1";
+  let at = 0, busy = false, sent = false, read: Read | null = null, readSrc = "";
   const fail = (m: string) => { err.textContent = m; err.hidden = false; };
+  const fd = () => new FormData(form);
+  const val = (k: string) => String(fd().get(k) || "").trim();
+  const all = (k: string) => fd().getAll(k).map(String);
+  const num = (k: string) => { const n = parseFloat(val(k).replace(/[^\d.]/g, "")); return Number.isFinite(n) ? n : 0; };
+  const tick = (name: string, v: string, on = true) => { const el = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(v)}"]`); if (el && el.checked !== on) { el.checked = on; el.dispatchEvent(new Event("change", { bubbles: true })); } };
 
-  // Arrive from a product page with that system already ticked.
-  const pre = new URLSearchParams(location.search).get("product") || new URLSearchParams(location.search).get("plan")?.toLowerCase();
-  if (pre) form.querySelector<HTMLInputElement>(`input[name="need"][value="${CSS.escape(pre)}"]`)?.setAttribute("checked", "");
+  // ---------- The reading: what the answers say, in plain words ----------
+  const LEAK: Record<string, [string, string, string[]]> = {
+    few_leads: ["Too few people find you", "Fix the front door first: Google, AI answers and one steady channel.", ["seo", "ads", "social"]],
+    leads_not_converting: ["Enquiries arrive but don't buy", "Usually slow replies and no follow-up. An agent that answers in seconds and a pipeline fix this.", ["ai-agent", "crm", "followup"]],
+    low_repeat: ["Customers buy once and drift", "A list, a reason to come back, and messages that go out on their own.", ["campaigns", "crm"]],
+    ads_wasting: ["Ad money without return", "Tracking first, then fewer, stronger ads aimed at buyers, not browsers.", ["ads", "ai-video", "ai-static"]],
+    weak_brand: ["You look smaller than you are", "A clear brand and a site that earns trust in the first five seconds.", ["brand-id", "website"]],
+    low_online_visibility: ["Hard to find online", "Search, maps and AI answers are where people decide now.", ["seo", "website"]],
+    cart_abandonment: ["Shoppers leave at checkout", "Recovery messages and a shorter checkout win back sales you already paid for.", ["cart", "store"]],
+    stock_or_orders_chaos: ["Orders and stock slip through", "One system that tracks every order and every item.", ["orders", "sys-inventory"]],
+    slow_operations: ["Hours lost to manual work", "Automate the repeats: quotes, reminders, invoices, follow-ups.", ["automation", "crm"]],
+    no_time: ["No one has time to market", "A team that runs it monthly, so it happens without you.", ["pkg-starter", "social", "content"]],
+    bad_reviews: ["Reviews are costing you", "Ask happy customers at the right moment and answer every review.", ["reviews", "ai-agent"]],
+    cash_flow: ["Cash is tight", "Start small with the one fix that pays back fastest, then grow from it.", ["pkg-custom"]],
+  };
+  const WORDS: [RegExp, string, "pain" | "goal" | "trend" | "online"][] = [
+    [/no (one|body) (calls|comes)|few (leads|customers|enquir|inquir)|not enough (leads|customers|clients|enquir)|quiet|no leads/i, "few_leads", "pain"],
+    [/don'?t (buy|convert|close)|no (sales|conversions?)|people (ask|message) but|enquir\w* but|leads? (but|don)/i, "leads_not_converting", "pain"],
+    [/(ads?|boost\w*|facebook|instagram|google ads)[^.]{0,40}(waste|expensive|cost|lost|no result|nothing)|wast\w* money/i, "ads_wasting", "pain"],
+    [/(brand|logo|look)[^.]{0,30}(old|weak|cheap|outdated|bad)|no brand/i, "weak_brand", "pain"],
+    [/(can'?t|cannot|hard to|nobody can) (be )?f(i|o)nd|not on google|seo|chatgpt|visib/i, "low_online_visibility", "pain"],
+    [/cart|checkout|abandon/i, "cart_abandonment", "pain"],
+    [/stock|inventory|orders? (mess|chaos|lost|mix)|track(ing)? orders/i, "stock_or_orders_chaos", "pain"],
+    [/manual|excel|paper|spreadsheet|by hand|time[- ]consuming/i, "slow_operations", "pain"],
+    [/no time|too busy|don'?t have time/i, "no_time", "pain"],
+    [/review|rating|reputation/i, "bad_reviews", "pain"],
+    [/cash|can'?t pay|debt|loan|rent/i, "cash_flow", "pain"],
+    [/once|never come back|repeat|return(ing)? customers|loyal/i, "low_repeat", "pain"],
+    [/(sales|revenue|income|profit)[^.]{0,30}(drop|down|fell|fall|declin|less)|losing|loss|lost money|in (the )?red/i, "losing", "trend"],
+    [/flat|stuck|same as last|not growing|plateau/i, "flat", "trend"],
+    [/growing|grew|increas|doubled|busy but/i, "growing", "trend"],
+    [/just start|new business|launch(ing)?|opening/i, "new", "trend"],
+    [/sell online|online store|e-?commerce|shopify|woocommerce|amazon|noon|daraz|website orders/i, "launch_online_store", "goal"],
+    [/(shopify|woocommerce|online store|we sell online|our website sells)/i, "yes", "online"],
+    [/brand/i, "build_brand", "goal"], [/(ai|video|commercial) ads?|tvc|commercial/i, "ai_commercial_ads", "goal"],
+    [/automat|save time/i, "automate", "goal"], [/system|erp|crm|software/i, "management_system", "goal"],
+    [/new (city|country|branch|market)|expand|franchise/i, "expand", "goal"], [/more (sales|revenue)|sell more/i, "more_sales", "goal"],
+    [/more (leads|enquir|customers|clients|calls)/i, "more_leads", "goal"], [/more orders/i, "more_orders", "goal"],
+  ];
+  // The on-page read, used when the AI is not set up or does not answer.
+  const localRead = (story: string): Read => {
+    const r: Read = { pains: [], goals: [], questions: [] };
+    for (const [re, v, kind] of WORDS) if (re.test(story)) {
+      if (kind === "pain" && !r.pains!.includes(v)) r.pains!.push(v);
+      if (kind === "goal" && !r.goals!.includes(v)) r.goals!.push(v);
+      if (kind === "trend" && !r.trend) r.trend = v;
+      if (kind === "online") r.sells_online = v;
+    }
+    if (!r.sells_online && r.goals!.includes("launch_online_store")) r.sells_online = "planning";
+    const lead = r.pains![0] ? LEAK[r.pains![0]] : null;
+    const mood = r.trend === "losing" ? "Losing sales is stressful, and it is usually fixable once the leak is named. " : r.trend === "flat" ? "Flat sales usually mean one part of the path to buying is blocked. " : "";
+    r.diagnosis = lead ? `${mood}From what you wrote, the biggest leak looks like this: ${lead[0].toLowerCase()}. ${lead[1]}` : `${mood}Thank you, that helps. The next steps will pin down where sales are slipping, so the plan targets the right thing first.`;
+    if (!val("industry")) r.questions!.push("What exactly do you sell, and who usually buys it?");
+    if (!val("leads")) r.questions!.push("Roughly how many enquiries or orders come in each month?");
+    r.questions!.push("What did you try before, and what happened?");
+    r.questions = r.questions!.slice(0, 3);
+    return r;
+  };
 
-  // Step 3 lists the modules of whichever systems were picked.
-  const drawMods = () => {
-    const keep = new Set([...mods.querySelectorAll<HTMLInputElement>("input:checked")].map((i) => i.value));
-    mods.innerHTML = picked().filter((n) => MODS[n.value]).map((n) => `<div class="field"><span class="lab">${n.dataset.name}</span><div class="opts">${MODS[n.value].map((m) => { const v = `${n.dataset.name}: ${m}`; return `<label class="opt"><input type="checkbox" name="module" value="${v}"${keep.has(v) ? " checked" : ""} /><span>${m}</span></label>`; }).join("")}</div></div>`).join("");
+  // ---------- Applying a read to the form ----------
+  const applyRead = (r: Read) => {
+    read = r;
+    if (r.industry && r.industry !== "unknown" && !val("industry")) ($<HTMLInputElement>("q-ind")).value = r.industry;
+    if (r.sells_online && r.sells_online !== "unknown" && !val("online")) tick("online", r.sells_online);
+    if (r.trend && r.trend !== "unknown" && !val("trend")) tick("trend", r.trend);
+    if (r.trend && ["losing", "flat", "new"].includes(r.trend) && !val("mood")) tick("mood", r.trend);
+    r.pains?.forEach((p) => tick("pain", p)); r.goals?.forEach((g) => tick("goal", g));
+    $("q-ro-src").textContent = readSrc === "ai" ? "AI first read" : "Quick read";
+    $("q-ro-note").textContent = readSrc === "ai" ? "Written by AI from your words. It can be wrong; a person checks it." : "Read on this page from your words. We filled in what we spotted.";
+    $("q-ro-text").textContent = r.diagnosis || "";
+    const qs = $("q-ro-qs"); qs.innerHTML = "";
+    (r.questions || []).slice(0, 3).forEach((text, i) => {
+      const f = document.createElement("div"); f.className = "field";
+      const l = document.createElement("label"); l.htmlFor = `q-fq${i}`; l.textContent = text;
+      const inp = document.createElement("input"); inp.id = `q-fq${i}`; inp.name = `fq${i}`; inp.dataset.q = text; inp.placeholder = "Your answer, a few words is fine";
+      f.append(l, inp); qs.append(f);
+    });
+    const box = $("q-readout"); box.hidden = false; if (!quiet) box.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+    update(); save();
   };
-  const go = (i: number) => {
-    at = i; err.hidden = true; if (i === 2) drawMods();
-    steps.forEach((s, j) => s.classList.toggle("on", j === i)); prog.forEach((p, j) => { p.classList.toggle("on", j === i); p.classList.toggle("past", j < i); });
-    back.hidden = i === 0; next.hidden = i === steps.length - 1; send.hidden = i !== steps.length - 1;
-    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  const readBtn = $<HTMLButtonElement>("q-read");
+  readBtn.addEventListener("click", async () => {
+    const story = val("story");
+    if (story.length < 12) { fail("Write a sentence or two first, or tap through the steps instead."); $("q-story").focus(); return; }
+    err.hidden = true; readBtn.disabled = true; readBtn.classList.add("busy"); (readBtn.querySelector(".t")!).textContent = "Reading…";
+    let r: Read | null = null;
+    if (ai) {
+      try {
+        const known = { mood: val("mood"), industry: val("industry"), country: val("country"), team: val("team"), online: val("online") };
+        const res = await fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story, known }), signal: AbortSignal.timeout(40000) });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.read) { r = body.read; readSrc = "ai"; }
+      } catch { /* fall back below */ }
+    }
+    if (!r) { r = localRead(story); readSrc = "local"; await new Promise((ok) => setTimeout(ok, quiet ? 0 : 650)); }
+    applyRead(r);
+    readBtn.disabled = false; readBtn.classList.remove("busy"); (readBtn.querySelector(".t")!).textContent = "Read it again";
+  });
+
+  // ---------- Voice ----------
+  const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition, mic = $("q-mic");
+  if (SR) {
+    mic.hidden = false; let rec: any = null;
+    mic.addEventListener("click", () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.continuous = true; rec.interimResults = false; rec.lang = navigator.language || "en-US";
+      const ta = $<HTMLTextAreaElement>("q-story");
+      rec.onresult = (e: any) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) ta.value = (ta.value ? ta.value.trimEnd() + " " : "") + e.results[i][0].transcript.trim(); ta.dispatchEvent(new Event("input", { bubbles: true })); };
+      rec.onend = () => { rec = null; mic.classList.remove("on"); mic.setAttribute("aria-pressed", "false"); (mic.querySelector("span")!).textContent = "Speak instead"; };
+      rec.start(); mic.classList.add("on"); mic.setAttribute("aria-pressed", "true"); (mic.querySelector("span")!).textContent = "Listening. Tap to stop";
+    });
+  }
+
+  // ---------- Revealing what applies ----------
+  const shop = $("q-shop");
+  const money = (n: number) => n >= 1e6 ? `${(n / 1e6).toFixed(1)}m` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : Math.round(n).toLocaleString();
+  const calc = () => {
+    const L = num("leads"), c = Math.min(num("close"), 10), A = num("value"), out = $("q-calc");
+    if (!L || !A || !val("close")) { out.textContent = "Fill in the three numbers to see it."; out.classList.remove("on"); return 0; }
+    const now = L * (c / 10) * A, better = L * (Math.min(c + 1, 10) / 10) * A, gain = better - now;
+    out.innerHTML = ""; const b = document.createElement("b"); b.textContent = `${money(gain)} more a month`;
+    out.append(`Today that is about ${money(now)} a month from enquiries. If one more in ten bought, that is `, b, `, about ${money(gain * 12)} a year. Simple maths on your numbers, not a promise.`);
+    out.classList.add("on"); return gain;
   };
-  next.addEventListener("click", () => { if (at === 0 && !picked().length) return fail("Please pick at least one."); go(at + 1); });
+
+  // ---------- Suggestions, fit and the brief ----------
+  const suggestions = () => {
+    const s = new Map<string, number>(), add = (id: string, w = 1) => s.set(id, (s.get(id) || 0) + w);
+    all("pain").forEach((p) => LEAK[p]?.[2].forEach((id, i) => add(id, 3 - i * 0.5)));
+    const g = all("goal");
+    if (g.includes("launch_online_store") || val("online") === "planning") { add("store", 3); add("listings", 2); }
+    if (val("online") === "yes") { add("ads", 1); add("cart", 1.5); add("listings", 1); }
+    if (all("platform").includes("Amazon, Noon or Daraz")) add("marketplace", 2);
+    if (g.includes("more_orders")) { add("ads", 2); add("cart", 1); }
+    if (g.includes("more_leads")) { add("lead-gen", 2.5); add("seo", 1.5); }
+    if (g.includes("more_sales")) { add("ai-agent", 1.5); add("ads", 1.5); }
+    if (g.includes("build_brand")) { add("brand-id", 3); add("content", 1); }
+    if (g.includes("ai_commercial_ads")) { add("ai-video", 3); add("ai-ugc", 1.5); }
+    if (g.includes("repeat_customers")) { add("campaigns", 2.5); add("crm", 1); }
+    if (g.includes("automate")) add("automation", 3);
+    if (g.includes("management_system")) { const ind = val("industry").toLowerCase(); add(/pharm/.test(ind) ? "sys-pharmacy" : /school|tutor/.test(ind) ? "sys-school" : /courier|logist|deliver/.test(ind) ? "sys-courier" : /hospital|clinic|diagnos/.test(ind) ? "sys-hospital" : /shop|retail|wholesale|store/.test(ind) ? "sys-inventory" : "sys-crm-erp-hrm", 3); }
+    if (g.includes("expand")) add("pkg-business", 1.5);
+    read?.suggest?.forEach((name) => { const id = Object.keys(NAMES).find((k) => NAMES[k].toLowerCase().includes(name.toLowerCase().split(",")[0]) || name.toLowerCase().includes(NAMES[k].toLowerCase().split(",")[0])); if (id) add(id, 2); });
+    return [...s.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id).filter((id) => NAMES[id]).slice(0, 6);
+  };
+  const fit = (sug: string[]) => {
+    const b = val("budget"), team = val("team"), sites = val("sites"), sys = all("need").some((n) => n.startsWith("sys-")) || sug.some((n) => n.startsWith("sys-"));
+    if (team === "Over 200" || sites === "6 or more" || b === "Over $15,000") return ["Enterprise", "A custom plan across marketing, AI and systems, run together."];
+    if (b === "Under $1,000" || all("pain").includes("cash_flow")) return ["A custom package", "Start with the one or two fixes that pay back fastest, and grow from there."];
+    const needsAI = sug.some((n) => ["ai-agent", "crm", "automation", "followup"].includes(n)) || all("goal").includes("automate");
+    if (needsAI || b === "$2,500 to $5,000" || b === "$5,000 to $15,000") return ["Business package", "Everything in Starter plus AI agents, a CRM and managed ad spend."];
+    if (read?.plan === "Enterprise") return ["Enterprise", "A custom plan across marketing, AI and systems, run together."];
+    return [sys ? "Starter package, plus a system" : "Starter package", "Website, branding, search, social and ads support, run monthly."];
+  };
+  const FIELDS = ["story", "business", "industry", "country", "team", "sites", "online", "pain", "revenue", "trend", "goal", "need", "budget", "when", "name", "contact"];
+  const filled = (k: string) => k === "contact" ? !!(val("email") || val("phone")) : k === "pain" || k === "goal" || k === "need" ? all(k).length > 0 : !!val(k);
+  const ring = $("b-ring") as unknown as SVGCircleElement, C = 2 * Math.PI * 52; ring.style.strokeDasharray = `${C}`;
+  let shownLeaks = "";
+  const update = () => {
+    shop.hidden = !["yes", "planning"].includes(val("online"));
+    const gain = calc(), sug = suggestions();
+    form.querySelectorAll<HTMLElement>(".need").forEach((l) => l.classList.toggle("suggested", sug.includes((l.querySelector("input") as HTMLInputElement).value)));
+    $("q-take").hidden = !sug.some((id) => !all("need").includes(id));
+    // Completeness
+    const pct = Math.round((FIELDS.filter(filled).length / FIELDS.length) * 100);
+    ring.style.strokeDashoffset = `${C * (1 - pct / 100)}`; $("b-pct").textContent = `${pct}%`; $("b-mini").textContent = `${pct}%`;
+    $("b-line").textContent = pct < 15 ? "Start with your story. The brief fills in as you go." : pct < 50 ? "Good start. The more we know, the sharper your plan." : pct < 85 ? "This is shaping into a real brief." : "A brief our team can plan from properly.";
+    // Leaks, with a short entrance only for new ones
+    const leaks = all("pain").slice(0, 4), lw = $("b-leaks");
+    $("b-leaks-wrap").hidden = !leaks.length;
+    if (leaks.join() !== shownLeaks) {
+      const before = new Set(shownLeaks.split(",")); shownLeaks = leaks.join(); lw.innerHTML = "";
+      leaks.forEach((p) => { const li = document.createElement("li"); const b = document.createElement("b"); b.textContent = LEAK[p][0]; const s = document.createElement("span"); s.textContent = LEAK[p][1]; li.append(b, s); lw.append(li); if (!before.has(p) && !quiet) li.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+    }
+    // Fit
+    const show = sug.length || all("need").length || val("budget");
+    $("b-fit-wrap").hidden = !show;
+    if (show) { const [plan, why] = fit(sug); $("b-fit").innerHTML = ""; const b = document.createElement("b"); b.textContent = plan; $("b-fit").append(b, ` ${why}`); const ul = $("b-sugs"); ul.innerHTML = ""; sug.slice(0, 5).forEach((id) => { const li = document.createElement("li"); li.textContent = NAMES[id].split(",")[0]; ul.append(li); }); }
+    // Worth checking
+    $("b-worth-wrap").hidden = !gain; if (gain) $("b-worth").textContent = `Turning one more enquiry in ten into a sale is worth about ${money(gain)} a month on your numbers. That is often the cheapest growth there is.`;
+  };
+  $("q-take").addEventListener("click", () => { suggestions().forEach((id) => tick("need", id)); update(); save(); });
+
+  // ---------- Steps ----------
+  const go = (i: number, focus = true) => {
+    at = Math.max(0, Math.min(steps.length - 1, i)); err.hidden = true;
+    steps.forEach((s, j) => s.classList.toggle("on", j === at));
+    prog.forEach((p, j) => { p.classList.toggle("on", j === at); p.classList.toggle("past", j < at); p.querySelector("button")!.tabIndex = j <= Math.max(at, furthest) ? 0 : -1; });
+    furthest = Math.max(furthest, at);
+    back.hidden = at === 0; next.hidden = at === steps.length - 1; send.hidden = at !== steps.length - 1;
+    if (focus) { form.scrollIntoView({ behavior: quiet ? "auto" : "smooth", block: "start" }); steps[at].querySelector("legend")?.setAttribute("tabindex", "-1"); (steps[at].querySelector("legend") as HTMLElement)?.focus({ preventScroll: true }); }
+    save();
+  };
+  let furthest = 0;
+  next.addEventListener("click", () => go(at + 1));
   back.addEventListener("click", () => go(at - 1));
+  prog.forEach((p, j) => p.querySelector("button")!.addEventListener("click", () => { if (j <= furthest) go(j); }));
+  form.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT" && at < steps.length - 1) { e.preventDefault(); go(at + 1); } });
 
+  // ---------- Small helpers that save mistakes ----------
+  const count = $("q-count");
+  form.addEventListener("input", (e) => { if ((e.target as HTMLElement).id === "q-story") count.textContent = `${val("story").length} / 4000`; });
+  const DOMAINS = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "live.com"];
+  const dist = (a: string, b: string) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  const emailIn = $<HTMLInputElement>("q-email"), hint = $("q-email-hint");
+  emailIn.addEventListener("blur", () => {
+    const [u, dom] = emailIn.value.trim().toLowerCase().split("@"); hint.hidden = true;
+    if (!u || !dom || DOMAINS.includes(dom)) return;
+    const best = DOMAINS.find((d) => dist(dom, d) <= 2); if (!best) return;
+    hint.innerHTML = ""; const b = document.createElement("button"); b.type = "button"; b.textContent = `${u}@${best}`; b.addEventListener("click", () => { emailIn.value = `${u}@${best}`; hint.hidden = true; save(); });
+    hint.append("Did you mean ", b, "?"); hint.hidden = false;
+  });
+  // Time zone, a country guess and the next six working days.
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const guess: Record<string, string> = { "Asia/Dubai": "United Arab Emirates", "Asia/Dhaka": "Bangladesh", "Asia/Riyadh": "Saudi Arabia", "Asia/Qatar": "Qatar", "Europe/London": "United Kingdom", "Asia/Kolkata": "India", "Asia/Karachi": "Pakistan", "Asia/Singapore": "Singapore", "Pacific/Auckland": "New Zealand" };
+  const cIn = $<HTMLInputElement>("q-country"); if (!cIn.value) cIn.placeholder = guess[tz] || (tz.startsWith("Australia/") ? "Australia" : "For example Dubai, UAE");
+  if (tz) $("q-tz").textContent = `Free. Times in your zone (${tz.replace(/_/g, " ")}). We confirm the exact time by message.`;
+  const days = $("q-days"), d0 = new Date();
+  for (let n = 1, made = 0; made < 6 && n < 14; n++) { const d = new Date(d0); d.setDate(d0.getDate() + n); if (d.getDay() === 0 || d.getDay() === 6) continue; made++;
+    const v = d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); const l = document.createElement("label"); l.className = "opt"; l.innerHTML = `<input type="radio" name="day" /><span></span>`; (l.querySelector("input")!).value = v; (l.querySelector("span")!).textContent = v; days.append(l); }
+
+  // ---------- Saved as you go ----------
+  const save = () => { if (sent) return; try { const o: Record<string, string[]> = {}; for (const [k, v] of fd()) if (k !== "website" && String(v)) (o[k] ||= []).push(String(v)); localStorage.setItem(STORE, JSON.stringify({ o, at, read, readSrc, t: Date.now() })); } catch {} };
+  const restore = () => {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (!s || Date.now() - s.t > 30 * 864e5) return false;
+      for (const [k, vs] of Object.entries(s.o as Record<string, string[]>)) {
+        const els = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${k}"]`);
+        els.forEach((el) => { if (el instanceof HTMLInputElement && (el.type === "radio" || el.type === "checkbox")) el.checked = vs.includes(el.value); else el.value = vs[0]; });
+      }
+      if (s.read) { readSrc = s.readSrc; applyRead(s.read); (readBtn.querySelector(".t")!).textContent = "Read it again"; }
+      furthest = s.at || 0; go(s.at || 0, false); count.textContent = `${val("story").length} / 4000`;
+      return Object.keys(s.o).length > 0;
+    } catch { return false; }
+  };
+  $("q-reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch {} location.href = location.pathname; });
+  let timer = 0;
+  form.addEventListener("input", () => { clearTimeout(timer); timer = window.setTimeout(() => { update(); save(); }, 160); });
+  form.addEventListener("change", () => { update(); save(); });
+
+  // Arrive from a product or package page with it already ticked.
+  const params = new URLSearchParams(location.search), pre = params.get("product"), plan = params.get("plan")?.toLowerCase();
+  if (restore()) $("q-resume").hidden = false;
+  if (pre) tick("need", pre === "custom" ? "pkg-custom" : `sys-${pre}`);
+  if (plan) tick("need", `pkg-${plan}`);
+  update();
+
+  // Mobile: the brief folds into a bar.
+  const brief = $("brief"), bt = $("b-toggle");
+  bt.addEventListener("click", () => { const on = !brief.classList.contains("open"); brief.classList.toggle("open", on); bt.setAttribute("aria-expanded", String(on)); });
+
+  // ---------- Sending ----------
+  const score = () => {
+    let s = 0; const b = val("budget"), w = val("when");
+    if (["$2,500 to $5,000", "$5,000 to $15,000", "Over $15,000"].includes(b)) s += 3; else if (b === "$1,000 to $2,500") s += 2; else if (b && b !== "Under $1,000") s += 1;
+    if (w === "This week" || w === "This month") s += 3; else if (w === "In 1 to 3 months") s += 1;
+    if (val("trend") === "losing") s += 1; if (all("need").length) s += 1; if (val("phone")) s += 1; if (read?.urgency === "high") s += 1;
+    return s >= 7 ? "Hot" : s >= 4 ? "Warm" : "Early";
+  };
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); if (busy) return;
-    const d = new FormData(form), val = (k: string) => String(d.get(k) || "").trim(), all = (k: string) => d.getAll(k).map(String);
-    const name = val("name"), biz = val("business"), reach = val("contact");
-    if (!name || !biz || !reach) return fail("Please add your name, business name and an email or phone.");
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reach), isPhone = reach.replace(/\D/g, "").length >= 8;
-    if (!isEmail && !isPhone) return fail("That does not look like an email or a phone number. Please check it.");
+    const name = val("name"), mail = val("email"), phone = val("phone");
+    if (!name || (!mail && !phone)) return fail("Add your name and an email or phone, so we can reach you.");
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return fail("That email does not look right. Please check it.");
+    if (phone && phone.replace(/\D/g, "").length < 8) return fail("That phone number looks too short. Add the country code.");
+    if (!val("consent")) return fail("Tick the box to let us use your details for your quote and call.");
     err.hidden = true;
-    // One brief, same order every time, so requests are easy to compare.
+    const sug = suggestions(), [plan] = fit(sug), lname = (k: string, list: string[][]) => list.find(([v]) => v === val(k))?.[1] || val(k);
+    const PAINS = Object.fromEntries([...form.querySelectorAll<HTMLInputElement>('input[name="pain"]')].map((i) => [i.value, i.nextElementSibling!.textContent!]));
+    const GOALS = Object.fromEntries([...form.querySelectorAll<HTMLInputElement>('input[name="goal"]')].map((i) => [i.value, i.nextElementSibling!.textContent!]));
+    const follow = [...form.querySelectorAll<HTMLInputElement>("#q-ro-qs input")].filter((i) => i.value.trim()).map((i) => `${i.dataset.q} ${i.value.trim()}`).join(" | ");
     const rows: [string, string][] = [
-      ["Needs", picked().map((n) => n.dataset.name).join(", ")],
-      ["Business", `${biz}${val("industry") ? ` (${val("industry")})` : ""}`], ["Country", val("country")],
-      ["Team size", val("team")], ["Locations", val("sites")], ["System users", val("users")],
-      ["Must-have modules", all("module").join("; ")], ["Uses today", val("current")], ["Must connect to", val("connect")], ["Biggest problem", val("problem")],
-      ["Timing", val("when")], ["Budget", val("budget")], ["Contact", `${name}, ${reach}${val("reach") ? ` (prefers ${val("reach")})` : ""}`],
+      ["Lead", `${score()}${read?.urgency ? ` (AI urgency: ${read.urgency})` : ""}`],
+      ["Business", `${val("business") || "not given"}${val("industry") ? ` (${val("industry")})` : ""}`], ["Where", val("country")], ["Online presence", val("site")],
+      ["Situation", lname("mood", [["losing", "Losing money"], ["flat", "Stuck"], ["messy", "Growing, chaotic"], ["new", "Just starting"], ["online", "Moving online"]])],
+      ["Their words", val("story")], ["First read", read ? `${readSrc === "ai" ? "AI" : "On-page"}: ${read.diagnosis || ""}` : ""], ["Follow-up answers", follow],
+      ["Team", val("team")], ["Locations", val("sites")], ["Sells online", val("online")], ["Platforms", all("platform").join(", ")], ["Orders a month", val("orders")], ["Average order", val("aov")], ["Products", val("skus")],
+      ["Pains", all("pain").map((p) => PAINS[p]).join("; ")], ["Revenue a month", val("revenue")], ["Trend", val("trend")],
+      ["Enquiries, buyers in 10, average sale", val("leads") ? `${val("leads")}, ${val("close")}, ${val("value")}` : ""], ["Tried", val("tried")], ["Admired competitor", val("rival")],
+      ["Goals", all("goal").map((g) => GOALS[g]).join("; ")], ["Wants quoted", all("need").map((n) => NAMES[n]).join("; ")], ["90-day win", val("win")],
+      ["Suggested fit", `${plan}. ${sug.map((s) => NAMES[s].split(",")[0]).join(", ")}`],
+      ["Budget a month", val("budget")], ["Start", val("when")], ["Call", [val("day"), val("slot"), tz].filter(Boolean).join(", ")],
+      ["Contact", `${name}${val("role") ? `, ${val("role")}` : ""}. ${[mail, phone].filter(Boolean).join(", ")}${val("reach") ? ` (prefers ${val("reach")})` : ""}`],
     ];
-    const brief = rows.map(([k, v]) => `${k}: ${v || "not given"}`).join("\n");
-    const show = () => { (document.getElementById("q-thanks")!).textContent = `Thank you, ${name}.`; (document.getElementById("q-brief")!).textContent = brief; form.hidden = true; const done = document.getElementById("q-done")!; done.hidden = false; done.scrollIntoView({ behavior: "smooth", block: "center" }); };
-    if (val("website") || !endpoint) return show();   // a bot, or preview mode: nothing is sent
+    const brief = rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+    const done = () => {
+      sent = true; clearTimeout(timer); try { localStorage.removeItem(STORE); } catch {}
+      $("q-thanks").textContent = `Thank you, ${name.split(" ")[0]}.`;
+      if (val("day")) $("q-next-line").textContent = `Your call is pencilled in for ${val("day")}${val("slot") ? `, ${val("slot").toLowerCase()}` : ""}. We confirm the exact time within one business day, then send a written plan and a fixed price.`;
+      $("q-brief").textContent = brief; form.hidden = true; brief_el.hidden = true; root.classList.add("sent");
+      const d = $("q-done"); d.hidden = false; d.scrollIntoView({ behavior: quiet ? "auto" : "smooth", block: "start" });
+    };
+    const brief_el = $("brief");
+    $("q-copy").onclick = () => navigator.clipboard?.writeText(brief).then(() => { $("q-copy").textContent = "Copied"; });
+    $("q-dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([brief], { type: "text/plain" })); a.download = "neboolyte-growth-brief.txt"; a.click(); };
+    // The site's enquiry service keeps the first 30 fields, 3,000 characters each: the most useful go first,
+    // the rest travel inside "details".
+    const R = Object.fromEntries(rows), cap = (t: string) => t.length > 2900 ? t.slice(0, 2900) + "…" : t;
+    const main = ["Lead", "Business", "Where", "Situation", "Their words", "First read", "Follow-up answers", "Pains", "Goals", "Wants quoted", "Suggested fit", "Budget a month", "Start", "Call", "Revenue a month", "Trend", "Sells online", "Enquiries, buyers in 10, average sale", "Team", "Locations", "Online presence"];
+    const payload: Record<string, string> = { ...(key ? { access_key: key } : {}), subject: `${score()} lead: ${val("business") || name} · ${plan}`, from_name: "Neboolyte growth intake", name, contact: mail || phone, ...(mail ? { email: mail } : {}), ...(phone ? { phone } : {}) };
+    for (const k of main) if (R[k]) payload[k.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_+$/, "")] = cap(R[k]);
+    payload.details = cap(rows.filter(([k, v]) => v && !main.includes(k) && k !== "Contact").map(([k, v]) => `${k}: ${v}`).join("\n") + `\nContact: ${R["Contact"]}`);
+    if (val("website") || !endpoint) return done();   // a bot, or preview mode: nothing is sent
     busy = true; send.disabled = true;
     try {
       const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ ...(key ? { access_key: key } : {}), subject: `Quote request: ${biz} · ${rows[0][1]}`, from_name: "Neboolyte website", ...(isEmail ? { email: reach } : {}), ...Object.fromEntries(rows.map(([k, v]) => [k.toLowerCase().replace(/[^a-z]+/g, "_"), v || "not given"])), brief }) });
+        body: JSON.stringify(payload) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || body.success === false) throw new Error(String(res.status));
-      show();
-    } catch { busy = false; send.disabled = false; fail(`It did not send, so we have not received it. Please try again${email ? `, or email ${email}` : ""}.`); }
+      done();
+    } catch { busy = false; send.disabled = false; fail(`It did not send, so we have not received it. Your answers are saved here. Try again${mailbox ? `, or email ${mailbox}` : ""}.`); }
   });
 </script>
 
-<style>
-  .top { padding-top: clamp(64px, 12vh, 140px); padding-bottom: 0; }
-  .form, .done { padding: clamp(20px, 3.4vw, 40px); display: grid; gap: 24px; max-width: 980px; }
-  .form:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); } :global(html.fx) .form, :global(html.fx) .done { transform: none !important; }
-  .prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .prog li { display: grid; gap: 6px; padding-top: 10px; border-top: 2px solid var(--line-2); font: 550 0.86rem var(--f-display); color: var(--chrome-dim); transition: all var(--t-med); }
-  .prog i { font: 500 0.7rem var(--f-mono); font-style: normal; letter-spacing: 0.1em; }
-  .prog li.on { border-color: var(--lemon); color: var(--text); } .prog li.on i { color: var(--lemon); } .prog li.past { border-color: color-mix(in srgb, var(--lemon) 45%, transparent); }
-  .step { display: none; border: 0; padding: 0; margin: 0; min-width: 0; gap: 22px; } .step.on { display: grid; animation: in 380ms var(--ease-out); }
-  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
-  legend { font: 700 clamp(1.4rem, 2.4vw, 2rem)/1.1 var(--f-display); letter-spacing: -0.035em; padding: 0; margin-bottom: 18px; } legend small, .lab small { font: 400 0.9rem var(--f-sans); letter-spacing: 0; color: var(--chrome-dim); margin-left: 8px; }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .card, .opt { position: relative; cursor: pointer; } .card input, .opt input { position: absolute; opacity: 0; inset: 0; }
-  .card span { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); transition: all var(--t-fast); height: 100%; }
-  .card b { font: 650 1.08rem var(--f-display); letter-spacing: -0.02em; } .card small { color: var(--chrome); font-size: 0.88rem; line-height: 1.4; }
-  .card input:checked + span { box-shadow: inset 0 0 0 1.5px var(--lemon), 0 0 36px rgba(223, 255, 60, 0.14); background: rgba(223, 255, 60, 0.07); }
-  .field { display: grid; gap: 9px; min-width: 0; } label, .lab { font: 550 0.98rem var(--f-display); letter-spacing: -0.02em; }
-  input:not([type="radio"]):not([type="checkbox"]), textarea { font: 500 1rem var(--f-sans); color: var(--text); background: var(--ground); border: 1px solid var(--line-2); border-radius: 10px; padding: 13px 14px; min-height: 48px; width: 100%; box-sizing: border-box; }
-  input:focus, textarea:focus { outline: none; border-color: var(--lemon); box-shadow: 0 0 0 1px var(--lemon); } ::placeholder { color: var(--chrome-dim); }
-  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .opt span { display: block; padding: 11px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); min-height: 44px; box-sizing: border-box; transition: all var(--t-fast); }
-  .opt input:checked + span { background: var(--lemon); color: var(--ground); box-shadow: none; font-weight: 600; }
-  .card input:focus-visible + span, .opt input:focus-visible + span { outline: 2px solid var(--lemon); outline-offset: 3px; }
-  #q-mods { display: grid; gap: 22px; } #q-mods:empty { display: none; }
-  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .nav { display: flex; gap: 12px; align-items: center; } .err { color: #FFB4A8; font-weight: 600; }
-  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  pre { white-space: pre-wrap; font: 500 0.9rem/1.7 var(--f-mono); color: var(--chrome); background: var(--ground); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 0; }
-  @media (max-width: 700px) { .cards, .two { grid-template-columns: minmax(0, 1fr); } .prog li { font-size: 0; } .prog i { font-size: 0.7rem; } }
-</style>
 <style is:global>
-  /* The module ticks are drawn by script, so they need unscoped rules. */
-  #q-mods .field { display: grid; gap: 9px; } #q-mods .lab { font: 550 0.98rem var(--f-display); letter-spacing: -0.02em; color: var(--lemon); }
-  #q-mods .opts { display: flex; flex-wrap: wrap; gap: 8px; } #q-mods .opt { position: relative; cursor: pointer; } #q-mods .opt input { position: absolute; opacity: 0; inset: 0; }
-  #q-mods .opt span { display: block; padding: 11px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); min-height: 44px; box-sizing: border-box; transition: all var(--t-fast); }
-  #q-mods .opt input:checked + span { background: var(--lemon); color: var(--ground); box-shadow: none; font-weight: 600; }
-  #q-mods .opt input:focus-visible + span { outline: 2px solid var(--lemon); outline-offset: 3px; }
+  #intake-top { padding-top: clamp(64px, 12vh, 140px); padding-bottom: 0; }
+  #intake-top .display { max-width: 19ch; }
+  .intake { --navy: #0D1330; --indigo: #4650F5; --indigo-soft: rgba(70, 80, 245, 0.18);
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; padding-block: clamp(28px, 5vh, 56px) clamp(64px, 10vh, 120px); }
+  .intake.sent { grid-template-columns: minmax(0, 1fr); }
+  .intake .form, .intake .done { padding: clamp(20px, 3.2vw, 38px); display: grid; gap: 26px; min-width: 0; }
+  html.fx .intake .form, html.fx .intake .done, html.fx .intake .brief { transform: none !important; }
+
+  /* Progress: a real sequence, so it is numbered, and steps already seen can be revisited. */
+  .intake .prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .intake .prog button { all: unset; box-sizing: border-box; width: 100%; display: grid; gap: 6px; padding-top: 10px; border-top: 2px solid var(--line-2); font: 550 0.84rem var(--f-display); color: var(--chrome-dim); cursor: default; transition: color var(--t-med), border-color var(--t-med); }
+  .intake .prog i { font: 600 0.72rem var(--f-display); font-style: normal; color: var(--edge); }
+  .intake .prog li.past button { border-color: var(--indigo); color: var(--chrome); cursor: pointer; } .intake .prog li.past i { color: var(--indigo); }
+  .intake .prog li.on button { border-color: var(--lemon); color: var(--text); } .intake .prog li.on i { color: var(--lemon); }
+  .intake .prog button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 4px; }
+  .intake .resume { margin: 0; color: var(--chrome); font-size: 0.92rem; } .intake .resume button { all: unset; cursor: pointer; color: var(--lemon); text-decoration: underline; margin-left: 6px; }
+
+  .intake .step { display: none; border: 0; padding: 0; margin: 0; min-width: 0; gap: 24px; } .intake .step.on { display: grid; animation: nb-step 420ms var(--ease-out); }
+  @keyframes nb-step { from { opacity: 0; transform: translateX(14px); } }
+  .intake legend { font: 700 clamp(1.4rem, 2.4vw, 2rem)/1.12 var(--f-display); letter-spacing: -0.035em; padding: 0; margin-bottom: 20px; outline: none; max-width: 26ch; }
+  .intake legend small, .intake .lab small, .intake label small { font: 400 0.88rem var(--f-sans); letter-spacing: 0; color: var(--chrome-dim); margin-left: 8px; }
+  .intake .field { display: grid; gap: 9px; min-width: 0; }
+  .intake label, .intake .lab { font: 550 0.98rem var(--f-display); letter-spacing: -0.02em; }
+  .intake input:not([type="radio"]):not([type="checkbox"]), .intake textarea { font: 500 1rem var(--f-sans); color: var(--text); background: rgba(10, 15, 22, 0.7); border: 1px solid var(--line-2); border-radius: 12px; padding: 13px 14px; min-height: 48px; width: 100%; box-sizing: border-box; transition: border-color var(--t-fast), box-shadow var(--t-fast); }
+  .intake textarea { resize: vertical; line-height: 1.55; min-height: 150px; }
+  .intake input:focus, .intake textarea:focus { outline: none; border-color: var(--lemon); box-shadow: 0 0 0 1px var(--lemon), 0 0 30px rgba(223, 255, 60, 0.12); }
+  .intake ::placeholder { color: var(--edge); }
+
+  .intake .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .intake .opt { position: relative; cursor: pointer; } .intake .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .intake .opt span { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 12px; background: rgba(13, 19, 48, 0.55); box-shadow: inset 0 0 0 1px var(--line-2); min-height: 44px; box-sizing: border-box; font: 500 0.95rem var(--f-sans); transition: background var(--t-fast), box-shadow var(--t-fast), color var(--t-fast), transform var(--t-fast); }
+  .intake .opt:hover span { box-shadow: inset 0 0 0 1px rgba(223, 255, 60, 0.55); }
+  .intake .opt input:checked + span { background: var(--lemon); color: var(--ground); box-shadow: 0 8px 26px rgba(223, 255, 60, 0.22); font-weight: 600; }
+  .intake .opt input:active + span { transform: scale(0.97); }
+  .intake .opt input:focus-visible + span { outline: 2px solid var(--lemon); outline-offset: 3px; }
+
+  /* Story */
+  .intake .story-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .intake .count { font: 500 0.78rem var(--f-sans); color: var(--edge); margin-left: auto; }
+  .intake .mic { display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; padding: 9px 13px; border-radius: 12px; background: var(--indigo-soft); color: var(--text); font: 550 0.88rem var(--f-display); box-shadow: inset 0 0 0 1px rgba(70, 80, 245, 0.6); }
+  .intake .mic.on { background: var(--indigo); animation: nb-listen 1.4s ease-in-out infinite; }
+  @keyframes nb-listen { 50% { box-shadow: 0 0 0 8px rgba(70, 80, 245, 0.18); } }
+  .intake .read-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; } .intake .read-row small { color: var(--chrome-dim); font-size: 0.88rem; max-width: 36ch; }
+  .intake .btn.ai { background: linear-gradient(120deg, var(--indigo), #6B74FF); color: #fff; box-shadow: 0 14px 40px rgba(70, 80, 245, 0.35); }
+  .intake .btn.ai:hover { box-shadow: 0 18px 50px rgba(70, 80, 245, 0.5), inset 0 0 0 1px rgba(223, 255, 60, 0.6); }
+  .intake .btn.ai .spark { width: 10px; height: 10px; background: var(--lemon); transform: rotate(45deg); box-shadow: 0 0 12px var(--lemon); }
+  .intake .btn.ai.busy .spark { animation: nb-spin 0.9s linear infinite; } @keyframes nb-spin { to { transform: rotate(405deg); } }
+  .intake .btn:disabled { opacity: 0.75; cursor: progress; }
+  .intake .readout { display: grid; gap: 16px; padding: 20px 22px; border-radius: 16px; background: linear-gradient(160deg, rgba(70, 80, 245, 0.2), rgba(13, 19, 48, 0.7)); box-shadow: inset 0 0 0 1px rgba(70, 80, 245, 0.55); }
+  .intake .ro-head { display: grid; gap: 3px; } .intake .ro-head b { font: 700 1.02rem var(--f-display); color: var(--lemon); } .intake .ro-head small { color: var(--chrome-dim); font-size: 0.82rem; }
+  .intake .readout p { margin: 0; line-height: 1.6; color: var(--text); max-width: 62ch; }
+  #q-ro-qs { display: grid; gap: 14px; } #q-ro-qs:empty { display: none; }
+
+  .intake .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .intake .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .intake .reveal { display: grid; gap: 22px; padding-left: 18px; border-left: 2px solid var(--indigo); animation: nb-step 380ms var(--ease-out); } .intake .reveal[hidden] { display: none; }
+  .intake .calc, .intake .book { display: grid; gap: 16px; padding: 20px; border-radius: 16px; background: rgba(13, 19, 48, 0.6); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .intake .calc-head { display: grid; gap: 3px; } .intake .calc-head b { font: 650 1.02rem var(--f-display); letter-spacing: -0.02em; } .intake .calc-head small { color: var(--chrome-dim); font-size: 0.85rem; }
+  .intake .calc-out { margin: 0; color: var(--chrome-dim); line-height: 1.55; } .intake .calc-out.on { color: var(--chrome); } .intake .calc-out b { color: var(--lemon); font: 700 1.05em var(--f-display); }
+
+  /* Needs */
+  .intake .needs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .intake .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .intake .group { display: grid; gap: 12px; align-content: start; padding: 16px; border-radius: 16px; background: rgba(13, 19, 48, 0.45); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .intake .g-head { display: grid; gap: 2px; } .intake .g-head b { font: 650 1rem var(--f-display); letter-spacing: -0.02em; } .intake .g-head small { color: var(--chrome-dim); font-size: 0.82rem; line-height: 1.4; }
+  .intake .group .opt span { font-size: 0.88rem; padding: 9px 12px; min-height: 40px; }
+  .intake .sug { display: none; font: 600 0.66rem var(--f-display); font-style: normal; padding: 2px 6px; border-radius: 6px; background: var(--indigo); color: #fff; }
+  .intake .need.suggested .sug { display: inline-block; } .intake .need.suggested span { box-shadow: inset 0 0 0 1px rgba(70, 80, 245, 0.9); }
+  .intake .need.suggested input:checked + span .sug { background: var(--ground); color: var(--lemon); }
+
+  .intake .consent { display: flex; gap: 12px; align-items: flex-start; font: 400 0.92rem/1.5 var(--f-sans); color: var(--chrome); cursor: pointer; }
+  .intake .consent input { width: 20px; height: 20px; accent-color: var(--lemon); margin-top: 2px; flex: none; } .intake .consent a { color: var(--lemon); }
+  .intake .hint { color: var(--chrome); font-size: 0.86rem; } .intake .hint button { all: unset; cursor: pointer; color: var(--lemon); text-decoration: underline; }
+  .intake .nav { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } .intake .keys { margin-left: auto; font-size: 0.8rem; color: var(--edge); }
+  .intake .err { color: #FFB4A8; font-weight: 600; margin: 0; }
+  .intake .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .intake pre { white-space: pre-wrap; font: 500 0.9rem/1.7 var(--f-sans); color: var(--chrome); background: rgba(10, 15, 22, 0.7); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 0; max-height: 460px; overflow: auto; }
+
+  /* The brief */
+  .intake .brief { position: sticky; top: 96px; max-height: calc(100dvh - 120px); overflow: auto; scrollbar-width: thin; padding: 24px; display: grid; gap: 0; background: linear-gradient(170deg, rgba(13, 19, 48, 0.92), rgba(10, 15, 22, 0.9)); }
+  .intake .b-toggle { display: none; }
+  .intake .b-body { display: grid; gap: 20px; }
+  .intake .b-top { position: relative; width: 132px; height: 132px; justify-self: center; }
+  .intake .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .intake .ring circle { fill: none; stroke-width: 7; } .intake .r-bg { stroke: rgba(70, 80, 245, 0.25); }
+  .intake .r-fg { stroke: var(--lemon); stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(223, 255, 60, 0.55)); transition: stroke-dashoffset 700ms var(--ease-out); }
+  .intake .b-score { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .intake .b-score b { font: 700 1.9rem var(--f-display); letter-spacing: -0.04em; } .intake .b-score small { font-size: 0.74rem; color: var(--chrome-dim); }
+  .intake .b-line { margin: 0; text-align: center; color: var(--chrome); font-size: 0.92rem; line-height: 1.45; }
+  .intake .b-sec { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); } .intake .b-sec[hidden] { display: none; }
+  .intake .b-sec h3 { margin: 0; font: 650 0.92rem var(--f-display); letter-spacing: -0.01em; color: var(--chrome-dim); }
+  .intake .b-sec p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--chrome); } .intake .fit b { color: var(--lemon); font-family: var(--f-display); }
+  .intake .leaks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: lk; }
+  .intake .leaks li { display: grid; gap: 3px; padding-left: 26px; position: relative; counter-increment: lk; }
+  .intake .leaks li::before { content: counter(lk); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 6px; background: var(--indigo); color: #fff; font: 700 0.7rem/18px var(--f-display); text-align: center; }
+  .intake .leaks b { font: 600 0.92rem var(--f-display); } .intake .leaks span { font-size: 0.84rem; color: var(--chrome-dim); line-height: 1.45; }
+  .intake .sugs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .intake .sugs li { font-size: 0.8rem; padding: 5px 9px; border-radius: 8px; background: var(--indigo-soft); box-shadow: inset 0 0 0 1px rgba(70, 80, 245, 0.5); }
+  .intake .b-foot { margin: 0; font-size: 0.76rem; color: var(--edge); line-height: 1.45; }
+
+  @media (max-width: 1000px) {
+    .intake { grid-template-columns: minmax(0, 1fr); }
+    .intake .brief { position: fixed; left: 12px; right: 84px; bottom: 12px; top: auto; z-index: 25; padding: 0; max-height: 72dvh; overflow: auto; }
+    .intake .b-toggle { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; cursor: pointer; font: 650 0.95rem var(--f-display); }
+    .intake .b-toggle b { color: var(--lemon); } .intake .b-toggle:focus-visible { outline: 2px solid var(--lemon); outline-offset: -4px; }
+    .intake .b-body { display: none; padding: 0 18px 18px; } .intake .brief.open .b-body { display: grid; }
+    .intake .form { padding-bottom: 90px; }
+  }
+  @media (max-width: 700px) {
+    .intake .two, .intake .three, .intake .groups { grid-template-columns: minmax(0, 1fr); }
+    .intake .prog span { display: none; } .intake .keys { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .intake .step.on, .intake .reveal { animation: none; } .intake .r-fg { transition: none; } .intake .mic.on, .intake .btn.ai.busy .spark { animation: none; } }
 </style>
