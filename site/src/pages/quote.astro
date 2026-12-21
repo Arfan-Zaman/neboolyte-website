@@ -30,9 +30,32 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
         <textarea id="home-in" rows="2" maxlength="2500" placeholder="Tell me about your business, or what isn't working…" data-tph aria-label="Tell me about your business"></textarea>
         <div class="c-row"><button type="button" class="c-mic" id="home-mic" hidden aria-label="Speak instead"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="c-send" aria-label="Start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
       </form>
+      <button type="button" class="call-btn" id="call-start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b data-t>Talk to Neboolyte AI</b><small data-t>A friendly voice call. Free.</small></span></button>
       <div class="starters">{starters.map((s) => <button type="button" data-start={s} data-t>{s}</button>)}<button type="button" data-start="" data-t>Just ask me the questions</button></div>
       <p class="ai-fine" id="ai-also"></p>
       <p class="ai-fine" id="ai-last" hidden><span data-t>You have a plan from your last visit.</span> <button type="button" id="ai-open-last" data-t>Open it</button></p>
+    </section>
+
+    <!-- The call -->
+    <section class="call" id="call" hidden aria-label="Voice call with Neboolyte AI">
+      <div class="call-top"><span class="live"></span><b class="brand-name">Neboolyte AI</b><small id="call-timer">0:00</small><button type="button" class="call-end" id="call-end">End call</button></div>
+      <button type="button" class="call-stage" id="call-stage" aria-label="Tap to talk">
+        <span class="logo3d lg"><canvas id="logo-call"></canvas><span class="orb lg fallback"><i></i><i></i><i></i></span></span>
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <p class="call-state" id="call-state" aria-live="polite">Connecting…</p>
+      <div class="captions" id="captions" aria-live="polite"></div>
+      <div class="call-card" id="call-card" hidden>
+        <b>Where should I keep your plan?</b><small>It appears on your screen straight away. A person on our team reads it too.</small>
+        <input name="name" placeholder="First name" autocomplete="given-name" /><input name="email" type="email" placeholder="Email" autocomplete="email" /><input name="phone" type="tel" placeholder="WhatsApp (optional)" autocomplete="tel" />
+        <label class="consent"><input type="checkbox" name="consent" /><span>Neboolyte may contact me about my plan. See the <a href="/privacy">Privacy page</a>.</span></label>
+        <p class="err" hidden></p><button type="button" class="go strong" id="call-build">Build my plan</button>
+      </div>
+      <div class="call-ctl">
+        <button type="button" class="call-mic" id="call-mic" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Mute</span></button>
+        <form class="call-type" id="call-type"><input id="call-in" placeholder="Or type here…" autocomplete="off" aria-label="Type a reply" /><button aria-label="Send">↑</button></form>
+        <button type="button" class="lnk" id="call-chat">Switch to chat</button>
+      </div>
     </section>
 
     <!-- The conversation -->
@@ -41,7 +64,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
         <div class="logo3d sm" aria-hidden="true"><canvas id="logo-head"></canvas><div class="orb sm fallback" id="orb-head"><i></i><i></i><i></i></div></div>
         <div class="ch-name"><b class="brand-name">Neboolyte AI</b><small id="ch-state">Growth mentor</small></div>
         <div class="ch-prog" aria-hidden="true"><i id="ch-fill"></i></div>
-        <button type="button" class="ch-reset" id="ch-reset" data-t>Start over</button>
+        <button type="button" class="ch-call" id="ch-call" aria-label="Start a voice call"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><button type="button" class="ch-reset" id="ch-reset" data-t>Start over</button>
       </div>
       <div class="tasks" id="tasks" aria-live="polite"></div>
       <div class="thread" id="thread" aria-live="polite"></div>
@@ -589,6 +612,108 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     try { const r = await fetch(`/api/partners/${slug}.json`); if (!r.ok) return; partner = await r.json(); document.querySelectorAll(".brand-name").forEach((el) => (el.textContent = `${partner!.name} AI`)); } catch {}
   })();
 
+  // ---------- The call: talk to Neboolyte AI like a person ----------
+  const call = { on: false, hist: [] as { role: "user" | "assistant"; content: string }[], facts: {} as A, rec: null as any, speaking: false, muted: false, t0: 0, timer: 0, tts: true as boolean, logo: null as any, audio: null as HTMLAudioElement | null };
+  const LCODE: Record<Lang, string> = { en: /^en/.test(navigator.language) ? navigator.language : "en-US", ar: "ar-AE", bn: "bn-BD" };
+  const GREET: Record<Lang, string> = {
+    en: "Hi, I'm Neboolyte AI. Thanks for calling. Tell me a little about your business. What's going on at the moment?",
+    ar: "مرحباً، أنا Neboolyte AI. شكراً لاتصالك. حدّثني قليلاً عن عملك، ما الذي يحدث هذه الأيام؟",
+    bn: "হ্যালো, আমি Neboolyte AI। কল করার জন্য ধন্যবাদ। আপনার ব্যবসার কথা একটু বলুন, এখন কী চলছে?",
+  };
+  const cstate = (t: string) => { $("call-state").textContent = t; };
+  const callEl = $("call");
+  const caption = (who: "me" | "ai", text: string, interim = false) => {
+    const box = $("captions"); let last = box.lastElementChild as HTMLElement | null;
+    if (!(last && last.dataset.who === who && last.dataset.interim === "1")) { last = document.createElement("p"); last.dataset.who = who; box.append(last); }
+    last.dataset.interim = interim ? "1" : "0"; last.textContent = text; last.className = `c-${who}`;
+    while (box.children.length > 3) box.firstElementChild!.remove();
+  };
+  const pickVoice = () => {
+    const code = LCODE[lang].slice(0, 2), vs = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(code));
+    const score = (v: SpeechSynthesisVoice) => (/natural|neural|premium|enhanced|online/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/samantha|ava|allison|serena|karen|daniel|moira|libby|sonia|aria|jenny|emma|zira|hoda|tanishaa|nabanita/i.test(v.name) ? 2 : 0);
+    return vs.sort((x, y) => score(y) - score(x))[0] || null;
+  };
+  const speak = (text: string) => new Promise<void>(async (done) => {
+    call.speaking = true; callEl.classList.add("speaking"); cstate("Speaking…  tap to interrupt"); caption("ai", text);
+    let ended = false;
+    const finish = () => { if (ended) return; ended = true; call.speaking = false; callEl.classList.remove("speaking"); done(); };
+    // Some devices never report the end of speech; move on after a fair reading time anyway.
+    setTimeout(finish, 2500 + text.split(/\s+/).length * 420);
+    if (call.tts && ai) {
+      try {
+        const r = await fetch(ai, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "tts", text }), signal: AbortSignal.timeout(15000) });
+        if (r.ok && (r.headers.get("content-type") || "").includes("audio")) {
+          const au = new Audio(URL.createObjectURL(await r.blob())); call.audio = au; au.onended = finish; au.onerror = finish; await au.play(); return;
+        }
+        call.tts = false;
+      } catch { call.tts = false; }
+    }
+    if (!("speechSynthesis" in window)) return finish();
+    const u = new SpeechSynthesisUtterance(text); u.lang = LCODE[lang]; const v = pickVoice(); if (v) u.voice = v; u.rate = 1; u.pitch = 1;
+    u.onend = finish; u.onerror = finish; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+  const hush = () => { try { speechSynthesis.cancel(); } catch {} if (call.audio) { call.audio.pause(); call.audio = null; } call.speaking = false; callEl.classList.remove("speaking"); };
+  const listen = () => {
+    if (!call.on || call.speaking || call.muted) return;
+    if (!SR) { cstate("Type your reply below"); ($("call-in") as HTMLInputElement).focus(); return; }
+    try { call.rec?.abort(); } catch {}
+    const rec = new SR(); call.rec = rec; rec.lang = LCODE[lang]; rec.interimResults = true; rec.continuous = false;
+    let said = "";
+    rec.onresult = (e: any) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; said = t.trim(); caption("me", said, !e.results[e.results.length - 1].isFinal); };
+    rec.onend = () => { callEl.classList.remove("listening"); if (!call.on) return; if (said) heard(said); else setTimeout(listen, 250); };
+    rec.onerror = (e: any) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { call.muted = true; cstate("Microphone is off. Type your reply below."); } };
+    callEl.classList.add("listening"); cstate("Listening…"); rec.start();
+  };
+  async function heard(text: string) {
+    if (!call.on) return;
+    caption("me", text); call.hist.push({ role: "user", content: text }); cstate("Thinking…"); callEl.classList.add("thinking"); call.logo?.boost?.();
+    let reply = "", ready = false;
+    const r = ai ? await api({ mode: "talk", messages: call.hist.slice(-24), facts: call.facts, lang: LNAME[lang] }, 40000) : null;
+    callEl.classList.remove("thinking");
+    if (r?.talk?.reply) { reply = r.talk.reply; ready = !!r.talk.ready; call.facts = { ...call.facts, ...Object.fromEntries(Object.entries(r.talk.facts || {}).filter(([, v]) => Array.isArray(v) ? v.length : v)) }; }
+    else reply = "Sorry, I lost you for a second. Could you say that again?";
+    call.hist.push({ role: "assistant", content: reply });
+    await speak(reply);
+    if (!call.on) return;
+    if (ready) { $("call-card").hidden = false; cstate("Almost there"); (($("call-card").querySelector("input[name=name]")) as HTMLInputElement).value = call.facts.name || ""; return; }
+    listen();
+  }
+  async function startCall() {
+    if (call.on) return;
+    call.on = true; call.hist = []; call.facts = {}; call.muted = false; call.tts = true; $("captions").innerHTML = ""; $("call-card").hidden = true;
+    callEl.hidden = false; document.body.classList.add("ai-on", "in-call");
+    call.t0 = Date.now(); call.timer = window.setInterval(() => { const s = Math.floor((Date.now() - call.t0) / 1000); $("call-timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+    if (!call.logo) { try { const { createMark3D } = await import("../motion/mark3d"); const c = document.getElementById("logo-call") as HTMLCanvasElement; call.logo = createMark3D(c, { variant: "ai", view: "hero", lap: 5, still: quiet, background: null, onReady: () => c.parentElement!.classList.add("ready") }); } catch {} }
+    const g = GREET[lang]; call.hist.push({ role: "assistant", content: g });
+    await speak(g); listen();
+  }
+  const endCall = () => { call.on = false; hush(); try { call.rec?.abort(); } catch {} clearInterval(call.timer); callEl.hidden = true; document.body.classList.remove("in-call"); if ($("ai-chat").hidden) document.body.classList.remove("ai-on"); };
+  const factsToA = () => { const f = call.facts, o: A = {}; for (const k of ["stage", "what", "biz", "city", "site", "find", "have", "hard", "leads", "buy", "value", "repeat", "trend", "budget", "goal", "name"]) if (f[k] && (!Array.isArray(f[k]) || f[k].length)) o[k] = f[k];
+    o.story = call.hist.filter((m) => m.role === "user").map((m) => m.content).join(" ").slice(0, 2400); o.opening = o.story; return o; };
+  const toChat = (withPlan: boolean) => {
+    const transcript = call.hist.slice(); endCall();
+    $("ai-home").hidden = true; $("ai-chat").hidden = false; document.body.classList.add("ai-on"); thread.innerHTML = ""; jobs = {}; found = {}; notes = []; $("tasks").innerHTML = "";
+    for (const m of transcript) { if (m.role === "user") me(m.content); else { const d = document.createElement("div"); d.className = "m bot"; d.innerHTML = `<div class="orb xs"><i></i><i></i><i></i></div><div class="bub"><p class="say"></p></div>`; d.querySelector(".say")!.textContent = m.content; thread.append(d); } }
+    return withPlan;
+  };
+  $("call-start").addEventListener("click", startCall);
+  $("ch-call").addEventListener("click", startCall);
+  $("call-end").addEventListener("click", endCall);
+  $("call-stage").addEventListener("click", () => { if (call.speaking) { hush(); listen(); } else if (!callEl.classList.contains("listening")) { call.muted = false; listen(); } });
+  $("call-mic").addEventListener("click", () => { call.muted = !call.muted; $("call-mic").setAttribute("aria-pressed", String(call.muted)); $("call-mic").querySelector("span")!.textContent = call.muted ? "Unmute" : "Mute"; if (call.muted) { try { call.rec?.abort(); } catch {} cstate("Muted. Type below, or unmute to talk."); } else listen(); });
+  $<HTMLFormElement>("call-type").addEventListener("submit", (e) => { e.preventDefault(); const i = $<HTMLInputElement>("call-in"); const t = i.value.trim(); if (!t) return; i.value = ""; hush(); try { call.rec?.abort(); } catch {} heard(t); });
+  $("call-chat").addEventListener("click", () => { const pre = factsToA(); toChat(false); begin("", pre); });
+  $("call-build").addEventListener("click", () => {
+    const card = $("call-card"), g = (n: string) => card.querySelector<HTMLInputElement>(`[name=${n}]`)!, err = card.querySelector<HTMLElement>(".err")!, bad = (m: string) => { err.textContent = m; err.hidden = false; };
+    const name = g("name").value.trim(), email = g("email").value.trim(), phone = g("phone").value.trim();
+    if (!name) return bad("Add your first name.");
+    if (!email && !phone) return bad("Add an email or WhatsApp number, so we can reach you.");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad("That email doesn't look right.");
+    if (!g("consent").checked) return bad("Tick the box so we can follow up on your plan.");
+    a = { ...factsToA(), name, email, phone, consent: true };
+    toChat(true); kick(); build();
+  });
+
   // A plan from an earlier visit.
   try { const last = JSON.parse(localStorage.getItem(PLAN) || "null"); if (last?.plan) { $("ai-last").hidden = false; $("ai-open-last").addEventListener("click", () => { $("ai-home").hidden = true; $("ai-chat").hidden = false; document.body.classList.add("ai-on"); a = last.a; plan = last.plan; thread.innerHTML = ""; $("ch-state").textContent = "Your saved plan"; $("ch-fill").style.transform = "scaleX(1)"; render(); }); } } catch {}
 </script>
@@ -625,6 +750,44 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
   .logo3d.ready canvas { opacity: 1; } .logo3d.ready .fallback { display: none; }
   .logo3d.lg { width: clamp(260px, 34vw, 420px); aspect-ratio: 2 / 1; margin: -20px 0 -14px; display: grid; place-items: center; }
   .logo3d.sm { width: 58px; height: 34px; display: grid; place-items: center; }
+
+  /* The call: a calm, full-screen conversation with the mentor. */
+  .call-btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 14px; padding: 12px 22px 12px 14px; border-radius: 999px; background: linear-gradient(135deg, rgba(139, 124, 255, 0.32), rgba(18, 22, 44, 0.7)); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.55), 0 14px 40px rgba(109, 91, 255, 0.25); color: var(--chrome); transition: transform var(--t-fast), box-shadow var(--t-fast); }
+  .call-btn:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(201, 193, 255, 0.9), 0 18px 50px rgba(109, 91, 255, 0.35); } .call-btn:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  .call-btn > svg { width: 40px; height: 40px; padding: 10px; box-sizing: border-box; border-radius: 50%; background: var(--chrome-grad); color: #0B0E1A; }
+  .call-btn span { display: grid; text-align: left; } .call-btn b { font: 650 1rem var(--f-display); } .call-btn small { font-size: 0.8rem; color: var(--chrome-2); }
+  .ch-call { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--chrome); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.5); } .ch-call svg { width: 16px; height: 16px; } .ch-call:hover { background: rgba(109, 91, 255, 0.2); }
+  .chat-head { grid-template-columns: auto auto 1fr auto auto; }
+  body.in-call { overflow: hidden; } body.in-call .site-header, body.in-call header:first-of-type { visibility: hidden; }
+  .call { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr auto auto auto; justify-items: center; gap: 10px; padding: 18px var(--gutter) 22px; box-sizing: border-box;
+    background: radial-gradient(60% 50% at 50% 38%, rgba(109, 91, 255, 0.28), transparent 70%), radial-gradient(40% 30% at 50% 80%, rgba(94, 230, 208, 0.08), transparent 70%), #070912; animation: m-in 420ms var(--ease-out); }
+  .ai > section.call { position: fixed; z-index: 60; } .call[hidden] { display: none !important; }
+  .call-top { width: 100%; max-width: 760px; display: flex; align-items: center; gap: 10px; color: var(--chrome); }
+  .call-top b { font: 650 0.98rem var(--f-display); } .call-top small { color: var(--steel); font-variant-numeric: tabular-nums; margin-right: auto; }
+  .live { width: 9px; height: 9px; border-radius: 50%; background: #5EE6D0; box-shadow: 0 0 10px #5EE6D0; animation: orb-breathe 1.6s ease-in-out infinite; }
+  .call-end { all: unset; cursor: pointer; padding: 9px 16px; border-radius: 999px; background: #E5484D; color: #fff; font: 650 0.88rem var(--f-display); } .call-end:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .call-stage { all: unset; cursor: pointer; position: relative; display: grid; place-items: center; align-self: center; width: min(560px, 92vw); }
+  .call-stage .logo3d.lg { width: 100%; margin: 0; transition: transform 600ms var(--ease-out), filter 600ms; }
+  .call.listening .call-stage .logo3d { transform: scale(1.04); filter: drop-shadow(0 0 30px rgba(94, 230, 208, 0.35)); }
+  .call.thinking .call-stage .logo3d { filter: drop-shadow(0 0 40px rgba(169, 155, 255, 0.55)); }
+  .wave { position: absolute; bottom: -6px; display: flex; gap: 5px; align-items: flex-end; height: 28px; opacity: 0; transition: opacity 300ms; }
+  .wave i { width: 5px; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #FFFFFF, #A99BFF); }
+  .call.speaking .wave { opacity: 1; } .call.speaking .wave i { animation: wv 0.9s ease-in-out infinite; } .wave i:nth-child(2) { animation-delay: 0.12s !important; } .wave i:nth-child(3) { animation-delay: 0.24s !important; } .wave i:nth-child(4) { animation-delay: 0.36s !important; } .wave i:nth-child(5) { animation-delay: 0.48s !important; }
+  @keyframes wv { 0%, 100% { height: 6px; } 50% { height: 26px; } }
+  .call-state { margin: 0; font: 550 0.92rem var(--f-display); color: var(--chrome-2); min-height: 1.4em; }
+  .captions { width: 100%; max-width: 680px; min-height: 120px; display: grid; gap: 10px; align-content: end; text-align: center; }
+  .captions p { margin: 0; line-height: 1.5; } .captions .c-ai { font: 520 clamp(1.05rem, 2.2vw, 1.35rem)/1.45 var(--f-display); color: var(--chrome); letter-spacing: -0.01em; } .captions .c-me { font-size: 0.95rem; color: #C9C1FF; } .captions [data-interim="1"] { opacity: 0.6; }
+  .captions p:not(:last-child):not(:nth-last-child(2)) { opacity: 0.35; }
+  .call-card { width: 100%; max-width: 460px; display: grid; gap: 10px; padding: 18px; border-radius: 20px; background: rgba(18, 22, 44, 0.85); box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.45); }
+  .call-card[hidden] { display: none; } .call-card b { font: 650 1.05rem var(--f-display); color: var(--chrome); } .call-card small { color: var(--chrome-2); font-size: 0.85rem; }
+  .call-card input:not([type=checkbox]) { all: unset; box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 12px; font: 500 1rem var(--f-sans); color: var(--chrome); background: rgba(8, 11, 24, 0.7); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .call-card input:focus { box-shadow: inset 0 0 0 1.5px var(--violet); }
+  .call-ctl { width: 100%; max-width: 680px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+  .call-mic { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: 14px; color: var(--chrome); box-shadow: inset 0 0 0 1px var(--hair-2); font: 550 0.86rem var(--f-display); } .call-mic[aria-pressed="true"] { background: rgba(229, 72, 77, 0.2); box-shadow: inset 0 0 0 1px #E5484D; }
+  .call-type { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 5px 5px 5px 14px; border-radius: 14px; background: rgba(18, 22, 44, 0.7); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .call-type input { all: unset; min-width: 0; font: 500 0.95rem var(--f-sans); color: var(--chrome); } .call-type button { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--chrome-grad); color: #0B0E1A; font-weight: 700; }
+  @media (max-width: 560px) { .call-ctl { grid-template-columns: auto 1fr; } .call-ctl .lnk { grid-column: 1 / -1; justify-self: center; } .call-mic span { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .wave i, .live { animation: none !important; } }
   /* Home */
   .ai-home { max-width: 760px; margin-inline: auto; display: grid; justify-items: center; text-align: center; gap: 22px; }
   .ai-home[hidden], .ai-chat[hidden] { display: none; }
@@ -807,7 +970,7 @@ const starters = ["My sales dropped this year", "I have an idea, not a business 
     .six, .six .areas, .checks, .helps { grid-template-columns: minmax(0, 1fr); } .radar { max-width: 240px; justify-self: center; }
     .areas, .months, .msgs { grid-template-columns: minmax(0, 1fr); } .p-score { grid-template-columns: minmax(0, 1fr); }
     .s-row { grid-template-columns: minmax(0, 1fr) 76px; } .s-row .meter { grid-column: 1 / -1; grid-row: 2; }
-    .chat-head { grid-template-columns: auto 1fr auto; top: 76px; } .ch-prog { grid-column: 1 / -1; grid-row: 2; margin: 2px 0 0; }
+    .chat-head { grid-template-columns: auto 1fr auto auto; top: 76px; } .ch-prog { grid-column: 1 / -1; grid-row: 2; margin: 2px 0 0; }
     .nrow { grid-template-columns: minmax(0, 1fr); } .nrow input { text-align: left; } .m.me .bub { max-width: 86%; }
     .m.bot .orb.xs { display: none; }
   }
