@@ -129,6 +129,25 @@ class Backups(unittest.TestCase):
                 db.DB_PATH, backup.DIR, db.LOCK = old
 
 
+class Store(unittest.TestCase):
+    """An empty lead store in a temporary folder."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from sales_agent import db
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = (db.DB_PATH, db.LOCK)
+        db.DB_PATH, db.LOCK = Path(self.tmp.name) / "leads.sqlite", Path(self.tmp.name) / "run.lock"
+        self.con = db.connect()
+
+    def tearDown(self):
+        from sales_agent import db
+        self.con.close()
+        db.DB_PATH, db.LOCK = self.old
+        self.tmp.cleanup()
+
+
 class Bids(unittest.TestCase):
     """Made-up job posts only."""
 
@@ -292,3 +311,61 @@ class Enquiries(unittest.TestCase):
         enquiries.take(self.con, [self.enquiry()], self.log)
         enquiries.stages(self.con, [{"id": 7, "stage": "contacted"}, {"id": 7, "stage": "call_booked"}], self.log)
         self.assertEqual(self.con.execute("SELECT stage FROM leads").fetchone()[0], "call_booked")
+
+
+class Phones(Store):
+    """Made-up numbers only (ranges kept for examples and tests where they exist)."""
+
+    def test_two_numbers_in_one_field_and_notes(self):
+        from sales_agent import phones
+        i = phones.check("08 7010 0123 (office); 0491 570 156 (mobile)", "Australia")
+        self.assertEqual((i["valid"], i["kind"], i["e164"]), (True, "mobile", "+61491570156"))
+        self.assertEqual(phones.check("+966 11 234 5678", "Saudi Arabia")["kind"], "landline")
+        self.assertIsNone(phones.check("050 724 41… (cut off in the listing)", "UAE"))   # unclear is left alone
+        self.assertIsNone(phones.check("7220606", "UAE"))                                # local number, no area code
+        self.assertIsNone(phones.check("0491 570 156", None))                            # no country to read it by
+        self.assertFalse(phones.check("+1 212 555 0100 9999", "USA")["valid"])           # too long to be a number
+
+    def test_landline_gets_a_call_script_not_whatsapp(self):
+        from sales_agent import db, draft, phones
+        lid, _ = db.upsert_lead(self.con, {"business": "Made-up clinic", "country": "Saudi Arabia", "phone": "+966 11 234 5678",
+                                           "source": "overture", "source_kind": "maps", "source_url": "https://example.com/1"})
+        mid, _ = db.upsert_lead(self.con, {"business": "Made-up salon", "country": "Saudi Arabia", "phone": "+966 50 123 4567",
+                                           "source": "overture", "source_kind": "maps", "source_url": "https://example.com/2"})
+        row = lambda i: self.con.execute("SELECT * FROM leads WHERE id=?", (i,)).fetchone()
+        self.assertEqual((draft.channel_for(row(lid)), draft.channel_for(row(mid))), ("phone", "whatsapp"))
+        for i in (lid, mid):
+            self.con.execute("INSERT INTO drafts (lead_id, kind, channel, body, status, created) VALUES (?,'first','whatsapp','x','pending','2026-01-01')", (i,))
+        out = phones.audit(self.con, lambda m: None)
+        self.assertEqual(out["landline_whatsapp"], 1)
+        self.assertEqual([r[0] for r in self.con.execute("SELECT lead_id FROM drafts")], [mid])
+        self.assertIn("landline", row(lid)["facts"])
+
+
+class Licences(Store):
+    """A made-up register, shaped like New York City's."""
+
+    ROWS = [
+        {"license_nbr": "1-TEST", "business_name": "MADE-UP BUILDERS LLC", "business_category": "Home Improvement Contractor",
+         "license_creation_date": "2026-11-20T00:00:00.000", "contact_phone": "2125550123", "address_city": "MASPETH",
+         "address_state": "NY", "address_zip": "11378", "address_building": "1", "address_street_name": "EXAMPLE ST"},
+        {"license_nbr": "2-TEST", "business_name": "MADE-UP MOTORS INC", "dba_trade_name": "Made-up Motors",
+         "business_category": "Secondhand Dealer - Auto", "license_creation_date": "2026-11-19T00:00:00.000", "contact_phone": "7185550188"},
+        {"license_nbr": "3-TEST", "business_name": "NO REAL NUMBER LLC", "business_category": "Hotel", "contact_phone": "12345"},
+        {"license_nbr": "4-TEST", "business_name": "NOT A SECTOR WE SERVE", "business_category": "Process Serving Agency", "contact_phone": "2125550199"},
+    ]
+
+    def test_new_licences_become_leads_once(self):
+        from sales_agent import db
+        from sales_agent.sources import licences
+        asked = []
+        fetch = lambda url: asked.append(url) or self.ROWS
+        got = licences.run(self.con, "nyc", 5, 45, lambda m: None, fetch=fetch)
+        self.assertIn("license_type%3D%27Premises%27", asked[0])        # business premises only, never a person's licence
+        self.assertEqual([g["business"] for g in got], ["MADE-UP BUILDERS LLC", "Made-up Motors"])
+        self.assertEqual((got[0]["phone"], got[0]["source_kind"], got[1]["sector"]), ("+12125550123", "opening", "Used cars"))
+        self.assertIn("issued 2026-11-20", got[0]["found_text"])
+        for g in got:
+            db.upsert_lead(self.con, g)
+        self.assertEqual(licences.run(self.con, "nyc", 5, 45, lambda m: None, fetch=fetch), [])      # already in the store
+        self.assertEqual(len(licences.run(self.con, "nyc", 5, 45, lambda m: None, {"Used cars"}, fetch=lambda u: self.ROWS[1:2])), 0)

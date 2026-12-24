@@ -137,6 +137,30 @@ The local page (`./agent serve`) still works offline.
 Logs: `logs/YYYY-MM-DD.log`. Weekly pipeline summary (new leads by source and tier, drafts approved, skipped
 and sent, stage moves, spend): `./agent weekly` writes `reports/weekly-YYYY-Www.md`.
 
+## Free stand-ins for the paid sales tools
+
+Paid sales agents are built on paid data (Apollo, ZoomInfo, Sales Navigator, Clay, Hunter, Lusha, Google Maps
+scrapers, Instantly). This agent uses free, open sources that allow business use, and leaves out anything whose
+terms forbid it (LinkedIn automation, building a list from Google Maps, cold email through a shared host).
+
+| The paid tool sells | What this agent uses instead |
+|---|---|
+| A business database | Overture Maps and OpenStreetMap (open licences), and the hunts on public pages |
+| "Intent signals" | Newly issued business licences from public registers (`sources/licences.py`), job posts asking for help, businesses with no website |
+| Verified phone numbers | Google's libphonenumber, offline (`phones.py`): real number for its country, mobile or landline |
+| An enrichment "waterfall" | The agent's own steps: the business's site, its public pages, then the gap analysis |
+| Automatic cold sending | Not replaced. Messages go out by hand in the Send run; cold email stays off |
+
+**Newly licensed businesses.** `[licences]` in `config.toml` reads New York City's public register of issued licences
+(business premises only, never a person's licence), which carries the phone number the business gave the city. Up to
+`per_run` new ones a day become leads with a call script. Switch it off in the admin under Settings. Another register
+on the same system can be added to `FEEDS` if its terms allow business use and it carries a way to reach the business.
+
+**Phone numbers.** Before anyone is written to, each number is read against its country's numbering plan. A WhatsApp
+message written for a landline is withdrawn so the lead gets a call script instead, and a number that cannot exist is
+kept off the call list. A field with two numbers or a note is handled, and anything unclear is left alone. This does
+not tell whether a number is in service or on WhatsApp: no free, allowed way to learn that exists.
+
 ## Job-post bids
 
 Owners who post a paid job on Freelancer, Upwork, PeoplePerHour or Airtasker are found by the `request` hunts. The

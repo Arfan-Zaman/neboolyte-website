@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import bids, db, draft, qualify, report
 from .llm import BudgetExceeded, Claude
-from .sources import import_md, osm, outside, overture, sitecheck, web_hunt
+from .sources import import_md, licences, osm, outside, overture, sitecheck, web_hunt
 
 import anthropic
 
@@ -41,6 +41,8 @@ def load_config() -> dict:
     ap["tiers"] = ["hot"] if o.get("autopilot_tiers") == "hot" else ["hot", "maybe"]
     ap["only_addresses_seen_on_their_site"] = bool(o.get("strict_email"))
     ov["sectors_off"] = list(o.get("sectors_off") or [])
+    if "licences_on" in o:
+        cfg.setdefault("licences", {})["enabled"] = bool(o["licences_on"])
     off = set(o.get("areas_off") or [])
     ov["areas"] = [a for a in ov.get("areas", []) + list(o.get("extra_areas") or []) if a.get("name") not in off]
     cfg["summary_email"] = o.get("summary_email") or ""
@@ -182,6 +184,16 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
                     summary["errors"].append(f"overture {area['name']}: {e}")
                     log(f"overture {area['name']} failed: {e}")
 
+        lic = cfg.get("licences", {})
+        if not no_hunts and lic.get("enabled") and only in (None, "osm"):
+            for key in lic.get("feeds", []):
+                try:
+                    found += licences.run(con, key, lic.get("per_run", 4), lic.get("days", 45), log,
+                                          set(ov.get("sectors_off", [])))
+                except Exception as e:  # the register is down or changed: skip, try another day
+                    summary["errors"].append(f"licences {key}: {e}")
+                    log(f"licences {key} failed: {e}")
+
         def save(rows):
             for lead in rows:
                 _, new = db.upsert_lead(con, lead)
@@ -296,6 +308,8 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
                 log(f"cold email is off: {gone} unsent cold emails withdrawn, {stopped} email follow-ups stopped")
             con.commit()
 
+        from . import phones
+        phones.audit(con, log)        # dead numbers and landline WhatsApps never reach his lists
         bids.tidy(con, cfg, log)       # expired job posts and unanswered bids leave the lists before anything is written
 
         # Who to write to today. Emails go out by themselves, so they are limited by what autopilot may send in the

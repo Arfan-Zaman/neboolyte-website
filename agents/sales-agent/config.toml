@@ -188,6 +188,15 @@ categories = [
 # of several regions in turn, so no region is favoured. Add any city the same way, here or in the admin's
 # Settings tab (corners from https://boundingbox.klokantech.com, CSV format).
 # ---------------------------------------------------------------------------
+# Newly licensed businesses from public government registers (free, no key). A licence issued in the last few weeks
+# is a sign of a new business that has to be found by customers. "nyc" is New York City's register, which carries
+# the business's contact phone. Can be switched off in the admin under Settings.
+[licences]
+enabled = true
+feeds = ["nyc"]
+per_run = 4
+days = 45
+
 [overture]
 enabled = true
 areas_per_run = 5

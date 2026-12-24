@@ -95,12 +95,16 @@ def channel_for(r) -> str:
         return "tender_form"
     if r["email"] and (COLD_EMAIL or kind == "inbound"):
         return "email"
-    mob = db.uae_mobile(r["phone"])
-    if mob is False:
-        return "phone"          # a UAE landline cannot receive WhatsApp: the draft becomes his call script
-    if r["phone"] and (mob or (r["country"] or "").strip().lower() in GULF or (r["phone"] or "").replace(" ", "").startswith("+971")):
+    from . import phones
+    phone, info = r["phone"], phones.check(r["phone"], r["country"])
+    if info and not info["valid"]:
+        phone = None            # not a real number for its country: it must never reach his call list
+    mob = db.uae_mobile(phone)
+    if phone and (mob is False or (info and info["kind"] == "landline")):
+        return "phone"          # a landline cannot receive WhatsApp: the draft becomes his call script
+    if phone and (mob or (r["country"] or "").strip().lower() in GULF or phone.replace(" ", "").startswith("+971")):
         return "whatsapp"      # WhatsApp is the normal business channel in the Gulf; elsewhere a call script
-    if r["phone"]:
+    if phone:
         return "phone"
     if json.loads(r["facts"] or "{}").get("linkedin"):
         return "linkedin_manual"   # only when a real LinkedIn page is on record; Arfan sends it by hand
