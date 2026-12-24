@@ -87,6 +87,14 @@ per_search = 0.01
 # kind: request | forum | opening | job | directory. Tenders are switched off (Arfan, 25 Dec 2026): the agent looks for
 # small businesses and owners asking for help, not formal bids.
 # ---------------------------------------------------------------------------
+[bids]
+# Job posts (kind "request") close within days. One that has waited this long without a bid is closed as expired.
+stale_days = 7
+# A placed bid with no answer after this long is closed as unanswered.
+unanswered_days = 30
+# Job sites where Arfan has no account yet (he says so in the admin, Sales > Bids): nothing is drafted for their posts.
+no_account = []
+
 [discovery]
 # false = ignore tenders and RFPs entirely, and park any already in the store.
 tenders = false

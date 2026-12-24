@@ -114,6 +114,9 @@ def apply_actions(con, cfg: dict, actions: list[dict], log, brain=None) -> list[
                     if "alt_body" in p:
                         f["alt_body"] = p["alt_body"]
                     web.handle_act(con, f)
+                    if act == "sent":
+                        from . import bids
+                        bids.placed(con, int(a["target_id"]), p.get("quote"))
             elif kind == "stage":
                 web.handle_stage(con, {"lead_id": a["target_id"], "stage": p.get("stage"), "value": p.get("value"),
                                        "reason": p.get("note")})
@@ -237,6 +240,11 @@ def sync(con, cfg: dict, log) -> dict:
         OVERRIDES.parent.mkdir(parents=True, exist_ok=True)
         OVERRIDES.write_text(json.dumps(res0["config"], ensure_ascii=False, indent=1))
     acks = apply_actions(con, cfg, pulled, log, brain) if pulled else []
+    try:                           # job posts expire fast: keep the bid lists true between runs as well
+        from . import bids
+        bids.tidy(con, cfg, log)
+    except Exception as e:
+        log(f"bids not tidied: {e}")
     # People who wrote to us through the website join the same pipeline; an answer is drafted for each new one.
     taken, erased = [], []
     try:

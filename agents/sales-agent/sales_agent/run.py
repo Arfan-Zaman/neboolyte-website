@@ -7,7 +7,7 @@ import traceback
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from . import db, draft, qualify, report
+from . import bids, db, draft, qualify, report
 from .llm import BudgetExceeded, Claude
 from .sources import import_md, osm, outside, overture, sitecheck, web_hunt
 
@@ -27,6 +27,7 @@ OVERRIDES = ROOT / "data" / "admin-settings.json"
 def load_config() -> dict:
     """config.toml, then whatever Arfan set on the admin's Settings tab (saved here at each sync)."""
     cfg = tomllib.loads((ROOT / "config.toml").read_text())
+    cfg.setdefault("bids", {})
     try:
         o = json.loads(OVERRIDES.read_text())
     except (OSError, ValueError):
@@ -45,6 +46,10 @@ def load_config() -> dict:
     cfg["summary_email"] = o.get("summary_email") or ""
     if "cold_email" in o:
         cfg.setdefault("outreach", {})["cold_email"] = bool(o["cold_email"])
+    if isinstance(o.get("bid_accounts"), dict):       # job sites where he said he has no account: nothing is drafted
+        cfg["bids"]["no_account"] = sorted(k for k, v in o["bid_accounts"].items() if v == "no")
+    if isinstance(o.get("bid_stale_days"), int) and 2 <= o["bid_stale_days"] <= 30:
+        cfg["bids"]["stale_days"] = o["bid_stale_days"]
     return cfg
 
 
@@ -291,6 +296,8 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
                 log(f"cold email is off: {gone} unsent cold emails withdrawn, {stopped} email follow-ups stopped")
             con.commit()
 
+        bids.tidy(con, cfg, log)       # expired job posts and unanswered bids leave the lists before anything is written
+
         # Who to write to today. Emails go out by themselves, so they are limited by what autopilot may send in the
         # next two days. Messages Arfan sends by hand are limited by how many already wait for him. Each group takes
         # its own best leads, so a pile of tenders or phone-only leads can never crowd out the emailable ones.
@@ -304,6 +311,10 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, source_kind IN ('forum','request') DESC, tier='hot' DESC, score DESC LIMIT 400",
             {"tenders": 1 if cfg["discovery"].get("tenders", False) else 0}).fetchall()
             if not db.is_suppressed(con, r) and draft.channel_for(r) != "none"]
+        no_account = [r for r in ready if bids.blocked(cfg, r)]
+        if no_account:
+            ready = [r for r in ready if not bids.blocked(cfg, r)]
+            log(f"{len(no_account)} job posts wait: no account on " + ", ".join(sorted({bids.platform(r['source_url'])[1] for r in no_account})))
         waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel!='email'").fetchone()[0]
         queued = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel='email'").fetchone()[0]
         per_run = cfg["budget"]["drafts_per_run"]

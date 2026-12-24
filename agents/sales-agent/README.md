@@ -137,6 +137,22 @@ The local page (`./agent serve`) still works offline.
 Logs: `logs/YYYY-MM-DD.log`. Weekly pipeline summary (new leads by source and tier, drafts approved, skipped
 and sent, stage moves, spend): `./agent weekly` writes `reports/weekly-YYYY-Www.md`.
 
+## Job-post bids
+
+Owners who post a paid job on Freelancer, Upwork, PeoplePerHour or Airtasker are found by the `request` hunts. The
+agent writes one bid for each; Arfan places it himself, from his own account on that site. The agent never visits or
+logs in to a job site. `sales_agent/bids.py` keeps the lists true:
+
+- **No follow-ups.** A bid cannot be chased on the job site, so only the bid itself is kept.
+- **Posts expire.** A post nobody bid on within `[bids] stale_days` (7) of being found is closed as expired.
+- **Silence ends.** A placed bid with no answer after `unanswered_days` (30) is closed as unanswered.
+- **Accounts.** In the admin, Sales > Bids, Arfan says which sites he has an account on. For a site marked
+  "Not yet" nothing is drafted, so no credit is spent on bids that cannot be placed.
+- **Outcomes.** Placing a bid records the day and, if he gives it, what he quoted. When they answer he pastes their
+  words and the agent drafts a reply for the site's own chat; it never asks them to move off the site, which job
+  sites forbid before a contract. The Bids page counts found, placed, answered and won for each site from stored
+  leads.
+
 ## Website enquiries
 
 People who write to us through neboolyte.com (the quote form, a call request, the Growth Check) join the same

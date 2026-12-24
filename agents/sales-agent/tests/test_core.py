@@ -129,6 +129,77 @@ class Backups(unittest.TestCase):
                 db.DB_PATH, backup.DIR, db.LOCK = old
 
 
+class Bids(unittest.TestCase):
+    """Made-up job posts only."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from sales_agent import db
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = (db.DB_PATH, db.LOCK)
+        db.DB_PATH, db.LOCK = Path(self.tmp.name) / "leads.sqlite", Path(self.tmp.name) / "run.lock"
+        self.con = db.connect()
+
+    def tearDown(self):
+        from sales_agent import db
+        self.con.close()
+        db.DB_PATH, db.LOCK = self.old
+        self.tmp.cleanup()
+
+    def post(self, n, url, found_days_ago=0):
+        from datetime import datetime, timedelta
+        from sales_agent import db
+        lid, _ = db.upsert_lead(self.con, {"business": f"Made-up owner {n}", "source": "requests-websites", "source_kind": "request",
+                                           "source_url": url, "contact_url": url, "facts": {"need": "a site; budget $300-500 USD"}})
+        seen = (datetime.now() - timedelta(days=found_days_ago)).isoformat(timespec="seconds")
+        self.con.execute("UPDATE leads SET first_seen=?, tier='hot' WHERE id=?", (seen, lid))
+        for kind, status in (("first", "pending"), ("day3", "waiting"), ("day7", "waiting")):
+            self.con.execute("INSERT INTO drafts (lead_id, kind, channel, body, status, created) VALUES (?,?,?,?,?,?)",
+                             (lid, kind, "bid", "a bid", status, db.now()))
+        return lid
+
+    def test_site_names(self):
+        from sales_agent import bids
+        self.assertEqual(bids.platform("https://www.br.freelancer.com/projects/x"), ("freelancer", "Freelancer"))
+        self.assertEqual(bids.platform("https://www.upwork.com/freelance-jobs/apply/x"), ("upwork", "Upwork"))
+        self.assertEqual(bids.platform("https://jobs.madeup.example/1"), ("jobs.madeup.example", "jobs.madeup.example"))
+
+    def test_expired_posts_and_unusable_followups_leave(self):
+        from sales_agent import bids
+        fresh = self.post(1, "https://www.freelancer.com/projects/madeup-1")
+        old = self.post(2, "https://www.upwork.com/freelance-jobs/apply/madeup-2", found_days_ago=8)
+        out = bids.tidy(self.con, {"bids": {"stale_days": 7}}, lambda *_: None)
+        self.assertEqual((out["expired"], out["followups"]), (1, 4))
+        self.assertEqual(self.con.execute("SELECT stage, close_reason FROM leads WHERE id=?", (old,)).fetchone()[:],
+                         ("lost", "job post expired: no bid placed within 7 days of finding it"))
+        self.assertEqual(self.con.execute("SELECT stage FROM leads WHERE id=?", (fresh,)).fetchone()[0], "new")
+        self.assertEqual([r[0] for r in self.con.execute("SELECT status FROM drafts WHERE lead_id=?", (fresh,))], ["pending"])
+        self.assertEqual(bids.tidy(self.con, {"bids": {}}, lambda *_: None), {"followups": 0, "expired": 0, "unanswered": 0})
+
+    def test_placing_a_bid_and_a_month_of_silence(self):
+        from datetime import datetime, timedelta
+        from sales_agent import bids, web
+        lid = self.post(1, "https://www.freelancer.com/projects/madeup-1")
+        did = self.con.execute("SELECT id FROM drafts WHERE lead_id=? AND kind='first'", (lid,)).fetchone()[0]
+        web.handle_act(self.con, {"draft_id": did, "action": "sent"})
+        bids.placed(self.con, did, "US$450  fixed")
+        r = self.con.execute("SELECT stage, facts FROM leads WHERE id=?", (lid,)).fetchone()
+        self.assertEqual(r["stage"], "contacted")
+        self.assertIn('"bid_quoted": "US$450 fixed"', r["facts"])
+        self.assertEqual(bids.tidy(self.con, {"bids": {}}, lambda *_: None)["unanswered"], 0)
+        self.con.execute("UPDATE drafts SET decided=? WHERE id=?", ((datetime.now() - timedelta(days=31)).isoformat(timespec="seconds"), did))
+        self.assertEqual(bids.tidy(self.con, {"bids": {}}, lambda *_: None)["unanswered"], 1)
+        self.assertEqual(self.con.execute("SELECT close_reason FROM leads WHERE id=?", (lid,)).fetchone()[0], "no answer to the bid in 30 days")
+
+    def test_no_account_blocks_only_that_site(self):
+        from sales_agent import bids
+        a = self.con.execute("SELECT * FROM leads WHERE id=?", (self.post(1, "https://www.vn.freelancer.com/projects/madeup-1"),)).fetchone()
+        b = self.con.execute("SELECT * FROM leads WHERE id=?", (self.post(2, "https://www.upwork.com/freelance-jobs/apply/madeup-2"),)).fetchone()
+        cfg = {"bids": {"no_account": ["upwork"]}}
+        self.assertEqual((bids.blocked(cfg, a), bids.blocked(cfg, b), bids.blocked({}, b)), (False, True, False))
+
+
 class Enquiries(unittest.TestCase):
     """Made-up people only: nothing here is a real enquiry."""
 

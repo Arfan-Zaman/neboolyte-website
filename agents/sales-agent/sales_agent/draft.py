@@ -147,6 +147,8 @@ def _store(con, r, ch: str, facts: str, d: dict) -> int:
     today = date.today()
     n = 0
     for kind, due in (("first", today), ("day3", None), ("day7", None)):
+        if ch == "bid" and kind != "first":
+            continue        # a bid cannot be chased on the job site: only the bid itself is kept
         body, removed = guard.clean(d[kind], facts)
         if not body:
             continue
@@ -393,7 +395,10 @@ def reply(claude, cfg: dict, con, lead_id: int, their_text: str, *, channel: str
     ch = channel or (last["channel"] if last else channel_for(r))
     facts, convo = lead_facts(r), thread(con, lead_id)
     ask = (f"Today is {date.today():%A %d %B %Y}.\nChannel: {ch}\nLead data:\n{facts}\n\nConversation so far:\n{convo}\n\n" + (ENQUIRY_ASK if enquiry else
-           "Write Arfan's answer to their latest message. subject is only for email (keep the thread's subject or 'Re: ...'); else empty."))
+           "Write Arfan's answer to their latest message. subject is only for email (keep the thread's subject or 'Re: ...'); else empty."
+           + (" This answer goes in the job site's own chat, under the bid he already placed: it is a short chat message, not a "
+              "new proposal, and it must not ask them to move to email, phone or WhatsApp, because job sites forbid taking "
+              "contact off the site before a contract." if ch == "bid" else "")))
     resp = claude.create(step="reply", model=cfg["models"]["draft"], effort=cfg["models"]["draft_effort"],
                          max_tokens=4000, est_input=3500, fallback=True,
                          system=[{"type": "text", "text": VOICE + "\n\n" + SELL + voice_examples(con, ch),
