@@ -7,6 +7,8 @@
   weekly              write this week's pipeline summary to reports/
   status              counts, spend and the last run, in the terminal
   sync                two-way sync with the admin (neboolyte.com/admin, Sales agent)
+  chase               find an email or mobile for every hot lead that has no way to be reached
+  reply ID TEXT       record what a lead answered and draft Arfan's reply
   stage ID STAGE      move a lead (new, contacted, replied, call_booked, won, lost)
 """
 from __future__ import annotations
@@ -32,6 +34,10 @@ def main() -> int:
     sub.add_parser("weekly")
     sub.add_parser("status")
     sub.add_parser("sync")
+    sub.add_parser("chase")
+    rp = sub.add_parser("reply")
+    rp.add_argument("lead_id", type=int)
+    rp.add_argument("text", nargs="+")
     st = sub.add_parser("stage")
     st.add_argument("lead_id", type=int)
     st.add_argument("stage", choices=db.STAGES)
@@ -50,6 +56,32 @@ def main() -> int:
         except sync.SyncError as e:
             print("sync:", e)
             return 1
+        return 0
+    if a.cmd in ("chase", "reply"):
+        from . import chase as chase_mod, draft, sync
+        from .run import apply_env
+        log = Log()
+        brain = sync.Brain(con, apply_env(cfg))
+        try:
+            if a.cmd == "chase":
+                res = chase_mod.chase(brain(), cfg, con, log)
+                brain.notes.append(f"chase: {len(res['email_found'])} emails, {len(res['mobile_found'])} mobiles, {len(res['nothing'])} nothing")
+                log("chase done: " + json.dumps(res, ensure_ascii=False))
+            else:
+                from . import web
+                st = con.execute("SELECT stage FROM leads WHERE id=?", (a.lead_id,)).fetchone()
+                if st and st["stage"] in ("new", "contacted"):
+                    web.handle_stage(con, {"lead_id": a.lead_id, "stage": "replied"})
+                res = draft.reply(brain(), cfg, con, a.lead_id, " ".join(a.text))
+                brain.notes.append(res)
+                log(res)
+            con.commit()
+        finally:
+            brain.close()
+        try:
+            sync.sync(con, cfg, log)
+        except Exception as e:
+            log(f"sync failed: {e}")
         return 0
     if a.cmd == "serve":
         from .web import serve
