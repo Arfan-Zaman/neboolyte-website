@@ -39,6 +39,7 @@ function nav_items(): array {
         'chats' => ['AI chats', 'M4 5h16v11H8l-4 4z'],
         'learning' => ['Learning', 'M4 19V9M10 19V5M16 19v-7M22 19H2'],
         'seo' => ['SEO', 'M3 20h18M5 16l4-5 3 3 6-7M15 7h3v3'],
+        'sales' => ['Sales agent', 'M4 12a8 8 0 0116 0M12 12l4-3M3 16h18M7 20h10'],
     ];
     if (is_owner()) {
         $items['users'] = ['Users', 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6'];
@@ -51,7 +52,7 @@ function nav_items(): array {
 
 function icon(string $d): string { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . e($d) . '"/></svg>'; }
 /** Sidebar groups (v3 shell). Owner-only items are dropped by nav_items() for other roles. */
-function nav_groups(): array { return ['Main' => ['dashboard', 'inbox', 'pipeline', 'chats'], 'Growth' => ['seo', 'learning'], 'System' => ['users', 'settings', 'privacy', 'audit']]; }
+function nav_groups(): array { return ['Main' => ['dashboard', 'inbox', 'pipeline', 'chats'], 'Growth' => ['sales', 'seo', 'learning'], 'System' => ['users', 'settings', 'privacy', 'audit']]; }
 
 function page_head(string $title, string $active = ''): void {
     $me = $GLOBALS['ME'] ?? null;
@@ -73,6 +74,7 @@ function page_head(string $title, string $active = ''): void {
             foreach ($keys as $k) {
                 [$label, $d] = $items[$k];
                 $badge = $k === 'inbox' && $newCount ? '<b class="dot" title="New enquiries">' . $newCount . '</b>' : '';
+                if ($k === 'sales' && function_exists('sa_pending_count') && ($sp = sa_pending_count())) $badge = '<b class="dot" title="Drafts to approve">' . $sp . '</b>';
                 echo '<a href="' . url($k === 'dashboard' ? '' : $k) . '" data-label="' . e($label) . '"' . ($active === $k ? ' aria-current="page"' : '') . '>' . icon($d) . '<span>' . e($label) . '</span>' . $badge . '</a>';
             }
         }

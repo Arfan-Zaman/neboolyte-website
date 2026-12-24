@@ -38,6 +38,9 @@ $sess = $GLOBALS['SESS'];
 // Pending second step: a short-lived session that can only finish signing in.
 if ($sess && !$sess['mfa'] && time() - strtotime($sess['s_created'] . ' UTC') > 600) { end_session(); $sess = $GLOBALS['SESS'] = null; }
 
+// The sales agent's signed sync (machine to machine, no browser session, its own HMAC check).
+if ($r === 'sales-sync') { require __DIR__ . '/lib/sales.php'; sales_sync(); }
+
 $public = ['login', 'setup', 'invite'];
 $pending = ['login2', 'logout'];
 
@@ -59,7 +62,10 @@ if (in_array($r, $pending, true)) { ('page_' . $r)(); exit; }
 
 $GLOBALS['ME'] = $sess;
 require __DIR__ . '/lib/pages_app.php';
+require __DIR__ . '/lib/sales.php';
 $routes = ['' => 'dashboard', 'inbox' => 'inbox', 'lead' => 'lead', 'pipeline' => 'pipeline', 'chats' => 'chats', 'chat' => 'chat', 'users' => 'users', 'settings' => 'settings',
-           'privacy' => 'privacy', 'audit' => 'audit', 'account' => 'account', 'export' => 'export', 'more' => 'more', 'learning' => 'learning', 'seo' => 'seo'];
+           'privacy' => 'privacy', 'audit' => 'audit', 'account' => 'account', 'export' => 'export', 'more' => 'more', 'learning' => 'learning', 'seo' => 'seo',
+           'sales' => 'sales', 'sales-leads' => 'sales_leads', 'sales-lead' => 'sales_lead', 'sales-pipeline' => 'sales_pipeline',
+           'sales-agent' => 'sales_agent', 'sales-runs' => 'sales_runs', 'sales-export' => 'sales_export'];
 if (!isset($routes[$r])) { http_response_code(404); page_head('Not found'); echo '<section class="card narrow"><h1>Not found</h1><p><a href="' . url() . '">Back to the dashboard</a></p></section>'; page_foot(); exit; }
 ('app_' . $routes[$r])();
