@@ -91,7 +91,7 @@ function page_foot(): void {
     if (!empty($GLOBALS['ME'])) {
         // Phone: bottom tabs for the four everyday screens.
         echo '<nav class="tabs" aria-label="Main">';
-        foreach (['dashboard' => 'Home', 'inbox' => 'Enquiries', 'pipeline' => 'Pipeline', 'more' => 'More'] as $k => $l) {
+        foreach (['dashboard' => 'Home', 'inbox' => 'Enquiries', 'sales' => 'Sales', 'pipeline' => 'Pipeline', 'more' => 'More'] as $k => $l) {
             $d = nav_items()[$k][1] ?? 'M5 12h.01M12 12h.01M19 12h.01';
             echo '<a href="' . url($k === 'dashboard' ? '' : $k) . '">' . icon($d) . '<span>' . e($l) . '</span></a>';
         }

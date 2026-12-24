@@ -154,3 +154,16 @@
 .sa-best { font-size: 15px; border-left: 2px solid var(--lemon); padding-left: 12px; margin: 8px 0; }
 .sa-gaprow { padding: 8px 0; border-top: 1px solid var(--hair); font-size: 13.5px; } .sa-gaprow b { display: block; font-weight: 500; }
 .sa-gaprow q { color: var(--text-2); quotes: none; display: block; margin: 2px 0; } .sa-gaprow a { font-size: 12px; }
+/* settings, health, lead edit */
+.sa-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; background: var(--bg-2); border: 1px solid var(--hair); border-left: 3px solid var(--indigo); }
+.sa-note.warn { border-left-color: var(--warn); }
+.sa-set .card { margin-bottom: 14px; } .sa-set .field small { display: block; color: var(--text-3); font-size: 12px; margin-top: 4px; }
+.sa-set input[type=number], .sa-set input[type=email], .sa-set input:not([type]), .sa-set select, .sa-edit input { background: var(--bg-1); border: 1px solid var(--hair-2); border-radius: 8px; color: var(--text); padding: 7px 10px; font: 14px var(--sans); width: 100%; }
+.sa-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 14px; margin: 8px 0; }
+.sa-check { display: flex; gap: 8px; align-items: baseline; font-size: 14px; } .sa-check input { accent-color: var(--indigo); }
+.sa-edit { margin-bottom: 18px; } .sa-edit summary { cursor: pointer; color: var(--text-2); font-size: 13.5px; } .sa-edit form { margin-top: 12px; }
+.sa-filters select { width: auto; min-width: 150px; flex: none; } .sa-filters .btn { flex: none; }
+.sa-check input[type=checkbox] { width: auto; min-height: 0; padding: 0; flex: none; }
+.sa-inline input, .sa-stageform input, .sa-stageform select, .sa-row > .btn { width: auto; }
+.sa-queue, .sa-qi { min-width: 0; }
+.sa-tabs { scrollbar-width: none; } .sa-tabs::-webkit-scrollbar { display: none; }

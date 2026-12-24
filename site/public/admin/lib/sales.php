@@ -63,6 +63,16 @@ function sa_migrate(): void {
     setting_set('sales_schema', (string) SA_SCHEMA);
 }
 
+const SA_SECTORS = ['Used cars', 'Pharmacy', 'Real estate', 'Salon / barber', 'Cafe', 'Dental clinic', 'Clinic', 'Gym', 'Spa / wellness', 'Optician', 'Restaurant'];
+
+/** What the owner set on the Settings tab. The agent picks it up at its next sync. */
+function sa_config(): array {
+    $c = json_decode(setting('sales_config', '{}'), true);
+    return (is_array($c) ? $c : []) + ['drafts_per_run' => 15, 'enrich_per_run' => 12, 'per_run_usd' => 2.0, 'per_month_usd' => 30.0, 'autopilot_tiers' => 'all',
+        'strict_email' => false, 'max_per_day' => 30, 'sectors_off' => [], 'areas_off' => [], 'extra_areas' => [],
+        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => ''];
+}
+
 /** Pending count for the sidebar badge; zero when the section is not set up yet. */
 function sa_pending_count(): int {
     try { return (int) qv("SELECT COUNT(*) FROM sa_drafts WHERE status = 'pending'"); } catch (Throwable) { return 0; }
@@ -98,12 +108,17 @@ function sales_sync(): never {
     if (($in['op'] ?? '') === 'pull') {
         $acts = q('SELECT id, at, kind, target_id, action, payload FROM sa_actions WHERE acked_at IS NULL ORDER BY id LIMIT 500')->fetchAll();
         foreach ($acts as &$a) { $a['payload'] = $a['payload'] ? json_decode($a['payload'], true) : null; } unset($a);
-        sa_json(['actions' => $acts]);
+        sa_json(['actions' => $acts, 'config' => sa_config()]);
     }
     if (($in['op'] ?? '') === 'send') {
         if (setting('sales_autopilot', 'on') !== 'on') sa_json(['ok' => false, 'error' => 'autopilot is switched off in the admin']);
         [$ok, $msg] = sa_send_draft((int) ($in['draft_id'] ?? 0), (string) ($in['to'] ?? ''), (string) ($in['subject'] ?? ''), (string) ($in['body'] ?? ''), true);
         sa_json(['ok' => $ok, 'message' => $msg, 'sent_today' => sa_sent_today(), 'cap' => (int) setting('sales_send_cap', '30')]);
+    }
+    if (($in['op'] ?? '') === 'notify') {
+        $to = (string) (sa_config()['summary_email'] ?? '');
+        if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) sa_json(['ok' => false, 'message' => 'no summary address set']);
+        sa_json(['ok' => sa_send_mail($to, mb_substr((string) ($in['subject'] ?? 'Sales agent summary'), 0, 200), mb_substr((string) ($in['body'] ?? ''), 0, 6000))]);
     }
     if (($in['op'] ?? '') === 'inbox') sa_json(sa_inbox((array) ($in['addresses'] ?? []), (string) ($in['since'] ?? '')) + ['autopilot' => setting('sales_autopilot', 'on')]);
     if (($in['op'] ?? '') !== 'push') sa_json(['error' => 'unknown op'], 400);
@@ -164,6 +179,9 @@ function sa_apply_local(array $a): void {
                 }
                 break;
         }
+    } elseif ($a['kind'] === 'edit_lead') {
+        foreach (['phone', 'email', 'website', 'person'] as $f) if (($p[$f] ?? '') !== '') q("UPDATE sa_leads SET `$f` = ? WHERE id = ?", [$p[$f], (int) $a['target_id']]);
+        if (($p['next_follow_up'] ?? '') !== '') q('UPDATE sa_leads SET next_follow_up = ? WHERE id = ?', [$p['next_follow_up'], (int) $a['target_id']]);
     } elseif ($a['kind'] === 'suppress') {
         q("UPDATE sa_leads SET stage = 'lost', next_follow_up = NULL, notes = 'Do not contact' WHERE id = ?", [(int) $a['target_id']]);
         q("UPDATE sa_drafts SET status = 'skipped' WHERE lead_id = ? AND status IN ('pending','waiting','approved')", [(int) $a['target_id']]);
@@ -197,11 +215,27 @@ function sa_head(string $title, string $tab): void {
     echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=1">';
     $pending = sa_pending_count();
     $seen = setting('sales_agent_seen', '');
-    $tabs = ['sales' => 'Today', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs'];
+    $tabs = ['sales' => 'Today', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs', 'sales-settings' => 'Settings'];
     echo '<div class="sa-top"><nav class="sa-tabs" aria-label="Sales agent">';
     foreach ($tabs as $r => $l) echo '<a href="' . url($r) . '"' . ($r === $tab ? ' aria-current="page"' : '') . '>' . e($l) . ($r === 'sales' && $pending ? ' <b>' . $pending . '</b>' : '') . '</a>';
     echo '</nav><p class="sa-meta">' . ($seen ? 'agent synced ' . e(ago($seen)) : 'agent not connected yet') . '</p></div>';
+    echo sa_health();
 }
+/** One line that says plainly whether the agent is healthy, and what to do if not. */
+function sa_health(): string {
+    $seen = setting('sales_agent_seen', ''); $notes = [];
+    if ($seen === '') $notes[] = ['warn', 'The agent has not connected yet.'];
+    elseif (time() - strtotime($seen . ' UTC') > 1800) $notes[] = ['warn', 'The agent has been offline since ' . local_time($seen, 'g:i a, j M') . '. It runs on your Mac: check the Mac is on and awake. What you decide here is kept and applied when it is back.'];
+    $c = sa_config(); $month = local_time(now(), 'Y-m');
+    try { $spent = (float) qv("SELECT COALESCE(SUM(usd),0) FROM sa_spend_days WHERE DATE_FORMAT(day, '%Y-%m') = ?", [$month]); } catch (Throwable) { $spent = 0; }
+    if ($c['per_month_usd'] > 0 && $spent >= 0.85 * $c['per_month_usd']) $notes[] = ['warn', 'This month has used US$' . number_format($spent, 2) . ' of the US$' . number_format((float) $c['per_month_usd'], 0) . ' cap. The agent stops at the cap; raise it in Settings if you want it to keep going.'];
+    try { $failed = (int) qv('SELECT COUNT(*) FROM sa_sent WHERE ok = 0 AND at >= ?', [gmdate('Y-m-d H:i:s', time() - 86400)]); } catch (Throwable) { $failed = 0; }
+    if ($failed) $notes[] = ['warn', $failed . ' email' . ($failed === 1 ? '' : 's') . ' could not be sent in the last day. Check the hello@ mailbox password in the server file.'];
+    if (setting('sales_autopilot', 'on') !== 'on') $notes[] = ['info', 'Email autopilot is off: emails wait for your approval.'];
+    $o = ''; foreach ($notes as [$k, $t]) $o .= '<p class="sa-note ' . $k . '">' . e($t) . '</p>';
+    return $o;
+}
+
 function sa_foot(): void { echo '<script src="' . url('assets/sales.js') . '?v=1" defer></script>'; page_foot(); }
 
 function sa_sig(array $l): string {
@@ -429,6 +463,13 @@ function app_sales_lead(): void {
     sa_migrate();
     $id = (int) ($_GET['id'] ?? 0);
     if (is_post() && can_edit()) {
+        if (($_POST['what'] ?? '') === 'edit') {
+            $p = []; foreach (['phone', 'email', 'website', 'person'] as $f) $p[$f] = mb_substr(trim((string) ($_POST[$f] ?? '')), 0, 190);
+            $p['next_follow_up'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_POST['next_follow_up'] ?? '')) ? $_POST['next_follow_up'] : '';
+            $p['note'] = mb_substr(trim((string) ($_POST['note'] ?? '')), 0, 500);
+            if ($p['email'] !== '' && !filter_var($p['email'], FILTER_VALIDATE_EMAIL)) { flash('That email address does not look right.'); redirect('sales-lead', ['id' => $id]); }
+            sa_queue('edit_lead', $id, 'edit', $p); flash('Saved. The agent uses the new details from its next sync.'); redirect('sales-lead', ['id' => $id]);
+        }
         $theirs = trim((string) ($_POST['their_reply'] ?? ''));
         if ($theirs !== '') { sa_queue('reply', $id, 'received', ['text' => mb_substr($theirs, 0, 4000)]); flash('Saved. The agent drafts your answer; it appears in Today within about 10 minutes.'); redirect('sales-lead', ['id' => $id]); }
         if (($_POST['what'] ?? '') === 'suppress') { sa_queue('suppress', $id, 'add', ['reason' => mb_substr(trim((string) ($_POST['reason'] ?? '')), 0, 200) ?: 'asked not to be contacted']); flash('Added to the do-not-contact list. The agent will never draft for this business again.'); redirect('sales-lead', ['id' => $id]); }
@@ -442,7 +483,7 @@ function app_sales_lead(): void {
     $sig = json_decode((string) $l['signals'], true) ?: []; $dims = $sig['dims'] ?? []; $facts = array_filter(json_decode((string) $l['facts'], true) ?: [], fn ($v) => $v !== null && $v !== '');
     $drafts = q('SELECT * FROM sa_drafts WHERE lead_id = ? ORDER BY id', [$id])->fetchAll();
     $events = q('SELECT ts, what FROM sa_events WHERE lead_id = ? ORDER BY ts, id', [$id])->fetchAll();
-    $acts = q('SELECT at, kind, action, payload, acked_at FROM sa_actions WHERE (kind IN (\'stage\',\'reply\',\'brief\',\'suppress\') AND target_id = ?) OR (kind = \'draft\' AND target_id IN (SELECT id FROM sa_drafts WHERE lead_id = ?)) ORDER BY id', [$id, $id])->fetchAll();
+    $acts = q('SELECT at, kind, action, payload, acked_at FROM sa_actions WHERE (kind IN (\'stage\',\'reply\',\'brief\',\'suppress\',\'edit_lead\') AND target_id = ?) OR (kind = \'draft\' AND target_id IN (SELECT id FROM sa_drafts WHERE lead_id = ?)) ORDER BY id', [$id, $id])->fetchAll();
     $isUrl = str_starts_with((string) $l['source_url'], 'http');
 
     sa_head($l['business'] . ' · Sales agent', 'sales-leads');
@@ -460,6 +501,9 @@ function app_sales_lead(): void {
     if ($l['website']) echo '<a class="btn" href="' . e(str_starts_with($l['website'], 'http') ? $l['website'] : 'https://' . $l['website']) . '" target="_blank" rel="noopener">Website</a>';
     if ($isUrl) echo '<a class="btn" href="' . e($l['source_url']) . '" target="_blank" rel="noopener">Source: ' . e(parse_url($l['source_url'], PHP_URL_HOST) ?: 'link') . '</a>';
     echo '</div>';
+    if (can_edit()) {
+        echo '<details class="card sa-edit"><summary>Edit contact details, follow-up date or add a note</summary><form method="post" action="' . url('sales-lead', ['id' => $id]) . '" class="sa-form">' . csrf_field() . '<input type="hidden" name="what" value="edit"><div class="sa-row">' . field('Contact person', 'person', (string) $l['person']) . field('Phone', 'phone', (string) $l['phone']) . field('Email', 'email', (string) $l['email'], 'email') . '</div><div class="sa-row">' . field('Website', 'website', (string) $l['website']) . field('Next follow-up', 'next_follow_up', (string) $l['next_follow_up'], 'date') . '</div><label class="field"><span>Note (kept in the history)</span><input name="note" maxlength="500" placeholder="For example: owner is Ahmed, prefers calls after 4 pm"></label><button class="btn primary">Save</button></form></details>';
+    }
     echo '<section class="grid2"><article class="card"><h2>What the source says</h2><blockquote class="sa-quote">' . e($l['found_text']) . '</blockquote>' . ($isUrl ? '' : '<p class="muted small">From Arfan\'s research file. Re-check the listing before sending.</p>');
     echo '<h2 class="sa-h2">Why this score</h2>';
     foreach (SA_DIMS as $k => $name) { $v = $dims[$k] ?? []; echo '<div class="sa-evrow"><span>' . e($name) . '</span><b class="mono">' . (($v['score'] ?? null) === null ? '?' : (int) $v['score'] . '/3') . '</b>' . (!empty($v['evidence']) ? '<q>“' . e(sa_evidence($v['evidence'])) . '”</q>' : '<q class="u">no evidence in the source, counted as unknown</q>') . '</div>'; }
@@ -665,14 +709,13 @@ function sa_send_mail(string $to, string $subject, string $body): bool {
 
 /** Every outreach email says who sent it and how to stop it (Spam Act: identify the sender, working unsubscribe). */
 function sa_footer(string $body): string {
+    $id = trim((string) sa_config()['footer_identity']) ?: 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com';
+    $opt = "If this isn't useful, just reply 'no' and I won't write again.";
     $b = rtrim($body);
-
-    if (stripos($b, 'hello@neboolyte.com') === false) {
-        $b = rtrim(preg_replace('/\n\s*Arfan,? Neboolyte\s*(?=\n|$)/u', "\n", $b . "\n"));   // one signature, with the contact details
-        $opt = "If this isn't useful, just reply 'no' and I won't write again.";
-        $b = rtrim(str_replace($opt, '', $b)) . "\n\nArfan, Neboolyte · neboolyte.com · hello@neboolyte.com\n" . $opt;
-    }
-    return $b;
+    if (str_contains($b, $id)) return $b;
+    $b = rtrim(str_replace($opt, '', $b));
+    $b = rtrim(preg_replace('/\n\s*Arfan,? Neboolyte\s*$/u', '', $b));   // one signature, the full one
+    return $b . "\n\n" . $id . "\n" . $opt;
 }
 
 function sa_sent_today(): int { return (int) qv('SELECT COUNT(*) FROM sa_sent WHERE ok = 1 AND at >= ?', [gmdate('Y-m-d H:i:s', time() - 86400)]); }
@@ -730,4 +773,64 @@ function sa_mail_text(string $raw): string {
     $lines = array_filter(preg_split('/\r?\n/', $part), fn ($l) => !str_starts_with(ltrim($l), '>') && !preg_match('/^\)?\s*$|^A\d+ OK|^\* \d+ FETCH/', $l));
     $txt = trim(implode("\n", $lines));
     return mb_substr(mb_check_encoding($txt, 'UTF-8') ? $txt : mb_convert_encoding($txt, 'UTF-8', 'ISO-8859-1'), 0, 1500);
+}
+
+
+// ---------------- Settings (owner): everything the agent can be told without touching a file ----------------
+
+function app_sales_settings(): void {
+    require_role('owner');
+    sa_migrate();
+    $c = sa_config();
+    $info = json_decode(setting('sales_agent_info', '{}'), true) ?: [];
+    $areas = array_merge((array) ($info['areas'] ?? []), array_map(fn ($a) => $a['name'], (array) $c['extra_areas']));
+    if (is_post()) {
+        $num = fn (string $k, float $lo, float $hi, float $def) => max($lo, min($hi, is_numeric($_POST[$k] ?? null) ? (float) $_POST[$k] : $def));
+        $n = $c;
+        $n['drafts_per_run'] = (int) $num('drafts_per_run', 1, 60, 15);
+        $n['enrich_per_run'] = (int) $num('enrich_per_run', 0, 60, 12);
+        $n['per_run_usd'] = round($num('per_run_usd', 0.2, 20, 2), 2);
+        $n['per_month_usd'] = round($num('per_month_usd', 1, 500, 30), 2);
+        $n['max_per_day'] = (int) $num('max_per_day', 1, 100, 30);
+        $n['autopilot_tiers'] = ($_POST['autopilot_tiers'] ?? '') === 'hot' ? 'hot' : 'all';
+        $n['strict_email'] = !empty($_POST['strict_email']);
+        $n['sectors_off'] = array_values(array_diff(SA_SECTORS, (array) ($_POST['sectors'] ?? [])));
+        $n['areas_off'] = array_values(array_diff($areas, (array) ($_POST['areas'] ?? [])));
+        $n['footer_identity'] = mb_substr(trim((string) ($_POST['footer_identity'] ?? '')), 0, 200);
+        $se = trim((string) ($_POST['summary_email'] ?? '')); $n['summary_email'] = $se !== '' && filter_var($se, FILTER_VALIDATE_EMAIL) ? $se : '';
+        $an = mb_substr(trim((string) ($_POST['area_name'] ?? '')), 0, 60); $ab = preg_replace('/\s+/', '', (string) ($_POST['area_bbox'] ?? ''));
+        if ($an !== '' && preg_match('/^-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?$/', $ab)) {
+            [$w, $so, $ea, $no] = array_map('floatval', explode(',', $ab));
+            if ($w < $ea && $so < $no && $ea - $w <= 0.6 && $no - $so <= 0.6) $n['extra_areas'][] = ['name' => $an, 'bbox' => $ab, 'market' => mb_substr(trim((string) ($_POST['area_market'] ?? '')), 0, 30) ?: 'Global'];
+            else { flash('That area box is not valid or is too large. Use west,south,east,north and keep each side under about 60 km.'); redirect('sales-settings'); }
+        } elseif ($an !== '' || $ab !== '') { flash('To add an area, give both a name and the four corner numbers.'); redirect('sales-settings'); }
+        if (isset($_POST['remove_area'])) $n['extra_areas'] = array_values(array_filter($n['extra_areas'], fn ($a) => $a['name'] !== $_POST['remove_area']));
+        setting_set('sales_config', json_encode($n, JSON_UNESCAPED_UNICODE));
+        setting_set('sales_send_cap', (string) $n['max_per_day']);
+        audit('sales_settings');
+        flash('Saved. The agent picks this up at its next sync, within 10 minutes.');
+        redirect('sales-settings');
+    }
+    sa_head('Settings · Sales agent', 'sales-settings');
+    $chk = fn (bool $on) => $on ? ' checked' : '';
+    echo '<header class="sa-h"><div><p class="crumb">SALES AGENT / SETTINGS</p><h1>Settings</h1></div></header>';
+    echo '<form method="post" action="' . url('sales-settings') . '" class="sa-set">' . csrf_field();
+    echo '<section class="card"><h2>How much it does each day</h2><div class="sa-row"><label class="field"><span>New leads to write to each day</span><input name="drafts_per_run" type="number" min="1" max="60" value="' . (int) $c['drafts_per_run'] . '"><small>Each costs about US$0.04 (analysis plus the message).</small></label><label class="field"><span>Contact lookups each day</span><input name="enrich_per_run" type="number" min="0" max="60" value="' . (int) $c['enrich_per_run'] . '"><small>Finds a phone or email for leads that have none. About US$0.02 each.</small></label></div></section>';
+    echo '<section class="card"><h2>Spending limits</h2><div class="sa-row"><label class="field"><span>Most it may spend in one run (US$)</span><input name="per_run_usd" type="number" step="0.1" min="0.2" max="20" value="' . e((string) $c['per_run_usd']) . '"></label><label class="field"><span>Most it may spend in a month (US$)</span><input name="per_month_usd" type="number" step="1" min="1" max="500" value="' . e((string) $c['per_month_usd']) . '"></label></div><p class="muted small">These are hard stops on the Claude bill. The agent checks them before every call and keeps what it has found when it stops.</p></section>';
+    echo '<section class="card"><h2>Email autopilot</h2><div class="sa-row"><label class="field"><span>Who gets emails without your approval</span><select name="autopilot_tiers"><option value="all"' . ($c['autopilot_tiers'] === 'all' ? ' selected' : '') . '>Every qualified lead with an email (hot and maybe)</option><option value="hot"' . ($c['autopilot_tiers'] === 'hot' ? ' selected' : '') . '>Hot leads only; the rest wait for me</option></select></label><label class="field"><span>Most emails in one day</span><input name="max_per_day" type="number" min="1" max="100" value="' . (int) $c['max_per_day'] . '"><small>It still starts at 5 a day and grows by 2, so a new sender is not marked as spam.</small></label></div>';
+    echo '<label class="sa-check"><input type="checkbox" name="strict_email" value="1"' . $chk((bool) $c['strict_email']) . '> Only auto-email an address that also appears on the business\'s own website or a public page <span class="muted small">(the careful reading of Australian spam law; others wait for your approval)</span></label>';
+    echo '<p class="muted small">Switch autopilot on or off on the Agent tab. WhatsApp, calls and answers to replies are never sent automatically.</p></section>';
+    echo '<section class="card"><h2>Who to look for</h2><p class="muted small">Sectors the free business database is searched for.</p><div class="sa-checks">';
+    foreach (SA_SECTORS as $sname) echo '<label class="sa-check"><input type="checkbox" name="sectors[]" value="' . e($sname) . '"' . $chk(!in_array($sname, (array) $c['sectors_off'], true)) . '> ' . e($sname) . '</label>';
+    echo '</div><h2 class="sa-h2">Where</h2>';
+    if (!$areas) echo '<p class="muted small">The list of areas appears after the agent\'s next sync.</p>';
+    echo '<div class="sa-checks">';
+    foreach ($areas as $an) echo '<label class="sa-check"><input type="checkbox" name="areas[]" value="' . e($an) . '"' . $chk(!in_array($an, (array) $c['areas_off'], true)) . '> ' . e($an) . '</label>';
+    echo '</div>';
+    foreach ((array) $c['extra_areas'] as $ea) echo '<p class="muted small">Added by you: ' . e($ea['name']) . ' <span class="mono">' . e($ea['bbox']) . '</span> <button class="btn small link" name="remove_area" value="' . e($ea['name']) . '">Remove</button></p>';
+    echo '<details class="sa-redraft"><summary>Add a city or area anywhere in the world</summary><div class="sa-row"><label class="field"><span>Name</span><input name="area_name" maxlength="60" placeholder="Doha West Bay"></label><label class="field"><span>Box: west,south,east,north</span><input name="area_bbox" placeholder="51.50,25.30,51.56,25.36"></label><label class="field"><span>Market label</span><input name="area_market" maxlength="30" placeholder="Qatar"></label></div><p class="muted small">Get the four numbers at boundingbox.klokantech.com (choose CSV at the bottom left). Keep the box to one district: big boxes take long to download.</p></details></section>';
+    echo '<section class="card"><h2>Your emails</h2><label class="field"><span>Identity line under every email</span><input name="footer_identity" maxlength="200" value="' . e((string) $c['footer_identity']) . '"><small>Australian spam law asks for your business name and a way to reach you. Add your ABN here, for example: Arfan, Neboolyte (ABN 00 000 000 000) · neboolyte.com · hello@neboolyte.com</small></label>';
+    echo '<label class="field"><span>Send me a summary after each daily run</span><input name="summary_email" type="email" value="' . e((string) $c['summary_email']) . '" placeholder="you@example.com"><small>New leads, emails sent, replies and what needs you. Leave empty for none.</small></label></section>';
+    echo '<p><button class="btn lemon">Save settings</button></p></form>';
+    sa_foot();
 }
