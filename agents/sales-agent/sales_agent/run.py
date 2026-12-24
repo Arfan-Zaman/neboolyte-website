@@ -46,6 +46,15 @@ def load_config() -> dict:
     return cfg
 
 
+def apply_env(cfg: dict) -> dict:
+    """Machine-specific settings from .env (a server with short job limits waits less for the draft batch;
+    the 10-minute sync collects it instead)."""
+    import os
+    if os.environ.get("SALES_BATCH_WAIT", "").isdigit():
+        cfg["budget"]["batch_wait_seconds"] = int(os.environ["SALES_BATCH_WAIT"])
+    return cfg
+
+
 def load_env() -> None:
     """Read .env (KEY=value lines) into the environment without printing anything."""
     import os
@@ -107,7 +116,7 @@ def _by_region(areas: list[dict], n: int, always: list[str] | None = None) -> li
 def run(only: str | None = None, import_files: list[str] | None = None, no_hunts: bool = False,
         scheduled: bool = False) -> int:
     load_env()
-    cfg = load_config()
+    cfg = apply_env(load_config())
     log = Log()
     con = db.connect()
     if scheduled:
