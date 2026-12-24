@@ -148,3 +148,5 @@
 .sa-rates { margin-bottom: 18px; }
 .sa-when { font-size: 12.5px; color: var(--text-2); margin: 10px 0 0; } .sa-when b { color: var(--text); font-weight: 500; } .sa-when.off { color: var(--warn); }
 .sa-inline input { background: var(--bg-1); border: 1px solid var(--hair-2); border-radius: 8px; color: var(--text); padding: 6px 10px; font: 13px var(--sans); }
+.sa-val { width: 170px; min-width: 0 !important; } .sa-gap { color: var(--warn); }
+.sa-h3 .muted { font-weight: 400; margin-left: 6px; }
