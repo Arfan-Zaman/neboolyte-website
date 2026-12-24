@@ -58,7 +58,7 @@ function page_head(string $title, string $active = ''): void {
     $me = $GLOBALS['ME'] ?? null;
     $flash = take_flash();
     echo '<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">';
-    echo '<title>' . e($title) . ' · Neboolyte admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="' . url('assets/admin.css') . '?v=5"><script src="' . url('assets/rail.js') . '?v=3"></script></head>';
+    echo '<title>' . e($title) . ' · Neboolyte admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="' . url('assets/admin.css') . '?v=6"><script src="' . url('assets/rail.js') . '?v=3"></script></head>';
     echo '<body class="' . ($me ? 'app' : 'bare') . '">';
     if ($me) {
         $newCount = (int) qv("SELECT COUNT(*) FROM leads WHERE stage = 'new'");

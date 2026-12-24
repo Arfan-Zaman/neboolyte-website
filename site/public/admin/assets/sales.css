@@ -172,3 +172,35 @@
 .sa-bulkbar { display: flex; gap: 10px; align-items: center; margin: 0 0 10px; } .sa-bulkbar select { width: auto; min-width: 220px; }
 .sa-tick { width: 34px; } .sa-tick input, #sa-all { width: auto; min-height: 0; padding: 0; accent-color: var(--indigo); }
 .sa-altbody { background: var(--bg-3); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; margin: 10px 0; }
+
+/* Send run: one hand-sent message at a time, built for a phone. Lemon sits on the next tap only. */
+.sa-sr { max-width: 640px; }
+.sa-sr-h { margin-bottom: 14px; }
+.sa-sr-h h1 { font: 500 26px/1.2 var(--display); letter-spacing: -.03em; margin: 0 0 12px; }
+.sa-sr-bar { display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; background: var(--bg-3); overflow: hidden; appearance: none; -webkit-appearance: none; margin: 0 0 8px; }
+.sa-sr-bar::-webkit-progress-bar { background: var(--bg-3); }
+.sa-sr-bar::-webkit-progress-value { background: var(--indigo); border-radius: 3px; }
+.sa-sr-bar::-moz-progress-bar { background: var(--indigo); border-radius: 3px; }
+.sa-sr-chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 14px; padding-bottom: 2px; }
+.sa-sr-chips a { flex: none; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--hair-2); color: var(--text-2); text-decoration: none; font-size: 13px; }
+.sa-sr-chips a[aria-current="true"] { background: rgba(70, 80, 245, .16); border-color: rgba(70, 80, 245, .45); color: var(--text); }
+.sa-sr-chips b { font: 500 12px var(--mono); color: var(--indigo-ink); margin-left: 4px; }
+.sa-sr-card { margin-bottom: 18px; }
+.sa-sr-card h2 { font: 500 21px/1.25 var(--display); letter-spacing: -.02em; margin: 0; }
+.sa-sr-num { font-size: 20px; margin: 12px 0 0; color: var(--text); }
+.sa-sr-card .sa-stage { padding: 22px 16px 16px; }
+.sa-sr-card .sa-bubble { max-width: 94%; }
+.sa-sr-acts { display: grid; gap: 10px; margin-top: 16px; }
+.sa-sr-acts .btn { min-height: 48px; font-size: 15px; }
+.sa-sr-go { width: 100%; text-align: center; }
+.sa-sr-out { display: flex; gap: 8px; flex-wrap: wrap; }
+.sa-sr-out .btn { flex: 1 1 0; white-space: nowrap; }
+.sa-sr-out .sa-sr-done { flex: 1 1 100%; }
+.sa-sr-heard { margin: 0; } .sa-sr-heard textarea { width: 100%; }
+.sa-sr-card.went .sa-sr-go { background: var(--bg-3); border-color: var(--hair-2); color: var(--text); font-weight: 500; box-shadow: none; }
+.sa-sr-card.went .sa-sr-done { background: var(--lemon); border-color: var(--lemon); color: #0C0D11; font-weight: 600; }
+.sa-sr-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
+/* Phones: the page column never grows wider than the screen; the tab strip scrolls sideways inside it instead. */
+main { grid-template-columns: minmax(0, 1fr); }
+.sa-top, .sa-tabs { min-width: 0; }
+.sa-tabs { scrollbar-width: none; } .sa-tabs::-webkit-scrollbar { display: none; }

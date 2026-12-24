@@ -70,7 +70,7 @@ function sa_config(): array {
     $c = json_decode(setting('sales_config', '{}'), true);
     return (is_array($c) ? $c : []) + ['drafts_per_run' => 15, 'enrich_per_run' => 12, 'per_run_usd' => 2.0, 'per_month_usd' => 30.0, 'autopilot_tiers' => 'all',
         'strict_email' => false, 'max_per_day' => 30, 'sectors_off' => [], 'areas_off' => [], 'extra_areas' => [],
-        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false];
+        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10];
 }
 
 /** Pending count for the sidebar badge; zero when the section is not set up yet. */
@@ -83,7 +83,7 @@ function sa_pending_count(): int {
 function sa_json(array $o, int $code = 200): never {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 
@@ -121,6 +121,28 @@ function sales_sync(): never {
         sa_json(['ok' => sa_send_mail($to, mb_substr((string) ($in['subject'] ?? 'Sales agent summary'), 0, 200), mb_substr((string) ($in['body'] ?? ''), 0, 6000))]);
     }
     if (($in['op'] ?? '') === 'inbox') sa_json(sa_inbox((array) ($in['addresses'] ?? []), (string) ($in['since'] ?? '')) + ['autopilot' => setting('sales_autopilot', 'on')]);
+    if (($in['op'] ?? '') === 'backup') {
+        // The newest checked snapshot the agent made beside this site, for a computer that is not this server.
+        $dir = nb_conf_dir() . '/sales-agent/data/backups';
+        $name = (string) ($in['name'] ?? '');
+        if ($name === '') { $files = glob($dir . '/leads-*.sqlite.gz') ?: []; sort($files); $name = $files ? basename((string) end($files)) : ''; }
+        if (!preg_match('/^leads-\d{4}-\d{2}-\d{2}\.sqlite\.gz$/', $name) || !is_file($dir . '/' . $name)) sa_json(['ok' => false, 'message' => 'the server has no snapshot yet']);
+        $f = $dir . '/' . $name; $size = (int) filesize($f); $off = max(0, (int) ($in['offset'] ?? 0));
+        $chunk = $off < $size ? (string) file_get_contents($f, false, null, $off, 768 * 1024) : '';
+        $out = ['ok' => true, 'name' => $name, 'bytes' => $size, 'offset' => $off, 'data' => base64_encode($chunk), 'done' => $off + strlen($chunk) >= $size];
+        if ($off === 0) { $out['sha256'] = hash_file('sha256', $f); audit('sales_backup', $name, 'download started'); }
+        if ($out['done']) {   // what only the admin holds: the send log, settings and decisions the agent has not applied yet
+            $out['extra'] = ['made' => now(), 'settings' => sa_config(), 'autopilot' => setting('sales_autopilot', 'on'),
+                'sent' => q('SELECT * FROM sa_sent ORDER BY id')->fetchAll(), 'decisions_waiting' => q('SELECT * FROM sa_actions WHERE acked_at IS NULL ORDER BY id')->fetchAll()];
+        }
+        sa_json($out);
+    }
+    if (($in['op'] ?? '') === 'backup_done') {
+        setting_set('sales_backup_pulled', now());
+        setting_set('sales_backup_info', (string) json_encode(['name' => mb_substr((string) ($in['name'] ?? ''), 0, 40), 'leads' => (int) ($in['leads'] ?? 0), 'drafts' => (int) ($in['drafts'] ?? 0),
+            'bytes' => (int) ($in['bytes'] ?? 0), 'kept' => (int) ($in['kept'] ?? 0), 'where' => mb_substr((string) ($in['where'] ?? 'computer'), 0, 20)]));
+        sa_json(['ok' => true]);
+    }
     if (($in['op'] ?? '') !== 'push') sa_json(['error' => 'unknown op'], 400);
 
     $db = nb_db(); $db->beginTransaction();
@@ -212,10 +234,10 @@ function sa_queue(string $kind, ?int $target, ?string $action, array $payload = 
 function sa_head(string $title, string $tab): void {
     sa_migrate();
     page_head($title, 'sales');
-    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=1">';
+    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=2">';
     $pending = sa_pending_count();
     $seen = setting('sales_agent_seen', '');
-    $tabs = ['sales' => 'Today', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs', 'sales-settings' => 'Settings'];
+    $tabs = ['sales' => 'Today', 'sales-run' => 'Send run', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs', 'sales-settings' => 'Settings'];
     echo '<div class="sa-top"><nav class="sa-tabs" aria-label="Sales agent">';
     foreach ($tabs as $r => $l) echo '<a href="' . url($r) . '"' . ($r === $tab ? ' aria-current="page"' : '') . '>' . e($l) . ($r === 'sales' && $pending ? ' <b>' . $pending . '</b>' : '') . '</a>';
     echo '</nav><p class="sa-meta">' . ($seen ? 'agent synced ' . e(ago($seen)) : 'agent not connected yet') . '</p></div>';
@@ -231,12 +253,15 @@ function sa_health(): string {
     if ($c['per_month_usd'] > 0 && $spent >= 0.85 * $c['per_month_usd']) $notes[] = ['warn', 'This month has used US$' . number_format($spent, 2) . ' of the US$' . number_format((float) $c['per_month_usd'], 0) . ' cap. The agent stops at the cap; raise it in Settings if you want it to keep going.'];
     try { $failed = (int) qv('SELECT COUNT(*) FROM sa_sent WHERE ok = 0 AND at >= ?', [gmdate('Y-m-d H:i:s', time() - 86400)]); } catch (Throwable) { $failed = 0; }
     if ($failed) $notes[] = ['warn', $failed . ' email' . ($failed === 1 ? '' : 's') . ' could not be sent in the last day. Check the hello@ mailbox password in the server file.'];
-    if (setting('sales_autopilot', 'on') !== 'on') $notes[] = ['info', 'Email autopilot is off: emails wait for your approval.'];
+    $bp = setting('sales_backup_pulled', '');
+    $bdays = $bp === '' ? null : (int) floor((time() - strtotime($bp . ' UTC')) / 86400);
+    if ($seen !== '' && $bdays !== null && $bdays >= 3) $notes[] = ['warn', 'The newest copy of the lead store kept off this server is ' . $bdays . ' days old. Your Mac collects one each morning when it is switched on; see Backups on the Agent tab.'];
+    if (setting('sales_autopilot', 'on') !== 'on' && !empty($c['cold_email'])) $notes[] = ['info', 'Email autopilot is off: emails wait for your approval.'];
     $o = ''; foreach ($notes as [$k, $t]) $o .= '<p class="sa-note ' . $k . '">' . e($t) . '</p>';
     return $o;
 }
 
-function sa_foot(): void { echo '<script src="' . url('assets/sales.js') . '?v=1" defer></script>'; page_foot(); }
+function sa_foot(): void { echo '<script src="' . url('assets/sales.js') . '?v=2" defer></script>'; page_foot(); }
 
 function sa_sig(array $l): string {
     $o = '<span class="sa-sig" title="' . e(implode(' · ', array_map(fn ($k, $n) => $n . ': ' . ($l[$k] === null ? 'unknown' : $l[$k] . '/3'), array_keys(SA_DIMS), SA_DIMS))) . '">';
@@ -260,13 +285,27 @@ function sa_send_link(array $d): ?array {
     if ($d['channel'] === 'phone' && $d['phone']) return ['tel:' . $d['phone'], 'Call ' . $d['phone']];
     return null;
 }
+/** The lead's timezone: the one stored with the lead when the agent knows the area, else a guess from the country. */
+function sa_tz(array $l): ?string {
+    $f = json_decode((string) ($l['facts'] ?? ''), true);
+    $tz = is_array($f) ? (string) ($f['tz'] ?? '') : '';
+    if ($tz === '') $tz = ['UAE' => 'Asia/Dubai', 'United Arab Emirates' => 'Asia/Dubai', 'Australia' => 'Australia/Sydney', 'UK' => 'Europe/London', 'United Kingdom' => 'Europe/London', 'England' => 'Europe/London', 'India' => 'Asia/Kolkata', 'Bangladesh' => 'Asia/Dhaka', 'Saudi Arabia' => 'Asia/Riyadh', 'Qatar' => 'Asia/Qatar'][trim((string) ($l['country'] ?? ''))] ?? '';
+    if ($tz === '') return null;
+    try { new DateTimeZone($tz); return $tz; } catch (Throwable) { return null; }
+}
+/** true: a fair hour to reach them now. false: not now. null: we cannot place them. */
+function sa_fair(array $l): ?bool {
+    $tz = sa_tz($l); if (!$tz) return null;
+    $now = new DateTime('now', new DateTimeZone($tz)); $h = (int) $now->format('G');
+    return $h >= 9 && $h < 18 && (int) $now->format('N') !== 7;
+}
 /** Their local time and whether now is a fair hour to message or call. Only for countries we can place. */
 function sa_when(array $l): string {
-    $tz = ['UAE' => 'Asia/Dubai', 'United Arab Emirates' => 'Asia/Dubai', 'Australia' => 'Australia/Sydney', 'UK' => 'Europe/London', 'United Kingdom' => 'Europe/London', 'England' => 'Europe/London', 'India' => 'Asia/Kolkata', 'Bangladesh' => 'Asia/Dhaka', 'Saudi Arabia' => 'Asia/Riyadh', 'Qatar' => 'Asia/Qatar'][trim((string) ($l['country'] ?? ''))] ?? null;
+    $tz = sa_tz($l);
     if (!$tz) return '';
     $now = new DateTime('now', new DateTimeZone($tz)); $h = (int) $now->format('G'); $dow = (int) $now->format('N');
     $ok = $h >= 9 && $h < 18 && $dow !== 7;
-    return '<p class="sa-when' . ($ok ? '' : ' off') . '">Their time now: <b>' . $now->format('D g:i a') . '</b> · ' . ($ok ? 'a fair time to reach them' : 'outside 9 am to 6 pm or a Sunday: approve now, send later') . '</p>';
+    return '<p class="sa-when' . ($ok ? '' : ' off') . '">Their time now: <b>' . $now->format('D g:i a') . '</b> · ' . ($ok ? 'a fair time to reach them' : 'outside 9 am to 6 pm or a Sunday: better reached in their working hours') . '</p>';
 }
 function sa_next(array $l, ?array $d): string {
     if ($d && $d['status'] === 'pending') return $d['kind'] === 'first' ? 'Draft to approve' : 'Follow-up due';
@@ -325,7 +364,7 @@ function app_sales(): void {
         $next = (int) ($_POST['next'] ?? 0);
         redirect('sales', $next ? ['d' => $next] : []);
     }
-    $draftCols = 'd.*, l.business, l.sector, l.city, l.country, l.source, l.source_url, l.phone, l.email, l.contact_url, l.tier, l.score, l.signals, l.fit, l.urgency, l.ability_to_pay, l.untapped';
+    $draftCols = 'd.*, l.business, l.sector, l.city, l.country, l.source, l.source_url, l.phone, l.email, l.contact_url, l.tier, l.score, l.signals, l.fit, l.urgency, l.ability_to_pay, l.untapped, l.facts';
     $queue = q("SELECT $draftCols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status IN ('pending','redrafting') ORDER BY d.kind = 'reply' DESC, d.kind != 'first', l.tier = 'hot' DESC, l.score DESC, d.id")->fetchAll();
     $ready = q("SELECT $draftCols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status = 'approved' ORDER BY d.decided")->fetchAll();
     $talking = q("SELECT id, business, stage, next_follow_up FROM sa_leads WHERE stage IN ('replied','call_booked') ORDER BY updated DESC")->fetchAll();
@@ -341,6 +380,7 @@ function app_sales(): void {
         echo '<li><b>Every morning the agent finds businesses</b> that fit Neboolyte, studies each one, and writes a message about the one gap it found. You do not start anything.</li>';
         echo '<li><b>First contact is by WhatsApp, call, job-post bid or forum answer.</b> Email is kept for people who have replied or enquired, because the host\'s rules forbid cold email.</li>';
         echo '<li><b>This page is what needs you:</b> WhatsApp messages, call scripts and forms. Read the message, change any words you like, then press Approve. Use the button that appears to open WhatsApp and send it, then press “I sent it”.</li>';
+        echo '<li><b>Send run is the fast way,</b> best on your phone: one message at a time, one tap to open WhatsApp or call, then “I sent it”.</li>';
         echo '<li><b>When someone answers,</b> open that lead, paste what they wrote into “They replied?”, and the agent drafts your answer. Email replies are picked up automatically.</li>';
         echo '<li><b>Move the lead along</b> on its page or on Pipeline: Replied, Call booked (the agent writes your call notes), Won or Lost.</li>';
         echo '</ol><p class="muted small">The agent never invents facts: every score and message shows the evidence and the page it came from. Open this guide again any time from the Agent tab.</p></section>';
@@ -348,6 +388,8 @@ function app_sales(): void {
     echo '<header class="sa-h"><div><p class="crumb">SALES AGENT / TODAY / ' . e(local_time(now(), 'D j M')) . '</p><h1>' . ($n ? 'Today. ' . $n . ' thing' . ($n === 1 ? ' needs' : 's need') . ' you.' : 'Today. Nothing waiting.') . '</h1></div>';
     echo '<div class="stats"><div class="stat"><span>Replies to answer</span><strong>' . $answers . '</strong></div><div class="stat"><span>To approve</span><strong>' . $firsts . '</strong></div><div class="stat"><span>Follow-ups due</span><strong>' . $fups . '</strong></div><div class="stat"><span>Ready to send</span><strong>' . count($ready) . '</strong></div><div class="stat"><span>Replies</span><strong>' . ($stage['replied'] ?? 0) . '</strong></div><div class="stat"><span>Calls booked</span><strong>' . ($stage['call_booked'] ?? 0) . '</strong></div></div></header>';
 
+    $byHand = count(array_filter(array_merge($queue, $ready), fn ($x) => !in_array($x['channel'], ['email', 'tender_form'], true) && $x['status'] !== 'redrafting'));
+    if ($byHand) echo '<p class="sa-sr-cta"><a class="btn primary" href="' . url('sales-run') . '">Start the send run</a><span class="muted small">' . $byHand . ' to send by hand, one at a time. Made for your phone.</span></p>';
     if ($ready) {
         $mailReady = count(array_filter($ready, fn ($d) => $d['channel'] === 'email' && $d['email']));
         echo '<section class="sa-send"><h2>Approved. Emails send when you approve; these need your own hand (WhatsApp, calls, forms).</h2>';
@@ -415,6 +457,116 @@ function app_sales(): void {
     if (!$talking) echo '<p class="muted small">No replies yet. When someone answers, open the lead and set it to Replied.</p>';
     foreach ($talking as $l) echo '<a class="sa-li" href="' . url('sales-lead', ['id' => $l['id']]) . '"><b>' . e($l['business']) . '</b><span>' . e(SA_STAGES[$l['stage']]) . '</span></a>';
     echo '</article></section>';
+    sa_foot();
+}
+
+// ---------------- Send run: one hand-sent message at a time, built for a phone ----------------
+
+const SA_RUN_GROUPS = ['whatsapp' => 'WhatsApp', 'phone' => 'Calls', 'bid' => 'Job posts', 'other' => 'Other'];
+
+function sa_run_group(string $ch): string { return $ch !== 'other' && isset(SA_RUN_GROUPS[$ch]) ? $ch : 'other'; }
+/** Drafts set aside until a later day: [draft id => the first local day they come back]. */
+function sa_run_later(): array {
+    $m = json_decode(setting('sales_run_later', '{}'), true); $today = local_time(now(), 'Y-m-d');
+    return array_filter(is_array($m) ? $m : [], fn ($d) => is_string($d) && $d > $today);
+}
+function sa_sent_by_hand_today(): int {
+    $from = (new DateTime('today', new DateTimeZone('Australia/Adelaide')))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    return (int) qv("SELECT COUNT(*) FROM sa_drafts WHERE status = 'sent' AND channel != 'email' AND decided >= ?", [$from]);
+}
+
+function app_sales_run(): void {
+    sa_migrate();
+    $ch = (string) ($_GET['ch'] ?? ''); if (!isset(SA_RUN_GROUPS[$ch])) $ch = '';
+    $back = $ch ? ['ch' => $ch] : [];
+    if (is_post() && can_edit()) {
+        $id = (int) ($_POST['draft_id'] ?? 0); $act = (string) ($_POST['action'] ?? '');
+        $d = $id ? q1('SELECT d.*, l.business FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.id = ?', [$id]) : null;
+        if ($d && in_array($d['status'], ['pending', 'approved'], true) && $d['channel'] !== 'email') {
+            $body = isset($_POST['body']) ? str_replace("\r\n", "\n", trim((string) $_POST['body'])) : '';
+            if ($body === '') $body = (string) $d['body'];
+            $edited = $body !== (string) $d['body'];
+            if ($act === 'use_alt' && $d['alt_body']) { sa_queue('draft', $id, 'save', ['body' => $d['alt_body'], 'alt_body' => $d['body']]); redirect('sales-run', $back + ['d' => $id]); }
+            if ($act === 'sent') {
+                if ($d['status'] === 'pending') sa_queue('draft', $id, 'approve', ['body' => $body]);
+                elseif ($edited) sa_queue('draft', $id, 'save', ['body' => $body]);
+                sa_queue('draft', $id, 'sent');
+                $heard = mb_substr(trim((string) ($_POST['heard'] ?? '')), 0, 2000);
+                if ($heard !== '') { sa_queue('reply', (int) $d['lead_id'], 'received', ['text' => 'On a call they said: ' . $heard]); flash('Logged. The agent writes your next step from what they said; it appears on Today within about 10 minutes.'); }
+                else flash($d['channel'] === 'phone' ? 'Call logged for ' . $d['business'] . '. Follow-ups are scheduled.' : 'Marked sent to ' . $d['business'] . '. Follow-ups are scheduled.');
+            } elseif ($act === 'later' || $act === 'no_answer') {
+                if ($edited) sa_queue('draft', $id, 'save', ['body' => $body]);
+                $m = sa_run_later(); $m[$id] = date('Y-m-d', strtotime(local_time(now(), 'Y-m-d') . ' +1 day'));
+                setting_set('sales_run_later', (string) json_encode($m));
+                if ($act === 'no_answer') sa_queue('attempt', (int) $d['lead_id'], 'no_answer', ['what' => 'call, no answer']);
+                flash($act === 'no_answer' ? 'No answer noted on the lead. It comes back tomorrow.' : 'Set aside. It comes back tomorrow.');
+            } elseif ($act === 'lost') { sa_queue('draft', $id, 'lost'); flash('Lead closed as not a fit.'); }
+        }
+        redirect('sales-run', $back);
+    }
+
+    $cols = 'd.*, l.business, l.sector, l.city, l.country, l.source_url, l.phone, l.email, l.contact_url, l.tier, l.score, l.facts';
+    $all = q("SELECT $cols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status IN ('pending','approved') AND d.channel NOT IN ('email','tender_form') ORDER BY d.status = 'approved' DESC, l.tier = 'hot' DESC, l.score DESC, d.id")->fetchAll();
+    $later = sa_run_later(); $rows = []; $counts = array_fill_keys(array_keys(SA_RUN_GROUPS), 0); $aside = 0;
+    foreach ($all as $i => $r) {
+        if (isset($later[(int) $r['id']])) { $aside++; continue; }
+        $g = sa_run_group((string) $r['channel']); $counts[$g]++;
+        if ($ch && $g !== $ch) continue;
+        $fair = sa_fair($r);
+        // answers first, then follow-ups that are due, then first messages; inside each, people it is a fair hour to reach now
+        $r['_rank'] = [$r['kind'] === 'reply' ? 0 : (in_array($r['kind'], ['day3', 'day7'], true) ? 1 : 2), $fair === true ? 0 : ($fair === null ? 1 : 2), $i];
+        $r['_fair'] = $fair; $r['_g'] = $g; $rows[] = $r;
+    }
+    usort($rows, fn ($a, $b) => $a['_rank'] <=> $b['_rank']);
+    $total = array_sum($counts); $left = count($rows);
+    $target = max(1, (int) (sa_config()['run_target'] ?? 10)); $done = sa_sent_by_hand_today();
+
+    sa_head('Send run · Sales agent', 'sales-run');
+    echo '<div class="sa-sr"><header class="sa-sr-h"><p class="crumb">SALES AGENT / SEND RUN / ' . e(strtoupper(local_time(now(), 'D j M'))) . '</p><h1>' . ($left ? 'Send run. ' . $left . ' to go.' : 'Send run. Nothing left.') . '</h1>';
+    echo '<progress class="sa-sr-bar" max="' . $target . '" value="' . min($done, $target) . '" aria-label="Sent by hand today"></progress>';
+    echo '<p class="sa-meta">' . $done . ' of ' . $target . ' sent by hand today' . ($done >= $target ? ' · target reached' : '') . ($aside ? ' · ' . $aside . ' set aside until tomorrow' : '') . '</p></header>';
+    if ($total) {
+        echo '<nav class="sa-sr-chips" aria-label="Which kind"><a href="' . url('sales-run') . '"' . ($ch === '' ? ' aria-current="true"' : '') . '>All <b>' . $total . '</b></a>';
+        foreach (SA_RUN_GROUPS as $k => $label) if ($counts[$k]) echo '<a href="' . url('sales-run', ['ch' => $k]) . '"' . ($ch === $k ? ' aria-current="true"' : '') . '>' . e($label) . ' <b>' . $counts[$k] . '</b></a>';
+        echo '</nav>';
+    }
+    if (!$rows) {
+        echo '<section class="card sa-clear"><h2>' . ($aside ? 'Done for today.' : 'Nothing to send by hand.') . '</h2><p class="muted">' . ($aside ? $aside . ' set aside come back tomorrow. ' : '') . 'The agent writes new messages every morning; approve or edit them on <a href="' . url('sales') . '">Today</a>.</p></section></div>';
+        sa_foot(); return;
+    }
+    $cur = 0; $want = (int) ($_GET['d'] ?? 0); foreach ($rows as $i => $r) if ((int) $r['id'] === $want) $cur = $i;
+    $d = $rows[$cur]; $g = $d['_g']; $wa = $g === 'whatsapp' ? sa_wa($d['phone']) : null;
+    $link = str_starts_with((string) $d['contact_url'], 'http') ? (string) $d['contact_url'] : (str_starts_with((string) $d['source_url'], 'http') ? (string) $d['source_url'] : '');
+    $tel = preg_replace('/[^\d+]/', '', (string) $d['phone']);
+
+    echo '<form method="post" action="' . url('sales-run', $back) . '" class="card sa-sr-card" id="sa-sr">' . csrf_field() . '<input type="hidden" name="draft_id" value="' . (int) $d['id'] . '">';
+    echo '<p class="crumb">' . e(strtoupper((SA_KIND[$d['kind']] ?? $d['kind']) . ' · ' . SA_RUN_GROUPS[$g])) . ' · ' . ($cur + 1) . ' OF ' . $left . '</p>';
+    echo '<div class="sa-fh"><div><h2>' . e($d['business']) . '</h2><p class="muted small">' . e(sa_where($d)) . '</p></div><a class="btn small" href="' . url('sales-lead', ['id' => $d['lead_id']]) . '">Details</a></div>';
+    echo sa_when($d);
+    if ($g === 'phone' && $d['phone']) echo '<p class="sa-sr-num mono">' . e($d['phone']) . '</p>';
+    $cap = ['whatsapp' => 'WhatsApp · to ' . $d['phone'], 'phone' => 'Your call script', 'bid' => 'Your bid', 'other' => SA_CH[$d['channel']] ?? 'Message'][$g];
+    if ($g === 'whatsapp') echo '<div class="sa-stage wa"><span class="cap">' . e($cap) . '</span><div class="sa-bubble"><textarea name="body" data-grow aria-label="Message">' . e($d['body']) . '</textarea><span class="tick">preview</span></div></div>';
+    else echo '<div class="sa-stage plain"><span class="cap">' . e($cap) . '</span><textarea name="body" data-grow aria-label="Message">' . e($d['body']) . '</textarea></div>';
+    if (!empty($d['alt_body']) && can_edit()) echo '<details class="sa-redraft sa-alt"><summary>Other language version (Arabic or English)</summary><p dir="auto" class="sa-altbody">' . nl2br(e($d['alt_body'])) . '</p><div class="sa-row"><button class="btn" name="action" value="use_alt">Use this version</button><span class="muted small">Written by the agent. Have an Arabic speaker read it the first few times.</span></div></details>';
+    if ($d['why']) echo '<p class="muted small">Built from: ' . e($d['why']) . '</p>';
+    if (can_edit()) {
+        echo '<div class="sa-sr-acts">';
+        if ($g === 'whatsapp' && $wa) echo '<a class="btn lemon sa-sr-go" data-go="wa" data-base="https://wa.me/' . e($wa) . '" href="https://wa.me/' . e($wa) . '?text=' . rawurlencode((string) $d['body']) . '" target="_blank" rel="noopener">Open WhatsApp</a>';
+        elseif ($g === 'phone' && $tel !== '') echo '<a class="btn lemon sa-sr-go" data-go="tel" href="tel:' . e($tel) . '">Call ' . e($d['phone']) . '</a>';
+        elseif ($link !== '') echo '<a class="btn lemon sa-sr-go" data-go="copy" href="' . e($link) . '" target="_blank" rel="noopener">' . ($g === 'bid' ? 'Copy the bid and open the job post' : 'Copy the message and open the page') . '</a>';
+        else echo '<button type="button" class="btn lemon sa-sr-go" data-go="copy">Copy the message</button><p class="sa-note warn">No number or link is on record for this lead. Add one under Details.</p>';
+        if ($g === 'phone') echo '<label class="field sa-sr-heard"><span>What did they say? Optional: the agent writes your next step from it.</span><textarea name="heard" rows="2" maxlength="2000"></textarea></label>';
+        echo '<div class="sa-sr-out"><button class="btn primary sa-sr-done" name="action" value="sent">' . ($g === 'phone' ? 'Spoke to them' : 'I sent it') . '</button>';
+        if ($g === 'phone') echo '<button class="btn" name="action" value="no_answer">No answer</button>';
+        echo '<button class="btn" name="action" value="later">Later</button><button class="btn link" name="action" value="lost" data-confirm="Close this lead as not a fit? Its drafts are skipped.">Not a fit</button></div></div>';
+    }
+    echo '</form>';
+    if ($left > 1) {
+        echo '<section class="card"><div class="card-head"><h2>Up next</h2><span class="muted small">' . ($left - 1) . '</span></div>';
+        foreach (array_slice(array_merge(array_slice($rows, $cur + 1), array_slice($rows, 0, $cur)), 0, 6) as $x) echo '<a class="sa-li" href="' . url('sales-run', $back + ['d' => $x['id']]) . '"><b>' . e($x['business']) . '</b><small>' . e(SA_RUN_GROUPS[$x['_g']]) . ($x['city'] ? ' · ' . e($x['city']) : '') . '</small><span>' . ($x['_fair'] === true ? 'fair time now' : ($x['_fair'] === false ? 'outside their hours' : '')) . '</span></a>';
+        echo '</section>';
+    }
+    echo '</div>';
     sa_foot();
 }
 
@@ -677,6 +829,11 @@ function app_sales_agent(): void {
     if ($sentRows) { echo '<table class="tbl dense"><thead><tr><th>When</th><th>To</th><th>Subject</th><th>How</th></tr></thead><tbody>'; foreach ($sentRows as $x) echo '<tr><td class="mono small">' . e(local_time($x['at'], 'j M, g:i a')) . '</td><td>' . e($x['business'] ?: $x['to_addr']) . '<small>' . e($x['to_addr']) . '</small></td><td>' . e($x['subject']) . '</td><td>' . ($x['ok'] ? ($x['auto'] ? '<span class="badge">autopilot</span>' : '<span class="badge">you</span>') : '<span class="badge warn">failed</span>') . '</td></tr>'; echo '</tbody></table>'; }
     else echo '<p class="muted small">No emails sent through the agent yet.</p>';
     echo '</section>';
+    $bk = is_array($info['backup'] ?? null) ? $info['backup'] : null; $bi = json_decode(setting('sales_backup_info', '{}'), true) ?: []; $bp = setting('sales_backup_pulled', '');
+    echo '<section class="card"><div class="card-head"><h2>Backups</h2><span class="muted small">leads, drafts, do-not-contact list</span></div><table class="tbl dense"><tbody>';
+    echo '<tr><td>On this server</td><td>' . ($bk ? 'snapshot made ' . e(ago(str_replace('T', ' ', (string) ($bk['at'] ?? '')))) . ' <small>' . (int) ($bk['leads'] ?? 0) . ' leads · ' . (int) ($bk['drafts'] ?? 0) . ' drafts · checked that it opens · 14 days kept</small>' : '<span class="muted">none yet; the agent makes the first one at its next check</span>') . '</td></tr>';
+    echo '<tr><td>Off this server</td><td>' . ($bp !== '' ? 'copied to your ' . e($bi['where'] ?? 'computer') . ' ' . e(ago($bp)) . ' <small>' . (int) ($bi['leads'] ?? 0) . ' leads · checked that it opens · ' . (int) ($bi['kept'] ?? 0) . ' day' . (((int) ($bi['kept'] ?? 0)) === 1 ? '' : 's') . ' kept there</small>' : '<span class="muted">not yet. Until a copy leaves this server, everything is in one place.</span>') . '</td></tr>';
+    echo '</tbody></table><p class="muted small">Your Mac collects the newest snapshot every morning (and whenever it starts), over the same signed link the agent uses, and checks that it opens. To bring a copy back: <span class="mono">./agent restore &lt;file&gt;</span> in the agent folder; the store it replaces is kept beside it.</p></section>';
     echo '<section class="card"><div class="card-head"><h2>Requests</h2><span class="muted small">newest first</span></div>';
     if (!$queued) echo '<p class="muted small">Nothing requested yet.</p>';
     else { echo '<table class="tbl dense"><thead><tr><th>When</th><th>Request</th><th>Status</th></tr></thead><tbody>'; foreach ($queued as $a) { $p = json_decode((string) $a['payload'], true) ?: []; $label = ['run_now' => 'Run now', 'hunt' => 'Hunt: ' . ($p['brief'] ?? ''), 'add_lead' => 'Add lead: ' . ($p['business'] ?? '')][$a['kind']] ?? $a['kind']; echo '<tr><td class="mono small">' . e(local_time($a['at'], 'j M, g:i a')) . '</td><td>' . e(mb_strimwidth($label, 0, 120, '…')) . '</td><td>' . ($a['acked_at'] ? '<span class="badge">done' . ($a['result'] && $a['result'] !== 'ok' ? ': ' . e($a['result']) : '') . '</span>' : '<span class="badge warn">waiting for the agent</span>') . '</td></tr>'; } echo '</tbody></table>'; }
@@ -829,6 +986,7 @@ function app_sales_settings(): void {
         $n['per_run_usd'] = round($num('per_run_usd', 0.2, 20, 2), 2);
         $n['per_month_usd'] = round($num('per_month_usd', 1, 500, 30), 2);
         $n['max_per_day'] = (int) $num('max_per_day', 1, 100, 30);
+        $n['run_target'] = (int) $num('run_target', 1, 100, 10);
         $n['autopilot_tiers'] = ($_POST['autopilot_tiers'] ?? '') === 'hot' ? 'hot' : 'all';
         $n['strict_email'] = !empty($_POST['strict_email']);
         $n['cold_email'] = !empty($_POST['cold_email']);
@@ -853,7 +1011,7 @@ function app_sales_settings(): void {
     $chk = fn (bool $on) => $on ? ' checked' : '';
     echo '<header class="sa-h"><div><p class="crumb">SALES AGENT / SETTINGS</p><h1>Settings</h1></div></header>';
     echo '<form method="post" action="' . url('sales-settings') . '" class="sa-set">' . csrf_field();
-    echo '<section class="card"><h2>How much it does each day</h2><div class="sa-row"><label class="field"><span>New leads to write to each day</span><input name="drafts_per_run" type="number" min="1" max="60" value="' . (int) $c['drafts_per_run'] . '"><small>Each costs about US$0.04 (analysis plus the message).</small></label><label class="field"><span>Contact lookups each day</span><input name="enrich_per_run" type="number" min="0" max="60" value="' . (int) $c['enrich_per_run'] . '"><small>Finds a phone or email for leads that have none. About US$0.02 each.</small></label></div></section>';
+    echo '<section class="card"><h2>How much it does each day</h2><div class="sa-row"><label class="field"><span>Messages to send by hand each day (send run target)</span><input name="run_target" type="number" min="1" max="100" value="' . (int) $c['run_target'] . '"></label><label class="field"><span>New leads to write to each day</span><input name="drafts_per_run" type="number" min="1" max="60" value="' . (int) $c['drafts_per_run'] . '"><small>Each costs about US$0.04 (analysis plus the message).</small></label><label class="field"><span>Contact lookups each day</span><input name="enrich_per_run" type="number" min="0" max="60" value="' . (int) $c['enrich_per_run'] . '"><small>Finds a phone or email for leads that have none. About US$0.02 each.</small></label></div></section>';
     echo '<section class="card"><h2>Spending limits</h2><div class="sa-row"><label class="field"><span>Most it may spend in one run (US$)</span><input name="per_run_usd" type="number" step="0.1" min="0.2" max="20" value="' . e((string) $c['per_run_usd']) . '"></label><label class="field"><span>Most it may spend in a month (US$)</span><input name="per_month_usd" type="number" step="1" min="1" max="500" value="' . e((string) $c['per_month_usd']) . '"></label></div><p class="muted small">These are hard stops on the Claude bill. The agent checks them before every call and keeps what it has found when it stops.</p></section>';
     echo '<section class="card"><h2>Cold email</h2><label class="sa-check"><input type="checkbox" name="cold_email" value="1"' . $chk(!empty($c['cold_email'])) . '> Allow first emails to businesses that have not written to us</label>';
     echo '<p class="sa-note warn">Leave this off while email goes through Hostinger. Their terms (section 12, No Spam Policy) forbid unsolicited commercial email without the recipient\'s prior consent, and they can suspend the mailbox or the whole hosting account, which also holds this website and admin. With it off, the agent makes first contact by WhatsApp, call script, job-post bid or forum answer, and uses email only to answer people who have replied or enquired.</p></section>';
