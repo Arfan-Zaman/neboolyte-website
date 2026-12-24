@@ -549,14 +549,14 @@ function app_privacy(): void {
             audit('privacy_export', $who, count($leads) . ' enquiries, ' . count($chats) . ' chats');
             header('Content-Type: application/json; charset=utf-8');
             header('Content-Disposition: attachment; filename="privacy-request-' . gmdate('Y-m-d') . '.json"');
-            echo json_encode(['generated' => gmdate('c'), 'by' => 'Neboolyte', 'enquiries' => $leads, 'chats' => $chats], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            echo json_encode(['generated' => gmdate('c'), 'by' => 'Neboolyte', 'enquiries' => $leads, 'chats' => $chats, 'sales_pipeline' => function_exists('sa_privacy_export') ? sa_privacy_export(array_column($leads, 'id')) : []], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             exit;
         }
         if ($do === 'delete' && ($_POST['confirm'] ?? '') === 'DELETE') {
             foreach ($chats as $c) { q('DELETE FROM chat_messages WHERE chat_id = ?', [$c['id']]); q('DELETE FROM chats WHERE id = ?', [$c['id']]); }
             foreach ($leads as $l) { q('DELETE FROM lead_events WHERE lead_id = ?', [$l['id']]); q('DELETE FROM leads WHERE id = ?', [$l['id']]); }
             audit('privacy_delete', $who, count($leads) . ' enquiries, ' . count($chats) . ' chats');
-            flash('Deleted ' . count($leads) . ' enquiries and ' . count($chats) . ' chats. Copies in the mailbox and in backups (kept 14 days) are not changed here.');
+            flash('Deleted ' . count($leads) . ' enquiries and ' . count($chats) . ' chats. Their copy in the Sales pipeline is erased at the agent\'s next check, within about 10 minutes. Copies in the mailbox and in backups (kept 14 days) are not changed here.');
             redirect('privacy');
         }
         flash('Type DELETE to confirm.'); redirect('privacy', ['who' => $who]);

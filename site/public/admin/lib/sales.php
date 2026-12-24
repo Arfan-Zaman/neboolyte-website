@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const SA_SCHEMA = 5;
+const SA_SCHEMA = 6;
 const SA_ANGLES = ['no_website' => 'No website', 'site_problem' => 'Website problem', 'reviews' => 'Reviews', 'missed_calls' => 'Missed calls', 'online_booking' => 'Online booking', 'whatsapp_orders' => 'WhatsApp orders', 'content' => 'Content', 'ads' => 'Ads', 'ai_search' => 'AI search', 'tender' => 'Tender', 'hiring' => 'Hiring signal', 'their_question' => 'Their question', 'other' => 'Other'];
 const SA_STAGES = ['new' => 'New', 'contacted' => 'Contacted', 'replied' => 'Replied', 'call_booked' => 'Call booked', 'won' => 'Won', 'lost' => 'Lost'];
 const SA_TIERS = ['hot' => 'Hot', 'maybe' => 'Maybe', 'park' => 'Park', 'excluded' => 'Excluded'];
@@ -56,6 +56,10 @@ function sa_migrate(): void {
             id INT AUTO_INCREMENT PRIMARY KEY, draft_id INT NOT NULL UNIQUE, to_addr VARCHAR(190) NOT NULL, subject VARCHAR(255) NULL,
             at DATETIME NOT NULL, auto TINYINT NOT NULL DEFAULT 0, ok TINYINT NOT NULL DEFAULT 0, INDEX (at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+    // Which website enquiry became which Sales lead. seen_at: up to when the agent has heard of changes made on the enquiry itself.
+    $sql[] = "CREATE TABLE IF NOT EXISTS sa_enquiries (
+            enquiry_id INT PRIMARY KEY, lead_id INT NOT NULL, handed_at DATETIME NOT NULL, seen_at DATETIME NOT NULL, INDEX (lead_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
     foreach ($sql as $s) nb_db()->exec($s);
     foreach (['ALTER TABLE sa_leads ADD COLUMN brief MEDIUMTEXT NULL', 'ALTER TABLE sa_leads ADD COLUMN deal_value DECIMAL(10,2) NULL', 'ALTER TABLE sa_leads ADD COLUMN close_reason VARCHAR(300) NULL', 'ALTER TABLE sa_drafts ADD COLUMN angle VARCHAR(24) NULL', 'ALTER TABLE sa_drafts ADD COLUMN alt_body TEXT NULL'] as $alter) {
         try { nb_db()->exec($alter); } catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; }
@@ -70,7 +74,7 @@ function sa_config(): array {
     $c = json_decode(setting('sales_config', '{}'), true);
     return (is_array($c) ? $c : []) + ['drafts_per_run' => 15, 'enrich_per_run' => 12, 'per_run_usd' => 2.0, 'per_month_usd' => 30.0, 'autopilot_tiers' => 'all',
         'strict_email' => false, 'max_per_day' => 30, 'sectors_off' => [], 'areas_off' => [], 'extra_areas' => [],
-        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10];
+        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10, 'enquiries' => true];
 }
 
 /** Pending count for the sidebar badge; zero when the section is not set up yet. */
@@ -108,7 +112,7 @@ function sales_sync(): never {
     if (($in['op'] ?? '') === 'pull') {
         $acts = q('SELECT id, at, kind, target_id, action, payload FROM sa_actions WHERE acked_at IS NULL ORDER BY id LIMIT 500')->fetchAll();
         foreach ($acts as &$a) { $a['payload'] = $a['payload'] ? json_decode($a['payload'], true) : null; } unset($a);
-        sa_json(['actions' => $acts, 'config' => sa_config()]);
+        sa_json(['actions' => $acts, 'config' => sa_config()] + sa_enquiries_out());
     }
     if (($in['op'] ?? '') === 'send') {
         if (setting('sales_autopilot', 'on') !== 'on') sa_json(['ok' => false, 'error' => 'autopilot is switched off in the admin']);
@@ -150,6 +154,7 @@ function sales_sync(): never {
         foreach ((array) ($in['ack'] ?? []) as $ack) {
             q('UPDATE sa_actions SET acked_at = ?, result = ? WHERE id = ?', [now(), mb_substr((string) ($ack['result'] ?? 'ok'), 0, 255), (int) ($ack['id'] ?? 0)]);
         }
+        sa_enquiries_in($in);
         $leadCols = ['id', 'business', 'person', 'sector', 'city', 'country', 'market', 'source', 'source_kind', 'source_url', 'found_text', 'website', 'phone', 'email', 'contact_url', 'facts', 'signals', 'fit', 'urgency', 'ability_to_pay', 'untapped', 'score', 'tier', 'tier_reason', 'stage', 'next_follow_up', 'notes', 'first_seen', 'last_seen', 'updated', 'brief', 'deal_value', 'close_reason'];
         sa_upsert('sa_leads', $leadCols, (array) ($in['leads'] ?? []));
         sa_upsert('sa_drafts', ['id', 'lead_id', 'kind', 'channel', 'subject', 'body', 'why', 'guard_notes', 'status', 'due', 'created', 'decided', 'angle', 'alt_body'], (array) ($in['drafts'] ?? []));
@@ -161,11 +166,109 @@ function sales_sync(): never {
         if (array_key_exists('spend_days', $in)) { q('DELETE FROM sa_spend_days'); sa_upsert('sa_spend_days', ['day', 'usd', 'searches'], (array) $in['spend_days'], 'day'); }
         // Decisions made here since the agent's last pull stay visible until the agent confirms them.
         foreach (q('SELECT * FROM sa_actions WHERE acked_at IS NULL ORDER BY id')->fetchAll() as $a) sa_apply_local($a);
+        sa_enquiries_back();
         setting_set('sales_agent_seen', now());
         setting_set('sales_agent_info', mb_substr(json_encode($in['agent'] ?? [], JSON_UNESCAPED_UNICODE) ?: '{}', 0, 4000));
         $db->commit();
     } catch (Throwable $e) { $db->rollBack(); throw $e; }
     sa_json(['ok' => true, 'leads' => count((array) ($in['leads'] ?? []))]);
+}
+
+// ---------------- website enquiries: one pipeline for people the agent found and people who wrote to us ----------------
+/** A form sent from an admin user's own address is the team trying the site, not an enquiry: it stays out of Sales. */
+const SA_NOT_OURS = "(l.email = '' OR LOWER(l.email) NOT IN (SELECT LOWER(u.email) FROM users u))";
+
+/** What the agent is told at each pull: enquiries it has not taken yet, stages changed on the Enquiries page, and deleted ones to erase. */
+function sa_enquiries_out(): array {
+    $out = ['enquiries' => [], 'enquiry_stages' => [], 'enquiry_seen' => now(),
+        // An enquiry deleted here (by hand or for a privacy request) is erased from Sales as well, whatever the switch says.
+        'enquiries_gone' => q('SELECT x.enquiry_id id, x.lead_id FROM sa_enquiries x LEFT JOIN leads l ON l.id = x.enquiry_id WHERE l.id IS NULL ORDER BY x.enquiry_id LIMIT 100')->fetchAll()];
+    if (empty(sa_config()['enquiries'])) return $out;
+    foreach (q('SELECT l.* FROM leads l LEFT JOIN sa_enquiries x ON x.enquiry_id = l.id WHERE x.enquiry_id IS NULL AND ' . SA_NOT_OURS . ' ORDER BY l.id LIMIT 20')->fetchAll() as $l) {
+        $data = $l['data'] && strlen((string) $l['data']) < 20000 ? json_decode((string) $l['data'], true) : null;
+        $chat = array_column(q("SELECT m.content FROM chat_messages m JOIN chats c ON c.id = m.chat_id WHERE c.lead_id = ? AND m.role = 'user' ORDER BY m.id LIMIT 5", [$l['id']])->fetchAll(), 'content');
+        $out['enquiries'][] = ['id' => (int) $l['id'], 'created_at' => $l['created_at'], 'kind' => $l['kind'], 'subject' => $l['subject'], 'name' => $l['name'], 'business' => $l['business'],
+            'email' => $l['email'], 'phone' => $l['phone'], 'contact' => $l['contact'], 'message' => mb_substr((string) $l['message'], 0, 4000), 'page' => $l['page'], 'source' => $l['source'],
+            'stage' => $l['stage'], 'first_reply_at' => $l['first_reply_at'], 'value' => $l['value'], 'data' => is_array($data) ? $data : null,
+            'chat' => array_map(fn ($m) => mb_substr((string) $m, 0, 300), $chat)];
+    }
+    $out['enquiry_stages'] = q('SELECT l.id, l.stage FROM leads l JOIN sa_enquiries x ON x.enquiry_id = l.id WHERE l.updated_at >= x.seen_at ORDER BY l.id LIMIT 200')->fetchAll();
+    return $out;
+}
+
+/** What the agent reports with its push: which lead each enquiry became, and which deleted ones it has erased. Runs before the mirror is refreshed. */
+function sa_enquiries_in(array $in): void {
+    $t = now();
+    foreach ((array) ($in['enquiries_erased'] ?? []) as $x) {
+        $eid = (int) ($x['enquiry_id'] ?? 0);
+        $row = q1('SELECT lead_id FROM sa_enquiries WHERE enquiry_id = ?', [$eid]);
+        if (!$row || q1('SELECT id FROM leads WHERE id = ?', [$eid])) continue;      // only an enquiry that really is deleted here
+        $lid = (int) $row['lead_id'];
+        q('DELETE FROM sa_events WHERE lead_id = ?', [$lid]);                        // whatever is still true comes back with this same push
+        if (!empty($x['removed'])) {
+            q("DELETE FROM sa_actions WHERE (target_id = ? AND kind != 'draft') OR (kind = 'draft' AND target_id IN (SELECT id FROM sa_drafts WHERE lead_id = ?))", [$lid, $lid]);
+            q('DELETE FROM sa_drafts WHERE lead_id = ?', [$lid]);
+            q('DELETE FROM sa_leads WHERE id = ?', [$lid]);
+        }
+        q('DELETE FROM sa_enquiries WHERE enquiry_id = ?', [$eid]);
+        audit('sales_enquiry_erased', '#' . $eid, 'sales lead ' . $lid . (!empty($x['removed']) ? ' removed' : ' kept, without what the enquiry added'));
+    }
+    foreach ((array) ($in['enquiries'] ?? []) as $x) {
+        $eid = (int) ($x['enquiry_id'] ?? 0); $lid = (int) ($x['lead_id'] ?? 0);
+        if ($eid < 1 || $lid < 1 || !q1('SELECT id FROM leads WHERE id = ?', [$eid]) || q1('SELECT enquiry_id FROM sa_enquiries WHERE enquiry_id = ?', [$eid])) continue;
+        q('INSERT INTO sa_enquiries (enquiry_id, lead_id, handed_at, seen_at) VALUES (?, ?, ?, ?)', [$eid, $lid, $t, $t]);
+        q('INSERT INTO lead_events (lead_id, at, type, body) VALUES (?, ?, ?, ?)', [$eid, $t, 'note', 'Taken into the Sales pipeline as lead ' . $lid . '. The answer is drafted there: Sales, Today.']);
+    }
+    $seen = (string) ($in['enquiry_seen'] ?? '');
+    if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $seen)) q('UPDATE sa_enquiries SET seen_at = ? WHERE seen_at < ?', [$seen, $seen]);
+}
+
+/** After the mirror is refreshed: what happened to an enquiry in Sales shows on the enquiry too, so the two pages never disagree. */
+function sa_enquiries_back(): void {
+    $rank = ['new' => 0, 'contacted' => 1, 'call_booked' => 2, 'quote_sent' => 3, 'won' => 4, 'lost' => 4];
+    $rows = q("SELECT x.enquiry_id, l.stage, l.first_reply_at, s.stage sales_stage,
+        (SELECT MIN(d.decided) FROM sa_drafts d WHERE d.lead_id = x.lead_id AND d.kind = 'reply' AND d.status = 'sent' AND d.decided >= l.created_at) answered,
+        (SELECT d.channel FROM sa_drafts d WHERE d.lead_id = x.lead_id AND d.kind = 'reply' AND d.status = 'sent' AND d.decided >= l.created_at ORDER BY d.decided LIMIT 1) via
+        FROM sa_enquiries x JOIN leads l ON l.id = x.enquiry_id JOIN sa_leads s ON s.id = x.lead_id")->fetchAll();
+    foreach ($rows as $r) {
+        $t = now(); $eid = (int) $r['enquiry_id']; $stage = (string) $r['stage'];
+        $ev = fn (string $type, string $body) => q('INSERT INTO lead_events (lead_id, at, type, body) VALUES (?, ?, ?, ?)', [$eid, $t, $type, $body]);
+        if ($r['first_reply_at'] === null && $r['answered']) {
+            q('UPDATE leads SET first_reply_at = ?, updated_at = ? WHERE id = ?', [$r['answered'], $t, $eid]);
+            $ev('note', 'Answered from Sales (' . strtolower(SA_CH[$r['via']] ?? 'message') . ').');
+            if ($stage === 'new') { q('UPDATE leads SET stage = ?, stage_at = ? WHERE id = ?', ['contacted', $t, $eid]); $ev('stage', 'Stage: New → Contacted (answered from Sales)'); $stage = 'contacted'; }
+        }
+        $to = ['call_booked' => 'call_booked', 'won' => 'won', 'lost' => 'lost'][$r['sales_stage']] ?? null;
+        if ($to !== null && $to !== $stage && $rank[$to] >= ($rank[$stage] ?? 0)) {
+            q('UPDATE leads SET stage = ?, stage_at = ?, updated_at = ? WHERE id = ?', [$to, $t, $t, $eid]);
+            $ev('stage', 'Stage: ' . (NB_STAGES[$stage] ?? $stage) . ' → ' . NB_STAGES[$to] . ' (set in Sales)');
+        }
+    }
+}
+
+/** For a privacy request: what the Sales pipeline holds for these enquiries (the lead, messages drafted or sent, history). */
+function sa_privacy_export(array $enquiryIds): array {
+    $ids = array_values(array_filter(array_map('intval', $enquiryIds)));
+    if (!$ids) return [];
+    try {
+        $out = [];
+        foreach (q('SELECT DISTINCT lead_id FROM sa_enquiries WHERE enquiry_id IN (' . implode(',', $ids) . ')')->fetchAll() as $x) {
+            $l = q1('SELECT business, person, email, phone, website, source, found_text, facts, stage, tier_reason, notes, first_seen FROM sa_leads WHERE id = ?', [$x['lead_id']]);
+            if (!$l) continue;
+            $l['messages'] = q('SELECT kind, channel, subject, body, status, created, decided FROM sa_drafts WHERE lead_id = ? ORDER BY id', [$x['lead_id']])->fetchAll();
+            $l['history'] = q('SELECT ts, what FROM sa_events WHERE lead_id = ? ORDER BY ts, id', [$x['lead_id']])->fetchAll();
+            $out[] = $l;
+        }
+        return $out;
+    } catch (Throwable) { return []; }      // the Sales section has never been used on this site
+}
+
+/** Their latest words, shown above the answer being approved. */
+function sa_theirs(int $leadId): string {
+    $w = (string) qv("SELECT what FROM sa_events WHERE lead_id = ? AND (what LIKE 'they replied: %' OR what LIKE 'they wrote to us: %') ORDER BY ts DESC, id DESC LIMIT 1", [$leadId]);
+    if ($w === '') return '';
+    $form = str_starts_with($w, 'they wrote to us: ');
+    return '<div class="sa-theirs"><span class="cap">' . ($form ? 'They wrote, through neboolyte.com' : 'They wrote') . '</span><p>' . nl2br(e(substr($w, $form ? 18 : 14))) . '</p></div>';
 }
 
 function sa_upsert(string $table, array $cols, array $rows, string $pk = 'id'): void {
@@ -367,7 +470,7 @@ function app_sales(): void {
         $next = (int) ($_POST['next'] ?? 0);
         redirect('sales', $next ? ['d' => $next] : []);
     }
-    $draftCols = 'd.*, l.business, l.sector, l.city, l.country, l.source, l.source_url, l.phone, l.email, l.contact_url, l.tier, l.score, l.signals, l.fit, l.urgency, l.ability_to_pay, l.untapped, l.facts';
+    $draftCols = 'd.*, l.business, l.sector, l.city, l.country, l.source, l.source_url, l.phone, l.email, l.contact_url, l.tier, l.score, l.signals, l.fit, l.urgency, l.ability_to_pay, l.untapped, l.facts, l.source_kind';
     $queue = q("SELECT $draftCols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status IN ('pending','redrafting') ORDER BY d.kind = 'reply' DESC, d.kind != 'first', l.tier = 'hot' DESC, l.score DESC, d.id")->fetchAll();
     $ready = q("SELECT $draftCols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status = 'approved' ORDER BY d.decided")->fetchAll();
     $talking = q("SELECT id, business, stage, next_follow_up FROM sa_leads WHERE stage IN ('replied','call_booked') ORDER BY updated DESC")->fetchAll();
@@ -425,17 +528,14 @@ function app_sales(): void {
         $src = str_starts_with((string) $d['source_url'], 'http') ? '<a href="' . e($d['source_url']) . '" target="_blank" rel="noopener">source</a>' : 're-check the listing before sending';
         echo '<form method="post" action="' . url('sales') . '" class="card sa-focus" id="sa-focus">' . csrf_field() . '<input type="hidden" name="draft_id" value="' . (int) $d['id'] . '"><input type="hidden" name="next" value="' . (int) $next . '">';
         echo '<p class="crumb">' . e(strtoupper(SA_KIND[$d['kind']] ?? $d['kind'])) . ' · ' . ($cur + 1) . ' OF ' . count($queue) . '</p>';
-        echo '<div class="sa-fh"><div><h2>' . e($d['business']) . '</h2><p class="muted small">' . e(sa_where($d)) . ' · found via ' . e(sa_src($d['source'])) . ' · ' . $src . '</p></div><a class="btn" href="' . url('sales-lead', ['id' => $d['lead_id']]) . '">Lead details</a></div>';
+        echo '<div class="sa-fh"><div><h2>' . e($d['business']) . '</h2><p class="muted small">' . implode(' · ', array_filter([e(sa_where($d)), ($d['source_kind'] ?? '') === 'inbound' ? 'wrote to us through the website' : 'found via ' . e(sa_src($d['source'])), $src])) . '</p></div><a class="btn" href="' . url('sales-lead', ['id' => $d['lead_id']]) . '">Lead details</a></div>';
         echo sa_when($d);
         if ($d['kind'] === 'first') {
             echo '<div class="sa-ev">';
             foreach (SA_DIMS as $k => $name) { $v = $dims[$k] ?? []; echo ($v['score'] ?? null) === null ? '<span class="u"><b>' . e($name) . '</b> unknown</span>' : '<span><b>' . e($name) . ' ' . (int) $v['score'] . '/3</b> “' . e(sa_evidence((string) ($v['evidence'] ?? ''))) . '”</span>'; }
             echo '</div>';
         }
-        if ($d['kind'] === 'reply') {
-            $theirs = qv("SELECT what FROM sa_events WHERE lead_id = ? AND what LIKE 'they replied: %' ORDER BY ts DESC, id DESC LIMIT 1", [$d['lead_id']]);
-            if ($theirs) echo '<div class="sa-theirs"><span class="cap">They wrote</span><p>' . nl2br(e(substr((string) $theirs, 14))) . '</p></div>';
-        }
+        if ($d['kind'] === 'reply') echo sa_theirs((int) $d['lead_id']);
         $busy = $d['status'] === 'redrafting';
         if ($d['channel'] === 'whatsapp') echo '<div class="sa-stage wa"><span class="cap">WhatsApp · to ' . e($d['phone']) . '</span><div class="sa-bubble"><textarea name="body" data-grow aria-label="Message"' . ($busy ? ' readonly' : '') . '>' . e($d['body']) . '</textarea><span class="tick">preview</span></div></div>';
         elseif ($d['channel'] === 'email') echo '<div class="sa-stage mail"><span class="cap">Email · from hello@neboolyte.com</span><div class="sa-mail"><p><span>To</span>' . e($d['email']) . '</p><p><span>Subject</span><input name="subject" value="' . e($d['subject']) . '"></p><textarea name="body" data-grow aria-label="Message"' . ($busy ? ' readonly' : '') . '>' . e($d['body']) . '</textarea></div></div>';
@@ -546,6 +646,7 @@ function app_sales_run(): void {
     echo '<p class="crumb">' . e(strtoupper((SA_KIND[$d['kind']] ?? $d['kind']) . ' · ' . SA_RUN_GROUPS[$g])) . ' · ' . ($cur + 1) . ' OF ' . $left . '</p>';
     echo '<div class="sa-fh"><div><h2>' . e($d['business']) . '</h2><p class="muted small">' . e(sa_where($d)) . '</p></div><a class="btn small" href="' . url('sales-lead', ['id' => $d['lead_id']]) . '">Details</a></div>';
     echo sa_when($d);
+    if ($d['kind'] === 'reply') echo sa_theirs((int) $d['lead_id']);
     if ($g === 'phone' && $d['phone']) echo '<p class="sa-sr-num mono">' . e($d['phone']) . '</p>';
     $cap = ['whatsapp' => 'WhatsApp · to ' . $d['phone'], 'phone' => 'Your call script', 'bid' => 'Your bid', 'other' => SA_CH[$d['channel']] ?? 'Message'][$g];
     if ($g === 'whatsapp') echo '<div class="sa-stage wa"><span class="cap">' . e($cap) . '</span><div class="sa-bubble"><textarea name="body" data-grow aria-label="Message">' . e($d['body']) . '</textarea><span class="tick">preview</span></div></div>';
@@ -691,9 +792,13 @@ function app_sales_lead(): void {
     if (can_edit()) {
         echo '<details class="card sa-edit"><summary>Edit contact details, follow-up date or add a note</summary><form method="post" action="' . url('sales-lead', ['id' => $id]) . '" class="sa-form">' . csrf_field() . '<input type="hidden" name="what" value="edit"><div class="sa-row">' . field('Contact person', 'person', (string) $l['person']) . field('Phone', 'phone', (string) $l['phone']) . field('Email', 'email', (string) $l['email'], 'email') . '</div><div class="sa-row">' . field('Website', 'website', (string) $l['website']) . field('Next follow-up', 'next_follow_up', (string) $l['next_follow_up'], 'date') . '</div><label class="field"><span>Note (kept in the history)</span><input name="note" maxlength="500" placeholder="For example: owner is Ahmed, prefers calls after 4 pm"></label><button class="btn primary">Save</button></form></details>';
     }
-    echo '<section class="grid2"><article class="card"><h2>What the source says</h2><blockquote class="sa-quote">' . e($l['found_text']) . '</blockquote>' . ($isUrl ? '' : '<p class="muted small">From Arfan\'s research file. Re-check the listing before sending.</p>');
-    echo '<h2 class="sa-h2">Why this score</h2>';
-    foreach (SA_DIMS as $k => $name) { $v = $dims[$k] ?? []; echo '<div class="sa-evrow"><span>' . e($name) . '</span><b class="mono">' . (($v['score'] ?? null) === null ? '?' : (int) $v['score'] . '/3') . '</b>' . (!empty($v['evidence']) ? '<q>“' . e(sa_evidence($v['evidence'])) . '”</q>' : '<q class="u">no evidence in the source, counted as unknown</q>') . '</div>'; }
+    $inbound = $l['source_kind'] === 'inbound'; $enq = array_map('intval', (array) ($facts['enquiry_ids'] ?? [])); unset($facts['enquiry_ids']);
+    $enqLinks = implode(', ', array_map(fn ($n) => '<a href="' . url('lead', ['id' => $n]) . '">enquiry ' . $n . '</a>', $enq));
+    echo '<section class="grid2"><article class="card"><h2>' . ($inbound ? 'What they wrote' : 'What the source says') . '</h2><blockquote class="sa-quote">' . nl2br(e($l['found_text'])) . '</blockquote>' . ($isUrl ? '' : '<p class="muted small">From Arfan\'s research file. Re-check the listing before sending.</p>');
+    if ($enq) echo '<p class="muted small">' . ($inbound ? 'Sent through the form on neboolyte.com' : 'This business also wrote to us through neboolyte.com') . ': ' . $enqLinks . ' on the Enquiries page.</p>';
+    echo '<h2 class="sa-h2">' . ($inbound ? 'Why it is here' : 'Why this score') . '</h2>';
+    if ($inbound) echo '<p class="muted small">Not scored: the agent did not find this business, they wrote to us first. Only what they sent through the site is on record.</p>';
+    else foreach (SA_DIMS as $k => $name) { $v = $dims[$k] ?? []; echo '<div class="sa-evrow"><span>' . e($name) . '</span><b class="mono">' . (($v['score'] ?? null) === null ? '?' : (int) $v['score'] . '/3') . '</b>' . (!empty($v['evidence']) ? '<q>“' . e(sa_evidence($v['evidence'])) . '”</q>' : '<q class="u">no evidence in the source, counted as unknown</q>') . '</div>'; }
     echo '<p class="muted small">' . e($l['tier_reason']) . (!empty($sig['angle']) ? ' · ' . e($sig['angle']) : '') . '</p>';
     $audit = is_array($facts['audit'] ?? null) ? $facts['audit'] : null; unset($facts['audit']);
     if ($audit && !empty($audit['found'])) {
@@ -710,7 +815,12 @@ function app_sales_lead(): void {
         echo '</dl><p class="muted small">One visit to their home page, like any visitor. “None found” means not on the home page.</p>';
     }
     if ($l['close_reason'] || $l['deal_value'] !== null) echo '<p class="muted small">' . ($l['deal_value'] !== null ? 'Worth US$' . number_format((float) $l['deal_value']) . ' a month. ' : '') . e((string) $l['close_reason']) . '</p>';
-    if ($facts) { echo '<h2 class="sa-h2">Checked facts</h2><dl class="kv">'; foreach ($facts as $k => $v) echo '<dt>' . e(str_replace('_', ' ', (string) $k)) . '</dt><dd>' . e(is_scalar($v) ? (string) $v : json_encode($v)) . '</dd>'; echo '</dl>'; }
+    $fv = function ($v): string {      // a list or a set of form fields reads as lines, not as raw data
+        if (is_scalar($v)) return e((string) $v);
+        $o = []; foreach ((array) $v as $k => $x) $o[] = (is_int($k) ? '' : '<b>' . e(str_replace('_', ' ', (string) $k)) . '</b> ') . e(is_scalar($x) ? (string) $x : (string) json_encode($x));
+        return implode('<br>', $o);
+    };
+    if ($facts) { echo '<h2 class="sa-h2">' . ($inbound ? 'What they sent' : 'Checked facts') . '</h2><dl class="kv">'; foreach ($facts as $k => $v) echo '<dt>' . e(str_replace('_', ' ', (string) $k)) . '</dt><dd>' . $fv($v) . '</dd>'; echo '</dl>'; }
     if ($l['notes']) echo '<p class="muted small">Note: ' . e($l['notes']) . '</p>';
     echo '</article><article class="card">';
     $brief = json_decode((string) ($l['brief'] ?? ''), true);
@@ -832,6 +942,13 @@ function app_sales_agent(): void {
     if ($sentRows) { echo '<table class="tbl dense"><thead><tr><th>When</th><th>To</th><th>Subject</th><th>How</th></tr></thead><tbody>'; foreach ($sentRows as $x) echo '<tr><td class="mono small">' . e(local_time($x['at'], 'j M, g:i a')) . '</td><td>' . e($x['business'] ?: $x['to_addr']) . '<small>' . e($x['to_addr']) . '</small></td><td>' . e($x['subject']) . '</td><td>' . ($x['ok'] ? ($x['auto'] ? '<span class="badge">autopilot</span>' : '<span class="badge">you</span>') : '<span class="badge warn">failed</span>') . '</td></tr>'; echo '</tbody></table>'; }
     else echo '<p class="muted small">No emails sent through the agent yet.</p>';
     echo '</section>';
+    $enqOn = !empty(sa_config()['enquiries']); $enqIn = (int) qv('SELECT COUNT(*) FROM sa_enquiries'); $enqWait = (int) qv('SELECT COUNT(*) FROM leads l LEFT JOIN sa_enquiries x ON x.enquiry_id = l.id WHERE x.enquiry_id IS NULL AND ' . SA_NOT_OURS);
+    $enqOurs = (int) qv('SELECT COUNT(*) FROM leads l LEFT JOIN sa_enquiries x ON x.enquiry_id = l.id WHERE x.enquiry_id IS NULL AND NOT ' . SA_NOT_OURS);
+    echo '<section class="card"><div class="card-head"><h2>Website enquiries</h2><span class="muted small">people who wrote to us through neboolyte.com</span></div><table class="tbl dense"><tbody>';
+    echo '<tr><td>In the Sales pipeline</td><td>' . ($enqIn ?: '<span class="muted">none yet</span>') . '</td></tr>';
+    echo '<tr><td>Waiting to be taken in</td><td>' . $enqWait . ($enqOn ? ($enqWait ? ' <small>at the agent\'s next check, within about 10 minutes</small>' : '') : ' <small>switched off in <a href="' . url('sales-settings') . '">Settings</a></small>') . '</td></tr>';
+    if ($enqOurs) echo '<tr><td>Left out</td><td>' . $enqOurs . ' <small>sent from an admin user\'s own email address, so counted as the team testing the site</small></td></tr>';
+    echo '</tbody></table><p class="muted small">Each new enquiry gets an answer drafted for you in Today. Deleting an enquiry, or erasing a person for a privacy request, erases it from Sales as well.</p></section>';
     $bk = is_array($info['backup'] ?? null) ? $info['backup'] : null; $bi = json_decode(setting('sales_backup_info', '{}'), true) ?: []; $bp = setting('sales_backup_pulled', '');
     echo '<section class="card"><div class="card-head"><h2>Backups</h2><span class="muted small">leads, drafts, do-not-contact list</span></div><table class="tbl dense"><tbody>';
     echo '<tr><td>On this server</td><td>' . ($bk ? 'snapshot made ' . e(ago(str_replace('T', ' ', (string) ($bk['at'] ?? '')))) . ' <small>' . (int) ($bk['leads'] ?? 0) . ' leads · ' . (int) ($bk['drafts'] ?? 0) . ' drafts · checked that it opens · 14 days kept</small>' : '<span class="muted">none yet; the agent makes the first one at its next check</span>') . '</td></tr>';
@@ -993,6 +1110,7 @@ function app_sales_settings(): void {
         $n['autopilot_tiers'] = ($_POST['autopilot_tiers'] ?? '') === 'hot' ? 'hot' : 'all';
         $n['strict_email'] = !empty($_POST['strict_email']);
         $n['cold_email'] = !empty($_POST['cold_email']);
+        $n['enquiries'] = !empty($_POST['enquiries']);
         $n['sectors_off'] = array_values(array_diff(SA_SECTORS, (array) ($_POST['sectors'] ?? [])));
         $n['areas_off'] = array_values(array_diff($areas, (array) ($_POST['areas'] ?? [])));
         $n['footer_identity'] = mb_substr(trim((string) ($_POST['footer_identity'] ?? '')), 0, 200);
@@ -1018,6 +1136,8 @@ function app_sales_settings(): void {
     echo '<section class="card"><h2>Spending limits</h2><div class="sa-row"><label class="field"><span>Most it may spend in one run (US$)</span><input name="per_run_usd" type="number" step="0.1" min="0.2" max="20" value="' . e((string) $c['per_run_usd']) . '"></label><label class="field"><span>Most it may spend in a month (US$)</span><input name="per_month_usd" type="number" step="1" min="1" max="500" value="' . e((string) $c['per_month_usd']) . '"></label></div><p class="muted small">These are hard stops on the Claude bill. The agent checks them before every call and keeps what it has found when it stops.</p></section>';
     echo '<section class="card"><h2>Cold email</h2><label class="sa-check"><input type="checkbox" name="cold_email" value="1"' . $chk(!empty($c['cold_email'])) . '> Allow first emails to businesses that have not written to us</label>';
     echo '<p class="sa-note warn">Leave this off while email goes through Hostinger. Their terms (section 12, No Spam Policy) forbid unsolicited commercial email without the recipient\'s prior consent, and they can suspend the mailbox or the whole hosting account, which also holds this website and admin. With it off, the agent makes first contact by WhatsApp, call script, job-post bid or forum answer, and uses email only to answer people who have replied or enquired.</p></section>';
+    echo '<section class="card"><h2>Website enquiries</h2><label class="sa-check"><input type="checkbox" name="enquiries" value="1"' . $chk(!empty($c['enquiries'])) . '> Bring enquiries from neboolyte.com into the Sales pipeline and draft an answer to each new one</label>';
+    echo '<p class="muted small">The answer waits for your approval in Today; nothing is sent by itself. Their message is read by the same AI service that drafts the other messages. An enquiry you delete is erased from Sales as well.</p></section>';
     echo '<section class="card"><h2>Email autopilot</h2>' . (empty($c['cold_email']) ? '<p class="muted small">These apply only when cold email is allowed above.</p>' : '') . '<div class="sa-row"><label class="field"><span>Who gets emails without your approval</span><select name="autopilot_tiers"><option value="all"' . ($c['autopilot_tiers'] === 'all' ? ' selected' : '') . '>Every qualified lead with an email (hot and maybe)</option><option value="hot"' . ($c['autopilot_tiers'] === 'hot' ? ' selected' : '') . '>Hot leads only; the rest wait for me</option></select></label><label class="field"><span>Most emails in one day</span><input name="max_per_day" type="number" min="1" max="100" value="' . (int) $c['max_per_day'] . '"><small>It still starts at 5 a day and grows by 2, so a new sender is not marked as spam.</small></label></div>';
     echo '<label class="sa-check"><input type="checkbox" name="strict_email" value="1"' . $chk((bool) $c['strict_email']) . '> Only auto-email an address that also appears on the business\'s own website or a public page <span class="muted small">(the careful reading of Australian spam law; others wait for your approval)</span></label>';
     echo '<p class="muted small">Switch autopilot on or off on the Agent tab. WhatsApp, calls and answers to replies are never sent automatically.</p></section>';
