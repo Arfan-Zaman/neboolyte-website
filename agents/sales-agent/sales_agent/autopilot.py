@@ -107,6 +107,8 @@ def send_due(con, cfg, call, log) -> int:
         if n >= room:
             break
         f = json.loads(d["facts"] or "{}")
+        if d["source_kind"] == "tender":
+            continue    # a tender is a formal process with a named contact: Arfan approves each one himself
         if db.is_suppressed(con, d) or not fair_hour(d["country"], f.get("tz")):
             continue
         if ap.get("only_addresses_seen_on_their_site") and not (
