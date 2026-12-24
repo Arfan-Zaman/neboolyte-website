@@ -82,7 +82,7 @@ Estimated per daily run, before measurement:
 
 The measured cost of the first real run is in the run table on the digest and in `./agent status`.
 
-**Hard caps** (`[budget]` in `config.toml`): **US$1.50 per run** and **US$20 per calendar month**. Before every
+**Hard caps** (`[budget]` in `config.toml`): **US$2 per run** and **US$30 per calendar month** (both changeable in the admin's Settings tab). Before every
 Claude call the agent adds up what this run and this month have already cost (from the usage the API returns) plus
 a worst-case figure for the next call. If that would cross a cap it makes no more calls, keeps everything found so
 far, and says so at the top of the digest. With about US$100 of credit this lasts over three months; lower
@@ -97,14 +97,22 @@ declines a draft, the API retries it on a suitable model in the same call.
 
 ## Where it runs
 
-The repo copy (`agents/sales-agent/`) is the source. The **running copy** lives in `~/neboolyte-sales-agent`
-(code, lead database, logs, digests and `.env`), because app session worktrees can be deleted, and git-ignored
-files go with them. After changing the code here, run `./scripts/install.sh` to update the running copy; it
-never overwrites the data or `.env` already there. Use the running copy day to day:
+Since 25 Dec 2026 the agent runs on the Hostinger account that hosts neboolyte.com, so it works whether or not
+Arfan's Mac is on.
 
-```bash
-~/neboolyte-sales-agent/agent serve
-```
+- **Folder:** `domains/neboolyte.com/sales-agent` (outside `public_html`): code, `.venv` (Python 3.12 installed
+  with `uv` into the account, because the server's own Python is 3.9), `data/leads.sqlite`, logs and `.env`.
+- **Timers (hPanel cron, UTC):** `0 20 * * *` runs `agent run --scheduled` (6:30 am Adelaide in summer) and
+  `*/10 * * * *` runs `agent sync`.
+- **`.env` on the server** also has `SALES_BATCH_WAIT=45`: the run does not wait long for the half-price draft
+  batch; the next sync collects it.
+- **Update the server after a code change:** push the branch, then on the server
+  `cd ~/nb-src && git pull -q && cp -R agents/sales-agent/. ~/domains/neboolyte.com/sales-agent/`
+  (`~/nb-src` is a sparse checkout of this folder only). New libraries:
+  `~/.local/bin/uv pip install --python .venv/bin/python -r requirements.txt`.
+- **The Mac copy** (`~/neboolyte-sales-agent`) is kept as a fallback with its timers off. Never run both: two
+  agents would write to different lead stores. To go back, copy `data/leads.sqlite` from the server first, delete
+  the two cron jobs, then `scripts/schedule.sh on`.
 
 ## In the admin (neboolyte.com/admin → Sales agent)
 
