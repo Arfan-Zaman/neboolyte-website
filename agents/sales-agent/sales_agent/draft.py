@@ -412,3 +412,47 @@ def call_brief(claude, cfg: dict, con, lead_id: int) -> str:
     con.execute("UPDATE leads SET brief=?, updated=? WHERE id=?", (json.dumps(first_json(resp), ensure_ascii=False), db.now(), lead_id))
     db.log_event(con, lead_id, "call brief written")
     return "call brief written"
+
+
+FOLLOWUP_SCHEMA = {
+    "type": "object",
+    "properties": {"day3": {"type": "string"}, "day7": {"type": "string"}},
+    "required": ["day3", "day7"],
+    "additionalProperties": False,
+}
+
+
+def adopt(claude, cfg: dict, con, lead_id: int, sent_on: str, channel: str, text: str) -> str:
+    """Take over a lead whose first message was sent outside the agent (another session, or by hand):
+    record exactly what was sent, then prepare the day-3 and day-7 follow-ups so the lead is not forgotten."""
+    r = con.execute("SELECT * FROM leads WHERE id=?", (lead_id,)).fetchone()
+    if not r:
+        return "lead not found"
+    if con.execute("SELECT 1 FROM drafts WHERE lead_id=? AND kind='first' AND status='sent'", (lead_id,)).fetchone():
+        return "already has a sent first message"
+    d0 = date.fromisoformat(sent_on)
+    con.execute("UPDATE drafts SET status='skipped', decided=? WHERE lead_id=? AND status IN ('pending','approved','waiting')", (db.now(), lead_id))
+    con.execute("INSERT INTO drafts (lead_id, kind, channel, subject, body, why, status, due, created, decided) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (lead_id, "first", channel, None, text.strip(), "Sent outside the agent; recorded as sent", "sent", sent_on, db.now(), sent_on + "T12:00:00"))
+    ask = (f"Channel: {channel}\nLead data:\n{lead_facts(r)}\n\nConversation so far:\n{thread(con, lead_id)}\n\n"
+           "They have not answered. Write the day3 and day7 follow-ups for this conversation, following the rules. "
+           "Each must fit what the first message actually said and add one new useful point.")
+    resp = claude.create(step="follow-ups", model=cfg["models"]["draft"], effort=cfg["models"]["draft_effort"],
+                         max_tokens=3000, est_input=3000, fallback=True, system=VOICE + voice_examples(con, channel),
+                         messages=[{"role": "user", "content": ask}],
+                         output_config={"format": {"type": "json_schema", "schema": FOLLOWUP_SCHEMA}})
+    made = 0
+    if resp.stop_reason in ("end_turn", "stop_sequence"):
+        out = first_json(resp)
+        for kind, days in (("day3", 3), ("day7", 7)):
+            body, removed = guard.clean(out[kind], lead_facts(r) + "\n" + text)
+            if body:
+                con.execute("INSERT INTO drafts (lead_id, kind, channel, body, why, guard_notes, status, due, created) VALUES (?,?,?,?,?,?,?,?,?)",
+                            (lead_id, kind, channel, body, "Follows the message sent on " + sent_on, "\n".join(removed) or None,
+                             "waiting", (d0 + timedelta(days=days)).isoformat(), db.now()))
+                made += 1
+    con.execute("UPDATE leads SET stage='contacted', next_follow_up=?, notes=?, updated=? WHERE id=?",
+                ((d0 + timedelta(days=3)).isoformat(), f"First message sent {sent_on} outside the agent; follow-ups are here", db.now(), lead_id))
+    db.log_event(con, lead_id, f"adopted: first message of {sent_on} recorded, {made} follow-ups prepared")
+    con.commit()
+    return f"adopted with {made} follow-ups"

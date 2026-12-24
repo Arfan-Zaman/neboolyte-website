@@ -9,6 +9,7 @@
   sync                two-way sync with the admin (neboolyte.com/admin, Sales agent)
   chase               find an email or mobile for every hot lead that has no way to be reached
   reply ID TEXT       record what a lead answered and draft Arfan's reply
+  adopt FILE          take over leads messaged outside the agent (JSON list: lead_id, sent_on, channel, text)
   stage ID STAGE      move a lead (new, contacted, replied, call_booked, won, lost)
 """
 from __future__ import annotations
@@ -35,6 +36,8 @@ def main() -> int:
     sub.add_parser("status")
     sub.add_parser("sync")
     sub.add_parser("chase")
+    ad = sub.add_parser("adopt")
+    ad.add_argument("file")
     rp = sub.add_parser("reply")
     rp.add_argument("lead_id", type=int)
     rp.add_argument("text", nargs="+")
@@ -57,7 +60,7 @@ def main() -> int:
             print("sync:", e)
             return 1
         return 0
-    if a.cmd in ("chase", "reply"):
+    if a.cmd in ("chase", "reply", "adopt"):
         from . import chase as chase_mod, draft, sync
         from .run import apply_env
         log = Log()
@@ -67,6 +70,11 @@ def main() -> int:
                 res = chase_mod.chase(brain(), cfg, con, log)
                 brain.notes.append(f"chase: {len(res['email_found'])} emails, {len(res['mobile_found'])} mobiles, {len(res['nothing'])} nothing")
                 log("chase done: " + json.dumps(res, ensure_ascii=False))
+            elif a.cmd == "adopt":
+                for item in json.loads(open(a.file).read()):
+                    res = draft.adopt(brain(), cfg, con, int(item["lead_id"]), item["sent_on"], item["channel"], item["text"])
+                    brain.notes.append(f"lead {item['lead_id']}: {res}")
+                    log(f"lead {item['lead_id']}: {res}")
             else:
                 from . import web
                 st = con.execute("SELECT stage FROM leads WHERE id=?", (a.lead_id,)).fetchone()
