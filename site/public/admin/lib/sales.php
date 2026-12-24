@@ -381,7 +381,7 @@ function app_sales_leads(): void {
     foreach ($sources as $s) echo '<option' . ($srcF === $s ? ' selected' : '') . '>' . e($s) . '</option>';
     echo '</select><select name="stage" data-autosubmit aria-label="Stage"><option value="all">All stages</option>';
     foreach (SA_STAGES as $k => $v) echo '<option value="' . $k . '"' . ($stageF === $k ? ' selected' : '') . '>' . e($v) . '</option>';
-    echo '</select><button class="btn small">Search</button><a class="btn small" href="' . url('sales-export') . '">Export CSV</a></form>';
+    echo '</select><button class="btn small">Search</button>' . (is_owner() ? '<a class="btn small" href="' . url('sales-export') . '">Export CSV</a>' : '') . '</form>';
     if (!$all) { echo '<section class="card sa-clear"><h2>No leads yet</h2><p class="muted">They arrive after the agent\'s first sync. Check the Agent tab.</p></section>'; sa_foot(); return; }
     if (!$rows) { echo '<section class="card sa-clear"><h2>Nothing matches</h2><p class="muted">Clear the search or pick another tier.</p></section>'; sa_foot(); return; }
     echo '<div class="card table-wrap sa-tbl"><table class="tbl"><thead><tr><th>Business</th><th>Tier</th><th class="num">Score</th><th>Stage</th><th>Found via</th><th>Next</th></tr></thead><tbody>';
@@ -393,6 +393,7 @@ function app_sales_leads(): void {
 }
 
 function app_sales_export(): void {
+    require_role('owner');   // like the admin's other exports: only the owner takes data out
     sa_migrate();
     audit('sales_export');
     header('Content-Type: text/csv; charset=utf-8');
