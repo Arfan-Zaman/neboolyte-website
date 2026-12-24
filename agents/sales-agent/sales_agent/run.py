@@ -79,6 +79,31 @@ def _rotate(items: list, n: int, salt: int = 0) -> list:
     return [items[(start + i) % len(items)] for i in range(min(n, len(items)))]
 
 
+def _by_region(areas: list[dict], n: int, always: list[str] | None = None) -> list[dict]:
+    """One area from each region in turn, moving on every day, so no region is favoured.
+    A region with more areas does not get more turns; its areas just take turns among themselves."""
+    regions: dict[str, list[dict]] = {}
+    for a in areas:
+        regions.setdefault(a.get("region") or a.get("market") or "Other", []).append(a)
+    day = date.today().toordinal()
+    out = []
+    for name in always or []:          # home markets: one area from each, every run
+        if name in regions and len(out) < n:
+            group = regions.pop(name)
+            out.append(group[day % len(group)])
+    names = list(regions)
+    if not names:
+        return out
+    n = n - len(out)
+    for i in range(min(n, sum(len(v) for v in regions.values()))):
+        k = day * n + i
+        group = regions[names[k % len(names)]]
+        pick = group[(k // len(names)) % len(group)]
+        if pick not in out:
+            out.append(pick)
+    return out
+
+
 def run(only: str | None = None, import_files: list[str] | None = None, no_hunts: bool = False,
         scheduled: bool = False) -> int:
     load_env()
@@ -132,7 +157,7 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
 
         ov = cfg.get("overture", {})
         if not no_hunts and ov.get("enabled") and only in (None, "osm"):
-            for area in _rotate(ov["areas"], ov.get("areas_per_run", 2), salt=7):
+            for area in _by_region(ov["areas"], ov.get("areas_per_run", 5), ov.get("always_regions")):
                 try:
                     found += overture.run(con, area, ov.get("leads_per_area", 15), ov.get("min_confidence", 0.7), log,
                                           set(ov.get("sectors_off", [])))

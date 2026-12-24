@@ -1,4 +1,4 @@
-#!/bin/zsh
-# Neboolyte sales agent launcher: ./agent run | serve | weekly | status
+#!/bin/sh
+# Neboolyte sales agent launcher: ./agent run | sync | serve | weekly | status
 cd "$(dirname "$0")" || exit 1
 exec ./.venv/bin/python -m sales_agent "$@"

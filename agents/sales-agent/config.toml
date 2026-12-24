@@ -74,111 +74,130 @@ cache_read = 0.10
 per_search = 0.01
 
 # ---------------------------------------------------------------------------
-# Hunts: what to look for on the open web. Each hunt is one Claude call with
-# web search. {area} rotates through the areas list. Only public pages are read:
-# no logins, no LinkedIn, no scraping behind walls.
+# Hunts: what to look for on the open web. Each hunt is one Claude call with web search.
+# {area} rotates through the cities below, so no region is favoured. Only public pages are
+# read: no logins, no LinkedIn, no scraping behind walls.
 # kind: forum | opening | tender | job | directory
 # ---------------------------------------------------------------------------
 [discovery]
-areas = ["Dubai", "Sharjah", "Ajman", "Abu Dhabi", "Al Ain", "Ras Al Khaimah", "Fujairah"]
+# One city from each region in turn. Adelaide and Perth are Neboolyte's home markets and stay in.
+areas = ["Adelaide", "Dubai", "London", "Perth", "Houston", "Riyadh", "Toronto", "Melbourne", "Sharjah",
+         "Manchester", "Auckland", "Phoenix", "Doha", "Sydney", "Singapore", "Dublin", "Abu Dhabi", "Vancouver",
+         "Brisbane", "Johannesburg"]
 
 [[hunts]]
-id = "forum-uae-website-help"
+id = "forum-owner-asks"
 kind = "forum"
-market = "UAE"
-query = "Public forum or Q&A threads from the last 60 days where a business owner in the UAE asks for help with a website, Google Maps listing, getting more customers, or recommendations for a marketing agency or web designer (Reddit r/dubai r/UAE, Quora, expat forums)."
+market = "Global"
+query = "Public forum or Q&A threads from the last 60 days where a small business owner in or near {area} asks for help with a website, their Google Maps listing, getting more customers, or a recommendation for a marketing agency or web designer (Reddit city and small-business subreddits, Quora, local community forums). The owner must not have chosen anyone yet."
 
 [[hunts]]
 id = "forum-small-biz-global"
 kind = "forum"
 market = "Global"
-query = "Recent public threads (last 60 days) on Reddit (r/smallbusiness, r/Entrepreneur, r/marketing) or Quora where a small business owner asks who can build their website, run their Google or Meta ads, or set up an AI receptionist / WhatsApp booking, and has not yet chosen anyone."
+query = "Recent public threads (last 60 days) on Reddit (r/smallbusiness, r/Entrepreneur, r/marketing, r/AusFinance, r/UKBusiness) or Quora where a small business owner asks who can build their website, run their Google or Meta ads, or set up an AI receptionist or WhatsApp booking, and has not yet chosen anyone."
 
 [[hunts]]
-id = "openings-uae"
+id = "openings"
 kind = "opening"
-market = "UAE"
-query = "News or announcements from the last 45 days of new cafes, salons, barbershops, clinics, pharmacies or used-car showrooms opening in {area}, UAE, especially independents that do not yet show a website."
+market = "Global"
+query = "News or announcements from the last 45 days of new independent cafes, salons, barbershops, clinics, pharmacies, gyms or car dealers opening in {area}, especially ones that do not yet show a website."
 
 [[hunts]]
-id = "tenders-uae-digital"
-kind = "tender"
-market = "UAE"
-query = "Open public tenders or RFPs in the UAE (government portals, chambers of commerce, free zones, schools, hospitals, associations) for website development, digital marketing, social media management, SEO, chatbots or AI automation, with a closing date still in the future."
-
-[[hunts]]
-id = "tenders-global-digital"
+id = "tenders-digital"
 kind = "tender"
 market = "Global"
-query = "Open public RFPs or tenders (any English-speaking country) from small organisations, councils, charities or schools for a website redesign, digital marketing or chatbot, closing date still in the future, budget small enough for a small agency."
+query = "Open public tenders or RFPs in or near {area} (councils, government portals, chambers of commerce, schools, charities, associations) for website development, digital marketing, social media management, SEO, chatbots or AI automation, with a closing date still in the future and a budget a small agency could deliver."
 
 [[hunts]]
-id = "jobs-uae-marketing"
+id = "tenders-english-world"
+kind = "tender"
+market = "Global"
+query = "Open public RFPs or tenders (Australia, UK, USA, Canada, New Zealand, Ireland, UAE, Singapore) from small organisations, councils, charities or schools for a website redesign, digital marketing or chatbot, closing date still in the future, budget small enough for a small agency."
+
+[[hunts]]
+id = "jobs-marketing-need"
 kind = "job"
-market = "UAE"
-query = "Job posts from the last 30 days by small UAE businesses (car dealers, pharmacies, real estate brokers, salons, cafes, clinics) hiring a social media manager, digital marketing executive, web developer or receptionist; a sign they need marketing help they could outsource. Use public job boards only (company career pages, Bayt, GulfTalent, Indeed). Do not use LinkedIn."
+market = "Global"
+query = "Job posts from the last 30 days by small independent businesses in {area} (car dealers, pharmacies, real estate agencies, salons, cafes, clinics, trades) hiring a social media manager, marketing coordinator, web developer or receptionist: a sign they need marketing help they could outsource. Use public job boards and company career pages only. Do not use LinkedIn."
 
 [[hunts]]
 id = "directory-cars"
 kind = "directory"
-market = "UAE"
-query = "Public business directory pages listing independent used-car dealers or showrooms in {area}, UAE, that show no website, only a phone number, or very few reviews."
+market = "Global"
+query = "Public business directory pages listing independent used-car dealers in {area} that show no website, only a phone number, or very few reviews."
 
 [[hunts]]
-id = "directory-pharmacy"
+id = "directory-health"
 kind = "directory"
-market = "UAE"
-query = "Public business directory pages listing independent (non-chain) pharmacies in {area}, UAE, that show no website or online ordering, only a phone number."
+market = "Global"
+query = "Public directory listings of independent (non-chain) pharmacies, dental clinics or physiotherapy clinics in {area} that show no website or no online booking, only a phone number."
 
 [[hunts]]
 id = "directory-salons"
 kind = "directory"
-market = "UAE"
-query = "Public directory or booking listings of independent salons and barbershops in {area}, UAE, with no own website, few reviews, or bookings only by phone."
+market = "Global"
+query = "Public directory or booking listings of independent salons, barbershops and beauty clinics in {area} with no own website, few reviews, or bookings only by phone."
 
 [[hunts]]
-id = "directory-realestate"
+id = "directory-realestate-trades"
 kind = "directory"
-market = "UAE"
-query = "Small independent real estate brokerages in {area}, UAE, listed in public directories with no website or a very basic one, few reviews, or no office address."
+market = "Global"
+query = "Small independent real estate agencies, or local trades (plumbers, electricians, builders), in {area} listed in public directories with no website or a very basic one, and few reviews."
 
 # ---------------------------------------------------------------------------
-# OpenStreetMap: free, open-licensed (ODbL) map data, legal to store with
-# attribution. Used to find local businesses whose map entry has no website.
-# One area + category pair is checked per run, rotating.
+# OpenStreetMap is switched off: Overture Maps below covers the same ground with phone numbers and emails.
 # ---------------------------------------------------------------------------
 [osm]
-enabled = true
+enabled = false
 per_run = 2
 max_results = 25
 categories = [
   { tag = "amenity=pharmacy", sector = "Pharmacy" },
   { tag = "shop=car", sector = "Used cars" },
-  { tag = "shop=hairdresser", sector = "Salon / barber" },
-  { tag = "shop=beauty", sector = "Salon / barber" },
-  { tag = "amenity=cafe", sector = "Cafe" },
-  { tag = "office=estate_agent", sector = "Real estate" },
 ]
 
 # ---------------------------------------------------------------------------
 # Overture Maps: the free, open business database (Meta, Microsoft and Foursquare data; storing it is allowed).
-# Each area is a box: "west,south,east,north". Add any city in the world the same way
-# (find the corners at https://boundingbox.klokantech.com, CSV format).
+# Each area is a box "west,south,east,north" with its region and time zone. Every run takes one area from each
+# of several regions in turn, so no region is favoured. Add any city the same way, here or in the admin's
+# Settings tab (corners from https://boundingbox.klokantech.com, CSV format).
 # ---------------------------------------------------------------------------
 [overture]
 enabled = true
-areas_per_run = 2
-leads_per_area = 15
+areas_per_run = 5
+leads_per_area = 7
+# Home markets: one area from each of these regions is in every run. The other slots rotate through the world.
+always_regions = ["Australia: Adelaide", "Australia: Perth"]
 min_confidence = 0.7
 areas = [
-  { name = "Ajman", bbox = "55.40,25.37,55.56,25.45" },
-  { name = "Sharjah", bbox = "55.36,25.28,55.48,25.40" },
-  { name = "Dubai Deira and Bur Dubai", bbox = "55.27,25.22,55.36,25.30" },
-  { name = "Dubai Marina, JLT and Al Barsha", bbox = "55.12,25.05,55.25,25.13" },
-  { name = "Dubai Business Bay and Jumeirah", bbox = "55.22,25.14,55.30,25.22" },
-  { name = "Abu Dhabi island", bbox = "54.32,24.42,54.45,24.52" },
-  { name = "Mussafah", bbox = "54.46,24.32,54.56,24.40" },
-  { name = "Al Ain", bbox = "55.70,24.18,55.80,24.28" },
-  { name = "Ras Al Khaimah", bbox = "55.92,25.74,56.00,25.82" },
-  { name = "Fujairah", bbox = "56.30,25.10,56.37,25.17" },
+  { name = "Adelaide city and inner suburbs", region = "Australia: Adelaide", tz = "Australia/Adelaide", bbox = "138.56,-34.96,138.64,-34.89" },
+  { name = "Adelaide north (Prospect, Enfield)", region = "Australia: Adelaide", tz = "Australia/Adelaide", bbox = "138.57,-34.89,138.65,-34.83" },
+  { name = "Adelaide south-west (Glenelg, Marion)", region = "Australia: Adelaide", tz = "Australia/Adelaide", bbox = "138.50,-35.02,138.58,-34.95" },
+  { name = "Perth city and inner suburbs", region = "Australia: Perth", tz = "Australia/Perth", bbox = "115.82,-31.98,115.90,-31.92" },
+  { name = "Perth south (Fremantle)", region = "Australia: Perth", tz = "Australia/Perth", bbox = "115.73,-32.08,115.79,-32.03" },
+  { name = "Perth north (Osborne Park, Stirling)", region = "Australia: Perth", tz = "Australia/Perth", bbox = "115.78,-31.92,115.86,-31.86" },
+  { name = "Melbourne inner", region = "Australia: east coast", tz = "Australia/Melbourne", bbox = "144.94,-37.84,145.00,-37.79" },
+  { name = "Sydney inner west", region = "Australia: east coast", tz = "Australia/Sydney", bbox = "151.14,-33.91,151.20,-33.86" },
+  { name = "Brisbane inner", region = "Australia: east coast", tz = "Australia/Brisbane", bbox = "153.00,-27.49,153.06,-27.44" },
+  { name = "Ajman", region = "UAE", tz = "Asia/Dubai", bbox = "55.40,25.37,55.56,25.45" },
+  { name = "Sharjah", region = "UAE", tz = "Asia/Dubai", bbox = "55.36,25.28,55.48,25.40" },
+  { name = "Dubai Deira and Bur Dubai", region = "UAE", tz = "Asia/Dubai", bbox = "55.27,25.22,55.36,25.30" },
+  { name = "Dubai Marina, JLT and Al Barsha", region = "UAE", tz = "Asia/Dubai", bbox = "55.12,25.05,55.25,25.13" },
+  { name = "Abu Dhabi island", region = "UAE", tz = "Asia/Dubai", bbox = "54.32,24.42,54.45,24.52" },
+  { name = "Riyadh Olaya", region = "Gulf", tz = "Asia/Riyadh", bbox = "46.66,24.68,46.72,24.73" },
+  { name = "Jeddah", region = "Gulf", tz = "Asia/Riyadh", bbox = "39.15,21.52,39.21,21.57" },
+  { name = "Doha", region = "Gulf", tz = "Asia/Qatar", bbox = "51.50,25.26,51.56,25.31" },
+  { name = "London Shoreditch and Hackney", region = "UK and Ireland", tz = "Europe/London", bbox = "-0.09,51.52,-0.05,51.55" },
+  { name = "Manchester", region = "UK and Ireland", tz = "Europe/London", bbox = "-2.26,53.46,-2.21,53.49" },
+  { name = "Birmingham", region = "UK and Ireland", tz = "Europe/London", bbox = "-1.92,52.46,-1.87,52.49" },
+  { name = "Dublin", region = "UK and Ireland", tz = "Europe/Dublin", bbox = "-6.29,53.33,-6.23,53.36" },
+  { name = "Houston south-west", region = "North America", tz = "America/Chicago", bbox = "-95.56,29.68,-95.50,29.73" },
+  { name = "Phoenix central", region = "North America", tz = "America/Phoenix", bbox = "-112.10,33.45,-112.04,33.50" },
+  { name = "Miami", region = "North America", tz = "America/New_York", bbox = "-80.24,25.76,-80.19,25.80" },
+  { name = "Toronto Scarborough", region = "North America", tz = "America/Toronto", bbox = "-79.30,43.74,-79.24,43.78" },
+  { name = "Vancouver", region = "North America", tz = "America/Vancouver", bbox = "-123.13,49.26,-123.08,49.29" },
+  { name = "Singapore central", region = "Asia Pacific and Africa", tz = "Asia/Singapore", bbox = "103.83,1.29,103.87,1.32" },
+  { name = "Auckland", region = "Asia Pacific and Africa", tz = "Pacific/Auckland", bbox = "174.74,-36.87,174.79,-36.84" },
+  { name = "Johannesburg Sandton", region = "Asia Pacific and Africa", tz = "Africa/Johannesburg", bbox = "28.04,-26.12,28.08,-26.09" },
 ]

@@ -85,8 +85,8 @@ def channel_for(r) -> str:
     mob = db.uae_mobile(r["phone"])
     if mob is False:
         return "phone"          # a UAE landline cannot receive WhatsApp: the draft becomes his call script
-    if r["phone"] and (mob or r["market"] == "UAE" or (r["phone"] or "").startswith("+971")):
-        return "whatsapp"
+    if r["phone"] and (mob or (r["country"] or "").strip().lower() in GULF or (r["phone"] or "").replace(" ", "").startswith("+971")):
+        return "whatsapp"      # WhatsApp is the normal business channel in the Gulf; elsewhere a call script
     if r["phone"]:
         return "phone"
     if json.loads(r["facts"] or "{}").get("linkedin"):

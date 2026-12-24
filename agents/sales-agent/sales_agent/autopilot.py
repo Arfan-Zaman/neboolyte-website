@@ -25,9 +25,10 @@ TZ = {"uae": "Asia/Dubai", "united arab emirates": "Asia/Dubai", "australia": "A
       "saudi arabia": "Asia/Riyadh", "qatar": "Asia/Qatar", "ireland": "Europe/Dublin", "new zealand": "Pacific/Auckland"}
 
 
-def fair_hour(country: str | None) -> bool:
-    """Tuesday to Thursday style caution is not needed; just their weekday working hours."""
-    tz = TZ.get((country or "").strip().lower())
+def fair_hour(country: str | None, tz: str | None = None) -> bool:
+    """Their weekday working hours. A lead's own time zone (from its area) beats the country guess:
+    Perth is three hours behind Sydney."""
+    tz = tz or TZ.get((country or "").strip().lower())
     now = datetime.now(ZoneInfo(tz)) if tz else datetime.now(ZoneInfo("UTC"))
     if tz is None:                      # unknown place: only a window that is daytime for most of the world's offices
         return now.weekday() < 5 and 8 <= now.hour < 15
@@ -105,9 +106,9 @@ def send_due(con, cfg, call, log) -> int:
     for d in rows:
         if n >= room:
             break
-        if db.is_suppressed(con, d) or not fair_hour(d["country"]):
-            continue
         f = json.loads(d["facts"] or "{}")
+        if db.is_suppressed(con, d) or not fair_hour(d["country"], f.get("tz")):
+            continue
         if ap.get("only_addresses_seen_on_their_site") and not (
                 f.get("email_published_at") or f.get("contact_source") or d["source_kind"] in ("job", "tender", "forum", "manual")):
             continue    # stricter mode: an address that only a database lists waits for Arfan

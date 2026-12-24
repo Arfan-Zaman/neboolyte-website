@@ -26,7 +26,9 @@ SECTORS = {
     "primary_care_or_general_clinic": "Clinic", "outpatient_care_facility": "Clinic", "restaurant": "Restaurant",
     "casual_eatery": "Restaurant", "gym": "Gym", "wellness_service": "Spa / wellness", "vision_or_eye_care_clinic": "Optician",
 }
-COUNTRY = {"AE": "UAE", "AU": "Australia", "GB": "UK", "US": "USA", "SA": "Saudi Arabia", "QA": "Qatar", "IN": "India"}
+COUNTRY = {"AE": "UAE", "AU": "Australia", "GB": "UK", "US": "USA", "SA": "Saudi Arabia", "QA": "Qatar", "IN": "India",
+           "CA": "Canada", "NZ": "New Zealand", "IE": "Ireland", "SG": "Singapore", "ZA": "South Africa", "KW": "Kuwait",
+           "BH": "Bahrain", "OM": "Oman"}
 
 
 def _file(area: dict) -> Path:
@@ -83,7 +85,7 @@ def run(con, area: dict, limit: int, min_conf: float, log, sectors_off=()) -> li
         out.append({
             "business": p["names"]["primary"][:120], "sector": SECTORS[p["basic_category"]],
             "city": area["name"], "country": COUNTRY.get(addr.get("country"), addr.get("country")),
-            "market": area.get("market", "UAE"), "source": "overture", "source_kind": "maps",
+            "market": area.get("region") or area.get("market") or "Global", "source": "overture", "source_kind": "maps",
             "source_url": f"https://explore.overturemaps.org/#16/{lat:.5f}/{lon:.5f}",
             "found_text": f"Overture Maps record: {p['names']['primary']} | {p['basic_category'].replace('_', ' ')} | "
                           f"{addr.get('freeform') or area['name']} | website: {site or 'none listed'} | "
@@ -92,6 +94,7 @@ def run(con, area: dict, limit: int, min_conf: float, log, sectors_off=()) -> li
             "facts": {"overture_id": feat.get("id"), "listing_website": site or "none listed",
                       "address": addr.get("freeform"), "record_dated": updated, "record_confidence": round(p.get("confidence") or 0, 2),
                       "data_from": ", ".join(srcs), "social_page": socials[0] if socials else None,
+                      "tz": area.get("tz"), "region": area.get("region"),
                       "email_from": "the public listing (not yet seen on their own site)" if p.get("emails") else None},
         })
     log(f"overture {area['name']}: {len(cands)} unseen candidates, took {len(out)}")
