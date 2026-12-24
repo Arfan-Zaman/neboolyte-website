@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS spend (
   web_searches INTEGER,
   usd REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS voice_examples (id INTEGER PRIMARY KEY, channel TEXT NOT NULL, kind TEXT, original TEXT, final TEXT NOT NULL, ts TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS hunt_log (id INTEGER PRIMARY KEY, hunt TEXT NOT NULL, area TEXT, ts TEXT NOT NULL, found INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS custom_hunts (
   id INTEGER PRIMARY KEY,
@@ -122,6 +123,8 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
+    if "brief" not in {c[1] for c in con.execute("PRAGMA table_info(leads)")}:
+        con.execute("ALTER TABLE leads ADD COLUMN brief TEXT")
     return con
 
 

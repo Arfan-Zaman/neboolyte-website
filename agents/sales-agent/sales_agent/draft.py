@@ -86,12 +86,13 @@ def lead_facts(r) -> str:
     return json.dumps(data, ensure_ascii=False, indent=1)
 
 
-def _params(cfg: dict, r) -> tuple[str, str, dict]:
+def _params(cfg: dict, r, con=None) -> tuple[str, str, dict]:
     ch = channel_for(r)
     facts = lead_facts(r)
     return ch, facts, dict(
         model=cfg["models"]["draft"], max_tokens=6000,
-        system=[{"type": "text", "text": VOICE, "cache_control": {"type": "ephemeral"}}],
+        system=[{"type": "text", "text": VOICE + (voice_examples(con, ch) if con is not None else ""),
+                 "cache_control": {"type": "ephemeral"}}],
         messages=[{"role": "user", "content": f"Channel: {ch}\nLead data:\n{facts}"}],
         output_config={"effort": cfg["models"]["draft_effort"], "format": {"type": "json_schema", "schema": SCHEMA}})
 
@@ -117,7 +118,7 @@ def _store(con, r, ch: str, facts: str, d: dict) -> int:
 
 def draft_for(claude, cfg: dict, con, r) -> int:
     """One lead, straight away, at the normal price (used when the half-price batch is slow or off)."""
-    ch, facts, params = _params(cfg, r)
+    ch, facts, params = _params(cfg, r, con)
     oc = params.pop("output_config")
     effort = oc.pop("effort")
     resp = claude.create(step="draft", effort=effort, est_input=2500, fallback=True, output_config=oc, **params)
@@ -146,7 +147,7 @@ def submit_batch(claude, cfg: dict, con, rows, log) -> bool:
     if run + worst > claude.caps["per_run_usd"] or month + worst > claude.caps["per_month_usd"]:
         from .llm import BudgetExceeded
         raise BudgetExceeded(f"drafts would cross a cap (up to US${worst:.2f} for {len(rows)} leads)")
-    reqs = [Request(custom_id=f"lead-{r['id']}", params=MessageCreateParamsNonStreaming(**_params(cfg, r)[2])) for r in rows]
+    reqs = [Request(custom_id=f"lead-{r['id']}", params=MessageCreateParamsNonStreaming(**_params(cfg, r, con)[2])) for r in rows]
     batch = claude.client.messages.batches.create(requests=reqs)
     BATCH_FILE.write_text(json.dumps({"id": batch.id, "run_id": claude.run_id, "model": model,
                                       "leads": [r["id"] for r in rows], "created": db.now()}))
@@ -244,3 +245,126 @@ def redraft(claude, cfg: dict, con, draft_id: int, instruction: str) -> str:
                  "pending" if d["status"] in ("pending", "redrafting") else d["status"], draft_id))
     db.log_event(con, d["lead_id"], f"draft {draft_id} rewritten: {instruction[:120]}")
     return "rewritten"
+
+
+# ---------- the salesman's second half: answering replies, call prep, learning Arfan's edits ----------
+
+SELL = """What Arfan may say about Neboolyte when answering (nothing beyond this):
+- Services: websites, Google Business Profile and local SEO, AI-search visibility, Google and Meta ads, social
+  content (the client's staff can film on a phone with our shot list), AI agents that answer calls and WhatsApp and
+  book customers, custom systems. Packages are named Starter, Business and Enterprise.
+- Prices are never written in a message. If asked, say the price depends on what they need and he will give a clear
+  figure on a 15-minute call. Never say "free" about paid work; the AI Growth Check at neboolyte.com/quote is free.
+- How he works: one-to-one sessions with the owner first, targets agreed from the client's real numbers, an honest
+  review at 3 to 6 months, and he says so himself if it is not paying off. No guaranteed results, rankings or leads.
+- He does not name clients or quote results in messages. If asked for examples, offer to show work on the call or
+  point to neboolyte.com.
+How to answer a reply like a good salesman:
+- Answer exactly what they asked first, briefly and honestly. If he cannot do something, say so.
+- Interested: thank them in a few words and offer two concrete call times to pick from ("tomorrow or Thursday, morning
+  or afternoon your time?") or ask the one question needed to prepare.
+- "How much?": the price line above, plus what he needs to know to quote properly.
+- "Not now" or "we have someone": accept it kindly, leave one useful thought, ask if he may check back in a few
+  months. Never argue.
+- "Who are you / is this spam?": say plainly who he is and why he wrote, and offer to stop.
+- Clear no or "stop": one polite line confirming he will not write again. Nothing else.
+- Match their length and tone. No pressure, no fake urgency, no flattery."""
+
+REPLY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "reading": {"type": "string", "description": "one line: what they are really saying or asking"},
+        "intent": {"type": "string", "enum": ["interested", "question", "price", "not_now", "has_provider", "who_are_you", "no", "other"]},
+        "subject": {"type": "string"},
+        "body": {"type": "string"},
+    },
+    "required": ["reading", "intent", "subject", "body"],
+    "additionalProperties": False,
+}
+
+BRIEF_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "summary": {"type": "string"},
+        "what_we_know": {"type": "array", "items": {"type": "string"}},
+        "to_check_on_the_call": {"type": "array", "items": {"type": "string"}},
+        "questions_to_ask": {"type": "array", "items": {"type": "string"}},
+        "what_to_offer": {"type": "string"},
+        "watch_outs": {"type": "array", "items": {"type": "string"}},
+        "opening_line": {"type": "string"},
+    },
+    "required": ["summary", "what_we_know", "to_check_on_the_call", "questions_to_ask", "what_to_offer", "watch_outs", "opening_line"],
+    "additionalProperties": False,
+}
+
+
+def thread(con, lead_id: int) -> str:
+    """Everything said so far with this lead, oldest first."""
+    items = []
+    for d in con.execute("SELECT kind, channel, body, decided FROM drafts WHERE lead_id=? AND status='sent' ORDER BY decided", (lead_id,)):
+        items.append((d["decided"] or "", f"ARFAN ({d['channel']}): {d['body']}"))
+    for e in con.execute("SELECT ts, what FROM events WHERE lead_id=? AND what LIKE 'they replied: %' ORDER BY id", (lead_id,)):
+        items.append((e["ts"], "THEM: " + e["what"][len("they replied: "):]))
+    return "\n\n".join(t for _, t in sorted(items))
+
+
+def voice_examples(con, channel: str, n: int = 4) -> str:
+    """Messages Arfan rewrote before approving: the best guide to how he actually writes."""
+    rows = con.execute("SELECT final FROM voice_examples WHERE channel=? ORDER BY id DESC LIMIT ?", (channel, n)).fetchall()
+    if not rows:
+        return ""
+    return ("\n\nMessages Arfan edited himself and approved recently. Match their length, rhythm and wording "
+            "(the facts in them belong to other leads; do not reuse those):\n" + "\n---\n".join(r["final"] for r in rows))
+
+
+def reply(claude, cfg: dict, con, lead_id: int, their_text: str) -> str:
+    r = con.execute("SELECT * FROM leads WHERE id=?", (lead_id,)).fetchone()
+    if not r:
+        return "lead not found"
+    db.log_event(con, lead_id, "they replied: " + their_text.strip()[:2000])
+    last = con.execute("SELECT channel FROM drafts WHERE lead_id=? AND status='sent' ORDER BY decided DESC LIMIT 1", (lead_id,)).fetchone()
+    ch = last["channel"] if last else channel_for(r)
+    facts, convo = lead_facts(r), thread(con, lead_id)
+    ask = (f"Channel: {ch}\nLead data:\n{facts}\n\nConversation so far:\n{convo}\n\n"
+           "Write Arfan's answer to their latest message. subject is only for email (keep the thread's subject or 'Re: ...'); else empty.")
+    resp = claude.create(step="reply", model=cfg["models"]["draft"], effort=cfg["models"]["draft_effort"],
+                         max_tokens=4000, est_input=3500, fallback=True,
+                         system=[{"type": "text", "text": VOICE + "\n\n" + SELL + voice_examples(con, ch),
+                                  "cache_control": {"type": "ephemeral"}}],
+                         messages=[{"role": "user", "content": ask}],
+                         output_config={"format": {"type": "json_schema", "schema": REPLY_SCHEMA}})
+    if resp.stop_reason not in ("end_turn", "stop_sequence"):
+        return f"reply not drafted ({resp.stop_reason})"
+    out = first_json(resp)
+    body, removed = guard.clean(out["body"], facts + "\n" + convo)
+    con.execute("UPDATE drafts SET status='skipped', decided=? WHERE lead_id=? AND kind='reply' AND status='pending'", (db.now(), lead_id))
+    con.execute(
+        "INSERT INTO drafts (lead_id, kind, channel, subject, body, why, guard_notes, status, due, created) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (lead_id, "reply", ch, out["subject"] or None, body, f"Their message reads as: {out['reading']} ({out['intent']})",
+         "\n".join(removed) or None, "pending", date.today().isoformat(), db.now()))
+    db.log_event(con, lead_id, f"answer drafted ({out['intent']})")
+    return f"answer drafted ({out['intent']})"
+
+
+def call_brief(claude, cfg: dict, con, lead_id: int) -> str:
+    r = con.execute("SELECT * FROM leads WHERE id=?", (lead_id,)).fetchone()
+    if not r:
+        return "lead not found"
+    ask = (f"Lead data:\n{lead_facts(r)}\n\nConversation so far:\n{thread(con, lead_id) or '(nothing sent yet)'}\n\n"
+           "Arfan has a 15-minute call with this lead. Write his one-page prep.\n"
+           "- what_we_know: only facts from the data above, each with where it came from.\n"
+           "- to_check_on_the_call: things we assume but have not confirmed. Never present these as facts.\n"
+           "- questions_to_ask: five or six, plain, about their business and numbers (customers a week, where they come "
+           "from, what a customer is worth, who answers the phone, what they tried before).\n"
+           "- what_to_offer: which Neboolyte package or service fits and why, in two sentences. No prices.\n"
+           "- watch_outs: honest risks (tiny budget, already has someone, data that conflicts).\n"
+           "- opening_line: how Arfan could start the call, in his voice.")
+    resp = claude.create(step="call brief", model=cfg["models"]["draft"], effort=cfg["models"]["draft_effort"],
+                         max_tokens=4000, est_input=3500, fallback=True, system=VOICE + "\n\n" + SELL,
+                         messages=[{"role": "user", "content": ask}],
+                         output_config={"format": {"type": "json_schema", "schema": BRIEF_SCHEMA}})
+    if resp.stop_reason not in ("end_turn", "stop_sequence"):
+        return f"brief not written ({resp.stop_reason})"
+    con.execute("UPDATE leads SET brief=?, updated=? WHERE id=?", (json.dumps(first_json(resp), ensure_ascii=False), db.now(), lead_id))
+    db.log_event(con, lead_id, "call brief written")
+    return "call brief written"

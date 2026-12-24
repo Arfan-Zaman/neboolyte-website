@@ -34,6 +34,10 @@ def handle_act(con, f: dict) -> None:
     t = db.now()
     if action in ("save", "approve") and body != d["body"]:
         db.log_event(con, d["lead_id"], f"draft {did} edited by Arfan")
+    if action == "approve" and body != d["body"] and len(body) > 40:
+        # His own rewrite is the best example of his voice: future drafts for this channel learn from it.
+        con.execute("INSERT INTO voice_examples (channel, kind, original, final, ts) VALUES (?,?,?,?,?)",
+                    (d["channel"], d["kind"], d["body"], body, t))
     if action == "save":
         con.execute("UPDATE drafts SET body=?, subject=? WHERE id=?", (body, subject, did))
     elif action == "approve":

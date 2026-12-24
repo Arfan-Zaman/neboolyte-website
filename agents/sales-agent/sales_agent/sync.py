@@ -58,6 +58,14 @@ def _rows(con, sql: str, args=()) -> list[dict]:
 def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
     acks = []
     claude = None
+
+    def brain():
+        nonlocal claude
+        if claude is None:
+            run_id = con.execute("INSERT INTO runs (started, ended, status) VALUES (?, ?, 'assist')", (db.now(), db.now())).lastrowid
+            claude = Claude(cfg, con, run_id)
+        return claude
+
     for a in actions:
         p = a.get("payload") or {}
         result = "ok"
@@ -65,10 +73,7 @@ def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
             kind, act = a["kind"], a.get("action")
             if kind == "draft":
                 if act == "redraft":
-                    if claude is None:
-                        run_id = con.execute("INSERT INTO runs (started, status) VALUES (?, 'redraft')", (db.now(),)).lastrowid
-                        claude = Claude(cfg, con, run_id)
-                    result = draft.redraft(claude, cfg, con, int(a["target_id"]), p.get("instruction", ""))
+                    result = draft.redraft(brain(), cfg, con, int(a["target_id"]), p.get("instruction", ""))
                 else:
                     f = {"draft_id": a["target_id"], "action": act}
                     if "body" in p:
@@ -80,6 +85,16 @@ def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
                 web.handle_stage(con, {"lead_id": a["target_id"], "stage": p.get("stage")})
                 if p.get("note"):
                     db.log_event(con, int(a["target_id"]), f"note: {p['note']}")
+                if p.get("stage") == "call_booked":
+                    result = draft.call_brief(brain(), cfg, con, int(a["target_id"]))
+            elif kind == "reply":
+                lid = int(a["target_id"])
+                st = con.execute("SELECT stage FROM leads WHERE id=?", (lid,)).fetchone()
+                if st and st["stage"] in ("new", "contacted"):
+                    web.handle_stage(con, {"lead_id": lid, "stage": "replied"})
+                result = draft.reply(brain(), cfg, con, lid, p.get("text", ""))
+            elif kind == "brief":
+                result = draft.call_brief(brain(), cfg, con, int(a["target_id"]))
             elif kind == "add_lead":
                 lead = {
                     "business": p.get("business") or "Unnamed lead", "sector": p.get("sector") or None,
@@ -107,6 +122,10 @@ def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
             log(f"  action {a.get('id')} failed: {e}")
         acks.append({"id": a["id"], "result": result})
         log(f"  action {a['id']} {a['kind']} {a.get('action') or ''}: {result}")
+    if claude is not None:
+        con.execute("UPDATE runs SET cost_usd=?, summary=? WHERE id=?",
+                    (claude.run_spent(), json.dumps({"assist": [x["result"] for x in acks]}), claude.run_id))
+        con.commit()
     return acks
 
 
