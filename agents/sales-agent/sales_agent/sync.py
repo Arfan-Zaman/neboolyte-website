@@ -259,7 +259,9 @@ def sync(con, cfg: dict, log) -> dict:
     # Big stores go up in parts so no single request gets too large; each part is an upsert.
     CH = 250
     first = {"op": "push", "ack": acks, "runs": st["runs"], "spend_days": st["spend_days"], "agent": st["agent"],
-             "leads": st["leads"][:CH], "drafts": st["drafts"][:CH * 3], "events": st["events"][:CH * 4]}
+             "leads": st["leads"][:CH], "drafts": st["drafts"][:CH * 3], "events": st["events"][:CH * 4],
+             # every draft that exists: the admin drops any it still shows that the agent has withdrawn
+             "draft_ids": [d["id"] for d in con.execute("SELECT id FROM drafts")]}
     res = _call(cfg, first)
     pushed = res.get("leads", 0)
     i = 1
