@@ -153,6 +153,9 @@ function sales_sync(): never {
         $leadCols = ['id', 'business', 'person', 'sector', 'city', 'country', 'market', 'source', 'source_kind', 'source_url', 'found_text', 'website', 'phone', 'email', 'contact_url', 'facts', 'signals', 'fit', 'urgency', 'ability_to_pay', 'untapped', 'score', 'tier', 'tier_reason', 'stage', 'next_follow_up', 'notes', 'first_seen', 'last_seen', 'updated', 'brief', 'deal_value', 'close_reason'];
         sa_upsert('sa_leads', $leadCols, (array) ($in['leads'] ?? []));
         sa_upsert('sa_drafts', ['id', 'lead_id', 'kind', 'channel', 'subject', 'body', 'why', 'guard_notes', 'status', 'due', 'created', 'decided', 'angle', 'alt_body'], (array) ($in['drafts'] ?? []));
+        // Drafts the agent no longer has (withdrawn or replaced) leave the mirror too, so no page shows a message that does not exist.
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($in['draft_ids'] ?? [])))));
+        if ($ids) q('DELETE FROM sa_drafts WHERE id NOT IN (' . implode(',', $ids) . ')');
         sa_upsert('sa_events', ['id', 'lead_id', 'ts', 'what'], (array) ($in['events'] ?? []));
         sa_upsert('sa_runs', ['id', 'started', 'ended', 'status', 'cost_usd', 'summary', 'steps'], (array) ($in['runs'] ?? []));
         if (array_key_exists('spend_days', $in)) { q('DELETE FROM sa_spend_days'); sa_upsert('sa_spend_days', ['day', 'usd', 'searches'], (array) $in['spend_days'], 'day'); }
