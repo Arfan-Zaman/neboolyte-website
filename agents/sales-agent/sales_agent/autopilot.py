@@ -1,0 +1,137 @@
+"""Email autopilot (Arfan chose this on 25 Dec 2026): the agent sends some emails without his approval.
+
+What it will send by itself, and only by email:
+  * the first message to a HOT lead, and its day-3 and day-7 follow-ups when due,
+  * only if the fact guard removed nothing from the draft,
+  * only to an address whose domain can receive mail, never to a do-not-contact business,
+  * only in the lead's working hours, within today's limit (starts small and grows: warm-up).
+What it never sends by itself: WhatsApp or any other channel, answers to replies, anything for
+'maybe' leads. Those wait in Today for him.
+
+Before sending it reads the hello@ inbox (through the server): a reply stops the follow-ups and
+gets an answer drafted for him; a bounce closes the address. The server holds the mailbox, the
+off switch and its own daily limit, so switching autopilot off in the admin stops it at once.
+"""
+from __future__ import annotations
+
+import subprocess
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from . import db, draft, web
+
+TZ = {"uae": "Asia/Dubai", "united arab emirates": "Asia/Dubai", "australia": "Australia/Sydney", "uk": "Europe/London",
+      "united kingdom": "Europe/London", "england": "Europe/London", "usa": "America/New_York",
+      "united states": "America/New_York", "us": "America/New_York", "canada": "America/Toronto", "india": "Asia/Kolkata",
+      "saudi arabia": "Asia/Riyadh", "qatar": "Asia/Qatar", "ireland": "Europe/Dublin", "new zealand": "Pacific/Auckland"}
+
+
+def fair_hour(country: str | None) -> bool:
+    """Tuesday to Thursday style caution is not needed; just their weekday working hours."""
+    tz = TZ.get((country or "").strip().lower())
+    now = datetime.now(ZoneInfo(tz)) if tz else datetime.now(ZoneInfo("UTC"))
+    if tz is None:                      # unknown place: only a window that is daytime for most of the world's offices
+        return now.weekday() < 5 and 8 <= now.hour < 15
+    return now.weekday() != 6 and 9 <= now.hour < 17
+
+
+def can_receive_mail(email: str) -> bool:
+    dom = email.rsplit("@", 1)[-1]
+    try:
+        out = subprocess.run(["host", "-t", "mx", dom], capture_output=True, text=True, timeout=8).stdout
+        # "handled by 0 ." is a null MX: the domain says it accepts no mail
+        return any("mail is handled by" in l and not l.rstrip().endswith(" .") for l in out.splitlines())
+    except Exception:
+        return False
+
+
+def todays_limit(con, ap: dict) -> int:
+    days = con.execute("SELECT COUNT(DISTINCT substr(ts,1,10)) FROM events WHERE what LIKE 'sent automatically%' "
+                       "AND substr(ts,1,10) < ?", (date.today().isoformat(),)).fetchone()[0]
+    return min(ap.get("max_per_day", 30), ap.get("start_per_day", 5) + ap.get("grow_per_day", 2) * days)
+
+
+def sent_today(con) -> int:
+    return con.execute("SELECT COUNT(*) FROM events WHERE what LIKE 'sent automatically%' AND substr(ts,1,10)=?",
+                       (date.today().isoformat(),)).fetchone()[0]
+
+
+def read_inbox(con, cfg, call, brain, log) -> None:
+    rows = con.execute(
+        "SELECT l.*, MIN(d.decided) first_sent FROM leads l JOIN drafts d ON d.lead_id=l.id "
+        "WHERE d.channel='email' AND d.status='sent' AND l.email IS NOT NULL AND l.stage='contacted' GROUP BY l.id").fetchall()
+    if not rows:
+        return
+    since = min(r["first_sent"] for r in rows)[:10]
+    res = call(cfg, {"op": "inbox", "addresses": [r["email"] for r in rows], "since": since})
+    if res.get("error"):
+        log(f"autopilot: inbox not read ({res['error']})")
+        return
+    by = {r["email"].lower(): r for r in rows}
+    for rep in res.get("replies", []):
+        lead = by.get(rep["from"].lower())
+        if not lead:
+            continue
+        if rep.get("bounced"):
+            con.execute("UPDATE drafts SET status='skipped', decided=? WHERE lead_id=? AND status IN ('pending','waiting')", (db.now(), lead["id"]))
+            con.execute("UPDATE leads SET notes=?, next_follow_up=NULL, email=NULL WHERE id=?",
+                        (f"Email to {lead['email']} bounced; address removed", lead["id"]))
+            db.log_event(con, lead["id"], f"email bounced: {lead['email']}")
+            log(f"autopilot: bounce from {lead['business']}")
+            continue
+        text = (rep.get("text") or "").strip() or f"(they replied by email, subject: {rep.get('subject', '')}; open the inbox to read it)"
+        if con.execute("SELECT 1 FROM events WHERE lead_id=? AND what=?", (lead["id"], "they replied: " + text[:2000])).fetchone():
+            continue
+        web.handle_stage(con, {"lead_id": lead["id"], "stage": "replied"})
+        try:
+            result = draft.reply(brain(), cfg, con, lead["id"], text)   # the answer waits for Arfan; never auto-sent
+        except Exception as e:
+            db.log_event(con, lead["id"], "they replied: " + text[:2000])
+            result = f"reply saved; answer not drafted ({e})"
+        log(f"autopilot: reply from {lead['business']}: {result}")
+    con.commit()
+
+
+def send_due(con, cfg, call, log) -> int:
+    ap = cfg.get("autopilot", {})
+    room = todays_limit(con, ap) - sent_today(con)
+    if room <= 0:
+        return 0
+    rows = con.execute(
+        "SELECT d.*, l.email, l.country, l.tier, l.stage, l.business, l.phone, l.website FROM drafts d JOIN leads l ON l.id=d.lead_id "
+        "WHERE d.channel='email' AND d.status='pending' AND d.kind IN ('first','day3','day7') AND d.guard_notes IS NULL "
+        "AND l.email IS NOT NULL AND l.tier='hot' AND ((d.kind='first' AND l.stage='new') OR (d.kind!='first' AND l.stage='contacted')) "
+        "ORDER BY d.kind!='first', l.score DESC").fetchall()
+    n = 0
+    for d in rows:
+        if n >= room:
+            break
+        if db.is_suppressed(con, d) or not fair_hour(d["country"]):
+            continue
+        if not can_receive_mail(d["email"]):
+            con.execute("UPDATE drafts SET guard_notes=? WHERE id=?", ("This address's domain does not accept mail; not sent automatically.", d["id"]))
+            continue
+        res = call(cfg, {"op": "send", "draft_id": d["id"], "to": d["email"], "subject": d["subject"] or "", "body": d["body"]})
+        if not res.get("ok"):
+            log(f"autopilot: not sent ({res.get('error') or res.get('message')})")
+            if res.get("error") or "limit" in (res.get("message") or ""):
+                break               # switched off in the admin, or the server's own limit: stop for now
+            continue
+        web.handle_act(con, {"draft_id": d["id"], "action": "sent"})
+        db.log_event(con, d["lead_id"], f"sent automatically by the agent ({d['kind']}) to {d['email']}")
+        log(f"autopilot: sent {d['kind']} to {d['business']}")
+        n += 1
+    con.commit()
+    return n
+
+
+def step(con, cfg, call, brain, log) -> None:
+    draft.release_due_followups(con)
+    con.commit()
+    if not cfg.get("autopilot", {}).get("enabled"):
+        return
+    try:
+        read_inbox(con, cfg, call, brain, log)
+        send_due(con, cfg, call, log)
+    except Exception as e:
+        log(f"autopilot step failed: {e}")

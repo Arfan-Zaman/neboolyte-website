@@ -18,6 +18,14 @@ outside_logs = [
 enabled = true
 url = "https://neboolyte.com/admin/sales-sync"
 
+[autopilot]
+# Email autopilot, chosen by Arfan on 25 Dec 2026. The agent emails HOT leads by itself (first message and
+# due follow-ups). Everything else still waits for his approval. Off switch and server-side limit: admin > Agent.
+enabled = true
+start_per_day = 5      # warm-up: the first sending day
+grow_per_day = 2       # added for each earlier day it sent
+max_per_day = 30
+
 [models]
 # Hunting and qualifying read a lot of search text, so they use the cheap model.
 # Drafting is what prospects read, so it uses the strongest model.

@@ -55,16 +55,28 @@ def _rows(con, sql: str, args=()) -> list[dict]:
     return [{k: _dt(r[k]) for k in r.keys()} for r in con.execute(sql, args)]
 
 
-def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
-    acks = []
-    claude = None
+class Brain:
+    """Claude, created only if a sync actually needs it (rewrite, answer, brief), with its own small run row."""
+    def __init__(self, con, cfg):
+        self.con, self.cfg, self.claude, self.notes = con, cfg, None, []
 
-    def brain():
-        nonlocal claude
-        if claude is None:
-            run_id = con.execute("INSERT INTO runs (started, ended, status) VALUES (?, ?, 'assist')", (db.now(), db.now())).lastrowid
-            claude = Claude(cfg, con, run_id)
-        return claude
+    def __call__(self):
+        if self.claude is None:
+            run_id = self.con.execute("INSERT INTO runs (started, ended, status) VALUES (?, ?, 'assist')", (db.now(), db.now())).lastrowid
+            self.claude = Claude(self.cfg, self.con, run_id)
+        return self.claude
+
+    def close(self):
+        if self.claude is not None:
+            self.con.execute("UPDATE runs SET cost_usd=?, summary=? WHERE id=?",
+                             (self.claude.run_spent(), json.dumps({"assist": self.notes}), self.claude.run_id))
+            self.con.commit()
+
+
+def apply_actions(con, cfg: dict, actions: list[dict], log, brain=None) -> list[dict]:
+    acks = []
+    own = brain is None
+    brain = brain or Brain(con, cfg)
 
     for a in actions:
         p = a.get("payload") or {}
@@ -128,10 +140,9 @@ def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
             log(f"  action {a.get('id')} failed: {e}")
         acks.append({"id": a["id"], "result": result})
         log(f"  action {a['id']} {a['kind']} {a.get('action') or ''}: {result}")
-    if claude is not None:
-        con.execute("UPDATE runs SET cost_usd=?, summary=? WHERE id=?",
-                    (claude.run_spent(), json.dumps({"assist": [x["result"] for x in acks]}), claude.run_id))
-        con.commit()
+    brain.notes += [x["result"] for x in acks]
+    if own:
+        brain.close()
     return acks
 
 
@@ -168,8 +179,12 @@ def sync(con, cfg: dict, log) -> dict:
             draft.collect_batch(anthropic.Anthropic(), cfg, con, log, cfg["prices"])
         except Exception as e:
             log(f"batch drafts not collected yet: {e}")
+    from . import autopilot
+    brain = Brain(con, cfg)
     pulled = _call(cfg, {"op": "pull"}).get("actions", [])
-    acks = apply_actions(con, cfg, pulled, log) if pulled else []
+    acks = apply_actions(con, cfg, pulled, log, brain) if pulled else []
+    autopilot.step(con, cfg, _call, brain, log)
+    brain.close()
     st = state(con, cfg)
     for row in st["leads"]:
         row.pop("dedupe_key", None)
