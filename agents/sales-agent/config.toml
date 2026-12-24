@@ -156,3 +156,26 @@ categories = [
   { tag = "amenity=cafe", sector = "Cafe" },
   { tag = "office=estate_agent", sector = "Real estate" },
 ]
+
+# ---------------------------------------------------------------------------
+# Overture Maps: the free, open business database (Meta, Microsoft and Foursquare data; storing it is allowed).
+# Each area is a box: "west,south,east,north". Add any city in the world the same way
+# (find the corners at https://boundingbox.klokantech.com, CSV format).
+# ---------------------------------------------------------------------------
+[overture]
+enabled = true
+areas_per_run = 2
+leads_per_area = 15
+min_confidence = 0.7
+areas = [
+  { name = "Ajman", bbox = "55.40,25.37,55.56,25.45" },
+  { name = "Sharjah", bbox = "55.36,25.28,55.48,25.40" },
+  { name = "Dubai Deira and Bur Dubai", bbox = "55.27,25.22,55.36,25.30" },
+  { name = "Dubai Marina, JLT and Al Barsha", bbox = "55.12,25.05,55.25,25.13" },
+  { name = "Dubai Business Bay and Jumeirah", bbox = "55.22,25.14,55.30,25.22" },
+  { name = "Abu Dhabi island", bbox = "54.32,24.42,54.45,24.52" },
+  { name = "Mussafah", bbox = "54.46,24.32,54.56,24.40" },
+  { name = "Al Ain", bbox = "55.70,24.18,55.80,24.28" },
+  { name = "Ras Al Khaimah", bbox = "55.92,25.74,56.00,25.82" },
+  { name = "Fujairah", bbox = "56.30,25.10,56.37,25.17" },
+]

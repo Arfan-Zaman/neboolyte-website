@@ -14,6 +14,7 @@ off switch and its own daily limit, so switching autopilot off in the admin stop
 """
 from __future__ import annotations
 
+import json
 import subprocess
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -98,7 +99,7 @@ def send_due(con, cfg, call, log) -> int:
     if room <= 0:
         return 0
     rows = con.execute(
-        "SELECT d.*, l.email, l.country, l.tier, l.stage, l.business, l.phone, l.website FROM drafts d JOIN leads l ON l.id=d.lead_id "
+        "SELECT d.*, l.email, l.country, l.tier, l.stage, l.business, l.phone, l.website, l.facts, l.source_kind FROM drafts d JOIN leads l ON l.id=d.lead_id "
         "WHERE d.channel='email' AND d.status='pending' AND d.kind IN ('first','day3','day7') AND d.guard_notes IS NULL "
         "AND l.email IS NOT NULL AND l.tier='hot' AND ((d.kind='first' AND l.stage='new') OR (d.kind!='first' AND l.stage='contacted')) "
         "ORDER BY d.kind!='first', l.score DESC").fetchall()
@@ -108,6 +109,9 @@ def send_due(con, cfg, call, log) -> int:
             break
         if db.is_suppressed(con, d) or not fair_hour(d["country"]):
             continue
+        f = json.loads(d["facts"] or "{}")
+        if not (f.get("email_published_at") or f.get("contact_source") or d["source_kind"] in ("job", "tender", "forum", "manual")):
+            continue    # an address that only a database lists is not auto-emailed (Spam Act): it waits for Arfan
         if not can_receive_mail(d["email"]):
             con.execute("UPDATE drafts SET guard_notes=? WHERE id=?", ("This address's domain does not accept mail; not sent automatically.", d["id"]))
             continue

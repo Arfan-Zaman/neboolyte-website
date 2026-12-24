@@ -32,7 +32,7 @@ def _public(host: str) -> bool:
         return False
 
 
-def check(url: str) -> dict | None:
+def check(url: str, email: str | None = None) -> dict | None:
     if not url:
         return None
     if "://" not in url:
@@ -67,6 +67,8 @@ def check(url: str) -> dict | None:
     out["online_booking"] = "yes" if re.search(r"book (now|online|an appointment)|booking|calendly|fresha|booksy|reserve", low) else "none found"
     out["meta_description"] = "yes" if re.search(r'<meta[^>]+name=["\']description["\']', low) else "none"
     out["business_schema"] = "yes" if "application/ld+json" in low else "none"
+    if email:
+        out["listing_email_shown_on_site"] = "yes" if email.lower() in low else "not on the home page"
     y = re.findall(r"(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(20\d{2})", html, re.I)
     if y:
         out["copyright_year_shown"] = max(y)
@@ -76,12 +78,14 @@ def check(url: str) -> dict | None:
 def run(con, log, limit: int = 20) -> int:
     import json
     rows = con.execute(
-        "SELECT id, business, website, facts FROM leads WHERE website IS NOT NULL AND website != '' "
+        "SELECT id, business, website, email, facts FROM leads WHERE website IS NOT NULL AND website != '' "
         "AND json_extract(facts,'$.site_check') IS NULL AND stage='new' ORDER BY COALESCE(score,0) DESC LIMIT ?", (limit,)).fetchall()
     n = 0
     for r in rows:
-        res = check(r["website"])
+        res = check(r["website"], r["email"])
         facts = json.loads(r["facts"] or "{}")
+        if res and res.get("listing_email_shown_on_site") == "yes":
+            facts["email_published_at"] = res["url"]
         facts["site_check"] = res or {"checked": date.today().isoformat(), "loads": "not checked (address not usable)"}
         con.execute("UPDATE leads SET facts=? WHERE id=?", (json.dumps(facts, ensure_ascii=False), r["id"]))
         n += 1

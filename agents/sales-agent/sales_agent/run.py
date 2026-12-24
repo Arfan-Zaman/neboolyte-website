@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import db, draft, qualify, report
 from .llm import BudgetExceeded, Claude
-from .sources import import_md, osm, outside, sitecheck, web_hunt
+from .sources import import_md, osm, outside, overture, sitecheck, web_hunt
 
 import anthropic
 
@@ -101,6 +101,15 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
                 except Exception as e:  # network or Overpass busy: skip, try another day
                     summary["errors"].append(f"osm {area} {cat['tag']}: {e}")
                     log(f"osm {area} {cat['tag']} failed: {e}")
+
+        ov = cfg.get("overture", {})
+        if not no_hunts and ov.get("enabled") and only in (None, "osm"):
+            for area in _rotate(ov["areas"], ov.get("areas_per_run", 2), salt=7):
+                try:
+                    found += overture.run(con, area, ov.get("leads_per_area", 15), ov.get("min_confidence", 0.7), log)
+                except Exception as e:
+                    summary["errors"].append(f"overture {area['name']}: {e}")
+                    log(f"overture {area['name']} failed: {e}")
 
         def save(rows):
             for lead in rows:
