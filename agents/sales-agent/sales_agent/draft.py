@@ -356,6 +356,8 @@ def thread(con, lead_id: int) -> str:
         items.append((d["decided"] or "", f"ARFAN ({d['channel']}): {d['body']}"))
     for e in con.execute("SELECT ts, what FROM events WHERE lead_id=? AND what LIKE 'they replied: %' ORDER BY id", (lead_id,)):
         items.append((e["ts"], "THEM: " + e["what"][len("they replied: "):]))
+    for e in con.execute("SELECT ts, what FROM events WHERE lead_id=? AND what LIKE 'they wrote to us: %' ORDER BY id", (lead_id,)):
+        items.append((e["ts"], "THEM (through the form on neboolyte.com): " + e["what"][len("they wrote to us: "):]))
     return "\n\n".join(t for _, t in sorted(items))
 
 
@@ -368,16 +370,29 @@ def voice_examples(con, channel: str, n: int = 4) -> str:
             "(the facts in them belong to other leads; do not reuse those):\n" + "\n---\n".join(r["final"] for r in rows))
 
 
-def reply(claude, cfg: dict, con, lead_id: int, their_text: str) -> str:
+ENQUIRY_ASK = (
+    "They wrote to us first, through the form on neboolyte.com, and nobody has answered them yet. Write Arfan's first "
+    "answer: thank them in a few words, answer what they asked, and make the next step easy (two call times to pick "
+    "from, or neboolyte.com/book). If they left no message, ask the one question he needs in order to help. Say nothing "
+    "about their business beyond what they wrote themselves. If the lead data has from_the_form_or_growth_check with a "
+    "growth score or diagnosis, that is the result our own Growth Check tool gave them: he may refer to it as 'your "
+    "Growth Check', never as something he has checked himself. subject is only for email: short and plain, such as "
+    "'Your enquiry to Neboolyte'; else empty.")
+
+
+def reply(claude, cfg: dict, con, lead_id: int, their_text: str, *, channel: str | None = None, enquiry: bool = False) -> str:
+    """Draft Arfan's answer to what they last said. With enquiry=True their words came through the website form and
+    are already in the history, so they are not logged again."""
     r = con.execute("SELECT * FROM leads WHERE id=?", (lead_id,)).fetchone()
     if not r:
         return "lead not found"
-    db.log_event(con, lead_id, "they replied: " + their_text.strip()[:2000])
+    if not enquiry:
+        db.log_event(con, lead_id, "they replied: " + their_text.strip()[:2000])
     last = con.execute("SELECT channel FROM drafts WHERE lead_id=? AND status='sent' ORDER BY decided DESC LIMIT 1", (lead_id,)).fetchone()
-    ch = last["channel"] if last else channel_for(r)
+    ch = channel or (last["channel"] if last else channel_for(r))
     facts, convo = lead_facts(r), thread(con, lead_id)
-    ask = (f"Channel: {ch}\nLead data:\n{facts}\n\nConversation so far:\n{convo}\n\n"
-           "Write Arfan's answer to their latest message. subject is only for email (keep the thread's subject or 'Re: ...'); else empty.")
+    ask = (f"Channel: {ch}\nLead data:\n{facts}\n\nConversation so far:\n{convo}\n\n" + (ENQUIRY_ASK if enquiry else
+           "Write Arfan's answer to their latest message. subject is only for email (keep the thread's subject or 'Re: ...'); else empty."))
     resp = claude.create(step="reply", model=cfg["models"]["draft"], effort=cfg["models"]["draft_effort"],
                          max_tokens=4000, est_input=3500, fallback=True,
                          system=[{"type": "text", "text": VOICE + "\n\n" + SELL + voice_examples(con, ch),
@@ -391,7 +406,7 @@ def reply(claude, cfg: dict, con, lead_id: int, their_text: str) -> str:
     con.execute("UPDATE drafts SET status='skipped', decided=? WHERE lead_id=? AND kind='reply' AND status='pending'", (db.now(), lead_id))
     con.execute(
         "INSERT INTO drafts (lead_id, kind, channel, subject, body, why, guard_notes, status, due, created) VALUES (?,?,?,?,?,?,?,?,?,?)",
-        (lead_id, "reply", ch, out["subject"] or None, body, f"Their message reads as: {out['reading']} ({out['intent']})",
+        (lead_id, "reply", ch, (out["subject"] or None) if ch == "email" else None, body, f"Their message reads as: {out['reading']} ({out['intent']})",
          "\n".join(removed) or None, "pending", date.today().isoformat(), db.now()))
     db.log_event(con, lead_id, f"answer drafted ({out['intent']})")
     # A good salesman acts on the answer, not only words it.

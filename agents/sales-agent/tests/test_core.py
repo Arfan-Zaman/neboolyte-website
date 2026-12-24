@@ -127,3 +127,97 @@ class Backups(unittest.TestCase):
                 self.assertEqual(db.connect().execute("SELECT COUNT(*) FROM leads").fetchone()[0], 1)   # untouched
             finally:
                 db.DB_PATH, backup.DIR, db.LOCK = old
+
+
+class Enquiries(unittest.TestCase):
+    """Made-up people only: nothing here is a real enquiry."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from sales_agent import db
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = (db.DB_PATH, db.LOCK)
+        db.DB_PATH, db.LOCK = Path(self.tmp.name) / "leads.sqlite", Path(self.tmp.name) / "run.lock"
+        self.con = db.connect()
+        self.log = lambda *_: None
+
+    def tearDown(self):
+        from sales_agent import db
+        self.con.close()
+        db.DB_PATH, db.LOCK = self.old
+        self.tmp.cleanup()
+
+    def enquiry(self, **kw):
+        from datetime import datetime, timezone
+        e = {"id": 7, "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), "kind": "quote",
+             "subject": "Quote request", "name": "Test Person", "business": "Made-up Bakery", "email": "owner@madeup-bakery.example",
+             "phone": "", "contact": "", "message": "Can you build us a site with online orders?", "page": "/quote",
+             "source": "", "stage": "new", "first_reply_at": None, "data": {"budget": "not sure"}, "chat": ["do you do bakeries"]}
+        e.update(kw)
+        return e
+
+    def test_becomes_an_inbound_lead_waiting_for_an_answer(self):
+        from sales_agent import draft, enquiries
+        got = enquiries.take(self.con, [self.enquiry()], self.log)
+        self.assertEqual(got, [{"enquiry_id": 7, "lead_id": 1}])
+        r = self.con.execute("SELECT * FROM leads").fetchone()
+        self.assertEqual((r["source_kind"], r["stage"], r["tier"], r["score"]), ("inbound", "replied", "hot", None))
+        self.assertEqual(r["found_text"], "Can you build us a site with online orders?")       # their words, unchanged
+        self.assertEqual(draft.channel_for(r), "email")                                         # they wrote first: email is allowed
+        self.assertIn("THEM (through the form on neboolyte.com): Can you build", draft.thread(self.con, 1))
+        self.assertEqual(len(enquiries.waiting(self.con)), 1)
+        # handed over twice (the admin never heard back): still one lead, one copy of their words
+        self.assertEqual(enquiries.take(self.con, [self.enquiry()], self.log), got)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM leads").fetchone()[0], 1)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM events WHERE what LIKE 'they wrote to us: %'").fetchone()[0], 1)
+
+    def test_no_answer_is_drafted_when_it_should_not_be(self):
+        from sales_agent import enquiries
+        enquiries.take(self.con, [self.enquiry(id=1, stage="contacted"),
+                                  self.enquiry(id=2, email="", name="Someone Else", business=""),
+                                  self.enquiry(id=3, email="old@madeup.example", created_at="2026-01-05 10:00:00"),
+                                  self.enquiry(id=4, email="won@madeup.example", stage="won", value="900")], self.log)
+        self.assertEqual(enquiries.waiting(self.con), [])
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM events WHERE what LIKE 'no answer drafted: %'").fetchone()[0], 4)
+        self.assertEqual(self.con.execute("SELECT stage, deal_value FROM leads WHERE email='won@madeup.example'").fetchone()[:], ("won", 900.0))
+
+    def test_joins_the_lead_it_belongs_to_but_never_on_a_name_alone(self):
+        from sales_agent import db, enquiries
+        lid, _ = db.upsert_lead(self.con, {"business": "Made-up Bakery", "city": "Perth", "source": "test", "source_kind": "directory",
+                                           "source_url": "test:1", "website": "https://www.madeup-bakery.example", "phone": "+61 8 5550 0000"})
+        self.con.execute("INSERT INTO drafts (lead_id, kind, channel, body, status, created) VALUES (?, 'first', 'phone', 'call script', 'pending', ?)", (lid, db.now()))
+        got = enquiries.take(self.con, [self.enquiry()], self.log)               # same domain as the lead's website
+        self.assertEqual(got[0]["lead_id"], lid)
+        r = self.con.execute("SELECT * FROM leads WHERE id=?", (lid,)).fetchone()
+        self.assertEqual((r["stage"], r["tier"], r["email"], r["source_kind"]), ("replied", "hot", "owner@madeup-bakery.example", "directory"))
+        self.assertEqual(self.con.execute("SELECT status FROM drafts WHERE lead_id=?", (lid,)).fetchone()[0], "skipped")
+        # a different person with the same business name and a free-mail address is a new lead
+        enquiries.FREE_MAIL.add("freemail.example")
+        try:
+            other = enquiries.take(self.con, [self.enquiry(id=8, email="someone@freemail.example")], self.log)
+        finally:
+            enquiries.FREE_MAIL.discard("freemail.example")
+        self.assertNotEqual(other[0]["lead_id"], lid)
+
+    def test_deleting_the_enquiry_erases_it_here(self):
+        from sales_agent import db, enquiries
+        enquiries.take(self.con, [self.enquiry()], self.log)
+        self.assertEqual(enquiries.erase(self.con, [{"id": 7, "lead_id": 1}], self.log), [{"enquiry_id": 7, "lead_id": 1, "removed": True}])
+        for t in ("leads", "events", "drafts"):
+            self.assertEqual(self.con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0], 0)
+        # joined to a lead found elsewhere: only what came from the enquiry goes
+        lid, _ = db.upsert_lead(self.con, {"business": "Made-up Bakery", "source": "test", "source_kind": "directory",
+                                           "source_url": "test:1", "website": "madeup-bakery.example"})
+        enquiries.take(self.con, [self.enquiry(id=9)], self.log)
+        self.assertEqual(enquiries.erase(self.con, [{"id": 9, "lead_id": lid}], self.log)[0]["removed"], False)
+        r = self.con.execute("SELECT * FROM leads WHERE id=?", (lid,)).fetchone()
+        self.assertIsNone(r["email"])
+        self.assertNotIn("enquiry", r["facts"])
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM events WHERE what LIKE '%online orders%'").fetchone()[0], 0)
+
+    def test_a_stage_set_on_the_enquiry_is_followed(self):
+        from sales_agent import enquiries
+        enquiries.take(self.con, [self.enquiry()], self.log)
+        enquiries.stages(self.con, [{"id": 7, "stage": "contacted"}, {"id": 7, "stage": "call_booked"}], self.log)
+        self.assertEqual(self.con.execute("SELECT stage FROM leads").fetchone()[0], "call_booked")

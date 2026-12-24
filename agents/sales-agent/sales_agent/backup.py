@@ -2,7 +2,7 @@
 
   make()     where the agent runs: a consistent, checked, gzipped snapshot in data/backups/ (one per day, 14 days kept).
   pull()     on another computer: fetches the newest snapshot through the admin's signed endpoint, proves it opens as a
-             healthy store, and keeps 30 days in data/server-backups/. The admin is told, so it can warn when copies
+             healthy store, and keeps 14 days in data/server-backups/. The admin is told, so it can warn when copies
              stop arriving.
   restore()  puts a snapshot back as the live store; the store it replaces is kept beside it.
 
@@ -109,7 +109,7 @@ def _download(cfg: dict) -> tuple[str, bytes, dict]:
     return name, bytes(buf), part.get("extra") or {}
 
 
-def pull(cfg: dict, keep: int = 30) -> dict:
+def pull(cfg: dict, keep: int = 14) -> dict:
     from .sync import _call
     PULLED.mkdir(parents=True, exist_ok=True)
     try:

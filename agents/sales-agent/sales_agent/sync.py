@@ -237,6 +237,16 @@ def sync(con, cfg: dict, log) -> dict:
         OVERRIDES.parent.mkdir(parents=True, exist_ok=True)
         OVERRIDES.write_text(json.dumps(res0["config"], ensure_ascii=False, indent=1))
     acks = apply_actions(con, cfg, pulled, log, brain) if pulled else []
+    # People who wrote to us through the website join the same pipeline; an answer is drafted for each new one.
+    taken, erased = [], []
+    try:
+        from . import enquiries
+        erased = enquiries.erase(con, res0.get("enquiries_gone") or [], log)
+        taken = enquiries.take(con, res0.get("enquiries") or [], log)
+        enquiries.stages(con, res0.get("enquiry_stages") or [], log)
+        enquiries.draft_missing(con, cfg, brain, log)
+    except Exception as e:
+        log(f"website enquiries not taken in: {e}")
     autopilot.step(con, cfg, _call, brain, log)
     brain.close()
     try:                           # a fresh snapshot of the store every few hours, for the off-server backup
@@ -261,7 +271,8 @@ def sync(con, cfg: dict, log) -> dict:
     first = {"op": "push", "ack": acks, "runs": st["runs"], "spend_days": st["spend_days"], "agent": st["agent"],
              "leads": st["leads"][:CH], "drafts": st["drafts"][:CH * 3], "events": st["events"][:CH * 4],
              # every draft that exists: the admin drops any it still shows that the agent has withdrawn
-             "draft_ids": [d["id"] for d in con.execute("SELECT id FROM drafts")]}
+             "draft_ids": [d["id"] for d in con.execute("SELECT id FROM drafts")],
+             "enquiries": taken, "enquiries_erased": erased, "enquiry_seen": res0.get("enquiry_seen")}
     res = _call(cfg, first)
     pushed = res.get("leads", 0)
     i = 1

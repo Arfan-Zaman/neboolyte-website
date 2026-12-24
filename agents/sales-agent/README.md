@@ -137,6 +137,28 @@ The local page (`./agent serve`) still works offline.
 Logs: `logs/YYYY-MM-DD.log`. Weekly pipeline summary (new leads by source and tier, drafts approved, skipped
 and sent, stage moves, spend): `./agent weekly` writes `reports/weekly-YYYY-Www.md`.
 
+## Website enquiries
+
+People who write to us through neboolyte.com (the quote form, a call request, the Growth Check) join the same
+pipeline as the leads the agent finds. At each sync the admin hands over the enquiries the agent has not taken
+yet, and `sales_agent/enquiries.py` does the rest:
+
+- **One lead per person.** An enquiry becomes a lead marked "wrote to us" (source kind `inbound`, tier hot, stage
+  Replied). It joins an existing lead only on the same email address, phone number or own domain, never on a
+  name alone. A first message that was never sent to that lead is withdrawn.
+- **Their words are kept as written**, and nothing about them is looked up or guessed. The lead is not scored.
+- **An answer is drafted** for each fresh, unanswered enquiry (at most five a sync) and waits in Today. Nothing is
+  sent without approval. Email is allowed here even with cold email off, because they wrote first. No answer is
+  drafted when the enquiry was already answered, is over 30 days old, or has no email or phone; the lead's history
+  says which.
+- **The two pages stay in step.** Sending the answer, or setting Call booked, Won or Lost in Sales, shows on the
+  enquiry in the admin; a stage set on the enquiry is followed in Sales.
+- **Deleting an enquiry erases it here**, including for a privacy request: the whole lead when the enquiry created
+  it, otherwise everything the enquiry added. Backups age out within 14 days.
+- **The team's own tests stay out.** A form sent from an admin user's email address is not handed over.
+
+Switch it off in the admin: Sales, Settings, "Website enquiries".
+
 ## Backups
 
 The lead store is one SQLite file, so a lost server would otherwise mean lost leads. Three parts protect it:
@@ -146,7 +168,7 @@ The lead store is one SQLite file, so a lost server would otherwise mean lost le
    kept if it opens and passes SQLite's integrity check.
 2. **Copy on another computer.** `./agent backup-pull` downloads the newest snapshot through the admin's signed
    sync endpoint (same key as the sync, nothing public), compares its checksum, opens it to prove it is healthy,
-   and keeps 30 days in `data/server-backups/`. Beside each one it saves `admin-YYYY-MM-DD.json`: the admin's own
+   and keeps 14 days in `data/server-backups/` (the same as the server, so a deleted enquiry is gone everywhere within two weeks). Beside each one it saves `admin-YYYY-MM-DD.json`: the admin's own
    records (email send log, settings, decisions not yet applied). On a Mac, run it every morning with:
 
    ```bash

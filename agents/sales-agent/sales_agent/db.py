@@ -217,17 +217,23 @@ def upsert_lead(con, lead: dict) -> tuple[int, bool]:
              lead.get("website"), existing["id"]),
         )
         return existing["id"], False
+    return insert_lead(con, lead, dedupe_keys(lead)[0]), True
+
+
+def insert_lead(con, lead: dict, key: str) -> int:
+    """Store a lead that is known to be new, under the given unique key."""
+    t = now()
     cols = ["dedupe_key", "business", "person", "sector", "market", "city", "country", "source",
             "source_kind", "source_url", "found_text", "website", "phone", "email", "contact_url",
             "facts", "first_seen", "last_seen", "updated"]
-    vals = [dedupe_keys(lead)[0], lead["business"], lead.get("person"), lead.get("sector"),
+    vals = [key, lead["business"], lead.get("person"), lead.get("sector"),
             lead.get("market"), lead.get("city"), lead.get("country"), lead["source"],
             lead.get("source_kind"), lead["source_url"], lead.get("found_text"), lead.get("website"),
             lead.get("phone"), lead.get("email"), lead.get("contact_url"),
             json.dumps(lead.get("facts") or {}, ensure_ascii=False), t, t, t]
     cur = con.execute(f"INSERT INTO leads ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", vals)
     log_event(con, cur.lastrowid, f"found via {lead['source']}: {lead['source_url']}")
-    return cur.lastrowid, True
+    return cur.lastrowid
 
 
 def suppress(con, lead, reason: str) -> None:

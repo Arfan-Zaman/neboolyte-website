@@ -56,10 +56,27 @@ def sent_today(con) -> int:
                        (date.today().isoformat(),)).fetchone()[0]
 
 
+def _newer_than_thread(con, lead_id: int, mail_date: str | None) -> bool:
+    """True when an email is dated after the last message either side has on record for this lead."""
+    from email.utils import parsedate_to_datetime
+    try:
+        when = parsedate_to_datetime(mail_date or "")
+        if when.tzinfo is None:
+            return False
+    except (TypeError, ValueError):
+        return False        # no readable date: never guess that it is new
+    last = con.execute(
+        "SELECT MAX(t) FROM (SELECT MAX(decided) t FROM drafts WHERE lead_id=? AND status='sent' UNION ALL "
+        "SELECT MAX(ts) FROM events WHERE lead_id=? AND (what LIKE 'they replied: %' OR what LIKE 'they wrote to us: %'))",
+        (lead_id, lead_id)).fetchone()[0]
+    return not last or when > datetime.fromisoformat(last).astimezone()
+
+
 def read_inbox(con, cfg, call, brain, log) -> None:
     rows = con.execute(
         "SELECT l.*, MIN(d.decided) first_sent FROM leads l JOIN drafts d ON d.lead_id=l.id "
-        "WHERE d.channel='email' AND d.status='sent' AND l.email IS NOT NULL AND l.stage='contacted' GROUP BY l.id").fetchall()
+        "WHERE d.channel='email' AND d.status='sent' AND l.email IS NOT NULL "
+        "AND l.stage IN ('contacted','replied','call_booked') GROUP BY l.id").fetchall()   # a conversation has more than one reply
     if not rows:
         return
     since = min(r["first_sent"] for r in rows)[:10]
@@ -82,7 +99,10 @@ def read_inbox(con, cfg, call, brain, log) -> None:
         text = (rep.get("text") or "").strip() or f"(they replied by email, subject: {rep.get('subject', '')}; open the inbox to read it)"
         if con.execute("SELECT 1 FROM events WHERE lead_id=? AND what=?", (lead["id"], "they replied: " + text[:2000])).fetchone():
             continue
-        web.handle_stage(con, {"lead_id": lead["id"], "stage": "replied"})
+        if lead["stage"] != "contacted" and not _newer_than_thread(con, lead["id"], rep.get("date")):
+            continue     # already in conversation: only a message that came after the last thing said is a new reply
+        if lead["stage"] == "contacted":
+            web.handle_stage(con, {"lead_id": lead["id"], "stage": "replied"})
         try:
             result = draft.reply(brain(), cfg, con, lead["id"], text)   # the answer waits for Arfan; never auto-sent
         except Exception as e:
