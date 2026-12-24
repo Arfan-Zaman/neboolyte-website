@@ -260,32 +260,37 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         summary["qualified"] = qualify.qualify_new(claude, cfg, con, log)
         log(f"qualified {summary['qualified']}")
 
-        todo = con.execute(
+        # Who to write to today. Emails go out by themselves, so they are limited by what autopilot may send in the
+        # next two days. Messages Arfan sends by hand are limited by how many already wait for him. Each group takes
+        # its own best leads, so a pile of tenders or phone-only leads can never crowd out the emailable ones.
+        from . import autopilot
+        ready = [r for r in con.execute(
             "SELECT * FROM leads WHERE (tier IN ('hot','maybe') OR (json_extract(facts,'$.write_next') IS NOT NULL "
             "AND COALESCE(tier,'') != 'excluded')) AND stage='new' "
             "AND id NOT IN (SELECT lead_id FROM drafts) "
             "AND (phone IS NOT NULL OR email IS NOT NULL OR contact_url LIKE 'http%') "
-            "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, tier='hot' DESC, score DESC LIMIT ?",
-            (cfg["budget"]["drafts_per_run"],)).fetchall()
-        todo = [r for r in todo if not db.is_suppressed(con, r)]
-        # Drafts that need Arfan's own hand (WhatsApp, calls, forms) must not pile up unread; emails go out by
-        # themselves, so only the manual ones count against the daily number.
+            "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, tier='hot' DESC, score DESC LIMIT 400").fetchall()
+            if not db.is_suppressed(con, r)]
         waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel!='email'").fetchone()[0]
-        room = max(0, cfg["budget"]["drafts_per_run"] - waiting)
-        # Emails are only worth writing as fast as autopilot may send them (its daily limit, two days ahead).
-        from . import autopilot
         queued = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel='email'").fetchone()[0]
-        email_room = max(0, 2 * autopilot.todays_limit(con, cfg.get("autopilot", {})) - queued)
-        picked, manual_n, email_n = [], 0, 0
-        for r in todo:
-            if draft.channel_for(r) == "email":
-                if email_n < email_room:
-                    picked.append(r); email_n += 1
-            elif manual_n < room:
-                picked.append(r); manual_n += 1
-        if len(picked) < len(todo):
-            log(f"writing to {len(picked)} of {len(todo)} ready leads ({waiting} manual drafts and {queued} emails already wait)")
-        todo = picked[:cfg["budget"]["drafts_per_run"]]
+        per_run = cfg["budget"]["drafts_per_run"]
+        email_room = min(per_run, max(0, 2 * autopilot.todays_limit(con, cfg.get("autopilot", {})) - queued))
+        manual_room = min(per_run - min(email_room, sum(1 for r in ready if draft.channel_for(r) == "email")),
+                          max(0, per_run - waiting))
+        todo, n_email, n_manual, n_tender = [], 0, 0, 0
+        for r in ready:
+            ch = draft.channel_for(r)
+            if ch == "email":
+                if n_email < email_room:
+                    todo.append(r); n_email += 1
+            elif n_manual < manual_room:
+                if ch == "tender_form":
+                    if n_tender >= 2:       # tenders need a formal bid: a couple a day is plenty
+                        continue
+                    n_tender += 1
+                todo.append(r); n_manual += 1
+        log(f"writing to {len(todo)} leads: {n_email} by email (autopilot), {n_manual} for Arfan to send "
+            f"({waiting} hand-sent drafts and {queued} emails already wait)")
 
         # Before writing to a business, look at it: its public presence, the gaps the evidence shows, and the one
         # gap worth writing about. The message is then built on that.
