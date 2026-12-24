@@ -26,6 +26,7 @@ def main() -> int:
     r.add_argument("--import", dest="imports", action="append", default=[])
     r.add_argument("--no-hunts", action="store_true")
     r.add_argument("--only", choices=["osm", "web"])
+    r.add_argument("--scheduled", action="store_true", help="the daily timer: skips if today's run is already done")
     s = sub.add_parser("serve")
     s.add_argument("--no-browser", action="store_true")
     sub.add_parser("weekly")
@@ -37,7 +38,7 @@ def main() -> int:
     a = ap.parse_args()
 
     if a.cmd == "run":
-        return run(only=a.only, import_files=a.imports, no_hunts=a.no_hunts)
+        return run(only=a.only, import_files=a.imports, no_hunts=a.no_hunts, scheduled=a.scheduled)
     from .run import load_env, Log
     load_env()
     cfg = load_config()

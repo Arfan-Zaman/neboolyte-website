@@ -79,11 +79,18 @@ def _rotate(items: list, n: int, salt: int = 0) -> list:
     return [items[(start + i) % len(items)] for i in range(min(n, len(items)))]
 
 
-def run(only: str | None = None, import_files: list[str] | None = None, no_hunts: bool = False) -> int:
+def run(only: str | None = None, import_files: list[str] | None = None, no_hunts: bool = False,
+        scheduled: bool = False) -> int:
     load_env()
     cfg = load_config()
     log = Log()
     con = db.connect()
+    if scheduled:
+        done = con.execute("SELECT started FROM runs WHERE status='ok' AND summary LIKE '%new_leads%' "
+                           "AND started >= datetime('now','localtime','-12 hours') ORDER BY id DESC LIMIT 1").fetchone()
+        if done:
+            log(f"scheduled run skipped: a full run already finished at {done['started'][11:16]}")
+            return 0
     if db.run_locked():
         log("another run is already going; not starting a second one")
         return 0
@@ -231,9 +238,20 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         # themselves, so only the manual ones count against the daily number.
         waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel!='email'").fetchone()[0]
         room = max(0, cfg["budget"]["drafts_per_run"] - waiting)
-        if room < len(todo):
-            log(f"{waiting} manual drafts still wait for approval; writing {room} new ones")
-        todo = todo[:room]
+        # Emails are only worth writing as fast as autopilot may send them (its daily limit, two days ahead).
+        from . import autopilot
+        queued = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel='email'").fetchone()[0]
+        email_room = max(0, 2 * autopilot.todays_limit(con, cfg.get("autopilot", {})) - queued)
+        picked, manual_n, email_n = [], 0, 0
+        for r in todo:
+            if draft.channel_for(r) == "email":
+                if email_n < email_room:
+                    picked.append(r); email_n += 1
+            elif manual_n < room:
+                picked.append(r); manual_n += 1
+        if len(picked) < len(todo):
+            log(f"writing to {len(picked)} of {len(todo)} ready leads ({waiting} manual drafts and {queued} emails already wait)")
+        todo = picked[:cfg["budget"]["drafts_per_run"]]
 
         # Before writing to a business, look at it: its public presence, the gaps the evidence shows, and the one
         # gap worth writing about. The message is then built on that.
