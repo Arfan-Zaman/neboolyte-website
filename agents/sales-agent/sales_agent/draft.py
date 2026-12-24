@@ -86,18 +86,17 @@ def lead_facts(r) -> str:
     return json.dumps(data, ensure_ascii=False, indent=1)
 
 
-def draft_for(claude, cfg: dict, con, r) -> int:
+def _params(cfg: dict, r) -> tuple[str, str, dict]:
     ch = channel_for(r)
     facts = lead_facts(r)
-    resp = claude.create(step="draft", model=cfg["models"]["draft"], effort=cfg["models"]["draft_effort"],
-                         max_tokens=6000, est_input=2500, fallback=True,
-                         system=[{"type": "text", "text": VOICE, "cache_control": {"type": "ephemeral"}}],
-                         messages=[{"role": "user", "content": f"Channel: {ch}\nLead data:\n{facts}"}],
-                         output_config={"format": {"type": "json_schema", "schema": SCHEMA}})
-    if resp.stop_reason not in ("end_turn", "stop_sequence"):
-        db.log_event(con, r["id"], f"draft not written: {resp.stop_reason}")
-        return 0
-    d = first_json(resp)
+    return ch, facts, dict(
+        model=cfg["models"]["draft"], max_tokens=6000,
+        system=[{"type": "text", "text": VOICE, "cache_control": {"type": "ephemeral"}}],
+        messages=[{"role": "user", "content": f"Channel: {ch}\nLead data:\n{facts}"}],
+        output_config={"effort": cfg["models"]["draft_effort"], "format": {"type": "json_schema", "schema": SCHEMA}})
+
+
+def _store(con, r, ch: str, facts: str, d: dict) -> int:
     today = date.today()
     n = 0
     for kind, due in (("first", today), ("day3", None), ("day7", None)):
@@ -114,6 +113,84 @@ def draft_for(claude, cfg: dict, con, r) -> int:
     db.log_event(con, r["id"], f"drafted {n} messages for {ch}")
     con.commit()
     return n
+
+
+def draft_for(claude, cfg: dict, con, r) -> int:
+    """One lead, straight away, at the normal price (used when the half-price batch is slow or off)."""
+    ch, facts, params = _params(cfg, r)
+    oc = params.pop("output_config")
+    effort = oc.pop("effort")
+    resp = claude.create(step="draft", effort=effort, est_input=2500, fallback=True, output_config=oc, **params)
+    if resp.stop_reason not in ("end_turn", "stop_sequence"):
+        db.log_event(con, r["id"], f"draft not written: {resp.stop_reason}")
+        return 0
+    return _store(con, r, ch, facts, first_json(resp))
+
+
+# ---------- half-price drafting through the Message Batches API ----------
+
+BATCH_FILE = db.ROOT / "data" / "draft-batch.json"
+
+
+def submit_batch(claude, cfg: dict, con, rows, log) -> bool:
+    """Send all of today's drafts as one batch: the same model and prompt at 50% of the price.
+    Results usually arrive within minutes; collect_batch() stores them."""
+    from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+    from anthropic.types.messages.batch_create_params import Request
+    if not rows:
+        return False
+    model = cfg["models"]["draft"]
+    p = claude.prices[model]
+    worst = len(rows) * (2500 * p["input"] + 6000 * p["output"]) / 1e6 * 0.5
+    run, month = claude.run_spent(), claude.month_spent()
+    if run + worst > claude.caps["per_run_usd"] or month + worst > claude.caps["per_month_usd"]:
+        from .llm import BudgetExceeded
+        raise BudgetExceeded(f"drafts would cross a cap (up to US${worst:.2f} for {len(rows)} leads)")
+    reqs = [Request(custom_id=f"lead-{r['id']}", params=MessageCreateParamsNonStreaming(**_params(cfg, r)[2])) for r in rows]
+    batch = claude.client.messages.batches.create(requests=reqs)
+    BATCH_FILE.write_text(json.dumps({"id": batch.id, "run_id": claude.run_id, "model": model,
+                                      "leads": [r["id"] for r in rows], "created": db.now()}))
+    log(f"drafts for {len(rows)} leads sent as a half-price batch ({batch.id})")
+    return True
+
+
+def collect_batch(client, cfg: dict, con, log, prices: dict) -> int | None:
+    """Store a finished batch's drafts. Returns leads drafted, or None while it is still processing."""
+    if not BATCH_FILE.exists():
+        return 0
+    meta = json.loads(BATCH_FILE.read_text())
+    batch = client.messages.batches.retrieve(meta["id"])
+    if batch.processing_status != "ended":
+        return None
+    p = prices[meta["model"]]
+    done = 0
+    for res in client.messages.batches.results(meta["id"]):
+        lead_id = int(res.custom_id.split("-")[1])
+        r = con.execute("SELECT * FROM leads WHERE id=?", (lead_id,)).fetchone()
+        if res.result.type != "succeeded" or not r:
+            if r:
+                db.log_event(con, lead_id, f"batch draft {res.result.type}; it is retried in the next run")
+            continue
+        msg = res.result.message
+        u = msg.usage
+        usd = (u.input_tokens * p["input"] + (getattr(u, "cache_creation_input_tokens", 0) or 0) * p["input"] * 1.25
+               + (getattr(u, "cache_read_input_tokens", 0) or 0) * p["cache_read"] + u.output_tokens * p["output"]) / 1e6 * 0.5
+        con.execute("INSERT INTO spend (run_id, ts, step, model, input_tokens, output_tokens, cache_read_tokens, web_searches, usd)"
+                    " VALUES (?,?,?,?,?,?,?,?,?)", (meta["run_id"], db.now(), "draft (batch, half price)", meta["model"],
+                                                    u.input_tokens, u.output_tokens, getattr(u, "cache_read_input_tokens", 0) or 0, 0, usd))
+        if msg.stop_reason not in ("end_turn", "stop_sequence"):
+            db.log_event(con, lead_id, f"draft not written: {msg.stop_reason}")
+            continue
+        if con.execute("SELECT 1 FROM drafts WHERE lead_id=?", (lead_id,)).fetchone():
+            continue
+        ch = channel_for(r)
+        done += 1 if _store(con, r, ch, lead_facts(r), first_json(msg)) else 0
+    con.execute("UPDATE runs SET cost_usd=(SELECT COALESCE(SUM(usd),0) FROM spend WHERE run_id=?) WHERE id=?",
+                (meta["run_id"], meta["run_id"]))
+    con.commit()
+    BATCH_FILE.unlink(missing_ok=True)
+    log(f"batch drafts collected: {done} leads")
+    return done
 
 
 def schedule_followups(con, lead_id: int, sent_on: date) -> None:

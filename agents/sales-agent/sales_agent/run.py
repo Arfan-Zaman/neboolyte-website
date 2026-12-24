@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import tomllib
 import traceback
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import db, draft, qualify, report
@@ -133,11 +133,20 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             areas = cfg["discovery"]["areas"]
             for i, hunt in enumerate(_rotate(hunts, cfg["budget"]["hunts_per_run"])):
                 area = _rotate(areas, 1, salt=i)[0]
+                # Efficiency: a hunt that found nothing new on its last two tries rests for three days.
+                last = con.execute("SELECT found, ts FROM hunt_log WHERE hunt=? ORDER BY id DESC LIMIT 2", (hunt["id"],)).fetchall()
+                if len(last) == 2 and all(x["found"] == 0 for x in last) and last[0]["ts"][:10] > (date.today() - timedelta(days=3)).isoformat():
+                    log(f"hunt {hunt['id']} resting (nothing new on its last two tries)")
+                    continue
                 log(f"hunt {hunt['id']} ({area})")
+                before = summary["new_leads"]
                 try:
                     rows = web_hunt.run_hunt(claude, cfg, hunt, area, log)
                     log(f"  {len(rows)} leads recorded")
                     save(rows)
+                    con.execute("INSERT INTO hunt_log (hunt, area, ts, found) VALUES (?,?,?,?)",
+                                (hunt["id"], area, db.now(), summary["new_leads"] - before))
+                    con.commit()
                 except BudgetExceeded:
                     raise
                 except Exception as e:
@@ -189,14 +198,28 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         if room < len(todo):
             log(f"{waiting} drafts still wait for approval; writing {room} new ones")
         todo = todo[:room]
-        for r in todo:
-            try:
-                summary["drafted"] += 1 if draft.draft_for(claude, cfg, con, r) else 0
-            except BudgetExceeded:
-                raise
-            except Exception as e:
-                summary["errors"].append(f"draft {r['business']}: {e}")
-                log(f"  draft failed for {r['business']}: {e}")
+        if cfg["budget"].get("batch_drafts", True) and todo:
+            import time
+            draft.submit_batch(claude, cfg, con, todo, log)
+            waited = 0
+            while waited < cfg["budget"].get("batch_wait_seconds", 900):
+                time.sleep(20); waited += 20
+                got = draft.collect_batch(claude.client, cfg, con, log, cfg["prices"])
+                if got is not None:
+                    summary["drafted"] = got
+                    break
+            else:
+                log("batch still processing; the 10-minute sync collects the drafts when they are ready")
+                summary["drafts_pending_batch"] = len(todo)
+        else:
+            for r in todo:
+                try:
+                    summary["drafted"] += 1 if draft.draft_for(claude, cfg, con, r) else 0
+                except BudgetExceeded:
+                    raise
+                except Exception as e:
+                    summary["errors"].append(f"draft {r['business']}: {e}")
+                    log(f"  draft failed for {r['business']}: {e}")
         log(f"drafted {summary['drafted']} leads")
         status = "ok"
     except NoKey:

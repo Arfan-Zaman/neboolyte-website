@@ -137,6 +137,12 @@ def state(con, cfg) -> dict:
 
 
 def sync(con, cfg: dict, log) -> dict:
+    if draft.BATCH_FILE.exists():  # half-price drafts from the last run that were still processing
+        try:
+            import anthropic
+            draft.collect_batch(anthropic.Anthropic(), cfg, con, log, cfg["prices"])
+        except Exception as e:
+            log(f"batch drafts not collected yet: {e}")
     pulled = _call(cfg, {"op": "pull"}).get("actions", [])
     acks = apply_actions(con, cfg, pulled, log) if pulled else []
     st = state(con, cfg)

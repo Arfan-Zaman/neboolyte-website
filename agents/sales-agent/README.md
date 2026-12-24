@@ -15,7 +15,7 @@ find ──► store (dedupe) ──► look up contact ──► qualify ──
 1. **Find** (sources, all public and terms-compliant)
    - **Open-web hunts** with Claude's web search tool: forum and Q&A threads where owners ask for help (Reddit,
      Quora, expat forums), new business openings, open tenders and RFPs, job posts that show a marketing need, and
-     public directory pages of local businesses. Ten hunts are in `config.toml`; six rotate each day, three searches each; one-off hunts can be queued from the admin.
+     public directory pages of local businesses. Ten hunts are in `config.toml`; all run each day (a hunt that found nothing new twice in a row rests for three days); one-off hunts can be queued from the admin.
    - **OpenStreetMap** (Overpass API, open ODbL data): named pharmacies, car dealers, salons, cafes and estate
      agents whose map entry has no website. Free; two area/category pairs a day.
    - **Imports** of Arfan's own research tables: `./agent run --import path/to/table.md`.
@@ -82,13 +82,17 @@ Estimated per daily run, before measurement:
 
 The measured cost of the first real run is in the run table on the digest and in `./agent status`.
 
-**Hard caps** (`[budget]` in `config.toml`): **US$1 per run** and **US$15 per calendar month**. Before every
+**Hard caps** (`[budget]` in `config.toml`): **US$1.50 per run** and **US$20 per calendar month**. Before every
 Claude call the agent adds up what this run and this month have already cost (from the usage the API returns) plus
 a worst-case figure for the next call. If that would cross a cap it makes no more calls, keeps everything found so
 far, and says so at the top of the digest. With about US$100 of credit this lasts over three months; lower
 `hunts_per_run`, `enrich_per_run` or `drafts_per_run`, or set `draft_effort = "low"`, to stretch it.
 
-Drafting uses the server-side refusal fallback (beta `server-side-fallback-2026-07-01`): if a safety classifier
+**Efficiency without losing reach:** drafts go through the Message Batches API (same model and prompt at half
+price, a few minutes slower); no new drafts are written while a full batch still waits for approval; hunts that
+keep finding nothing rest for three days.
+
+Direct (non-batch) drafting and rewrites use the server-side refusal fallback (beta `server-side-fallback-2026-07-01`): if a safety classifier
 declines a draft, the API retries it on a suitable model in the same call.
 
 ## Where it runs
