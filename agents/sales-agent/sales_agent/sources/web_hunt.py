@@ -202,3 +202,78 @@ def enrich(claude, cfg: dict, lead) -> dict | None:
             return None
         messages.append({"role": "assistant", "content": resp.content})
     return None
+
+
+# ---------- gap analysis: look at one business's public presence before writing to it ----------
+
+AUDIT_SYSTEM = """You analyse one small business's public online presence for Neboolyte (websites, Google Business
+Profile and local SEO, AI-search visibility, ads, social content, AI agents that answer calls and WhatsApp and book
+customers), to find the ONE gap most worth writing to the owner about.
+
+Search at most twice (the business name with its area; then its reviews or social page if useful). Then call
+record_audit exactly once. Rules:
+- Only state what a search result actually shows, and give the URL it came from. Never estimate or assume.
+- A gap is something missing or weak that the evidence shows: no own website, a website with a measured problem
+  (the lead data may include a site_check), few or low reviews, unanswered reviews, no way to book or order online,
+  no WhatsApp or phone link, an inactive or missing social page, wrong or missing listing details, not appearing
+  for its own name. Absence counts only if you looked where it would be ("the listing shows no website").
+- strength: one real thing they do well, if the evidence shows one (many good reviews, long-running). Else empty.
+- best_gap: the single gap that costs them the most customers, in one plain sentence the owner would recognise.
+- offer: what Neboolyte would do about that one gap, in one plain sentence. No prices, no promised results.
+- Never use LinkedIn, Facebook or Instagram pages as sources (login walls); listings that mention them are fine."""
+
+RECORD_AUDIT = {
+    "name": "record_audit",
+    "description": "Save the analysis of this business's public presence.",
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "found": {"type": "boolean", "description": "false if the searches showed nothing reliable about this business"},
+            "own_website": {"type": "string", "description": "their own site if a result shows it; else empty"},
+            "reviews": {"type": "string", "description": "review count and rating as shown, with the site name; else empty"},
+            "email": {"type": "string", "description": "public business email if shown; else empty"},
+            "phone": {"type": "string", "description": "public business phone if shown; else empty"},
+            "strength": {"type": "string"},
+            "gaps": {"type": "array", "items": {"type": "object", "properties": {
+                "gap": {"type": "string"}, "evidence": {"type": "string", "description": "short verbatim quote or exact observation"},
+                "source_url": {"type": "string"}}, "required": ["gap", "evidence", "source_url"], "additionalProperties": False}},
+            "best_gap": {"type": "string"},
+            "offer": {"type": "string"},
+        },
+        "required": ["found", "own_website", "reviews", "email", "phone", "strength", "gaps", "best_gap", "offer"],
+        "additionalProperties": False,
+    },
+}
+
+
+def analyze(claude, cfg: dict, lead) -> dict | None:
+    """Returns the audit with every gap tied to a URL the search really returned, or None."""
+    model, effort = cfg["models"]["hunt"], cfg["models"]["hunt_effort"]
+    tools = [{"type": "web_search_20260318", "name": "web_search", "max_uses": 2,
+              "allowed_callers": ["direct"], "blocked_domains": BLOCKED}, RECORD_AUDIT]
+    messages = [{"role": "user", "content": f"Business: {lead['business']}\nType: {lead['sector']}\nArea: {lead['city']}, {lead['country']}\n"
+                                            f"What we already hold:\n{lead['found_text']}\nChecked facts: {lead['facts']}"}]
+    seen: set[str] = set()
+    for _ in range(3):
+        resp = claude.create(step="analyse", model=model, effort=effort, max_tokens=4000, est_input=25000,
+                             searches=2, system=AUDIT_SYSTEM, tools=tools, messages=messages)
+        for b in resp.content:
+            if b.type == "web_search_tool_result" and isinstance(b.content, list):
+                seen |= {r.url.rstrip("/") for r in b.content if getattr(r, "url", None)}
+        calls = [b for b in resp.content if b.type == "tool_use" and b.name == "record_audit"]
+        if calls:
+            a = dict(calls[0].input)
+            if not a["found"]:
+                return None
+            own = (lead["source_url"] or "").rstrip("/")
+            # keep only gaps whose source is a page the search returned, or the lead's own source / measured site check
+            a["gaps"] = [g for g in a["gaps"] if g["source_url"].rstrip("/") in seen or g["source_url"].rstrip("/") == own
+                         or "site_check" in g["source_url"] or g["source_url"].rstrip("/") == (lead["website"] or "").rstrip("/")]
+            if not a["gaps"]:
+                return None
+            return a
+        if resp.stop_reason not in ("pause_turn", "tool_use"):
+            return None
+        messages.append({"role": "assistant", "content": resp.content})
+    return None

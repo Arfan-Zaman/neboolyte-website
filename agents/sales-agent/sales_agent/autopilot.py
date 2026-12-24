@@ -1,12 +1,10 @@
 """Email autopilot (Arfan chose this on 25 Dec 2026): the agent sends some emails without his approval.
 
-What it will send by itself, and only by email:
-  * the first message to a HOT lead, and its day-3 and day-7 follow-ups when due,
-  * only if the fact guard removed nothing from the draft,
+What it sends by itself, by email only (widened to ALL email drafts at Arfan's instruction, 25 Dec 2026):
+  * the first message to any qualified lead (hot or maybe), and its day-3 and day-7 follow-ups when due,
   * only to an address whose domain can receive mail, never to a do-not-contact business,
   * only in the lead's working hours, within today's limit (starts small and grows: warm-up).
-What it never sends by itself: WhatsApp or any other channel, answers to replies, anything for
-'maybe' leads. Those wait in Today for him.
+What it never sends by itself: WhatsApp or any other channel, and answers to replies. Those wait in Today.
 
 Before sending it reads the hello@ inbox (through the server): a reply stops the follow-ups and
 gets an answer drafted for him; a bounce closes the address. The server holds the mailbox, the
@@ -100,8 +98,8 @@ def send_due(con, cfg, call, log) -> int:
         return 0
     rows = con.execute(
         "SELECT d.*, l.email, l.country, l.tier, l.stage, l.business, l.phone, l.website, l.facts, l.source_kind FROM drafts d JOIN leads l ON l.id=d.lead_id "
-        "WHERE d.channel='email' AND d.status='pending' AND d.kind IN ('first','day3','day7') AND d.guard_notes IS NULL "
-        "AND l.email IS NOT NULL AND l.tier='hot' AND ((d.kind='first' AND l.stage='new') OR (d.kind!='first' AND l.stage='contacted')) "
+        "WHERE d.channel='email' AND d.status='pending' AND d.kind IN ('first','day3','day7') AND length(d.body) > 80 "
+        "AND l.email IS NOT NULL AND l.tier IN ('hot','maybe') AND ((d.kind='first' AND l.stage='new') OR (d.kind!='first' AND l.stage='contacted')) "
         "ORDER BY d.kind!='first', l.score DESC").fetchall()
     n = 0
     for d in rows:
@@ -110,8 +108,9 @@ def send_due(con, cfg, call, log) -> int:
         if db.is_suppressed(con, d) or not fair_hour(d["country"]):
             continue
         f = json.loads(d["facts"] or "{}")
-        if not (f.get("email_published_at") or f.get("contact_source") or d["source_kind"] in ("job", "tender", "forum", "manual")):
-            continue    # an address that only a database lists is not auto-emailed (Spam Act): it waits for Arfan
+        if ap.get("only_addresses_seen_on_their_site") and not (
+                f.get("email_published_at") or f.get("contact_source") or d["source_kind"] in ("job", "tender", "forum", "manual")):
+            continue    # stricter mode: an address that only a database lists waits for Arfan
         if not can_receive_mail(d["email"]):
             con.execute("UPDATE drafts SET guard_notes=? WHERE id=?", ("This address's domain does not accept mail; not sent automatically.", d["id"]))
             continue

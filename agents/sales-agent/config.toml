@@ -25,6 +25,9 @@ enabled = true
 start_per_day = 5      # warm-up: the first sending day
 grow_per_day = 2       # added for each earlier day it sent
 max_per_day = 30
+# true = only auto-email an address also seen on the business's own site or a public page (stricter reading of the
+# Spam Act). false (Arfan's instruction, 25 Dec 2026) = every email draft goes out by itself.
+only_addresses_seen_on_their_site = false
 
 [models]
 # Hunting and qualifying read a lot of search text, so they use the cheap model.
@@ -39,8 +42,8 @@ draft_effort = "medium"
 [budget]
 # Hard caps in US dollars. The agent stops calling Claude the moment a cap
 # would be crossed, saves what it has, and says so in the digest and the log.
-per_run_usd = 1.50
-per_month_usd = 20.00
+per_run_usd = 2.00
+per_month_usd = 30.00
 # Web searches per hunt (each costs US$0.01).
 searches_per_hunt = 4
 # How many hunts run each day (they rotate through the list below).

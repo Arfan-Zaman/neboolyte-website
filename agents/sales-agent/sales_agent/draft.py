@@ -29,6 +29,9 @@ How Arfan writes:
   Never claim more than the check shows, and do not list several faults. The check read only their HOME PAGE:
   say "on the home page", never "anywhere on your site". Do not call a business new, small, growing or busy
   unless the lead data says so.
+- If the lead data has an audit, it is the analysis of their public presence: build the message on its best_gap,
+  mention the evidence the way the audit states it ("your listing on <site> shows ..."), open with their strength
+  if there is one, and offer what the audit's offer says. One gap only.
 - No flattery, no buzzwords, no em dashes, no exclamation marks, no emojis, no "I hope this finds you well",
   no "I came across", no "I wanted to reach out".
 - Never say where Neboolyte or Arfan is based, and never call Neboolyte "local". It works with clients in many countries.

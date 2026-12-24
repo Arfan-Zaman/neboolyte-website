@@ -204,11 +204,46 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             "ORDER BY tier='hot' DESC, score DESC LIMIT ?",
             (cfg["budget"]["drafts_per_run"],)).fetchall()
         todo = [r for r in todo if not db.is_suppressed(con, r)]
-        waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first'").fetchone()[0]
+        # Drafts that need Arfan's own hand (WhatsApp, calls, forms) must not pile up unread; emails go out by
+        # themselves, so only the manual ones count against the daily number.
+        waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel!='email'").fetchone()[0]
         room = max(0, cfg["budget"]["drafts_per_run"] - waiting)
         if room < len(todo):
-            log(f"{waiting} drafts still wait for approval; writing {room} new ones")
+            log(f"{waiting} manual drafts still wait for approval; writing {room} new ones")
         todo = todo[:room]
+
+        # Before writing to a business, look at it: its public presence, the gaps the evidence shows, and the one
+        # gap worth writing about. The message is then built on that.
+        analysed = 0
+        for r in todo:
+            facts = json.loads(r["facts"] or "{}")
+            if facts.get("audit") or r["source_kind"] in ("forum", "tender"):
+                continue
+            try:
+                a = web_hunt.analyze(claude, cfg, r)
+            except BudgetExceeded:
+                raise
+            except Exception as e:
+                summary["errors"].append(f"analyse {r['business']}: {e}")
+                continue
+            facts["audit"] = a or {"found": False, "checked": date.today().isoformat()}
+            if a:
+                import re as _re
+                a["email"] = a["email"] if _re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", a["email"].strip(), _re.I) else ""
+                a["phone"] = a["phone"] if len(_re.sub(r"\D", "", a["phone"])) >= 7 else ""
+                a["own_website"] = a["own_website"] if _re.match(r"(https?://)?[\w-]+(\.[\w-]+)+", a["own_website"].strip()) and " " not in a["own_website"].strip() else ""
+                facts["audit"]["checked"] = date.today().isoformat()
+                con.execute("UPDATE leads SET email=COALESCE(email, NULLIF(?,'')), phone=COALESCE(phone, NULLIF(?,'')), "
+                            "website=COALESCE(website, NULLIF(?,'')) WHERE id=?", (a["email"], a["phone"], a["own_website"], r["id"]))
+                if a["email"] and not r["email"]:
+                    facts["contact_source"] = a["gaps"][0]["source_url"]
+                analysed += 1
+            con.execute("UPDATE leads SET facts=? WHERE id=?", (json.dumps(facts, ensure_ascii=False), r["id"]))
+            con.commit()
+        if todo:
+            log(f"analysed {analysed} of {len(todo)} businesses before drafting")
+            sitecheck.run(con, log)       # sites the analysis just found
+            todo = [con.execute("SELECT * FROM leads WHERE id=?", (r["id"],)).fetchone() for r in todo]
         if cfg["budget"].get("batch_drafts", True) and todo:
             import time
             draft.submit_batch(claude, cfg, con, todo, log)
