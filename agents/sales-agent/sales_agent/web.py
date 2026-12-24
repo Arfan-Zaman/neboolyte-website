@@ -12,7 +12,13 @@ from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import db, draft, report
+import json
+import mimetypes
+from pathlib import Path
+
+from . import api, db, draft, report
+
+STATIC = Path(__file__).resolve().parent / "static"
 
 TOKEN = secrets.token_urlsafe(24)
 
@@ -81,11 +87,41 @@ def make_handler(cfg):
             self.end_headers()
             self.wfile.write(b)
 
+        def _json(self, obj, code=200):
+            self._send(code, json.dumps(obj, ensure_ascii=False, default=str), "application/json; charset=utf-8")
+
         def do_GET(self):
-            if urlparse(self.path).path != "/":
-                return self._send(404, "not found", "text/plain")
+            u = urlparse(self.path)
+            path, qs = u.path, parse_qs(u.query)
             con = db.connect()
-            self._send(200, report.render(con, cfg, token=TOKEN))
+            if path == "/":
+                page = (STATIC / "app.html").read_text().replace("__TOKEN__", TOKEN)
+                return self._send(200, page)
+            if path == "/digest":
+                return self._send(200, report.render(con, cfg, token=TOKEN))
+            if path.startswith("/static/"):
+                f = (STATIC / path.removeprefix("/static/")).resolve()
+                if STATIC not in f.parents or not f.is_file():
+                    return self._send(404, "not found", "text/plain")
+                b = f.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+                self.send_header("Content-Length", str(len(b)))
+                self.send_header("Cache-Control", "max-age=86400")
+                self.end_headers()
+                return self.wfile.write(b)
+            if path == "/api/state":
+                return self._json(api.state(con, cfg))
+            if path == "/api/leads":
+                return self._json(api.leads(con))
+            if path.startswith("/api/lead/"):
+                d = api.lead(con, int(path.rsplit("/", 1)[1]))
+                return self._json(d) if d else self._json({"error": "not found"}, 404)
+            if path == "/api/drafts":
+                return self._json(api.drafts(con, qs.get("status", ["pending"])[0]))
+            if path == "/api/runs":
+                return self._json(api.runs(con))
+            return self._send(404, "not found", "text/plain")
 
         def do_POST(self):
             origin = self.headers.get("Origin")
@@ -101,8 +137,10 @@ def make_handler(cfg):
                 handle_act(con, f)
             elif path == "/stage":
                 handle_stage(con, f)
+            if "application/json" in (self.headers.get("Accept") or ""):
+                return self._json({"ok": True})
             self.send_response(303)
-            self.send_header("Location", "/")
+            self.send_header("Location", "/digest")
             self.end_headers()
 
     return H

@@ -21,7 +21,7 @@ STAGE_LABEL = {"new": "New", "contacted": "Contacted", "replied": "Replied", "ca
 CSS = """
 :root{--bg:#0C0D11;--s1:#121318;--s2:#1A1B22;--line:#22242D;--tx:#EEF2F6;--tx2:#C9CFD8;--mut:#8A8F9C;
 --ind:#4650F5;--ind2:#6E76FF;--lem:#DFFF3C;--warn:#FF8A6B}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,system-ui,sans-serif}
+q{quotes:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,system-ui,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px}
 h1{font-size:22px;margin:0;font-weight:600;letter-spacing:-.01em}h2{font-size:15px;font-weight:600;margin:40px 0 12px;color:var(--tx2)}
 .mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mut)}
