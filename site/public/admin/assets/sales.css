@@ -204,3 +204,35 @@
 main { grid-template-columns: minmax(0, 1fr); }
 .sa-top, .sa-tabs { min-width: 0; }
 .sa-tabs { scrollbar-width: none; } .sa-tabs::-webkit-scrollbar { display: none; }
+
+/* Bids */
+.sa-bids { max-width: 980px; }
+.sa-bids .card { margin-bottom: 14px; }
+.sa-bids .card-head .btn { flex: none; }
+.sa-bid { border-top: 1px solid var(--hair); }
+.sa-bid summary { display: flex; gap: 10px; align-items: baseline; padding: 10px 0; cursor: pointer; list-style: none; font-size: 13.5px; }
+.sa-bid summary::-webkit-details-marker { display: none; }
+.sa-bid summary b { font-weight: 500; } .sa-bid summary small { color: var(--text-3); flex: 1; }
+.sa-bid summary span { color: var(--text-2); font-size: 12.5px; white-space: nowrap; margin-left: auto; }
+.sa-bid summary:hover b, .sa-bid[open] summary b { color: var(--indigo-ink); }
+.sa-bid .in { display: grid; gap: 12px; padding: 2px 0 16px; }
+.sa-bid .in p { margin: 0; } .sa-bid .field { margin: 0 0 8px; }
+.sa-bid textarea, .sa-bid input, .sa-sr-heard input, .sa-acct input[type=number] { background: var(--bg-1); border: 1px solid var(--hair-2); border-radius: 8px; color: var(--text); padding: 7px 10px; font: 14px var(--sans); }
+.sa-bid textarea, .sa-sr-heard input { width: 100%; }
+.sa-bid .sa-row { margin-top: 0; } .sa-bid .sa-row .field { flex: 0 1 220px; } .sa-bid .sa-row .btn { min-width: 0; } .sa-bid a.btn { flex: none; min-width: 0; }
+.sa-acct { display: flex; gap: 8px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--hair); font-size: 13.5px; }
+.sa-acct .pick { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; color: var(--text-2); }
+.sa-acct .pick label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.sa-acct input[type=number] { width: 72px; min-height: 0; }
+.sa-acct input[type=radio] { width: auto; min-height: 0; padding: 0; flex: none; accent-color: var(--indigo); }
+.sa-acct .pick label { white-space: nowrap; }
+.sa-bids .tbl-x { overflow-x: auto; }
+.sa-acct + .muted { margin: 12px 0; }
+.sa-bids .sa-li, .sa-bid summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; }
+.sa-bids .sa-li small, .sa-bid summary small { grid-column: 1 / -1; grid-row: 2; font-size: 12.5px; line-height: 1.45; }
+.sa-bids .sa-li span, .sa-bid summary span { grid-column: 2; grid-row: 1; white-space: nowrap; font: 12px var(--mono); color: var(--text-3); margin: 0; }
+@media (max-width: 620px) {
+  .sa-bids .sa-li, .sa-bid summary { grid-template-columns: minmax(0, 1fr); }
+  .sa-bids .sa-li span, .sa-bid summary span { grid-column: 1; grid-row: 3; }
+}
+.sa-bids .card-head h2 { white-space: nowrap; }

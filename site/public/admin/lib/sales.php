@@ -67,6 +67,26 @@ function sa_migrate(): void {
     setting_set('sales_schema', (string) SA_SCHEMA);
 }
 
+/** Job sites the agent finds paid job posts on. A bid is placed there by hand, from the owner's own account. */
+const SA_BID_SITES = ['freelancer' => ['Freelancer', 'freelancer.com'], 'upwork' => ['Upwork', 'upwork.com'], 'peopleperhour' => ['PeoplePerHour', 'peopleperhour.com'], 'airtasker' => ['Airtasker', 'airtasker.com']];
+
+/** [key, name] of the job site a post is on; country sites (br.freelancer.com) count as the same site. */
+function sa_bid_site(?string $url): array {
+    $h = preg_replace('/^www\./', '', strtolower((string) parse_url((string) $url, PHP_URL_HOST)));
+    foreach (SA_BID_SITES as $k => [$name, $dom]) if ($h === $dom || str_ends_with($h, '.' . $dom)) return [$k, $name];
+    return [$h, $h !== '' ? $h : 'Unknown site'];
+}
+function sa_bid_blocked(?string $url): bool { return (sa_config()['bid_accounts'][sa_bid_site($url)[0]] ?? '') === 'no'; }
+/** Whole days since a time the agent recorded, or null when there is none. */
+function sa_days_since(?string $at): ?int { $t = $at ? strtotime($at . ' UTC') : false; return $t ? max(0, (int) floor((time() - $t) / 86400)) : null; }
+function sa_days_word(?int $n): string { return $n === null ? '' : ($n === 0 ? 'today' : ($n === 1 ? 'yesterday' : $n . ' days ago')); }
+/** How long an unplaced job post has left on the list before the agent closes it as expired. */
+function sa_bid_left(?string $firstSeen): string {
+    $d = sa_days_since($firstSeen); if ($d === null) return '';
+    $left = max(2, (int) (sa_config()['bid_stale_days'] ?? 7)) - $d;
+    return $left <= 0 ? 'closes at the next check' : ($left === 1 ? '1 day left' : $left . ' days left');
+}
+
 const SA_SECTORS = ['Used cars', 'Pharmacy', 'Real estate', 'Salon / barber', 'Cafe', 'Dental clinic', 'Clinic', 'Gym', 'Spa / wellness', 'Optician', 'Restaurant'];
 
 /** What the owner set on the Settings tab. The agent picks it up at its next sync. */
@@ -74,7 +94,7 @@ function sa_config(): array {
     $c = json_decode(setting('sales_config', '{}'), true);
     return (is_array($c) ? $c : []) + ['drafts_per_run' => 15, 'enrich_per_run' => 12, 'per_run_usd' => 2.0, 'per_month_usd' => 30.0, 'autopilot_tiers' => 'all',
         'strict_email' => false, 'max_per_day' => 30, 'sectors_off' => [], 'areas_off' => [], 'extra_areas' => [],
-        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10, 'enquiries' => true];
+        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10, 'enquiries' => true, 'bid_accounts' => [], 'bid_stale_days' => 7];
 }
 
 /** Pending count for the sidebar badge; zero when the section is not set up yet. */
@@ -305,6 +325,11 @@ function sa_apply_local(array $a): void {
                     q("UPDATE sa_drafts SET due = ? WHERE lead_id = ? AND kind = 'day3' AND status = 'waiting'", [date('Y-m-d', strtotime($today . ' +3 days')), $d['lead_id']]);
                     q("UPDATE sa_drafts SET due = ? WHERE lead_id = ? AND kind = 'day7' AND status = 'waiting'", [date('Y-m-d', strtotime($today . ' +7 days')), $d['lead_id']]);
                 }
+                if ($d['channel'] === 'bid') {      // nothing to chase: the answer, if one comes, arrives on the job site
+                    $f = json_decode((string) qv('SELECT facts FROM sa_leads WHERE id = ?', [$d['lead_id']]), true) ?: [];
+                    $f += ['bid_placed' => $today]; if (!empty($p['quote'])) $f['bid_quoted'] = (string) $p['quote'];
+                    q('UPDATE sa_leads SET facts = ?, next_follow_up = NULL WHERE id = ?', [json_encode($f, JSON_UNESCAPED_UNICODE), $d['lead_id']]);
+                }
                 break;
         }
     } elseif ($a['kind'] === 'edit_lead') {
@@ -340,10 +365,10 @@ function sa_queue(string $kind, ?int $target, ?string $action, array $payload = 
 function sa_head(string $title, string $tab): void {
     sa_migrate();
     page_head($title, 'sales');
-    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=2">';
+    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=3">';
     $pending = sa_pending_count();
     $seen = setting('sales_agent_seen', '');
-    $tabs = ['sales' => 'Today', 'sales-run' => 'Send run', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs', 'sales-settings' => 'Settings'];
+    $tabs = ['sales' => 'Today', 'sales-run' => 'Send run', 'sales-bids' => 'Bids', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs', 'sales-settings' => 'Settings'];
     echo '<div class="sa-top"><nav class="sa-tabs" aria-label="Sales agent">';
     foreach ($tabs as $r => $l) echo '<a href="' . url($r) . '"' . ($r === $tab ? ' aria-current="page"' : '') . '>' . e($l) . ($r === 'sales' && $pending ? ' <b>' . $pending . '</b>' : '') . '</a>';
     echo '</nav><p class="sa-meta">' . ($seen ? 'agent synced ' . e(ago($seen)) : 'agent not connected yet') . '</p></div>';
@@ -593,9 +618,11 @@ function app_sales_run(): void {
             if ($act === 'sent') {
                 if ($d['status'] === 'pending') sa_queue('draft', $id, 'approve', ['body' => $body]);
                 elseif ($edited) sa_queue('draft', $id, 'save', ['body' => $body]);
-                sa_queue('draft', $id, 'sent');
+                $quote = $d['channel'] === 'bid' ? mb_substr(trim((string) preg_replace('/\s+/', ' ', (string) ($_POST['quote'] ?? ''))), 0, 80) : '';
+                sa_queue('draft', $id, 'sent', $quote !== '' ? ['quote' => $quote] : []);
                 $heard = mb_substr(trim((string) ($_POST['heard'] ?? '')), 0, 2000);
                 if ($heard !== '') { sa_queue('reply', (int) $d['lead_id'], 'received', ['text' => 'On a call they said: ' . $heard]); flash('Logged. The agent writes your next step from what they said; it appears on Today within about 10 minutes.'); }
+                elseif ($d['channel'] === 'bid') flash($d['kind'] === 'reply' ? 'Answer marked sent.' : 'Bid recorded. It now waits for an answer under Bids.');
                 else flash($d['channel'] === 'phone' ? 'Call logged for ' . $d['business'] . '. Follow-ups are scheduled.' : 'Marked sent to ' . $d['business'] . '. Follow-ups are scheduled.');
             } elseif ($act === 'later' || $act === 'no_answer') {
                 if ($edited) sa_queue('draft', $id, 'save', ['body' => $body]);
@@ -604,14 +631,19 @@ function app_sales_run(): void {
                 if ($act === 'no_answer') sa_queue('attempt', (int) $d['lead_id'], 'no_answer', ['what' => 'call, no answer']);
                 flash($act === 'no_answer' ? 'No answer noted on the lead. It comes back tomorrow.' : 'Set aside. It comes back tomorrow.');
             } elseif ($act === 'lost') { sa_queue('draft', $id, 'lost'); flash('Lead closed as not a fit.'); }
+            elseif ($act === 'closed' && $d['channel'] === 'bid') {
+                sa_queue('draft', $id, 'lost'); sa_queue('stage', (int) $d['lead_id'], 'set', ['stage' => 'lost', 'note' => 'job post closed before a bid was placed']);
+                flash('Noted: the job post was already closed.');
+            }
         }
         redirect('sales-run', $back);
     }
 
-    $cols = 'd.*, l.business, l.sector, l.city, l.country, l.source_url, l.phone, l.email, l.contact_url, l.tier, l.score, l.facts';
+    $cols = 'd.*, l.business, l.sector, l.city, l.country, l.source_url, l.phone, l.email, l.contact_url, l.tier, l.score, l.facts, l.first_seen';
     $all = q("SELECT $cols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status IN ('pending','approved') AND d.channel NOT IN ('email','tender_form') ORDER BY d.status = 'approved' DESC, l.tier = 'hot' DESC, l.score DESC, d.id")->fetchAll();
     $later = sa_run_later(); $rows = []; $counts = array_fill_keys(array_keys(SA_RUN_GROUPS), 0); $aside = 0;
     foreach ($all as $i => $r) {
+        if ($r['channel'] === 'bid' && sa_bid_blocked($r['source_url'])) continue;      // no account there yet: listed under Bids
         if (isset($later[(int) $r['id']])) { $aside++; continue; }
         $g = sa_run_group((string) $r['channel']); $counts[$g]++;
         if ($ch && $g !== $ch) continue;
@@ -646,9 +678,10 @@ function app_sales_run(): void {
     echo '<p class="crumb">' . e(strtoupper((SA_KIND[$d['kind']] ?? $d['kind']) . ' · ' . SA_RUN_GROUPS[$g])) . ' · ' . ($cur + 1) . ' OF ' . $left . '</p>';
     echo '<div class="sa-fh"><div><h2>' . e($d['business']) . '</h2><p class="muted small">' . e(sa_where($d)) . '</p></div><a class="btn small" href="' . url('sales-lead', ['id' => $d['lead_id']]) . '">Details</a></div>';
     echo sa_when($d);
+    if ($g === 'bid' && $d['kind'] === 'first') echo '<p class="sa-note">Found ' . e(sa_days_word(sa_days_since($d['first_seen']))) . ' on ' . e(sa_bid_site($d['source_url'])[1]) . ' · ' . e(sa_bid_left($d['first_seen'])) . '. Job posts close fast, so place it today or mark it closed.</p>';
     if ($d['kind'] === 'reply') echo sa_theirs((int) $d['lead_id']);
     if ($g === 'phone' && $d['phone']) echo '<p class="sa-sr-num mono">' . e($d['phone']) . '</p>';
-    $cap = ['whatsapp' => 'WhatsApp · to ' . $d['phone'], 'phone' => 'Your call script', 'bid' => 'Your bid', 'other' => SA_CH[$d['channel']] ?? 'Message'][$g];
+    $cap = ['whatsapp' => 'WhatsApp · to ' . $d['phone'], 'phone' => 'Your call script', 'bid' => $d['kind'] === 'reply' ? 'Your answer, for the job site chat' : 'Your bid', 'other' => SA_CH[$d['channel']] ?? 'Message'][$g];
     if ($g === 'whatsapp') echo '<div class="sa-stage wa"><span class="cap">' . e($cap) . '</span><div class="sa-bubble"><textarea name="body" data-grow aria-label="Message">' . e($d['body']) . '</textarea><span class="tick">preview</span></div></div>';
     else echo '<div class="sa-stage plain"><span class="cap">' . e($cap) . '</span><textarea name="body" data-grow aria-label="Message">' . e($d['body']) . '</textarea></div>';
     if (!empty($d['alt_body']) && can_edit()) echo '<details class="sa-redraft sa-alt"><summary>Other language version (Arabic or English)</summary><p dir="auto" class="sa-altbody">' . nl2br(e($d['alt_body'])) . '</p><div class="sa-row"><button class="btn" name="action" value="use_alt">Use this version</button><span class="muted small">Written by the agent. Have an Arabic speaker read it the first few times.</span></div></details>';
@@ -657,11 +690,14 @@ function app_sales_run(): void {
         echo '<div class="sa-sr-acts">';
         if ($g === 'whatsapp' && $wa) echo '<a class="btn lemon sa-sr-go" data-go="wa" data-base="https://wa.me/' . e($wa) . '" href="https://wa.me/' . e($wa) . '?text=' . rawurlencode((string) $d['body']) . '" target="_blank" rel="noopener">Open WhatsApp</a>';
         elseif ($g === 'phone' && $tel !== '') echo '<a class="btn lemon sa-sr-go" data-go="tel" href="tel:' . e($tel) . '">Call ' . e($d['phone']) . '</a>';
-        elseif ($link !== '') echo '<a class="btn lemon sa-sr-go" data-go="copy" href="' . e($link) . '" target="_blank" rel="noopener">' . ($g === 'bid' ? 'Copy the bid and open the job post' : 'Copy the message and open the page') . '</a>';
+        elseif ($link !== '') echo '<a class="btn lemon sa-sr-go" data-go="copy" href="' . e($link) . '" target="_blank" rel="noopener">' . ($g === 'bid' ? ($d['kind'] === 'reply' ? 'Copy your answer and open the job post' : 'Copy the bid and open the job post') : 'Copy the message and open the page') . '</a>';
         else echo '<button type="button" class="btn lemon sa-sr-go" data-go="copy">Copy the message</button><p class="sa-note warn">No number or link is on record for this lead. Add one under Details.</p>';
         if ($g === 'phone') echo '<label class="field sa-sr-heard"><span>What did they say? Optional: the agent writes your next step from it.</span><textarea name="heard" rows="2" maxlength="2000"></textarea></label>';
-        echo '<div class="sa-sr-out"><button class="btn primary sa-sr-done" name="action" value="sent">' . ($g === 'phone' ? 'Spoke to them' : 'I sent it') . '</button>';
+        $firstBid = $g === 'bid' && $d['kind'] === 'first';
+        if ($firstBid) echo '<label class="field sa-sr-heard"><span>What did you quote? Optional, for your own record.</span><input name="quote" maxlength="80" autocomplete="off"></label>';
+        echo '<div class="sa-sr-out"><button class="btn primary sa-sr-done" name="action" value="sent">' . ($g === 'phone' ? 'Spoke to them' : ($firstBid ? 'I placed the bid' : 'I sent it')) . '</button>';
         if ($g === 'phone') echo '<button class="btn" name="action" value="no_answer">No answer</button>';
+        if ($firstBid) echo '<button class="btn" name="action" value="closed">Post is closed</button>';
         echo '<button class="btn" name="action" value="later">Later</button><button class="btn link" name="action" value="lost" data-confirm="Close this lead as not a fit? Its drafts are skipped.">Not a fit</button></div></div>';
     }
     echo '</form>';
@@ -669,6 +705,131 @@ function app_sales_run(): void {
         echo '<section class="card"><div class="card-head"><h2>Up next</h2><span class="muted small">' . ($left - 1) . '</span></div>';
         foreach (array_slice(array_merge(array_slice($rows, $cur + 1), array_slice($rows, 0, $cur)), 0, 6) as $x) echo '<a class="sa-li" href="' . url('sales-run', $back + ['d' => $x['id']]) . '"><b>' . e($x['business']) . '</b><small>' . e(SA_RUN_GROUPS[$x['_g']]) . ($x['city'] ? ' · ' . e($x['city']) : '') . '</small><span>' . ($x['_fair'] === true ? 'fair time now' : ($x['_fair'] === false ? 'outside their hours' : '')) . '</span></a>';
         echo '</section>';
+    }
+    echo '</div>';
+    sa_foot();
+}
+
+// ---------------- Bids ----------------
+
+/** Job-post bids from finding the post to the outcome. Every number is counted from stored leads and drafts. */
+function app_sales_bids(): void {
+    sa_migrate();
+    if (is_post() && can_edit()) {
+        $what = (string) ($_POST['what'] ?? '');
+        if ($what === 'accounts') {
+            $c = sa_config(); $acct = [];
+            foreach (array_keys(SA_BID_SITES) as $k) { $v = (string) ($_POST['acct'][$k] ?? ''); if ($v === 'yes' || $v === 'no') $acct[$k] = $v; }
+            $c['bid_accounts'] = $acct;
+            $days = (int) ($_POST['stale_days'] ?? 0); if ($days >= 2 && $days <= 30) $c['bid_stale_days'] = $days;
+            setting_set('sales_config', json_encode($c, JSON_UNESCAPED_UNICODE));
+            audit('sales_bid_accounts', '', (string) json_encode($acct));
+            flash('Saved. The agent goes by it from its next check, within about 10 minutes.');
+        } else {
+            $id = (int) ($_POST['lead_id'] ?? 0);
+            $l = $id ? q1("SELECT id, stage FROM sa_leads WHERE id = ? AND source_kind = 'request'", [$id]) : null;
+            if ($l && $what === 'answered') {
+                $text = mb_substr(trim((string) ($_POST['text'] ?? '')), 0, 2000);
+                if ($text !== '') { sa_queue('reply', $id, 'received', ['text' => 'On the job site: ' . $text]); flash('Logged. The agent drafts your answer; it appears on Today within about 10 minutes.'); }
+                else { sa_queue('stage', $id, 'set', ['stage' => 'replied']); flash('Marked as answered. Paste what they wrote next time and the agent drafts your reply.'); }
+            } elseif ($l && $what === 'won') {
+                sa_queue('stage', $id, 'set', ['stage' => 'won', 'note' => 'won from a job-post bid', 'value' => is_numeric($_POST['value'] ?? null) ? (float) $_POST['value'] : null]);
+                flash('Marked as won.');
+            } elseif ($l && $what === 'lost') {
+                sa_queue('stage', $id, 'set', ['stage' => 'lost', 'note' => 'bid not chosen']); flash('Closed: bid not chosen.');
+            }
+        }
+        redirect('sales-bids');
+    }
+
+    $rows = q("SELECT l.id, l.business, l.source_url, l.contact_url, l.facts, l.stage, l.tier, l.first_seen, l.close_reason, l.deal_value,
+                 (SELECT MAX(d.decided) FROM sa_drafts d WHERE d.lead_id = l.id AND d.channel = 'bid' AND d.kind = 'first' AND d.status = 'sent') placed_at,
+                 (SELECT MIN(d.id) FROM sa_drafts d WHERE d.lead_id = l.id AND d.channel = 'bid' AND d.kind = 'first' AND d.status IN ('pending','approved')) draft_id
+               FROM sa_leads l WHERE l.source_kind = 'request' ORDER BY l.first_seen DESC, l.id DESC")->fetchAll();
+    $cfg = sa_config(); $acct = (array) $cfg['bid_accounts'];
+    $place = $noacct = $undrafted = $waiting = $answered = [];
+    $per = []; foreach (SA_BID_SITES as $k => [$name]) $per[$k] = ['name' => $name, 'found' => 0, 'placed' => 0, 'answered' => 0, 'won' => 0, 'missed' => 0];
+    foreach ($rows as $r) {
+        [$k, $name] = sa_bid_site($r['source_url']); $r['_site'] = $name; $r['_f'] = json_decode((string) $r['facts'], true) ?: [];
+        $per[$k] ??= ['name' => $name, 'found' => 0, 'placed' => 0, 'answered' => 0, 'won' => 0, 'missed' => 0];
+        $per[$k]['found']++;
+        if ($r['placed_at']) {
+            $per[$k]['placed']++;
+            if (in_array($r['stage'], ['replied', 'call_booked', 'won'], true)) $per[$k]['answered']++;
+            if ($r['stage'] === 'won') $per[$k]['won']++;
+        } elseif ($r['stage'] === 'lost' && str_starts_with((string) $r['close_reason'], 'job post')) $per[$k]['missed']++;
+        if ($r['stage'] === 'new') { if (($acct[$k] ?? '') === 'no') $noacct[] = $r; elseif ($r['draft_id']) $place[] = $r; elseif (in_array($r['tier'], ['hot', 'maybe'], true)) $undrafted[] = $r; }
+        elseif ($r['stage'] === 'contacted' && $r['placed_at']) $waiting[] = $r;
+        elseif (in_array($r['stage'], ['replied', 'call_booked'], true)) $answered[] = $r;
+    }
+    usort($place, fn ($a, $b) => strcmp((string) $a['first_seen'], (string) $b['first_seen']));      // the post closest to expiring first
+    $won = array_sum(array_column($per, 'won')); $n = count($place);
+    $need = fn (array $r) => mb_strimwidth((string) ($r['_f']['need'] ?? ''), 0, 120, '…');
+
+    sa_head('Bids · Sales agent', 'sales-bids');
+    echo '<div class="sa-bids"><header class="sa-h"><div><p class="crumb">SALES AGENT / BIDS</p><h1>' . ($n ? 'Bids. ' . $n . ' to place.' : 'Bids. Nothing to place.') . '</h1></div><div class="stats">';
+    foreach (['To place' => $n, 'Waiting' => count($waiting), 'Answered' => count($answered), 'Won' => $won] as $label => $v) echo '<div class="stat"><span>' . $label . '</span><strong>' . $v . '</strong></div>';
+    echo '</div></header>';
+    if (!$rows) {
+        echo '<section class="card sa-clear"><h2>No job posts found yet.</h2><p class="muted">The agent looks on Freelancer, Upwork, PeoplePerHour and Airtasker every morning for owners who posted a paid job for their own business. Each one it finds gets a bid written for you, and shows up here.</p></section>';
+    }
+    if ($rows && !$acct) echo '<p class="sa-note">Tell the agent which job sites you have an account on, under “Your accounts” below. It then writes bids only where you can place them.</p>';
+
+    if ($rows) {
+        echo '<section class="card"><div class="card-head"><h2>To place</h2>' . ($n && can_edit() ? '<a class="btn lemon small" href="' . url('sales-run', ['ch' => 'bid']) . '">Place the next bid</a>' : '<span class="muted small">' . $n . '</span>') . '</div>';
+        if (!$n) echo '<p class="muted">' . ($undrafted ? count($undrafted) . ' job post' . (count($undrafted) === 1 ? ' waits' : 's wait') . ' for a bid to be written at the agent’s next run.' : 'No bid is waiting. New job posts are looked for every morning.') . '</p>';
+        foreach ($place as $r) echo '<a class="sa-li" href="' . url('sales-run', ['ch' => 'bid', 'd' => $r['draft_id']]) . '"><b>' . e($r['business']) . '</b><small>' . e($r['_site']) . ($need($r) !== '' ? ' · ' . e($need($r)) : '') . '</small><span>found ' . e(sa_days_word(sa_days_since($r['first_seen']))) . ' · ' . e(sa_bid_left($r['first_seen'])) . '</span></a>';
+        if ($n && $undrafted) echo '<p class="muted small">' . count($undrafted) . ' more wait for a bid to be written at the agent’s next run.</p>';
+        if ($noacct) {
+            $sites = implode(', ', array_unique(array_column($noacct, '_site')));
+            echo '<p class="sa-note warn">' . count($noacct) . ' job post' . (count($noacct) === 1 ? '' : 's') . ' on ' . e($sites) . ' cannot be bid on: you said you have no account there. ' . (count($noacct) === 1 ? 'It closes' : 'They close') . ' as expired after ' . (int) $cfg['bid_stale_days'] . ' days.</p>';
+        }
+        echo '</section>';
+
+        echo '<section class="card"><div class="card-head"><h2>Waiting for an answer</h2><span class="muted small">' . count($waiting) . '</span></div>';
+        if (!$waiting) echo '<p class="muted">No bid is waiting for an answer.</p>';
+        foreach ($waiting as $r) {
+            $link = str_starts_with((string) $r['contact_url'], 'http') ? $r['contact_url'] : $r['source_url'];
+            echo '<details class="sa-bid"><summary><b>' . e($r['business']) . '</b><small>' . e($r['_site']) . (!empty($r['_f']['bid_quoted']) ? ' · quoted ' . e($r['_f']['bid_quoted']) : '') . '</small><span>placed ' . e(sa_days_word(sa_days_since($r['placed_at']))) . '</span></summary><div class="in">';
+            echo '<p class="sa-row"><a class="btn small" href="' . e($link) . '" target="_blank" rel="noopener">Open the job post</a><a class="btn small" href="' . url('sales-lead', ['id' => $r['id']]) . '">Details</a></p>';
+            if (can_edit()) {
+                echo '<form method="post" action="' . url('sales-bids') . '">' . csrf_field() . '<input type="hidden" name="lead_id" value="' . (int) $r['id'] . '"><label class="field"><span>They answered? Paste what they wrote and the agent drafts your reply.</span><textarea name="text" rows="2" maxlength="2000"></textarea></label><button class="btn primary small" name="what" value="answered">They answered</button></form>';
+                echo '<form method="post" action="' . url('sales-bids') . '" class="sa-row">' . csrf_field() . '<input type="hidden" name="lead_id" value="' . (int) $r['id'] . '"><label class="field"><span>Won it? Value, optional</span><input name="value" inputmode="decimal" maxlength="12"></label><button class="btn small" name="what" value="won">Won</button><button class="btn small" name="what" value="lost" data-confirm="Close this bid as not chosen?">Not chosen</button></form>';
+            }
+            echo '</div></details>';
+        }
+        if ($waiting) echo '<p class="muted small">A bid that gets no answer for a month is closed by the agent.</p>';
+        echo '</section>';
+
+        if ($answered) {
+            echo '<section class="card"><div class="card-head"><h2>In conversation</h2><span class="muted small">' . count($answered) . '</span></div>';
+            foreach ($answered as $r) echo '<a class="sa-li" href="' . url('sales-lead', ['id' => $r['id']]) . '"><b>' . e($r['business']) . '</b><small>' . e($r['_site']) . '</small><span>' . e(SA_STAGES[$r['stage']] ?? $r['stage']) . '</span></a>';
+            echo '</section>';
+        }
+    }
+
+    echo '<section class="card"><div class="card-head"><h2>Your accounts</h2><span class="muted small">where you can place a bid</span></div>';
+    echo '<form method="post" action="' . url('sales-bids') . '">' . csrf_field() . '<input type="hidden" name="what" value="accounts">';
+    foreach (SA_BID_SITES as $k => [$name, $dom]) {
+        $v = (string) ($acct[$k] ?? ''); $open = 0; foreach ($rows as $r) if ($r['stage'] === 'new' && sa_bid_site($r['source_url'])[0] === $k) $open++;
+        echo '<div class="sa-acct"><div><a href="https://www.' . e($dom) . '/" target="_blank" rel="noopener">' . e($name) . '</a> <small class="muted">' . ($open ? $open . ' open job post' . ($open === 1 ? '' : 's') . ' found' : 'no open job posts found') . '</small></div><div class="pick">';
+        foreach (['yes' => 'I have an account', 'no' => 'Not yet'] as $val => $label) echo '<label><input type="radio" name="acct[' . e($k) . ']" value="' . $val . '"' . ($v === $val ? ' checked' : '') . (can_edit() ? '' : ' disabled') . '> ' . $label . '</label>';
+        echo '</div></div>';
+    }
+    echo '<div class="sa-acct"><label for="sa-stale">Close a job post nobody bid on after</label><div class="pick"><input id="sa-stale" type="number" name="stale_days" min="2" max="30" value="' . (int) $cfg['bid_stale_days'] . '"' . (can_edit() ? '' : ' disabled') . '> days</div></div>';
+    echo '<p class="muted small">Opening an account and placing a bid are yours to do on the site. The agent only finds the post and writes the bid; where you have no account it writes nothing, so no credit is spent on bids you cannot place.</p>';
+    if (can_edit()) echo '<button class="btn primary small">Save</button>';
+    echo '</form></section>';
+
+    if ($rows) {
+        echo '<section class="card"><div class="card-head"><h2>Results by site</h2><span class="muted small">counted from your leads</span></div><div class="tbl-x"><table class="tbl dense"><thead><tr><th>Site</th><th class="num">Found</th><th class="num">Bids placed</th><th class="num">Answered</th><th class="num">Won</th><th class="num">Closed before a bid</th></tr></thead><tbody>';
+        $tot = ['found' => 0, 'placed' => 0, 'answered' => 0, 'won' => 0, 'missed' => 0];
+        foreach ($per as $x) {
+            echo '<tr><td>' . e($x['name']) . '</td>';
+            foreach (array_keys($tot) as $c) { $tot[$c] += $x[$c]; echo '<td class="num">' . ($x['found'] ? $x[$c] : '—') . '</td>'; }
+            echo '</tr>';
+        }
+        echo '<tr><td><b>All sites</b></td>'; foreach ($tot as $v) echo '<td class="num"><b>' . $v . '</b></td>'; echo '</tr></tbody></table></div></section>';
     }
     echo '</div>';
     sa_foot();

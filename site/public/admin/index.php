@@ -66,6 +66,6 @@ require __DIR__ . '/lib/sales.php';
 $routes = ['' => 'dashboard', 'inbox' => 'inbox', 'lead' => 'lead', 'pipeline' => 'pipeline', 'chats' => 'chats', 'chat' => 'chat', 'users' => 'users', 'settings' => 'settings',
            'privacy' => 'privacy', 'audit' => 'audit', 'account' => 'account', 'export' => 'export', 'more' => 'more', 'learning' => 'learning', 'seo' => 'seo',
            'sales' => 'sales', 'sales-leads' => 'sales_leads', 'sales-lead' => 'sales_lead', 'sales-pipeline' => 'sales_pipeline',
-           'sales-agent' => 'sales_agent', 'sales-runs' => 'sales_runs', 'sales-export' => 'sales_export', 'sales-settings' => 'sales_settings', 'sales-run' => 'sales_run'];
+           'sales-agent' => 'sales_agent', 'sales-runs' => 'sales_runs', 'sales-export' => 'sales_export', 'sales-settings' => 'sales_settings', 'sales-run' => 'sales_run', 'sales-bids' => 'sales_bids'];
 if (!isset($routes[$r])) { http_response_code(404); page_head('Not found'); echo '<section class="card narrow"><h1>Not found</h1><p><a href="' . url() . '">Back to the dashboard</a></p></section>'; page_foot(); exit; }
 ('app_' . $routes[$r])();
