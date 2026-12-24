@@ -13,7 +13,6 @@ website check confirms details where it can.
 from __future__ import annotations
 
 import json
-import subprocess
 import time
 from pathlib import Path
 
@@ -31,14 +30,45 @@ COUNTRY = {"AE": "UAE", "AU": "Australia", "GB": "UK", "US": "USA", "SA": "Saudi
            "BH": "Bahrain", "OM": "Oman"}
 
 
+def _download(bbox: str, out: Path) -> int:
+    """Fetch the places inside one box straight from Overture's public files and write them as JSON lines.
+    Done with the library's Python API rather than its command, so slow name lookups get time (some hosts need
+    more than the command's three seconds) and the security certificates are given explicitly."""
+    import certifi
+    import pyarrow.fs as pafs
+    from overturemaps import core
+
+    def filesystem(connect_timeout=None, request_timeout=None):
+        return pafs.S3FileSystem(anonymous=True, region="us-west-2", connect_timeout=connect_timeout or 30,
+                                 request_timeout=request_timeout or 180, tls_ca_file_path=certifi.where())
+
+    core._s3_filesystem = filesystem
+    w, so, e, n = (float(x) for x in bbox.split(","))
+    reader = core.record_batch_reader("place", bbox=(w, so, e, n), connect_timeout=30, request_timeout=180)
+    keep = ("names", "basic_category", "brand", "confidence", "phones", "emails", "websites", "socials", "addresses",
+            "sources", "operating_status")
+    count = 0
+    tmp = out.with_suffix(".part")
+    with tmp.open("w") as f:
+        for batch in reader:
+            for row in batch.to_pylist():
+                bb = row.get("bbox") or {}
+                if bb.get("xmin") is None:
+                    continue
+                feat = {"id": row.get("id"),
+                        "geometry": {"coordinates": [(bb["xmin"] + bb["xmax"]) / 2, (bb["ymin"] + bb["ymax"]) / 2]},
+                        "properties": {k: row.get(k) for k in keep}}
+                f.write(json.dumps(feat, ensure_ascii=False, default=str) + "\n")
+                count += 1
+    tmp.replace(out)
+    return count
+
+
 def _file(area: dict) -> Path:
     CACHE.mkdir(parents=True, exist_ok=True)
-    f = CACHE / (area["name"].lower().replace(" ", "-").replace("/", "-") + ".geojsonl")
+    f = CACHE / (area["name"].lower().replace(" ", "-").replace("/", "-").replace(",", "").replace("(", "").replace(")", "") + ".geojsonl")
     if not f.exists() or time.time() - f.stat().st_mtime > 30 * 86400:
-        exe = db.ROOT / ".venv" / "bin" / "overturemaps"
-        subprocess.run([str(exe), "download", f"--bbox={area['bbox']}", "-f", "geojsonseq", "--type=place", "-o", str(f)],
-                       check=True, capture_output=True, timeout=900)
-        Path(str(f) + ".state").unlink(missing_ok=True)
+        _download(area["bbox"], f)
     return f
 
 
