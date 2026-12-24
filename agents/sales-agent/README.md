@@ -15,7 +15,7 @@ find ──► store (dedupe) ──► look up contact ──► qualify ──
 1. **Find** (sources, all public and terms-compliant)
    - **Open-web hunts** with Claude's web search tool: forum and Q&A threads where owners ask for help (Reddit,
      Quora, expat forums), new business openings, open tenders and RFPs, job posts that show a marketing need, and
-     public directory pages of local businesses. Ten hunts are in `config.toml`; six rotate each day.
+     public directory pages of local businesses. Ten hunts are in `config.toml` and all run each day; one-off hunts can be queued from the admin.
    - **OpenStreetMap** (Overpass API, open ODbL data): named pharmacies, car dealers, salons, cafes and estate
      agents whose map entry has no website. Free; two area/category pairs a day.
    - **Imports** of Arfan's own research tables: `./agent run --import path/to/table.md`.
@@ -82,7 +82,7 @@ Estimated per daily run, before measurement:
 
 The measured cost of the first real run is in the run table on the digest and in `./agent status`.
 
-**Hard caps** (`[budget]` in `config.toml`): **US$1.50 per run** and **US$30 per calendar month**. Before every
+**Hard caps** (`[budget]` in `config.toml`): **US$2 per run** and **US$30 per calendar month**. Before every
 Claude call the agent adds up what this run and this month have already cost (from the usage the API returns) plus
 a worst-case figure for the next call. If that would cross a cap it makes no more calls, keeps everything found so
 far, and says so at the top of the digest. With about US$100 of credit this lasts over three months; lower
@@ -101,6 +101,18 @@ never overwrites the data or `.env` already there. Use the running copy day to d
 ```bash
 ~/neboolyte-sales-agent/agent serve
 ```
+
+## In the admin (neboolyte.com/admin → Sales agent)
+
+The agent mirrors itself into the live admin so it can be used from any device: **Today** (approve, edit, skip,
+ask for a rewrite, mark sent), **Leads** (every lead with tier, evidence and source; CSV export), **Pipeline**
+(stages on the loop), **Agent** (Run now, "Find leads for…" one-off hunts, add a lead by hand) and
+**Spend & runs**. `./agent sync` pulls what was decided there and pushes the current state; it runs after every
+daily run and every 10 minutes (second launchd job, no Claude calls unless a rewrite was requested).
+Requests are HMAC-signed with `SALES_SYNC_KEY` (in `.env`; the same key sits in `neboolyte-sales.php` next to
+`public_html` on the server) and the server refuses stale or replayed ones. The admin side is
+`site/public/admin/lib/sales.php` plus `assets/sales.css` and `assets/sales.js` (branch `claude/sales-admin-section`).
+The local page (`./agent serve`) still works offline.
 
 ## Schedule
 
