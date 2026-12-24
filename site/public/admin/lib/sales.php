@@ -464,6 +464,14 @@ function app_sales_lead(): void {
     echo '<h2 class="sa-h2">Why this score</h2>';
     foreach (SA_DIMS as $k => $name) { $v = $dims[$k] ?? []; echo '<div class="sa-evrow"><span>' . e($name) . '</span><b class="mono">' . (($v['score'] ?? null) === null ? '?' : (int) $v['score'] . '/3') . '</b>' . (!empty($v['evidence']) ? '<q>“' . e(sa_evidence($v['evidence'])) . '”</q>' : '<q class="u">no evidence in the source, counted as unknown</q>') . '</div>'; }
     echo '<p class="muted small">' . e($l['tier_reason']) . (!empty($sig['angle']) ? ' · ' . e($sig['angle']) : '') . '</p>';
+    $audit = is_array($facts['audit'] ?? null) ? $facts['audit'] : null; unset($facts['audit']);
+    if ($audit && !empty($audit['found'])) {
+        echo '<h2 class="sa-h2">Gap analysis <span class="muted small">' . e($audit['checked'] ?? '') . '</span></h2>';
+        if (!empty($audit['best_gap'])) echo '<p class="sa-best">' . e($audit['best_gap']) . '</p>';
+        if (!empty($audit['strength'])) echo '<p class="muted small">Doing well: ' . e($audit['strength']) . '</p>';
+        foreach ((array) ($audit['gaps'] ?? []) as $g) echo '<div class="sa-gaprow"><b>' . e($g['gap'] ?? '') . '</b><q>' . e(sa_evidence((string) ($g['evidence'] ?? ''))) . '</q>' . (str_starts_with((string) ($g['source_url'] ?? ''), 'http') ? '<a href="' . e($g['source_url']) . '" target="_blank" rel="noopener">' . e(parse_url($g['source_url'], PHP_URL_HOST) ?: 'source') . '</a>' : '') . '</div>';
+        if (!empty($audit['offer'])) echo '<p class="muted small">What we would do: ' . e($audit['offer']) . '</p>';
+    } elseif ($audit) echo '<h2 class="sa-h2">Gap analysis</h2><p class="muted small">The agent searched and found nothing reliable about this business online.</p>';
     $site = is_array($facts['site_check'] ?? null) ? $facts['site_check'] : null; unset($facts['site_check']);
     if ($site) {
         echo '<h2 class="sa-h2">Their website, measured ' . e($site['checked'] ?? '') . '</h2><dl class="kv">';
@@ -588,7 +596,7 @@ function app_sales_agent(): void {
     $apOn = setting('sales_autopilot', 'on') === 'on'; $apCap = (int) setting('sales_send_cap', '30');
     $sentRows = []; try { $sentRows = q('SELECT s.*, l.business FROM sa_sent s LEFT JOIN sa_drafts d ON d.id = s.draft_id LEFT JOIN sa_leads l ON l.id = d.lead_id ORDER BY s.id DESC LIMIT 15')->fetchAll(); } catch (Throwable) {}
     echo '<section class="card"><div class="card-head"><h2>Email autopilot <span class="chip"><i' . ($apOn ? '' : ' class="hot"') . '></i>' . ($apOn ? 'on' : 'off') . '</span></h2><span class="muted small">' . sa_sent_today() . ' sent in the last 24 hours · limit ' . $apCap . '</span></div>';
-    echo '<p class="muted small">When on, the agent emails hot leads by itself: first messages and the day-3 and day-7 follow-ups, in their working hours, starting at 5 a day and growing slowly. It never auto-sends WhatsApp, answers to replies, or any draft the fact guard had to correct; those wait for you. It stops for anyone who replies, bounces or says no.</p>';
+    echo '<p class="muted small">When on, the agent emails every qualified lead that has an email address by itself: it analyses the business, writes to the gap it found, and sends the first message and the day-3 and day-7 follow-ups in their working hours, starting at 5 a day and growing slowly. It never auto-sends WhatsApp or answers to replies; those wait for you. It stops for anyone who replies, bounces or says no.</p>';
     if (is_owner()) echo '<form method="post" action="' . url('sales-agent') . '" class="sa-inline">' . csrf_field() . '<input type="hidden" name="what" value="autopilot"><label class="small muted">Daily limit <input name="cap" type="number" min="1" max="100" value="' . $apCap . '" class="sa-cap"></label><button class="btn' . ($apOn ? ' bad' : ' primary') . '" name="state" value="' . ($apOn ? 'off' : 'on') . '">' . ($apOn ? 'Switch autopilot off' : 'Switch autopilot on') . '</button><button class="btn" name="state" value="' . ($apOn ? 'on' : 'off') . '">Save limit</button></form>';
     if ($sentRows) { echo '<table class="tbl dense"><thead><tr><th>When</th><th>To</th><th>Subject</th><th>How</th></tr></thead><tbody>'; foreach ($sentRows as $x) echo '<tr><td class="mono small">' . e(local_time($x['at'], 'j M, g:i a')) . '</td><td>' . e($x['business'] ?: $x['to_addr']) . '<small>' . e($x['to_addr']) . '</small></td><td>' . e($x['subject']) . '</td><td>' . ($x['ok'] ? ($x['auto'] ? '<span class="badge">autopilot</span>' : '<span class="badge">you</span>') : '<span class="badge warn">failed</span>') . '</td></tr>'; echo '</tbody></table>'; }
     else echo '<p class="muted small">No emails sent through the agent yet.</p>';

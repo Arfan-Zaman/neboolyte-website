@@ -151,3 +151,6 @@
 .sa-val { width: 170px; min-width: 0 !important; } .sa-gap { color: var(--warn); }
 .sa-h3 .muted { font-weight: 400; margin-left: 6px; }
 .sa-cap { width: 70px; margin-left: 6px; }
+.sa-best { font-size: 15px; border-left: 2px solid var(--lemon); padding-left: 12px; margin: 8px 0; }
+.sa-gaprow { padding: 8px 0; border-top: 1px solid var(--hair); font-size: 13.5px; } .sa-gaprow b { display: block; font-weight: 500; }
+.sa-gaprow q { color: var(--text-2); quotes: none; display: block; margin: 2px 0; } .sa-gaprow a { font-size: 12px; }
