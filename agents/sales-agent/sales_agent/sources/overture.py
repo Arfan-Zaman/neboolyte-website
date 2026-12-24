@@ -34,9 +34,16 @@ def _download(bbox: str, out: Path) -> int:
     """Fetch the places inside one box straight from Overture's public files and write them as JSON lines.
     Done with the library's Python API rather than its command, so slow name lookups get time (some hosts need
     more than the command's three seconds) and the security certificates are given explicitly."""
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
     import certifi
+    import pyarrow as pa
     import pyarrow.fs as pafs
     from overturemaps import core
+    # Shared hosting counts threads against the account's process limit, and this library would otherwise start
+    # one per CPU core (48 on the server). A handful is plenty for one small box of data.
+    pa.set_cpu_count(2)
+    pa.set_io_thread_count(4)
 
     def filesystem(connect_timeout=None, request_timeout=None):
         return pafs.S3FileSystem(anonymous=True, region="us-west-2", connect_timeout=connect_timeout or 30,
