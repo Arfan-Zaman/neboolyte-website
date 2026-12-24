@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const SA_SCHEMA = 4;
+const SA_SCHEMA = 5;
 const SA_ANGLES = ['no_website' => 'No website', 'site_problem' => 'Website problem', 'reviews' => 'Reviews', 'missed_calls' => 'Missed calls', 'online_booking' => 'Online booking', 'whatsapp_orders' => 'WhatsApp orders', 'content' => 'Content', 'ads' => 'Ads', 'ai_search' => 'AI search', 'tender' => 'Tender', 'hiring' => 'Hiring signal', 'their_question' => 'Their question', 'other' => 'Other'];
 const SA_STAGES = ['new' => 'New', 'contacted' => 'Contacted', 'replied' => 'Replied', 'call_booked' => 'Call booked', 'won' => 'Won', 'lost' => 'Lost'];
 const SA_TIERS = ['hot' => 'Hot', 'maybe' => 'Maybe', 'park' => 'Park', 'excluded' => 'Excluded'];
@@ -57,7 +57,7 @@ function sa_migrate(): void {
             at DATETIME NOT NULL, auto TINYINT NOT NULL DEFAULT 0, ok TINYINT NOT NULL DEFAULT 0, INDEX (at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
     foreach ($sql as $s) nb_db()->exec($s);
-    foreach (['ALTER TABLE sa_leads ADD COLUMN brief MEDIUMTEXT NULL', 'ALTER TABLE sa_leads ADD COLUMN deal_value DECIMAL(10,2) NULL', 'ALTER TABLE sa_leads ADD COLUMN close_reason VARCHAR(300) NULL', 'ALTER TABLE sa_drafts ADD COLUMN angle VARCHAR(24) NULL'] as $alter) {
+    foreach (['ALTER TABLE sa_leads ADD COLUMN brief MEDIUMTEXT NULL', 'ALTER TABLE sa_leads ADD COLUMN deal_value DECIMAL(10,2) NULL', 'ALTER TABLE sa_leads ADD COLUMN close_reason VARCHAR(300) NULL', 'ALTER TABLE sa_drafts ADD COLUMN angle VARCHAR(24) NULL', 'ALTER TABLE sa_drafts ADD COLUMN alt_body TEXT NULL'] as $alter) {
         try { nb_db()->exec($alter); } catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; }
     }
     setting_set('sales_schema', (string) SA_SCHEMA);
@@ -130,7 +130,7 @@ function sales_sync(): never {
         }
         $leadCols = ['id', 'business', 'person', 'sector', 'city', 'country', 'market', 'source', 'source_kind', 'source_url', 'found_text', 'website', 'phone', 'email', 'contact_url', 'facts', 'signals', 'fit', 'urgency', 'ability_to_pay', 'untapped', 'score', 'tier', 'tier_reason', 'stage', 'next_follow_up', 'notes', 'first_seen', 'last_seen', 'updated', 'brief', 'deal_value', 'close_reason'];
         sa_upsert('sa_leads', $leadCols, (array) ($in['leads'] ?? []));
-        sa_upsert('sa_drafts', ['id', 'lead_id', 'kind', 'channel', 'subject', 'body', 'why', 'guard_notes', 'status', 'due', 'created', 'decided', 'angle'], (array) ($in['drafts'] ?? []));
+        sa_upsert('sa_drafts', ['id', 'lead_id', 'kind', 'channel', 'subject', 'body', 'why', 'guard_notes', 'status', 'due', 'created', 'decided', 'angle', 'alt_body'], (array) ($in['drafts'] ?? []));
         sa_upsert('sa_events', ['id', 'lead_id', 'ts', 'what'], (array) ($in['events'] ?? []));
         sa_upsert('sa_runs', ['id', 'started', 'ended', 'status', 'cost_usd', 'summary', 'steps'], (array) ($in['runs'] ?? []));
         if (array_key_exists('spend_days', $in)) { q('DELETE FROM sa_spend_days'); sa_upsert('sa_spend_days', ['day', 'usd', 'searches'], (array) $in['spend_days'], 'day'); }
@@ -162,7 +162,7 @@ function sa_apply_local(array $a): void {
         $d = q1('SELECT * FROM sa_drafts WHERE id = ?', [(int) $a['target_id']]); if (!$d) return;
         $body = isset($p['body']) ? (string) $p['body'] : $d['body']; $subject = array_key_exists('subject', $p) ? $p['subject'] : $d['subject'];
         switch ($a['action']) {
-            case 'save': q('UPDATE sa_drafts SET body = ?, subject = ? WHERE id = ?', [$body, $subject, $d['id']]); break;
+            case 'save': q('UPDATE sa_drafts SET body = ?, subject = ? WHERE id = ?', [$body, $subject, $d['id']]); if (array_key_exists('alt_body', $p)) q('UPDATE sa_drafts SET alt_body = ? WHERE id = ?', [$p['alt_body'], $d['id']]); break;
             case 'approve': q("UPDATE sa_drafts SET body = ?, subject = ?, status = 'approved', decided = ? WHERE id = ?", [$body, $subject, $t, $d['id']]); break;
             case 'unapprove': q("UPDATE sa_drafts SET status = 'pending', decided = NULL WHERE id = ?", [$d['id']]); break;
             case 'skip': q("UPDATE sa_drafts SET status = 'skipped', decided = ? WHERE id = ?", [$t, $d['id']]); break;
@@ -284,7 +284,13 @@ function sa_next(array $l, ?array $d): string {
 function app_sales(): void {
     sa_migrate();
     if (is_post() && can_edit()) {
+        if (!empty($_POST['guide_done'])) { setting_set('sales_guide_seen_' . (int) $GLOBALS['ME']['id'], now()); redirect('sales'); }
         $id = (int) ($_POST['draft_id'] ?? 0); $act = (string) ($_POST['action'] ?? '');
+        if ($id && $act === 'use_alt') {
+            $d = q1('SELECT body, alt_body FROM sa_drafts WHERE id = ?', [$id]);
+            if ($d && $d['alt_body']) { sa_queue('draft', $id, 'save', ['body' => $d['alt_body'], 'alt_body' => $d['body']]); flash('Switched. The other version is kept below in case you want it back.'); }
+            redirect('sales', ['d' => $id]);
+        }
         if ($id && $act === 'approve') {   // Arfan's rule (25 Dec 2026): approving an email sends it
             $chk = q1('SELECT d.channel, l.email FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.id = ?', [$id]);
             if ($chk && $chk['channel'] === 'email' && $chk['email']) $act = 'send_now';
@@ -329,6 +335,16 @@ function app_sales(): void {
     $n = count($queue) + count($ready);
 
     sa_head('Sales agent', 'sales');
+    $gk = 'sales_guide_seen_' . (int) ($GLOBALS['ME']['id'] ?? 0);
+    if (isset($_GET['guide']) || setting($gk, '') === '') {
+        echo '<section class="card sa-guide"><div class="card-head"><h2>How to use the sales agent</h2><form method="post" action="' . url('sales') . '">' . csrf_field() . '<input type="hidden" name="guide_done" value="1"><button class="btn small">Got it, hide this</button></form></div><ol>';
+        echo '<li><b>Every morning the agent finds businesses</b> that fit Neboolyte, studies each one, and writes a message about the one gap it found. You do not start anything.</li>';
+        echo '<li><b>Emails go out by themselves</b> in the lead\'s working hours. You can read what was sent on the Agent tab and switch this off there.</li>';
+        echo '<li><b>This page is what needs you:</b> WhatsApp messages, call scripts and forms. Read the message, change any words you like, then press Approve. Use the button that appears to open WhatsApp and send it, then press “I sent it”.</li>';
+        echo '<li><b>When someone answers,</b> open that lead, paste what they wrote into “They replied?”, and the agent drafts your answer. Email replies are picked up automatically.</li>';
+        echo '<li><b>Move the lead along</b> on its page or on Pipeline: Replied, Call booked (the agent writes your call notes), Won or Lost.</li>';
+        echo '</ol><p class="muted small">The agent never invents facts: every score and message shows the evidence and the page it came from. Open this guide again any time from the Agent tab.</p></section>';
+    }
     echo '<header class="sa-h"><div><p class="crumb">SALES AGENT / TODAY / ' . e(local_time(now(), 'D j M')) . '</p><h1>' . ($n ? 'Today. ' . $n . ' thing' . ($n === 1 ? ' needs' : 's need') . ' you.' : 'Today. Nothing waiting.') . '</h1></div>';
     echo '<div class="stats"><div class="stat"><span>Replies to answer</span><strong>' . $answers . '</strong></div><div class="stat"><span>To approve</span><strong>' . $firsts . '</strong></div><div class="stat"><span>Follow-ups due</span><strong>' . $fups . '</strong></div><div class="stat"><span>Ready to send</span><strong>' . count($ready) . '</strong></div><div class="stat"><span>Replies</span><strong>' . ($stage['replied'] ?? 0) . '</strong></div><div class="stat"><span>Calls booked</span><strong>' . ($stage['call_booked'] ?? 0) . '</strong></div></div></header>';
 
@@ -379,6 +395,7 @@ function app_sales(): void {
         if ($d['channel'] === 'whatsapp') echo '<div class="sa-stage wa"><span class="cap">WhatsApp · to ' . e($d['phone']) . '</span><div class="sa-bubble"><textarea name="body" data-grow aria-label="Message"' . ($busy ? ' readonly' : '') . '>' . e($d['body']) . '</textarea><span class="tick">preview</span></div></div>';
         elseif ($d['channel'] === 'email') echo '<div class="sa-stage mail"><span class="cap">Email · from hello@neboolyte.com</span><div class="sa-mail"><p><span>To</span>' . e($d['email']) . '</p><p><span>Subject</span><input name="subject" value="' . e($d['subject']) . '"></p><textarea name="body" data-grow aria-label="Message"' . ($busy ? ' readonly' : '') . '>' . e($d['body']) . '</textarea></div></div>';
         else echo '<div class="sa-stage plain"><span class="cap">' . e(SA_CH[$d['channel']] ?? $d['channel']) . '</span><textarea name="body" data-grow aria-label="Message"' . ($busy ? ' readonly' : '') . '>' . e($d['body']) . '</textarea></div>';
+        if (!empty($d['alt_body']) && !$busy) echo '<details class="sa-redraft sa-alt"><summary>Other language version (Arabic or English)</summary><p dir="auto" class="sa-altbody">' . nl2br(e($d['alt_body'])) . '</p><div class="sa-row"><button class="btn" name="action" value="use_alt">Use this version</button><span class="muted small">Written by the agent. Have an Arabic speaker read it before you send it the first few times.</span></div></details>';
         echo '<p class="muted small">' . (!empty($d['angle']) && $d['kind'] === 'first' ? '<span class="badge">' . e(SA_ANGLES[$d['angle']] ?? $d['angle']) . '</span> ' : '') . ($d['kind'] === 'reply' ? '' : 'Built from: ') . e($d['why']) . '</p>';
         if ($d['guard_notes']) echo '<p class="sa-guard">Fact guard removed: ' . e($d['guard_notes']) . '</p>';
         if ($busy) echo '<p class="sa-guard ok">The agent is rewriting this one. It comes back here within about 10 minutes.</p>';
@@ -405,6 +422,19 @@ function app_sales(): void {
 
 function app_sales_leads(): void {
     sa_migrate();
+    if (is_post() && can_edit()) {
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['ids'] ?? []))))), 0, 200);
+        $do = (string) ($_POST['bulk'] ?? '');
+        if ($ids && in_array($do, ['next', 'lost', 'suppress'], true)) {
+            foreach ($ids as $lid) {
+                if ($do === 'next') sa_queue('prioritise', $lid, 'next');
+                elseif ($do === 'lost') sa_queue('stage', $lid, 'set', ['stage' => 'lost', 'note' => 'closed in bulk']);
+                else sa_queue('suppress', $lid, 'add', ['reason' => 'marked in bulk']);
+            }
+            flash(count($ids) . ' lead' . (count($ids) === 1 ? '' : 's') . ' ' . ['next' => 'moved to the front: the agent writes to them in its next run', 'lost' => 'closed as not a fit', 'suppress' => 'added to the do-not-contact list'][$do] . '.');
+        } elseif ($do !== '') flash('Tick at least one lead first.');
+        redirect('sales-leads', array_filter(['tier' => $_GET['tier'] ?? null, 'q' => $_GET['q'] ?? null]));
+    }
     $tier = (string) ($_GET['tier'] ?? 'all'); $qs = trim((string) ($_GET['q'] ?? '')); $srcF = (string) ($_GET['src'] ?? 'all'); $stageF = (string) ($_GET['stage'] ?? 'all');
     $all = q('SELECT * FROM sa_leads ORDER BY COALESCE(score, -1) DESC, id DESC')->fetchAll();
     $drafts = []; foreach (q("SELECT lead_id, status, kind FROM sa_drafts WHERE status IN ('pending','approved') ORDER BY id")->fetchAll() as $d) $drafts[(int) $d['lead_id']] ??= $d;
@@ -433,11 +463,13 @@ function app_sales_leads(): void {
     echo '</select><button class="btn small">Search</button>' . (is_owner() ? '<a class="btn small" href="' . url('sales-export') . '">Export CSV</a>' : '') . '</form>';
     if (!$all) { echo '<section class="card sa-clear"><h2>No leads yet</h2><p class="muted">They arrive after the agent\'s first sync. Check the Agent tab.</p></section>'; sa_foot(); return; }
     if (!$rows) { echo '<section class="card sa-clear"><h2>Nothing matches</h2><p class="muted">Clear the search or pick another tier.</p></section>'; sa_foot(); return; }
-    echo '<div class="card table-wrap sa-tbl"><table class="tbl"><thead><tr><th>Business</th><th>Tier</th><th class="num">Score</th><th>Stage</th><th>Found via</th><th>Next</th></tr></thead><tbody>';
+    $bulk = can_edit();
+    if ($bulk) echo '<form method="post" action="' . url('sales-leads', array_filter(['tier' => $tier === 'all' ? null : $tier, 'q' => $qs ?: null])) . '" id="sa-bulk">' . csrf_field() . '<div class="sa-bulkbar"><label class="sa-check"><input type="checkbox" id="sa-all" aria-label="Tick all shown"> All shown</label><select name="bulk" aria-label="What to do with the ticked leads"><option value="">With ticked leads…</option><option value="next">Write to these next</option><option value="lost">Close as not a fit</option><option value="suppress">Do not contact</option></select><button class="btn small" data-confirm="Apply this to every ticked lead?">Apply</button></div>';
+    echo '<div class="card table-wrap sa-tbl"><table class="tbl"><thead><tr>' . ($bulk ? '<th></th>' : '') . '<th>Business</th><th>Tier</th><th class="num">Score</th><th>Stage</th><th>Found via</th><th>Next</th></tr></thead><tbody>';
     foreach ($rows as $l) {
-        echo '<tr><td><a href="' . url('sales-lead', ['id' => $l['id']]) . '"><b>' . e($l['business']) . '</b><small>' . e(sa_where($l)) . '</small></a></td><td>' . sa_tier($l['tier']) . '</td><td class="num"><span class="mono">' . ($l['score'] ?? '—') . '</span>' . sa_sig($l) . '</td><td>' . e(SA_STAGES[$l['stage']] ?? $l['stage']) . '</td><td class="mono small">' . e(sa_src($l['source'])) . '</td><td class="small">' . e(sa_next($l, $drafts[(int) $l['id']] ?? null)) . '</td></tr>';
+        echo '<tr>' . ($bulk ? '<td class="sa-tick"><input type="checkbox" name="ids[]" value="' . (int) $l['id'] . '" aria-label="Tick ' . e($l['business']) . '"></td>' : '') . '<td><a href="' . url('sales-lead', ['id' => $l['id']]) . '"><b>' . e($l['business']) . '</b><small>' . e(sa_where($l)) . '</small></a></td><td>' . sa_tier($l['tier']) . '</td><td class="num"><span class="mono">' . ($l['score'] ?? '—') . '</span>' . sa_sig($l) . '</td><td>' . e(SA_STAGES[$l['stage']] ?? $l['stage']) . '</td><td class="mono small">' . e(sa_src($l['source'])) . '</td><td class="small">' . e(sa_next($l, $drafts[(int) $l['id']] ?? null)) . '</td></tr>';
     }
-    echo '</tbody></table></div>';
+    echo '</tbody></table></div>' . ($bulk ? '</form>' : '');
     sa_foot();
 }
 
@@ -632,7 +664,7 @@ function app_sales_agent(): void {
     echo '<div class="stats"><div class="stat"><span>Daily run</span><strong>' . e($info['schedule'] ?? '—') . '</strong></div><div class="stat"><span>Per-run cap</span><strong>' . (isset($info['cap_run']) ? 'US$' . number_format((float) $info['cap_run'], 2) : '—') . '</strong></div><div class="stat"><span>Monthly cap</span><strong>' . (isset($info['cap_month']) ? 'US$' . number_format((float) $info['cap_month'], 0) : '—') . '</strong></div><div class="stat"><span>Drafts per run</span><strong>' . e($info['drafts_per_run'] ?? '—') . '</strong></div></div></header>';
     if (can_edit()) {
         echo '<section class="grid2"><article class="card"><h2>Run now</h2><p class="muted small">Finds, qualifies and drafts straight away instead of waiting for the morning. Uses the same spend caps.</p><form method="post" action="' . url('sales-agent') . '">' . csrf_field() . '<input type="hidden" name="what" value="run_now"><button class="btn lemon">Run the agent now</button></form>';
-        echo '<h2 class="sa-h2">Find leads for…</h2><form method="post" action="' . url('sales-agent') . '" class="sa-form">' . csrf_field() . '<input type="hidden" name="what" value="hunt"><label class="field"><span>Brief</span><textarea name="brief" rows="3" maxlength="600" placeholder="For example: independent dental clinics in Al Barsha, Dubai, with no website or few reviews"></textarea></label><div class="sa-row"><label class="field"><span>Where to look</span><select name="kind"><option value="directory">Directories and listings</option><option value="forum">Forums and Q&amp;A</option><option value="opening">New openings</option><option value="tender">Tenders and RFPs</option><option value="job">Job posts</option></select></label><label class="field"><span>Market</span><input name="market" placeholder="UAE"></label></div><button class="btn primary">Queue this hunt</button></form></article>';
+        echo '<p class="muted small"><a href="' . url('sales', ['guide' => 1]) . '">Show the how-to guide again</a></p><h2 class="sa-h2">Find leads for…</h2><form method="post" action="' . url('sales-agent') . '" class="sa-form">' . csrf_field() . '<input type="hidden" name="what" value="hunt"><label class="field"><span>Brief</span><textarea name="brief" rows="3" maxlength="600" placeholder="For example: independent dental clinics in Al Barsha, Dubai, with no website or few reviews"></textarea></label><div class="sa-row"><label class="field"><span>Where to look</span><select name="kind"><option value="directory">Directories and listings</option><option value="forum">Forums and Q&amp;A</option><option value="opening">New openings</option><option value="tender">Tenders and RFPs</option><option value="job">Job posts</option></select></label><label class="field"><span>Market</span><input name="market" placeholder="UAE"></label></div><button class="btn primary">Queue this hunt</button></form></article>';
         echo '<article class="card"><h2>Add a lead by hand</h2><p class="muted small">Someone you met, or found on LinkedIn. The agent qualifies it with the same evidence rules and drafts for it.</p><form method="post" action="' . url('sales-agent') . '" class="sa-form">' . csrf_field() . '<input type="hidden" name="what" value="add_lead">';
         echo field('Business', 'business', '', 'text', 'required maxlength="190"') . '<div class="sa-row">' . field('Sector', 'sector') . field('City', 'city') . field('Country', 'country') . '</div><div class="sa-row">' . field('Phone', 'phone') . field('Email', 'email', '', 'email') . '</div><div class="sa-row">' . field('Website', 'website') . field('Where you found them (link)', 'source_url', '', 'url') . '</div>';
         echo '<label class="field"><span>What you know about them</span><textarea name="note" rows="3" maxlength="600" placeholder="Only facts you have seen. The agent quotes this as the evidence."></textarea></label><button class="btn primary">Add lead</button></form></article></section>';

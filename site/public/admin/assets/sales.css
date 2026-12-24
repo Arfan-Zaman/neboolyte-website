@@ -167,3 +167,8 @@
 .sa-inline input, .sa-stageform input, .sa-stageform select, .sa-row > .btn { width: auto; }
 .sa-queue, .sa-qi { min-width: 0; }
 .sa-tabs { scrollbar-width: none; } .sa-tabs::-webkit-scrollbar { display: none; }
+/* guide, bulk, other-language version */
+.sa-guide { margin-bottom: 18px; border-left: 3px solid var(--indigo); } .sa-guide ol { margin: 6px 0 8px; padding-left: 20px; } .sa-guide li { margin: 7px 0; font-size: 14px; color: var(--text-2); } .sa-guide li b { color: var(--text); font-weight: 500; }
+.sa-bulkbar { display: flex; gap: 10px; align-items: center; margin: 0 0 10px; } .sa-bulkbar select { width: auto; min-width: 220px; }
+.sa-tick { width: 34px; } .sa-tick input, #sa-all { width: auto; min-height: 0; padding: 0; accent-color: var(--indigo); }
+.sa-altbody { background: var(--bg-3); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; margin: 10px 0; }

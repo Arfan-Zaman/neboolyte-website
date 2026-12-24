@@ -7,6 +7,8 @@
     navigator.clipboard.writeText(b.getAttribute("data-copy")).then(() => { b.textContent = "Copied"; });
   }));
   $$("[data-confirm]").forEach((b) => b.addEventListener("click", (e) => { if (!confirm(b.getAttribute("data-confirm"))) e.preventDefault(); }));
+  const all = document.getElementById("sa-all");
+  if (all) all.addEventListener("change", () => $$('#sa-bulk input[name="ids[]"]').forEach((c) => { c.checked = all.checked; }));
   const form = document.getElementById("sa-focus");
   if (!form) return;
   const items = $$(".sa-qi");
