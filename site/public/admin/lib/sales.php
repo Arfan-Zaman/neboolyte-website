@@ -94,7 +94,7 @@ function sa_config(): array {
     $c = json_decode(setting('sales_config', '{}'), true);
     return (is_array($c) ? $c : []) + ['drafts_per_run' => 15, 'enrich_per_run' => 12, 'per_run_usd' => 2.0, 'per_month_usd' => 30.0, 'autopilot_tiers' => 'all',
         'strict_email' => false, 'max_per_day' => 30, 'sectors_off' => [], 'areas_off' => [], 'extra_areas' => [],
-        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10, 'enquiries' => true, 'bid_accounts' => [], 'bid_stale_days' => 7];
+        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10, 'enquiries' => true, 'licences_on' => true, 'bid_accounts' => [], 'bid_stale_days' => 7];
 }
 
 /** Pending count for the sidebar badge; zero when the section is not set up yet. */
@@ -365,7 +365,7 @@ function sa_queue(string $kind, ?int $target, ?string $action, array $payload = 
 function sa_head(string $title, string $tab): void {
     sa_migrate();
     page_head($title, 'sales');
-    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=4">';
+    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=5">';
     $pending = sa_pending_count();
     $seen = setting('sales_agent_seen', '');
     $tabs = ['sales' => 'Today', 'sales-run' => 'Send run', 'sales-bids' => 'Bids', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs', 'sales-settings' => 'Settings'];
@@ -390,6 +390,35 @@ function sa_health(): string {
     if (setting('sales_autopilot', 'on') !== 'on' && !empty($c['cold_email'])) $notes[] = ['info', 'Email autopilot is off: emails wait for your approval.'];
     $o = ''; foreach ($notes as [$k, $t]) $o .= '<p class="sa-note ' . $k . '">' . e($t) . '</p>';
     return $o;
+}
+
+/** What is set up and what is still the owner's to do, each read from stored settings and records. [done, title when done, title when not, note, route] */
+function sa_setup(): array {
+    $c = sa_config(); $seen = setting('sales_agent_seen', ''); $bp = setting('sales_backup_pulled', '');
+    $n = fn (string $sql) => (int) qv($sql);
+    $items = [
+        [$seen !== '' && time() - strtotime($seen . ' UTC') <= 1800, 'The agent is running', 'Get the agent running', 'It checks in every 10 minutes and looks for leads every morning.', 'sales-agent'],
+        [$bp !== '' && time() - strtotime($bp . ' UTC') <= 3 * 86400, 'A copy of your leads is kept off the server', 'Keep a copy of your leads off the server', 'Your Mac collects one each morning when it is switched on.', 'sales-agent'],
+        [trim((string) $c['footer_identity']) !== 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'Your business details are on your emails', 'Put your business details on your emails', 'Add your legal business name or ABN to the line under your emails.', 'sales-settings'],
+        [(string) $c['summary_email'] !== '', 'The morning summary comes to your inbox', 'Get the morning summary in your inbox', 'Give the address the agent should send its daily summary to.', 'sales-settings'],
+        [(bool) $c['bid_accounts'], 'You have said which job sites you can bid on', 'Say which job sites you can bid on', 'Tick the sites you have an account on, so bids are written only where you can place them.', 'sales-bids'],
+        [$n("SELECT COUNT(*) FROM sa_drafts WHERE status = 'sent' AND channel NOT IN ('email','bid')") > 0, 'First message sent by hand', 'Send your first message', 'Open the Send run and send the first WhatsApp or make the first call.', 'sales-run'],
+        [$n("SELECT COUNT(*) FROM sa_drafts WHERE status = 'sent' AND channel = 'bid'") > 0, 'First bid placed', 'Place your first bid', 'Place the first bid the agent wrote for a job post.', 'sales-bids'],
+        [$n("SELECT COUNT(*) FROM sa_leads WHERE stage IN ('replied','call_booked','won')") > 0, 'First answer from a lead', 'Log your first answer', 'When someone answers, paste it on the lead’s page and the agent drafts your reply.', 'sales-leads'],
+    ];
+    usort($items, fn ($a, $b) => $a[0] <=> $b[0]);      // what is still to do comes first
+    return $items;
+}
+
+function sa_setup_card(bool $always = false): string {
+    $items = sa_setup(); $done = count(array_filter($items, fn ($i) => $i[0])); $all = count($items);
+    $hk = 'sales_setup_hidden_' . (int) ($GLOBALS['ME']['id'] ?? 0);
+    if (!$always && ($done === $all || setting($hk, '') !== '')) return '';
+    $o = '<section class="card sa-setup"><div class="card-head"><h2>Set-up <span class="muted small">' . $done . ' of ' . $all . ' done</span></h2>';
+    if (!$always) $o .= '<form method="post" action="' . url('sales') . '">' . csrf_field() . '<input type="hidden" name="setup_hide" value="1"><button class="btn small">Hide</button></form>';
+    $o .= '</div><progress class="sa-sr-bar" max="' . $all . '" value="' . $done . '" aria-label="Set-up steps done"></progress><ul>';
+    foreach ($items as [$ok, $was, $todo, $note, $route]) $o .= '<li class="' . ($ok ? 'ok' : 'todo') . '"><i aria-hidden="true"></i><div><b>' . e($ok ? $was : $todo) . '</b>' . ($ok ? '' : '<small>' . e($note) . '</small>') . '</div>' . ($ok ? '<span class="muted small">done</span>' : '<a class="btn small" href="' . url($route) . '">Open</a>') . '</li>';
+    return $o . '</ul>' . (!$always ? '' : '') . '</section>';
 }
 
 function sa_foot(): void { echo '<script src="' . url('assets/sales.js') . '?v=2" defer></script>'; page_foot(); }
@@ -454,6 +483,7 @@ function sa_next(array $l, ?array $d): string {
 function app_sales(): void {
     sa_migrate();
     if (is_post() && can_edit()) {
+        if (!empty($_POST['setup_hide'])) { setting_set('sales_setup_hidden_' . (int) $GLOBALS['ME']['id'], now()); redirect('sales'); }
         if (!empty($_POST['guide_done'])) { setting_set('sales_guide_seen_' . (int) $GLOBALS['ME']['id'], now()); redirect('sales'); }
         $id = (int) ($_POST['draft_id'] ?? 0); $act = (string) ($_POST['action'] ?? '');
         if ($id && $act === 'use_alt') {
@@ -505,6 +535,7 @@ function app_sales(): void {
     $n = count($queue) + count($ready);
 
     sa_head('Sales agent', 'sales');
+    echo sa_setup_card();
     $gk = 'sales_guide_seen_' . (int) ($GLOBALS['ME']['id'] ?? 0);
     if (isset($_GET['guide']) || setting($gk, '') === '') {
         echo '<section class="card sa-guide"><div class="card-head"><h2>How to use the sales agent</h2><form method="post" action="' . url('sales') . '">' . csrf_field() . '<input type="hidden" name="guide_done" value="1"><button class="btn small">Got it, hide this</button></form></div><ol>';
@@ -1086,6 +1117,7 @@ function app_sales_agent(): void {
     $info = json_decode(setting('sales_agent_info', '{}'), true) ?: [];
     $queued = q('SELECT * FROM sa_actions WHERE kind IN (\'run_now\',\'hunt\',\'add_lead\') ORDER BY id DESC LIMIT 15')->fetchAll();
     sa_head('Agent · Sales agent', 'sales-agent');
+    echo sa_setup_card(true);
     echo '<header class="sa-h"><div><p class="crumb">SALES AGENT / AGENT</p><h1>The agent ' . ($seen && time() - strtotime($seen . ' UTC') < 1800 ? '<span class="chip"><i></i>connected</span>' : '<span class="chip"><i class="hot"></i>' . ($seen ? 'last seen ' . e(ago($seen)) : 'not connected yet') . '</span>') . '</h1></div>';
     echo '<div class="stats"><div class="stat"><span>Daily run</span><strong>' . e($info['schedule'] ?? '—') . '</strong></div><div class="stat"><span>Per-run cap</span><strong>' . (isset($info['cap_run']) ? 'US$' . number_format((float) $info['cap_run'], 2) : '—') . '</strong></div><div class="stat"><span>Monthly cap</span><strong>' . (isset($info['cap_month']) ? 'US$' . number_format((float) $info['cap_month'], 0) : '—') . '</strong></div><div class="stat"><span>Drafts per run</span><strong>' . e($info['drafts_per_run'] ?? '—') . '</strong></div></div></header>';
     if (can_edit()) {
@@ -1272,6 +1304,7 @@ function app_sales_settings(): void {
         $n['strict_email'] = !empty($_POST['strict_email']);
         $n['cold_email'] = !empty($_POST['cold_email']);
         $n['enquiries'] = !empty($_POST['enquiries']);
+        $n['licences_on'] = !empty($_POST['licences_on']);
         $n['sectors_off'] = array_values(array_diff(SA_SECTORS, (array) ($_POST['sectors'] ?? [])));
         $n['areas_off'] = array_values(array_diff($areas, (array) ($_POST['areas'] ?? [])));
         $n['footer_identity'] = mb_substr(trim((string) ($_POST['footer_identity'] ?? '')), 0, 200);
@@ -1304,7 +1337,8 @@ function app_sales_settings(): void {
     echo '<p class="muted small">Switch autopilot on or off on the Agent tab. WhatsApp, calls and answers to replies are never sent automatically.</p></section>';
     echo '<section class="card"><h2>Who to look for</h2><p class="muted small">Sectors the free business database is searched for.</p><div class="sa-checks">';
     foreach (SA_SECTORS as $sname) echo '<label class="sa-check"><input type="checkbox" name="sectors[]" value="' . e($sname) . '"' . $chk(!in_array($sname, (array) $c['sectors_off'], true)) . '> ' . e($sname) . '</label>';
-    echo '</div><h2 class="sa-h2">Where</h2>';
+    echo '</div><label class="sa-check"><input type="checkbox" name="licences_on" value="1"' . $chk(!empty($c['licences_on'])) . '> Newly licensed businesses <span class="muted small">(New York City\'s public register: a licence issued in the last 45 days, with the phone number the business gave the city. Up to 4 a day, as call scripts.)</span></label>';
+    echo '<h2 class="sa-h2">Where</h2>';
     if (!$areas) echo '<p class="muted small">The list of areas appears after the agent\'s next sync.</p>';
     echo '<div class="sa-checks">';
     foreach ($areas as $an) echo '<label class="sa-check"><input type="checkbox" name="areas[]" value="' . e($an) . '"' . $chk(!in_array($an, (array) $c['areas_off'], true)) . '> ' . e($an) . '</label>';
