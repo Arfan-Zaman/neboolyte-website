@@ -79,8 +79,9 @@
 .sa-clear { text-align: center; padding: 48px 20px; margin-bottom: 18px; }
 .sa-clear h2 { font: 500 20px var(--display); }
 /* Leads */
-.sa-store { display: flex; gap: 2px; height: 22px; margin: 4px 0 6px; }
-.sa-store .c { flex: 1; border-radius: 3px; background: var(--bg-3); min-width: 2px; }
+/* one cell per lead; the cells wrap onto more rows, so any number of leads fits any width */
+.sa-store { display: grid; grid-template-columns: repeat(auto-fill, minmax(5px, 1fr)); grid-auto-rows: 20px; gap: 2px; margin: 4px 0 6px; }
+.sa-store .c { border-radius: 3px; background: var(--bg-3); }
 .sa-store .c.hot { background: var(--indigo); } .sa-store .c.maybe { background: #1B1F5E; } .sa-store .c.park { background: var(--bg-4); }
 .sa-store .c.excluded { background: transparent; box-shadow: inset 0 0 0 1px var(--hair-2); }
 .sa-store .c.contacted { background: repeating-linear-gradient(135deg, var(--indigo) 0 3px, #1B1F5E 3px 6px); }
@@ -236,3 +237,27 @@ main { grid-template-columns: minmax(0, 1fr); }
   .sa-bids .sa-li span, .sa-bid summary span { grid-column: 1; grid-row: 3; }
 }
 .sa-bids .card-head h2 { white-space: nowrap; }
+
+/* Leads on a phone: each lead is a small card, nothing scrolls sideways */
+@media (max-width: 640px) {
+  .sa-store { grid-template-columns: repeat(auto-fill, minmax(4px, 1fr)); grid-auto-rows: 10px; }
+  .sa-store .c { border-radius: 2px; }
+  .sa-legend { gap: 6px 14px; } .sa-legend .mono { margin-left: 0; flex-basis: 100%; }
+  .sa-filters .sa-seg { width: 100%; overflow-x: auto; } .sa-filters .sa-seg a { flex: 1 0 auto; white-space: nowrap; }
+  .sa-filters .sa-search { flex: 1 1 100%; max-width: none; min-width: 0; }
+  .sa-filters select { flex: 1 1 130px; min-width: 0; }
+  .sa-bulkbar { flex-wrap: wrap; } .sa-bulkbar .sa-check { white-space: nowrap; }
+  .sa-bulkbar select { flex: 1 1 150px; min-width: 0; }
+  .sa-leads, .sa-leads tbody { display: block; } .sa-leads thead { display: none; }
+  .sa-leads tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tick biz tier" "tick next score"; gap: 3px 10px; align-items: baseline; padding: 12px 14px; border-top: 1px solid var(--hair); }
+  .sa-leads tr:first-child { border-top: 0; }
+  .sa-leads td { display: block; padding: 0; border: 0; width: auto; }
+  .sa-leads .sa-tick { grid-area: tick; align-self: start; padding-top: 3px; }
+  .sa-leads .c-biz { grid-area: biz; min-width: 0; overflow-wrap: anywhere; }
+  .sa-leads .c-tier { grid-area: tier; justify-self: end; white-space: nowrap; }
+  /* the stage is said by the next-step line; the admin's phone rule hides columns by position, so name them here */
+  .tbl.sa-leads td.c-score { display: block; grid-area: score; justify-self: end; }
+  .sa-leads .c-next { grid-area: next; color: var(--text-3); }
+  .tbl.sa-leads td.c-stage, .tbl.sa-leads td.c-src { display: none; }
+  .sa-leads tbody tr:hover td { background: none; }
+}

@@ -365,7 +365,7 @@ function sa_queue(string $kind, ?int $target, ?string $action, array $payload = 
 function sa_head(string $title, string $tab): void {
     sa_migrate();
     page_head($title, 'sales');
-    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=3">';
+    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=4">';
     $pending = sa_pending_count();
     $seen = setting('sales_agent_seen', '');
     $tabs = ['sales' => 'Today', 'sales-run' => 'Send run', 'sales-bids' => 'Bids', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs', 'sales-settings' => 'Settings'];
@@ -882,9 +882,9 @@ function app_sales_leads(): void {
     if (!$rows) { echo '<section class="card sa-clear"><h2>Nothing matches</h2><p class="muted">Clear the search or pick another tier.</p></section>'; sa_foot(); return; }
     $bulk = can_edit();
     if ($bulk) echo '<form method="post" action="' . url('sales-leads', array_filter(['tier' => $tier === 'all' ? null : $tier, 'q' => $qs ?: null])) . '" id="sa-bulk">' . csrf_field() . '<div class="sa-bulkbar"><label class="sa-check"><input type="checkbox" id="sa-all" aria-label="Tick all shown"> All shown</label><select name="bulk" aria-label="What to do with the ticked leads"><option value="">With ticked leads…</option><option value="next">Write to these next</option><option value="lost">Close as not a fit</option><option value="suppress">Do not contact</option></select><button class="btn small" data-confirm="Apply this to every ticked lead?">Apply</button></div>';
-    echo '<div class="card table-wrap sa-tbl"><table class="tbl"><thead><tr>' . ($bulk ? '<th></th>' : '') . '<th>Business</th><th>Tier</th><th class="num">Score</th><th>Stage</th><th>Found via</th><th>Next</th></tr></thead><tbody>';
+    echo '<div class="card table-wrap sa-tbl"><table class="tbl sa-leads"><thead><tr>' . ($bulk ? '<th></th>' : '') . '<th>Business</th><th>Tier</th><th class="num">Score</th><th>Stage</th><th>Found via</th><th>Next</th></tr></thead><tbody>';
     foreach ($rows as $l) {
-        echo '<tr>' . ($bulk ? '<td class="sa-tick"><input type="checkbox" name="ids[]" value="' . (int) $l['id'] . '" aria-label="Tick ' . e($l['business']) . '"></td>' : '') . '<td><a href="' . url('sales-lead', ['id' => $l['id']]) . '"><b>' . e($l['business']) . '</b><small>' . e(sa_where($l)) . '</small></a></td><td>' . sa_tier($l['tier']) . '</td><td class="num"><span class="mono">' . ($l['score'] ?? '—') . '</span>' . sa_sig($l) . '</td><td>' . e(SA_STAGES[$l['stage']] ?? $l['stage']) . '</td><td class="mono small">' . e(sa_src($l['source'])) . '</td><td class="small">' . e(sa_next($l, $drafts[(int) $l['id']] ?? null)) . '</td></tr>';
+        echo '<tr>' . ($bulk ? '<td class="sa-tick"><input type="checkbox" name="ids[]" value="' . (int) $l['id'] . '" aria-label="Tick ' . e($l['business']) . '"></td>' : '') . '<td class="c-biz"><a href="' . url('sales-lead', ['id' => $l['id']]) . '"><b>' . e($l['business']) . '</b><small>' . e(sa_where($l)) . '</small></a></td><td class="c-tier">' . sa_tier($l['tier']) . '</td><td class="num c-score"><span class="mono">' . ($l['score'] ?? '—') . '</span>' . sa_sig($l) . '</td><td class="c-stage">' . e(SA_STAGES[$l['stage']] ?? $l['stage']) . '</td><td class="mono small c-src">' . e(sa_src($l['source'])) . '</td><td class="small c-next">' . e(sa_next($l, $drafts[(int) $l['id']] ?? null)) . '</td></tr>';
     }
     echo '</tbody></table></div>' . ($bulk ? '</form>' : '');
     sa_foot();
