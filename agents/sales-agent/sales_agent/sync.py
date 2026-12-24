@@ -28,6 +28,19 @@ class SyncError(RuntimeError):
 
 
 def _call(cfg: dict, payload: dict) -> dict:
+    """One signed request. If another sync from this Mac landed a moment earlier, the server sees this one as
+    out of order ("replayed"); a fresh timestamp fixes that, so it is retried a couple of times."""
+    for attempt in range(3):
+        try:
+            return _call_once(cfg, payload)
+        except SyncError as e:
+            if "replayed request" not in str(e) or attempt == 2:
+                raise
+            time.sleep(0.4 * (attempt + 1))
+    return {}
+
+
+def _call_once(cfg: dict, payload: dict) -> dict:
     key = os.environ.get("SALES_SYNC_KEY", "")
     url = cfg.get("sync", {}).get("url", "")
     if not key or not url:
