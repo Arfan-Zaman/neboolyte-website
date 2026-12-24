@@ -23,6 +23,11 @@ class PlaceClaim(unittest.TestCase):
         self.assertEqual(body, "Hi, this is Arfan from Neboolyte, a small digital agency. Shall we talk?")
         self.assertEqual(len(removed), 1)
 
+class Phones(unittest.TestCase):
+    def test_uae_mobile_vs_landline(self):
+        self.assertTrue(db.uae_mobile("050 000 1234")); self.assertTrue(db.uae_mobile("+971 55 000 1234"))
+        self.assertFalse(db.uae_mobile("+971 6 000 1234")); self.assertIsNone(db.uae_mobile("+44 20 7946 0000"))
+
 class Dedupe(unittest.TestCase):
     def setUp(self):
         db.DB_PATH = __import__("pathlib").Path("/tmp/does-not-matter")
@@ -34,6 +39,13 @@ class Dedupe(unittest.TestCase):
         a, new_a = db.upsert_lead(self.con, self.lead(phone="050 000 1234"))
         b, new_b = db.upsert_lead(self.con, self.lead(business="Sample Motors for Used Cars", phone="+971 50 000 1234"))
         self.assertTrue(new_a); self.assertFalse(new_b); self.assertEqual(a, b)
+    def test_suppressed_never_drafted_again(self):
+        a, _ = db.upsert_lead(self.con, self.lead(phone="050 000 1234"))
+        row = self.con.execute("SELECT * FROM leads WHERE id=?", (a,)).fetchone()
+        db.suppress(self.con, row, "they said no")
+        other = {"phone": "+971 50 000 1234", "email": None, "website": None}
+        self.assertTrue(db.is_suppressed(self.con, other))
+        self.assertEqual(self.con.execute("SELECT stage FROM leads WHERE id=?", (a,)).fetchone()[0], "lost")
     def test_name_city_match(self):
         a, _ = db.upsert_lead(self.con, self.lead())
         b, new = db.upsert_lead(self.con, self.lead(business="SAMPLE MOTORS"))

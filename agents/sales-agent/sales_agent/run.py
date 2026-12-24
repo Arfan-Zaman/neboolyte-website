@@ -193,6 +193,7 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             "AND (phone IS NOT NULL OR email IS NOT NULL OR contact_url LIKE 'http%') "
             "ORDER BY tier='hot' DESC, score DESC LIMIT ?",
             (cfg["budget"]["drafts_per_run"],)).fetchall()
+        todo = [r for r in todo if not db.is_suppressed(con, r)]
         waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first'").fetchone()[0]
         room = max(0, cfg["budget"]["drafts_per_run"] - waiting)
         if room < len(todo):

@@ -93,6 +93,11 @@ def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
                 if st and st["stage"] in ("new", "contacted"):
                     web.handle_stage(con, {"lead_id": lid, "stage": "replied"})
                 result = draft.reply(brain(), cfg, con, lid, p.get("text", ""))
+            elif kind == "suppress":
+                lead = con.execute("SELECT * FROM leads WHERE id=?", (int(a["target_id"]),)).fetchone()
+                if lead:
+                    db.suppress(con, lead, p.get("reason") or "marked in the admin")
+                    result = "on the do-not-contact list"
             elif kind == "brief":
                 result = draft.call_brief(brain(), cfg, con, int(a["target_id"]))
             elif kind == "add_lead":

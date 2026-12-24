@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS spend (
   usd REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS voice_examples (id INTEGER PRIMARY KEY, channel TEXT NOT NULL, kind TEXT, original TEXT, final TEXT NOT NULL, ts TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS suppressed (id INTEGER PRIMARY KEY, phone TEXT, email TEXT, domain TEXT, business TEXT, reason TEXT, ts TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS hunt_log (id INTEGER PRIMARY KEY, hunt TEXT NOT NULL, area TEXT, ts TEXT NOT NULL, found INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS custom_hunts (
   id INTEGER PRIMARY KEY,
@@ -221,6 +222,40 @@ def upsert_lead(con, lead: dict) -> tuple[int, bool]:
     cur = con.execute(f"INSERT INTO leads ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", vals)
     log_event(con, cur.lastrowid, f"found via {lead['source']}: {lead['source_url']}")
     return cur.lastrowid, True
+
+
+def suppress(con, lead, reason: str) -> None:
+    """Do-not-contact: this business is never drafted for again, even if a later hunt finds it under another name."""
+    con.execute("INSERT INTO suppressed (phone, email, domain, business, reason, ts) VALUES (?,?,?,?,?,?)",
+                (_norm_phone(lead["phone"]), (lead["email"] or "").lower() or None, _norm_domain(lead["website"]),
+                 lead["business"], reason, now()))
+    con.execute("UPDATE drafts SET status='skipped', decided=? WHERE lead_id=? AND status IN ('pending','waiting','approved') AND kind!='reply'",
+                (now(), lead["id"]))
+    con.execute("UPDATE leads SET stage='lost', next_follow_up=NULL, notes=?, updated=? WHERE id=?",
+                (f"Do not contact: {reason}", now(), lead["id"]))
+    log_event(con, lead["id"], f"do not contact: {reason}")
+
+
+def is_suppressed(con, lead) -> bool:
+    p, e, d = _norm_phone(lead["phone"]), (lead["email"] or "").lower(), _norm_domain(lead["website"])
+    for s in con.execute("SELECT phone, email, domain FROM suppressed"):
+        if (p and s["phone"] == p) or (e and s["email"] == e) or (d and s["domain"] == d):
+            return True
+    return False
+
+
+def uae_mobile(phone: str | None) -> bool | None:
+    """True for a UAE mobile (05x / +9715x), False for a UAE landline, None when it is not a UAE number."""
+    if not phone:
+        return None
+    d = re.sub(r"\D", "", phone)
+    if d.startswith("00"):
+        d = d[2:]
+    if d.startswith("971"):
+        d = "0" + d[3:]
+    if not (d.startswith("0") and len(d) in (9, 10)):
+        return None
+    return d.startswith("05")
 
 
 def log_event(con, lead_id: int | None, what: str) -> None:

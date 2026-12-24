@@ -38,6 +38,8 @@ Channels:
   full documents or a clarification call.
 - listing: Arfan will use whatever contact the listing page shows (its message form or number). 2-4 short
   sentences, same style as whatsapp.
+- phone: a call script, not a text. Three short lines he can say: who he is, the one thing he noticed, and the
+  question that opens the conversation. Then two likely answers with what he says next.
 - linkedin_manual: under 280 characters, no link, no price.
 
 Follow-ups (day3, day7): one or two sentences each, a gentle nudge that adds one new useful point, never guilt.
@@ -66,7 +68,10 @@ def channel_for(r) -> str:
         return "tender_form"
     if r["email"]:
         return "email"
-    if r["phone"] and (r["market"] == "UAE" or (r["phone"] or "").startswith("+971")):
+    mob = db.uae_mobile(r["phone"])
+    if mob is False:
+        return "phone"          # a UAE landline cannot receive WhatsApp: the draft becomes his call script
+    if r["phone"] and (mob or r["market"] == "UAE" or (r["phone"] or "").startswith("+971")):
         return "whatsapp"
     if r["phone"]:
         return "phone"
@@ -261,6 +266,7 @@ SELL = """What Arfan may say about Neboolyte when answering (nothing beyond this
   point to neboolyte.com.
 How to answer a reply like a good salesman:
 - Answer exactly what they asked first, briefly and honestly. If he cannot do something, say so.
+- To book a call they can pick a time at neboolyte.com/book.
 - Interested: thank them in a few words and offer two concrete call times to pick from ("tomorrow or Thursday, morning
   or afternoon your time?") or ask the one question needed to prepare.
 - "How much?": the price line above, plus what he needs to know to quote properly.
@@ -343,6 +349,14 @@ def reply(claude, cfg: dict, con, lead_id: int, their_text: str) -> str:
         (lead_id, "reply", ch, out["subject"] or None, body, f"Their message reads as: {out['reading']} ({out['intent']})",
          "\n".join(removed) or None, "pending", date.today().isoformat(), db.now()))
     db.log_event(con, lead_id, f"answer drafted ({out['intent']})")
+    # A good salesman acts on the answer, not only words it.
+    if out["intent"] == "no":
+        db.suppress(con, r, "they said no")
+    elif out["intent"] in ("not_now", "has_provider"):
+        later = (date.today() + timedelta(days=60)).isoformat()
+        con.execute("UPDATE leads SET next_follow_up=?, notes=? WHERE id=?",
+                    (later, f"They said {out['intent'].replace('_', ' ')}; check back on {later}", lead_id))
+        db.log_event(con, lead_id, f"snoozed to {later}")
     return f"answer drafted ({out['intent']})"
 
 
