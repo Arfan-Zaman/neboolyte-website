@@ -251,6 +251,19 @@ function app_sales(): void {
     sa_migrate();
     if (is_post() && can_edit()) {
         $id = (int) ($_POST['draft_id'] ?? 0); $act = (string) ($_POST['action'] ?? '');
+        if ($id && $act === 'approve') {   // Arfan's rule (25 Dec 2026): approving an email sends it
+            $chk = q1('SELECT d.channel, l.email FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.id = ?', [$id]);
+            if ($chk && $chk['channel'] === 'email' && $chk['email']) $act = 'send_now';
+        }
+        if ($id && $act === 'send_all') {
+            $n = 0; $fail = 0;
+            foreach (q("SELECT d.id, d.subject, d.body, l.email FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status = 'approved' AND d.channel = 'email' AND l.email IS NOT NULL")->fetchAll() as $x) {
+                [$ok] = sa_send_draft((int) $x['id'], $x['email'], (string) $x['subject'], $x['body'], false);
+                if ($ok) { sa_queue('draft', (int) $x['id'], 'sent'); $n++; } else $fail++;
+            }
+            flash($n . ' email' . ($n === 1 ? '' : 's') . ' sent.' . ($fail ? ' ' . $fail . ' not sent (daily limit or mailbox error).' : ''));
+            redirect('sales');
+        }
         if ($id && $act === 'send_now') {
             $d = q1('SELECT d.*, l.email FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.id = ?', [$id]);
             $body = isset($_POST['body']) ? str_replace("\r\n", "\n", trim((string) $_POST['body'])) : (string) ($d['body'] ?? ''); $subject = trim((string) ($_POST['subject'] ?? ($d['subject'] ?? '')));
@@ -286,7 +299,9 @@ function app_sales(): void {
     echo '<div class="stats"><div class="stat"><span>Replies to answer</span><strong>' . $answers . '</strong></div><div class="stat"><span>To approve</span><strong>' . $firsts . '</strong></div><div class="stat"><span>Follow-ups due</span><strong>' . $fups . '</strong></div><div class="stat"><span>Ready to send</span><strong>' . count($ready) . '</strong></div><div class="stat"><span>Replies</span><strong>' . ($stage['replied'] ?? 0) . '</strong></div><div class="stat"><span>Calls booked</span><strong>' . ($stage['call_booked'] ?? 0) . '</strong></div></div></header>';
 
     if ($ready) {
-        echo '<section class="sa-send"><h2>Approved. Send these yourself, then mark them sent.</h2>';
+        $mailReady = count(array_filter($ready, fn ($d) => $d['channel'] === 'email' && $d['email']));
+        echo '<section class="sa-send"><h2>Approved. Emails send when you approve; these need your own hand (WhatsApp, calls, forms).</h2>';
+        if ($mailReady && can_edit()) echo '<form method="post" action="' . url('sales') . '" class="sa-sendrow">' . csrf_field() . '<input type="hidden" name="draft_id" value="' . (int) $ready[0]['id'] . '"><span class="t"><b>' . $mailReady . ' approved email' . ($mailReady === 1 ? '' : 's') . '</b> <small>not sent yet</small></span><button class="btn lemon" name="action" value="send_all">Send all approved emails</button></form>';
         foreach ($ready as $d) {
             $s = sa_send_link($d);
             echo '<form method="post" action="' . url('sales') . '" class="sa-sendrow">' . csrf_field() . '<input type="hidden" name="draft_id" value="' . (int) $d['id'] . '">';
@@ -334,7 +349,7 @@ function app_sales(): void {
         if ($d['guard_notes']) echo '<p class="sa-guard">Fact guard removed: ' . e($d['guard_notes']) . '</p>';
         if ($busy) echo '<p class="sa-guard ok">The agent is rewriting this one. It comes back here within about 10 minutes.</p>';
         elseif (can_edit()) {
-            echo '<div class="sa-acts">' . ($d['channel'] === 'email' && $d['email'] ? '<button class="btn lemon" name="action" value="send_now" data-key="a">Approve and send <kbd>A</kbd></button><button class="btn" name="action" value="approve">Approve only</button>' : '<button class="btn lemon" name="action" value="approve" data-key="a">Approve <kbd>A</kbd></button>') . '<button class="btn" name="action" value="save">Save edit</button><button class="btn" name="action" value="skip" data-key="s">Skip <kbd>S</kbd></button><button class="btn link" name="action" value="lost" data-confirm="Close this lead as not a fit? Its drafts are skipped.">Not a fit</button><span class="muted small sa-keys">J / K to move</span></div>';
+            echo '<div class="sa-acts">' . ($d['channel'] === 'email' && $d['email'] ? '<button class="btn lemon" name="action" value="send_now" data-key="a">Approve and send <kbd>A</kbd></button>' : '<button class="btn lemon" name="action" value="approve" data-key="a">Approve <kbd>A</kbd></button>') . '<button class="btn" name="action" value="save">Save edit</button><button class="btn" name="action" value="skip" data-key="s">Skip <kbd>S</kbd></button><button class="btn link" name="action" value="lost" data-confirm="Close this lead as not a fit? Its drafts are skipped.">Not a fit</button><span class="muted small sa-keys">J / K to move</span></div>';
             echo '<details class="sa-redraft"><summary>Ask the agent to rewrite it</summary><div class="sa-row"><input name="instruction" maxlength="500" placeholder="For example: shorter, and mention they close midday"><button class="btn" name="action" value="redraft">Rewrite</button></div><p class="muted small">Costs about US$0.02. The fact guard checks the new version too.</p></details>';
         }
         echo '</form></section>';
