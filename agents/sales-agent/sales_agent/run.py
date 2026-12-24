@@ -279,7 +279,9 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             "AND COALESCE(tier,'') != 'excluded')) AND stage='new' "
             "AND id NOT IN (SELECT lead_id FROM drafts) "
             "AND (phone IS NOT NULL OR email IS NOT NULL OR contact_url LIKE 'http%') "
-            "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, source_kind='forum' DESC, tier='hot' DESC, score DESC LIMIT 400").fetchall()
+            "AND (source_kind != 'tender' OR :tenders) "
+            "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, source_kind IN ('forum','request') DESC, tier='hot' DESC, score DESC LIMIT 400",
+            {"tenders": 1 if cfg["discovery"].get("tenders", False) else 0}).fetchall()
             if not db.is_suppressed(con, r)]
         waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel!='email'").fetchone()[0]
         queued = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel='email'").fetchone()[0]
@@ -290,7 +292,7 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         todo, n_email, n_manual, n_tender, n_forum = [], 0, 0, 0, 0
         for r in ready:
             ch = draft.channel_for(r)
-            if r["source_kind"] == "forum":
+            if r["source_kind"] in ("forum", "request"):
                 # an owner asking for help is the warmest lead there is: up to five a day, whatever else is waiting
                 if n_forum < 5:
                     todo.append(r); n_forum += 1
@@ -312,7 +314,7 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         analysed = 0
         for r in todo:
             facts = json.loads(r["facts"] or "{}")
-            if facts.get("audit") or r["source_kind"] in ("forum", "tender"):
+            if facts.get("audit") or r["source_kind"] in ("forum", "tender", "request"):
                 continue
             try:
                 a = web_hunt.analyze(claude, cfg, r)

@@ -175,7 +175,7 @@ def dedupe_keys(lead: dict) -> list[str]:
         keys.append("web:" + d)
     if p := _norm_phone(lead.get("phone")):
         keys.append("tel:" + p)
-    if lead.get("source_kind") in ("forum", "tender", "job") and lead.get("source_url"):
+    if lead.get("source_kind") in ("forum", "tender", "job", "request") and lead.get("source_url"):
         keys.append("url:" + lead["source_url"].split("#")[0].rstrip("/").lower())
     keys.append("name:" + _norm_name(lead["business"], lead.get("city")))
     return keys

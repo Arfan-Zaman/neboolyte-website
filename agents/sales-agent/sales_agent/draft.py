@@ -44,6 +44,10 @@ Channels:
   one sentence saying he does this work and they can message him. No link unless it directly helps.
 - tender_form: a short expression of interest naming the tender, what Neboolyte would deliver, and asking for the
   full documents or a clarification call.
+- bid: a proposal Arfan posts on the job site in answer to their job post. Under 120 words: show he read their
+  post (name the business type and what they asked for), say how he would do it in two or three plain steps, ask one
+  question that matters for the job, and offer a short call. No price unless their post shows a budget (then say
+  whether the job fits it). No links.
 - listing: Arfan will use whatever contact the listing page shows (its message form or number). 2-4 short
   sentences, same style as whatsapp.
 - phone: a call script, not a text. Three short lines he can say: who he is, the one thing he noticed, and the
@@ -78,6 +82,8 @@ def channel_for(r) -> str:
     kind = r["source_kind"]
     if kind == "forum":
         return "forum_reply"
+    if kind == "request":
+        return "bid"
     if kind == "tender":
         return "tender_form"
     if r["email"]:

@@ -24,8 +24,9 @@ Your job: search the public web for the brief you are given, then call record_le
 
 A prospect is a small business or its owner who could BUY these services: an owner asking for help, a new business
 with no website, a small firm hiring for marketing, an independent business with a weak online presence. Do not record
-tenders, RFPs, government bodies or large companies. For a forum thread, record the owner who is asking (their public
-username), what kind of business they run, and exactly what they asked for. NOT a prospect: agencies, freelancers,
+tenders, RFPs, government bodies or large companies. For a forum thread or a job post, record the owner who is asking (their public
+username if shown), what kind of business they run, exactly what they asked for, and any budget or date shown.
+For a job post put the budget in need, e.g. "new salon website, budget $250-750". NOT a prospect: agencies, freelancers,
 marketers or "SEO experts" offering services, people looking for jobs, course sellers, list articles about agencies.
 
 Rules you must follow:
@@ -76,11 +77,12 @@ def run_hunt(claude, cfg: dict, hunt: dict, area: str, log) -> list[dict]:
     model, effort = cfg["models"]["hunt"], cfg["models"]["hunt_effort"]
     max_uses = cfg["budget"]["searches_per_hunt"]
     brief = hunt["query"].replace("{area}", area)
-    tools = [
-        {"type": "web_search_20260318", "name": "web_search", "max_uses": max_uses,
-         "allowed_callers": ["direct"], "blocked_domains": BLOCKED},
-        RECORD_LEAD,
-    ]
+    search = {"type": "web_search_20260318", "name": "web_search", "max_uses": max_uses, "allowed_callers": ["direct"]}
+    if hunt.get("domains"):
+        search["allowed_domains"] = hunt["domains"]      # only these sites (never together with a block list)
+    else:
+        search["blocked_domains"] = BLOCKED
+    tools = [search, RECORD_LEAD]
     messages = [{"role": "user", "content": f"Today is {date.today().isoformat()}.\nBrief: {brief}"}]
     seen_urls: set[str] = set()
     leads: list[dict] = []
