@@ -43,6 +43,8 @@ def load_config() -> dict:
     off = set(o.get("areas_off") or [])
     ov["areas"] = [a for a in ov.get("areas", []) + list(o.get("extra_areas") or []) if a.get("name") not in off]
     cfg["summary_email"] = o.get("summary_email") or ""
+    if "cold_email" in o:
+        cfg.setdefault("outreach", {})["cold_email"] = bool(o["cold_email"])
     return cfg
 
 
@@ -52,6 +54,7 @@ def apply_env(cfg: dict) -> dict:
     import os
     if os.environ.get("SALES_BATCH_WAIT", "").isdigit():
         cfg["budget"]["batch_wait_seconds"] = int(os.environ["SALES_BATCH_WAIT"])
+    draft.COLD_EMAIL = bool(cfg.get("outreach", {}).get("cold_email", False))
     return cfg
 
 
@@ -228,9 +231,9 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         # Map leads with no phone or email: look up the public contact route (cheap, capped).
         need = con.execute(
             "SELECT * FROM leads WHERE tier IS NULL AND source_kind IN ('maps','directory','opening','job') "
-            "AND phone IS NULL AND email IS NULL "
-            "AND json_extract(facts,'$.enriched') IS NULL ORDER BY id DESC LIMIT ?",
-            (cfg["budget"]["enrich_per_run"],)).fetchall()
+            "AND phone IS NULL AND (email IS NULL OR :no_cold) "
+            "AND json_extract(facts,'$.enriched') IS NULL ORDER BY id DESC LIMIT :n",
+            {"n": cfg["budget"]["enrich_per_run"], "no_cold": 0 if draft.COLD_EMAIL else 1}).fetchall()
         for r in need:
             try:
                 c = web_hunt.enrich(claude, cfg, r)
@@ -270,6 +273,23 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
                 log(f"tenders are off: {parked} tender leads parked")
             con.commit()
 
+        if not draft.COLD_EMAIL:
+            # Cold email is off. Unsent first emails to people who never wrote to us are withdrawn, and so are the
+            # email follow-ups to cold emails already sent. Leads that were never contacted go back in the pool and
+            # are written to again through a channel that is allowed.
+            gone = con.execute(
+                "DELETE FROM drafts WHERE channel='email' AND kind!='reply' AND status IN ('pending','waiting','approved') "
+                "AND lead_id IN (SELECT id FROM leads WHERE stage='new' AND COALESCE(source_kind,'')!='inbound')").rowcount
+            stopped = con.execute(
+                "UPDATE drafts SET status='skipped', decided=? WHERE channel='email' AND kind IN ('day3','day7') "
+                "AND status IN ('pending','waiting') AND lead_id IN (SELECT id FROM leads WHERE stage='contacted')", (db.now(),)).rowcount
+            con.execute("UPDATE leads SET next_follow_up=NULL WHERE stage='contacted' AND id IN "
+                        "(SELECT lead_id FROM drafts WHERE channel='email' AND kind='first' AND status='sent') "
+                        "AND id NOT IN (SELECT lead_id FROM drafts WHERE status IN ('pending','waiting'))")
+            if gone or stopped:
+                log(f"cold email is off: {gone} unsent cold emails withdrawn, {stopped} email follow-ups stopped")
+            con.commit()
+
         # Who to write to today. Emails go out by themselves, so they are limited by what autopilot may send in the
         # next two days. Messages Arfan sends by hand are limited by how many already wait for him. Each group takes
         # its own best leads, so a pile of tenders or phone-only leads can never crowd out the emailable ones.
@@ -282,7 +302,7 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             "AND (source_kind != 'tender' OR :tenders) "
             "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, source_kind IN ('forum','request') DESC, tier='hot' DESC, score DESC LIMIT 400",
             {"tenders": 1 if cfg["discovery"].get("tenders", False) else 0}).fetchall()
-            if not db.is_suppressed(con, r)]
+            if not db.is_suppressed(con, r) and draft.channel_for(r) != "none"]
         waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel!='email'").fetchone()[0]
         queued = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel='email'").fetchone()[0]
         per_run = cfg["budget"]["drafts_per_run"]

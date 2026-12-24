@@ -219,6 +219,8 @@ def sync(con, cfg: dict, log) -> dict:
         except Exception as e:
             log(f"batch drafts not collected yet: {e}")
     from . import autopilot
+    from .run import apply_env
+    apply_env(cfg)                # also sets whether cold email is allowed
     brain = Brain(con, cfg)
     res0 = _call(cfg, {"op": "pull"})
     pulled = res0.get("actions", [])
@@ -230,8 +232,17 @@ def sync(con, cfg: dict, log) -> dict:
     autopilot.step(con, cfg, _call, brain, log)
     brain.close()
     st = state(con, cfg)
+    # the admin's columns have fixed widths: trim to fit, so one long value can never block the whole sync
+    widths = {"business": 190, "person": 190, "sector": 120, "city": 120, "country": 80, "market": 40, "source": 120,
+              "source_kind": 20, "website": 255, "phone": 60, "email": 190, "tier_reason": 255}
     for row in st["leads"]:
         row.pop("dedupe_key", None)
+        for k, w in widths.items():
+            if isinstance(row.get(k), str) and len(row[k]) > w:
+                row[k] = row[k][:w]
+    for row in st["drafts"]:
+        if isinstance(row.get("subject"), str):
+            row["subject"] = row["subject"][:255]
     # Big stores go up in parts so no single request gets too large; each part is an upsert.
     CH = 250
     first = {"op": "push", "ack": acks, "runs": st["runs"], "spend_days": st["spend_days"], "agent": st["agent"],

@@ -38,7 +38,15 @@ def chase(claude, cfg: dict, con, log, limit: int = 12) -> dict:
             facts["chased"] = db.now()[:10]
             email = (c or {}).get("email", "").strip()
             phone = (c or {}).get("phone", "").strip()
-            if c and "@" in email:
+            if c and "@" in email and not draft.COLD_EMAIL and not (len("".join(ch for ch in phone if ch.isdigit())) >= 9 and db.uae_mobile(phone)):
+                # an address was found, but cold email is off: keep it on record for when they write to us
+                facts["contact_source"] = c["source_url"]
+                con.execute("UPDATE leads SET email=?, facts=? WHERE id=?", (email, json.dumps(facts, ensure_ascii=False), r["id"]))
+                db.log_event(con, r["id"], f"email {email} found on {c['source_url']} (kept on record; cold email is off)")
+                out["nothing"].append(r["business"] + " (email only)")
+                con.commit()
+                continue
+            if c and "@" in email and draft.COLD_EMAIL:
                 facts["contact_source"] = c["source_url"]
                 con.execute("UPDATE leads SET email=?, website=COALESCE(website, NULLIF(?,'')), facts=?, found_text=found_text || ? WHERE id=?",
                             (email, c["own_website"] if "." in c["own_website"] and " " not in c["own_website"] else "",

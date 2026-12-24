@@ -136,7 +136,8 @@ def send_approved(con, cfg, call, log) -> int:
     email the admin did not send at the moment of approval (approved in the local app, or a mailbox hiccup)."""
     n = 0
     for d in con.execute("SELECT d.*, l.email, l.business FROM drafts d JOIN leads l ON l.id=d.lead_id "
-                         "WHERE d.channel='email' AND d.status='approved' AND l.email IS NOT NULL").fetchall():
+                         "WHERE d.channel='email' AND d.status='approved' AND l.email IS NOT NULL AND (d.kind='reply' OR :cold)",
+                         {"cold": 1 if cfg.get("outreach", {}).get("cold_email", False) else 0}).fetchall():
         res = call(cfg, {"op": "send", "draft_id": d["id"], "to": d["email"], "subject": d["subject"] or "", "body": d["body"]})
         if not res.get("ok"):
             log(f"approved email not sent ({res.get('error') or res.get('message')})")
@@ -155,10 +156,13 @@ def step(con, cfg, call, brain, log) -> None:
         send_approved(con, cfg, call, log)
     except Exception as e:
         log(f"approved emails not sent: {e}")
-    if not cfg.get("autopilot", {}).get("enabled"):
-        return
     try:
-        read_inbox(con, cfg, call, brain, log)
+        read_inbox(con, cfg, call, brain, log)      # replies are always read: that is how a lead becomes a conversation
+    except Exception as e:
+        log(f"inbox not read: {e}")
+    if not cfg.get("autopilot", {}).get("enabled") or not cfg.get("outreach", {}).get("cold_email", False):
+        return                                       # no first emails to people who have not written to us
+    try:
         send_due(con, cfg, call, log)
     except Exception as e:
         log(f"autopilot step failed: {e}")

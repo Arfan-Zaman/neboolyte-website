@@ -78,7 +78,14 @@ SCHEMA = {
 }
 
 
+# Set from the config at the start of every run and sync. False = never write a first email to someone who has
+# not written to us (see [outreach] in config.toml).
+COLD_EMAIL = False
+
+
 def channel_for(r) -> str:
+    """How this lead is first contacted. "none" means there is no allowed route yet (for example only an email
+    address while cold email is off): the lead waits until a phone number or other route is found."""
     kind = r["source_kind"]
     if kind == "forum":
         return "forum_reply"
@@ -86,7 +93,7 @@ def channel_for(r) -> str:
         return "bid"
     if kind == "tender":
         return "tender_form"
-    if r["email"]:
+    if r["email"] and (COLD_EMAIL or kind == "inbound"):
         return "email"
     mob = db.uae_mobile(r["phone"])
     if mob is False:
@@ -97,7 +104,9 @@ def channel_for(r) -> str:
         return "phone"
     if json.loads(r["facts"] or "{}").get("linkedin"):
         return "linkedin_manual"   # only when a real LinkedIn page is on record; Arfan sends it by hand
-    return "listing"
+    if (r["contact_url"] or "").startswith("http") and kind in ("directory", "opening", "job"):
+        return "listing"
+    return "none" if r["email"] else "listing"
 
 
 def lead_facts(r) -> str:

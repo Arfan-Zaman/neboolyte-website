@@ -75,3 +75,21 @@ class Scoring(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ColdEmailOff(unittest.TestCase):
+    """With cold email off, a first email is never chosen; email is only for people who wrote to us."""
+    def lead(self, **kw):
+        base = {"source_kind": "maps", "email": None, "phone": None, "country": "UAE", "market": "UAE", "facts": "{}", "contact_url": None}
+        base.update(kw); return base
+    def test_channels(self):
+        from sales_agent import draft
+        draft.COLD_EMAIL = False
+        self.assertEqual(draft.channel_for(self.lead(email="a@b.ae", phone="+971 50 000 1234")), "whatsapp")
+        self.assertEqual(draft.channel_for(self.lead(email="a@b.ae")), "none")
+        self.assertEqual(draft.channel_for(self.lead(email="a@b.com.au", phone="+61 8 8000 0000", country="Australia")), "phone")
+        self.assertEqual(draft.channel_for(self.lead(email="a@b.ae", source_kind="inbound")), "email")
+        self.assertEqual(draft.channel_for(self.lead(source_kind="request", email="a@b.com")), "bid")
+        draft.COLD_EMAIL = True
+        self.assertEqual(draft.channel_for(self.lead(email="a@b.ae", phone="+971 50 000 1234")), "email")
+        draft.COLD_EMAIL = False
