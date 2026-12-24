@@ -260,6 +260,16 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         summary["qualified"] = qualify.qualify_new(claude, cfg, con, log)
         log(f"qualified {summary['qualified']}")
 
+        if not cfg["discovery"].get("tenders", False):
+            # Tenders are off: park the ones not yet answered, and drop their unsent drafts and follow-ups.
+            parked = con.execute("UPDATE leads SET tier='park', tier_reason='tenders are switched off', updated=? "
+                                 "WHERE source_kind='tender' AND stage IN ('new','contacted') AND COALESCE(tier,'')!='park'", (db.now(),)).rowcount
+            con.execute("UPDATE drafts SET status='skipped', decided=? WHERE status IN ('pending','approved','waiting') AND kind!='reply' "
+                        "AND lead_id IN (SELECT id FROM leads WHERE source_kind='tender')", (db.now(),))
+            if parked:
+                log(f"tenders are off: {parked} tender leads parked")
+            con.commit()
+
         # Who to write to today. Emails go out by themselves, so they are limited by what autopilot may send in the
         # next two days. Messages Arfan sends by hand are limited by how many already wait for him. Each group takes
         # its own best leads, so a pile of tenders or phone-only leads can never crowd out the emailable ones.
@@ -269,7 +279,7 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             "AND COALESCE(tier,'') != 'excluded')) AND stage='new' "
             "AND id NOT IN (SELECT lead_id FROM drafts) "
             "AND (phone IS NOT NULL OR email IS NOT NULL OR contact_url LIKE 'http%') "
-            "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, tier='hot' DESC, score DESC LIMIT 400").fetchall()
+            "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, source_kind='forum' DESC, tier='hot' DESC, score DESC LIMIT 400").fetchall()
             if not db.is_suppressed(con, r)]
         waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel!='email'").fetchone()[0]
         queued = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first' AND channel='email'").fetchone()[0]
@@ -277,9 +287,14 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         email_room = min(per_run, max(0, 2 * autopilot.todays_limit(con, cfg.get("autopilot", {})) - queued))
         manual_room = min(per_run - min(email_room, sum(1 for r in ready if draft.channel_for(r) == "email")),
                           max(0, per_run - waiting))
-        todo, n_email, n_manual, n_tender = [], 0, 0, 0
+        todo, n_email, n_manual, n_tender, n_forum = [], 0, 0, 0, 0
         for r in ready:
             ch = draft.channel_for(r)
+            if r["source_kind"] == "forum":
+                # an owner asking for help is the warmest lead there is: up to five a day, whatever else is waiting
+                if n_forum < 5:
+                    todo.append(r); n_forum += 1
+                continue
             if ch == "email":
                 if n_email < email_room:
                     todo.append(r); n_email += 1
@@ -289,7 +304,7 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
                         continue
                     n_tender += 1
                 todo.append(r); n_manual += 1
-        log(f"writing to {len(todo)} leads: {n_email} by email (autopilot), {n_manual} for Arfan to send "
+        log(f"writing to {len(todo)} leads: {n_forum} owners asking for help, {n_email} by email (autopilot), {n_manual} for Arfan to send "
             f"({waiting} hand-sent drafts and {queued} emails already wait)")
 
         # Before writing to a business, look at it: its public presence, the gaps the evidence shows, and the one

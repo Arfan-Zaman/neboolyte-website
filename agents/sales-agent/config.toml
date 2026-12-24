@@ -77,9 +77,12 @@ per_search = 0.01
 # Hunts: what to look for on the open web. Each hunt is one Claude call with web search.
 # {area} rotates through the cities below, so no region is favoured. Only public pages are
 # read: no logins, no LinkedIn, no scraping behind walls.
-# kind: forum | opening | tender | job | directory
+# kind: forum | opening | job | directory. Tenders are switched off (Arfan, 25 Dec 2026): the agent looks for
+# small businesses and owners asking for help, not formal bids.
 # ---------------------------------------------------------------------------
 [discovery]
+# false = ignore tenders and RFPs entirely, and park any already in the store.
+tenders = false
 # One city from each region in turn. Adelaide and Perth are Neboolyte's home markets and stay in.
 areas = ["Adelaide", "Dubai", "London", "Perth", "Houston", "Riyadh", "Toronto", "Melbourne", "Sharjah",
          "Manchester", "Auckland", "Phoenix", "Doha", "Sydney", "Singapore", "Dublin", "Abu Dhabi", "Vancouver",
@@ -98,22 +101,22 @@ market = "Global"
 query = "Recent public threads (last 60 days) on Reddit (r/smallbusiness, r/Entrepreneur, r/marketing, r/AusFinance, r/UKBusiness) or Quora where a small business owner asks who can build their website, run their Google or Meta ads, or set up an AI receptionist or WhatsApp booking, and has not yet chosen anyone."
 
 [[hunts]]
+id = "forum-more-customers"
+kind = "forum"
+market = "Global"
+query = "Public threads from the last 45 days where the owner of a small local business (shop, cafe, salon, clinic, trade, dealer, agency) says sales are slow, they are not getting enough customers, or asks how to market their business or get found on Google. Reddit, Quora and public business forums in any English-speaking country or the Gulf. The poster must be the owner, not a marketer."
+
+[[hunts]]
+id = "forum-calls-booking-ai"
+kind = "forum"
+market = "Global"
+query = "Public threads from the last 45 days where a small business owner asks about missed calls, taking bookings online, a WhatsApp ordering or booking system, a chatbot or an AI receptionist for their shop, clinic, salon or service business, and has not chosen a provider. The poster must be the owner."
+
+[[hunts]]
 id = "openings"
 kind = "opening"
 market = "Global"
 query = "News or announcements from the last 45 days of new independent cafes, salons, barbershops, clinics, pharmacies, gyms or car dealers opening in {area}, especially ones that do not yet show a website."
-
-[[hunts]]
-id = "tenders-digital"
-kind = "tender"
-market = "Global"
-query = "Open public tenders or RFPs in or near {area} (councils, government portals, chambers of commerce, schools, charities, associations) for website development, digital marketing, social media management, SEO, chatbots or AI automation, with a closing date still in the future and a budget a small agency could deliver."
-
-[[hunts]]
-id = "tenders-english-world"
-kind = "tender"
-market = "Global"
-query = "Open public RFPs or tenders (Australia, UK, USA, Canada, New Zealand, Ireland, UAE, Singapore) from small organisations, councils, charities or schools for a website redesign, digital marketing or chatbot, closing date still in the future, budget small enough for a small agency."
 
 [[hunts]]
 id = "jobs-marketing-need"
