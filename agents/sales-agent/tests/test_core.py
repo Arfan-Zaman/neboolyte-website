@@ -93,3 +93,37 @@ class ColdEmailOff(unittest.TestCase):
         draft.COLD_EMAIL = True
         self.assertEqual(draft.channel_for(self.lead(email="a@b.ae", phone="+971 50 000 1234")), "email")
         draft.COLD_EMAIL = False
+
+
+class Backups(unittest.TestCase):
+    """A snapshot is checked before it is kept, and a restore brings back exactly what was saved."""
+    def test_make_and_restore(self):
+        import tempfile
+        from pathlib import Path
+        from sales_agent import backup, db
+        old = (db.DB_PATH, backup.DIR, db.LOCK)
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                db.DB_PATH, backup.DIR, db.LOCK = Path(tmp) / "leads.sqlite", Path(tmp) / "backups", Path(tmp) / "run.lock"
+                con = db.connect()
+                con.execute("INSERT INTO leads (business, dedupe_key, source, source_url, first_seen, last_seen, updated) "
+                            "VALUES ('Made-up Cafe', 'k1', 'test', 'test:1', '2026-01-01', '2026-01-01', '2026-01-01')")
+                con.commit(); con.close()
+                info = backup.make()
+                self.assertEqual(info["leads"], 1)
+                snap = backup.DIR / info["name"]
+                self.assertTrue(snap.exists())
+                self.assertIsNone(backup.make_if_due())          # fresh: not made again
+                con = db.connect(); con.execute("DELETE FROM leads"); con.commit(); con.close()
+                out = backup.restore(snap)
+                self.assertEqual(out["leads"], 1)
+                self.assertTrue(Path(out["replaced_store_kept_as"]).exists())
+                con = db.connect()
+                self.assertEqual(con.execute("SELECT business FROM leads").fetchone()[0], "Made-up Cafe")
+                con.close()
+                bad = Path(tmp) / "bad.sqlite.gz"; bad.write_bytes(b"not a store")
+                with self.assertRaises(Exception):
+                    backup.restore(bad)
+                self.assertEqual(db.connect().execute("SELECT COUNT(*) FROM leads").fetchone()[0], 1)   # untouched
+            finally:
+                db.DB_PATH, backup.DIR, db.LOCK = old

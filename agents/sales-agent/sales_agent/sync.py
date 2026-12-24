@@ -61,6 +61,11 @@ def _call_once(cfg: dict, payload: dict) -> dict:
         raise SyncError(f"could not reach the admin: {e.reason}") from None
 
 
+def _latest_backup():
+    from . import backup
+    return backup.latest()
+
+
 def _dt(v):
     return v.replace("T", " ")[:19] if isinstance(v, str) and len(v) >= 19 and v[4] == "-" else v
 
@@ -144,6 +149,9 @@ def apply_actions(con, cfg: dict, actions: list[dict], log, brain=None) -> list[
                     con.execute("UPDATE leads SET facts=? WHERE id=?", (json.dumps(f2, ensure_ascii=False), lid))
                 db.log_event(con, lid, "details edited in the admin" + (f"; note: {p['note']}" if p.get("note") else ""))
                 result = "saved"
+            elif kind == "attempt":      # a call or message Arfan tried by hand that did not get through
+                db.log_event(con, int(a["target_id"]), "tried by hand: " + str(p.get("what") or "no answer")[:120])
+                result = "noted"
             elif kind == "suppress":
                 lead = con.execute("SELECT * FROM leads WHERE id=?", (int(a["target_id"]),)).fetchone()
                 if lead:
@@ -204,7 +212,7 @@ def state(con, cfg) -> dict:
         "runs": runs,
         "spend_days": _rows(con, "SELECT substr(ts,1,10) day, ROUND(SUM(usd),4) usd, SUM(web_searches) searches "
                                  "FROM spend GROUP BY day ORDER BY day DESC LIMIT 400"),
-        "agent": {"schedule": "06:30 daily", "cap_run": cfg["budget"]["per_run_usd"],
+        "agent": {"schedule": "06:30 daily", "backup": _latest_backup(), "cap_run": cfg["budget"]["per_run_usd"],
                   "cap_month": cfg["budget"]["per_month_usd"], "drafts_per_run": cfg["budget"]["drafts_per_run"],
                   "hunts_per_run": cfg["budget"]["hunts_per_run"],
                   "areas": [a["name"] for a in tomllib.loads((db.ROOT / "config.toml").read_text()).get("overture", {}).get("areas", [])]},
@@ -231,6 +239,11 @@ def sync(con, cfg: dict, log) -> dict:
     acks = apply_actions(con, cfg, pulled, log, brain) if pulled else []
     autopilot.step(con, cfg, _call, brain, log)
     brain.close()
+    try:                           # a fresh snapshot of the store every few hours, for the off-server backup
+        from . import backup
+        backup.make_if_due()
+    except Exception as e:
+        log(f"backup snapshot not made: {e}")
     st = state(con, cfg)
     # the admin's columns have fixed widths: trim to fit, so one long value can never block the whole sync
     widths = {"business": 190, "person": 190, "sector": 120, "city": 120, "country": 80, "market": 40, "source": 120,

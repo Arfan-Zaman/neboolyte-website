@@ -41,6 +41,10 @@ def main() -> int:
     rp = sub.add_parser("reply")
     rp.add_argument("lead_id", type=int)
     rp.add_argument("text", nargs="+")
+    sub.add_parser("backup", help="make a checked snapshot of the lead store now")
+    sub.add_parser("backup-pull", help="on another computer: fetch the newest snapshot from the server")
+    rs = sub.add_parser("restore", help="put a snapshot back as the live store")
+    rs.add_argument("file")
     st = sub.add_parser("stage")
     st.add_argument("lead_id", type=int)
     st.add_argument("stage", choices=db.STAGES)
@@ -51,6 +55,27 @@ def main() -> int:
     from .run import load_env, Log
     load_env()
     cfg = load_config()
+    if a.cmd in ("backup", "backup-pull", "restore"):
+        from pathlib import Path
+        from . import backup
+        stamp = db.now()[:16].replace("T", " ")
+        try:
+            if a.cmd == "backup":
+                i = backup.make()
+                print(f"{stamp} snapshot {i['name']}: {i['leads']} leads, {i['drafts']} drafts, {i['bytes'] // 1024} KB, checked")
+            elif a.cmd == "backup-pull":
+                i = backup.pull(cfg)
+                print(f"{stamp} copied {i['name']} from the server: {i['leads']} leads, {i['drafts']} drafts, "
+                      f"{i['bytes'] // 1024} KB, opens cleanly; {i['kept']} days kept in {Path(i['path']).parent}")
+            else:
+                i = backup.restore(Path(a.file).expanduser())
+                print(f"{stamp} restored: {i['leads']} leads, {i['drafts']} drafts, {i['do_not_contact']} on the do-not-contact list.")
+                if i["replaced_store_kept_as"]:
+                    print("The store it replaced is kept as", i["replaced_store_kept_as"])
+        except Exception as e:
+            print(f"{stamp} {a.cmd} failed: {e}")
+            return 1
+        return 0
     con = db.connect()
     if a.cmd == "sync":
         from . import sync

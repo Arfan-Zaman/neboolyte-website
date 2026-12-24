@@ -417,6 +417,12 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
                 (db.now(), status, cost, json.dumps(summary), run_id))
     con.commit()
     out = report.write_snapshot(con, cfg)
+    try:                           # the day's work is in the snapshot the off-server backup collects
+        from . import backup
+        b = backup.make()
+        log(f"backup snapshot {b['name']}: {b['leads']} leads, checked")
+    except Exception as e:
+        log(f"backup snapshot not made: {e}")
     if cfg.get("sync", {}).get("enabled"):
         from . import sync
         try:

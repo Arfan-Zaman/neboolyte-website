@@ -137,10 +137,38 @@ The local page (`./agent serve`) still works offline.
 Logs: `logs/YYYY-MM-DD.log`. Weekly pipeline summary (new leads by source and tier, drafts approved, skipped
 and sent, stage moves, spend): `./agent weekly` writes `reports/weekly-YYYY-Www.md`.
 
+## Backups
+
+The lead store is one SQLite file, so a lost server would otherwise mean lost leads. Three parts protect it:
+
+1. **Snapshot where the agent runs.** After every run, and every few hours on the 10-minute sync, the agent writes
+   a consistent copy to `data/backups/leads-YYYY-MM-DD.sqlite.gz` (one per day, 14 days kept). A snapshot is only
+   kept if it opens and passes SQLite's integrity check.
+2. **Copy on another computer.** `./agent backup-pull` downloads the newest snapshot through the admin's signed
+   sync endpoint (same key as the sync, nothing public), compares its checksum, opens it to prove it is healthy,
+   and keeps 30 days in `data/server-backups/`. Beside each one it saves `admin-YYYY-MM-DD.json`: the admin's own
+   records (email send log, settings, decisions not yet applied). On a Mac, run it every morning with:
+
+   ```bash
+   ./scripts/backup-schedule.sh on     # 07:35 daily and at start-up (launchd)
+   ./scripts/backup-schedule.sh        # ON or OFF, and the last result
+   ```
+
+   The admin's Agent tab shows when the last copy left the server, and every Sales page warns when it is more
+   than three days old.
+3. **Restore.** `./agent restore data/server-backups/leads-YYYY-MM-DD.sqlite.gz` checks the file, keeps the store
+   it replaces as `data/leads.before-restore-<time>.sqlite`, and puts the snapshot in place. Run it between two
+   syncs (they are ten minutes apart), then `./agent sync` to mirror it to the admin.
+
+Everything above stays under `data/`, which git ignores.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
+| `./agent backup` | make a checked snapshot now |
+| `./agent backup-pull` | on another computer: fetch and check the newest snapshot |
+| `./agent restore FILE` | put a snapshot back as the live store |
 | `./agent run` | the daily run |
 | `./agent run --import FILE` | also import a research table |
 | `./agent run --no-hunts` | only qualify and draft what is already stored |
