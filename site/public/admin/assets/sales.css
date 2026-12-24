@@ -150,3 +150,4 @@
 .sa-inline input { background: var(--bg-1); border: 1px solid var(--hair-2); border-radius: 8px; color: var(--text); padding: 6px 10px; font: 13px var(--sans); }
 .sa-val { width: 170px; min-width: 0 !important; } .sa-gap { color: var(--warn); }
 .sa-h3 .muted { font-weight: 400; margin-left: 6px; }
+.sa-cap { width: 70px; margin-left: 6px; }

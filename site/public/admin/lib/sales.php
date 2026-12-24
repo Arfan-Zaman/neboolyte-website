@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const SA_SCHEMA = 3;
+const SA_SCHEMA = 4;
 const SA_ANGLES = ['no_website' => 'No website', 'site_problem' => 'Website problem', 'reviews' => 'Reviews', 'missed_calls' => 'Missed calls', 'online_booking' => 'Online booking', 'whatsapp_orders' => 'WhatsApp orders', 'content' => 'Content', 'ads' => 'Ads', 'ai_search' => 'AI search', 'tender' => 'Tender', 'hiring' => 'Hiring signal', 'their_question' => 'Their question', 'other' => 'Other'];
 const SA_STAGES = ['new' => 'New', 'contacted' => 'Contacted', 'replied' => 'Replied', 'call_booked' => 'Call booked', 'won' => 'Won', 'lost' => 'Lost'];
 const SA_TIERS = ['hot' => 'Hot', 'maybe' => 'Maybe', 'park' => 'Park', 'excluded' => 'Excluded'];
@@ -52,6 +52,10 @@ function sa_migrate(): void {
             INDEX (acked_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
     ];
+    $sql[] = "CREATE TABLE IF NOT EXISTS sa_sent (
+            id INT AUTO_INCREMENT PRIMARY KEY, draft_id INT NOT NULL UNIQUE, to_addr VARCHAR(190) NOT NULL, subject VARCHAR(255) NULL,
+            at DATETIME NOT NULL, auto TINYINT NOT NULL DEFAULT 0, ok TINYINT NOT NULL DEFAULT 0, INDEX (at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
     foreach ($sql as $s) nb_db()->exec($s);
     foreach (['ALTER TABLE sa_leads ADD COLUMN brief MEDIUMTEXT NULL', 'ALTER TABLE sa_leads ADD COLUMN deal_value DECIMAL(10,2) NULL', 'ALTER TABLE sa_leads ADD COLUMN close_reason VARCHAR(300) NULL', 'ALTER TABLE sa_drafts ADD COLUMN angle VARCHAR(24) NULL'] as $alter) {
         try { nb_db()->exec($alter); } catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; }
@@ -96,6 +100,12 @@ function sales_sync(): never {
         foreach ($acts as &$a) { $a['payload'] = $a['payload'] ? json_decode($a['payload'], true) : null; } unset($a);
         sa_json(['actions' => $acts]);
     }
+    if (($in['op'] ?? '') === 'send') {
+        if (setting('sales_autopilot', 'on') !== 'on') sa_json(['ok' => false, 'error' => 'autopilot is switched off in the admin']);
+        [$ok, $msg] = sa_send_draft((int) ($in['draft_id'] ?? 0), (string) ($in['to'] ?? ''), (string) ($in['subject'] ?? ''), (string) ($in['body'] ?? ''), true);
+        sa_json(['ok' => $ok, 'message' => $msg, 'sent_today' => sa_sent_today(), 'cap' => (int) setting('sales_send_cap', '30')]);
+    }
+    if (($in['op'] ?? '') === 'inbox') sa_json(sa_inbox((array) ($in['addresses'] ?? []), (string) ($in['since'] ?? '')) + ['autopilot' => setting('sales_autopilot', 'on')]);
     if (($in['op'] ?? '') !== 'push') sa_json(['error' => 'unknown op'], 400);
 
     $db = nb_db(); $db->beginTransaction();
@@ -241,6 +251,16 @@ function app_sales(): void {
     sa_migrate();
     if (is_post() && can_edit()) {
         $id = (int) ($_POST['draft_id'] ?? 0); $act = (string) ($_POST['action'] ?? '');
+        if ($id && $act === 'send_now') {
+            $d = q1('SELECT d.*, l.email FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.id = ?', [$id]);
+            $body = isset($_POST['body']) ? str_replace("\r\n", "\n", trim((string) $_POST['body'])) : (string) ($d['body'] ?? ''); $subject = trim((string) ($_POST['subject'] ?? ($d['subject'] ?? '')));
+            if ($d && $d['channel'] === 'email' && $d['email']) {
+                [$ok, $msg] = sa_send_draft($id, $d['email'], $subject, $body, false);
+                if ($ok) { sa_queue('draft', $id, 'approve', ['body' => $body, 'subject' => $subject]); sa_queue('draft', $id, 'sent'); flash('Sent to ' . $d['email'] . '. Follow-ups are scheduled.'); }
+                else flash('Not sent: ' . $msg . '.');
+            }
+            redirect('sales', ($nx = (int) ($_POST['next'] ?? 0)) ? ['d' => $nx] : []);
+        }
         if ($id && in_array($act, ['approve', 'save', 'skip', 'lost', 'sent', 'unapprove', 'redraft'], true)) {
             $p = [];
             if (isset($_POST['body'])) $p['body'] = str_replace("\r\n", "\n", trim((string) $_POST['body']));
@@ -314,7 +334,7 @@ function app_sales(): void {
         if ($d['guard_notes']) echo '<p class="sa-guard">Fact guard removed: ' . e($d['guard_notes']) . '</p>';
         if ($busy) echo '<p class="sa-guard ok">The agent is rewriting this one. It comes back here within about 10 minutes.</p>';
         elseif (can_edit()) {
-            echo '<div class="sa-acts"><button class="btn lemon" name="action" value="approve" data-key="a">Approve <kbd>A</kbd></button><button class="btn" name="action" value="save">Save edit</button><button class="btn" name="action" value="skip" data-key="s">Skip <kbd>S</kbd></button><button class="btn link" name="action" value="lost" data-confirm="Close this lead as not a fit? Its drafts are skipped.">Not a fit</button><span class="muted small sa-keys">J / K to move</span></div>';
+            echo '<div class="sa-acts">' . ($d['channel'] === 'email' && $d['email'] ? '<button class="btn lemon" name="action" value="send_now" data-key="a">Approve and send <kbd>A</kbd></button><button class="btn" name="action" value="approve">Approve only</button>' : '<button class="btn lemon" name="action" value="approve" data-key="a">Approve <kbd>A</kbd></button>') . '<button class="btn" name="action" value="save">Save edit</button><button class="btn" name="action" value="skip" data-key="s">Skip <kbd>S</kbd></button><button class="btn link" name="action" value="lost" data-confirm="Close this lead as not a fit? Its drafts are skipped.">Not a fit</button><span class="muted small sa-keys">J / K to move</span></div>';
             echo '<details class="sa-redraft"><summary>Ask the agent to rewrite it</summary><div class="sa-row"><input name="instruction" maxlength="500" placeholder="For example: shorter, and mention they close midday"><button class="btn" name="action" value="redraft">Rewrite</button></div><p class="muted small">Costs about US$0.02. The fact guard checks the new version too.</p></details>';
         }
         echo '</form></section>';
@@ -521,6 +541,7 @@ function app_sales_agent(): void {
     sa_migrate();
     if (is_post() && can_edit()) {
         $what = (string) ($_POST['what'] ?? '');
+        if ($what === 'autopilot' && is_owner()) { setting_set('sales_autopilot', ($_POST['state'] ?? '') === 'on' ? 'on' : 'off'); $cap = (int) ($_POST['cap'] ?? 0); if ($cap >= 1 && $cap <= 100) setting_set('sales_send_cap', (string) $cap); audit('sales_autopilot', '', (string) ($_POST['state'] ?? '')); flash('Autopilot is ' . (($_POST['state'] ?? '') === 'on' ? 'on' : 'off') . '.'); }
         if ($what === 'run_now') { sa_queue('run_now', null, 'run'); flash('Queued. The agent starts a run at its next check, within about 10 minutes.'); }
         if ($what === 'hunt') {
             $brief = mb_substr(trim((string) ($_POST['brief'] ?? '')), 0, 600);
@@ -548,6 +569,14 @@ function app_sales_agent(): void {
         echo field('Business', 'business', '', 'text', 'required maxlength="190"') . '<div class="sa-row">' . field('Sector', 'sector') . field('City', 'city') . field('Country', 'country') . '</div><div class="sa-row">' . field('Phone', 'phone') . field('Email', 'email', '', 'email') . '</div><div class="sa-row">' . field('Website', 'website') . field('Where you found them (link)', 'source_url', '', 'url') . '</div>';
         echo '<label class="field"><span>What you know about them</span><textarea name="note" rows="3" maxlength="600" placeholder="Only facts you have seen. The agent quotes this as the evidence."></textarea></label><button class="btn primary">Add lead</button></form></article></section>';
     }
+    $apOn = setting('sales_autopilot', 'on') === 'on'; $apCap = (int) setting('sales_send_cap', '30');
+    $sentRows = []; try { $sentRows = q('SELECT s.*, l.business FROM sa_sent s LEFT JOIN sa_drafts d ON d.id = s.draft_id LEFT JOIN sa_leads l ON l.id = d.lead_id ORDER BY s.id DESC LIMIT 15')->fetchAll(); } catch (Throwable) {}
+    echo '<section class="card"><div class="card-head"><h2>Email autopilot <span class="chip"><i' . ($apOn ? '' : ' class="hot"') . '></i>' . ($apOn ? 'on' : 'off') . '</span></h2><span class="muted small">' . sa_sent_today() . ' sent in the last 24 hours · limit ' . $apCap . '</span></div>';
+    echo '<p class="muted small">When on, the agent emails hot leads by itself: first messages and the day-3 and day-7 follow-ups, in their working hours, starting at 5 a day and growing slowly. It never auto-sends WhatsApp, answers to replies, or any draft the fact guard had to correct; those wait for you. It stops for anyone who replies, bounces or says no.</p>';
+    if (is_owner()) echo '<form method="post" action="' . url('sales-agent') . '" class="sa-inline">' . csrf_field() . '<input type="hidden" name="what" value="autopilot"><label class="small muted">Daily limit <input name="cap" type="number" min="1" max="100" value="' . $apCap . '" class="sa-cap"></label><button class="btn' . ($apOn ? ' bad' : ' primary') . '" name="state" value="' . ($apOn ? 'off' : 'on') . '">' . ($apOn ? 'Switch autopilot off' : 'Switch autopilot on') . '</button><button class="btn" name="state" value="' . ($apOn ? 'on' : 'off') . '">Save limit</button></form>';
+    if ($sentRows) { echo '<table class="tbl dense"><thead><tr><th>When</th><th>To</th><th>Subject</th><th>How</th></tr></thead><tbody>'; foreach ($sentRows as $x) echo '<tr><td class="mono small">' . e(local_time($x['at'], 'j M, g:i a')) . '</td><td>' . e($x['business'] ?: $x['to_addr']) . '<small>' . e($x['to_addr']) . '</small></td><td>' . e($x['subject']) . '</td><td>' . ($x['ok'] ? ($x['auto'] ? '<span class="badge">autopilot</span>' : '<span class="badge">you</span>') : '<span class="badge warn">failed</span>') . '</td></tr>'; echo '</tbody></table>'; }
+    else echo '<p class="muted small">No emails sent through the agent yet.</p>';
+    echo '</section>';
     echo '<section class="card"><div class="card-head"><h2>Requests</h2><span class="muted small">newest first</span></div>';
     if (!$queued) echo '<p class="muted small">Nothing requested yet.</p>';
     else { echo '<table class="tbl dense"><thead><tr><th>When</th><th>Request</th><th>Status</th></tr></thead><tbody>'; foreach ($queued as $a) { $p = json_decode((string) $a['payload'], true) ?: []; $label = ['run_now' => 'Run now', 'hunt' => 'Hunt: ' . ($p['brief'] ?? ''), 'add_lead' => 'Add lead: ' . ($p['business'] ?? '')][$a['kind']] ?? $a['kind']; echo '<tr><td class="mono small">' . e(local_time($a['at'], 'j M, g:i a')) . '</td><td>' . e(mb_strimwidth($label, 0, 120, '…')) . '</td><td>' . ($a['acked_at'] ? '<span class="badge">done' . ($a['result'] && $a['result'] !== 'ok' ? ': ' . e($a['result']) : '') . '</span>' : '<span class="badge warn">waiting for the agent</span>') . '</td></tr>'; } echo '</tbody></table>'; }
@@ -584,4 +613,97 @@ function app_sales_runs(): void {
     }
     echo '</section>';
     sa_foot();
+}
+
+// ---------------- email autopilot: sending and reading replies (the mailbox lives on this server) ----------------
+
+/** One outreach email through the hello@ mailbox, SMTP only (never the server's anonymous mail()). */
+function sa_send_mail(string $to, string $subject, string $body): bool {
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
+    if (getenv('NB_DEV') === '1') return file_put_contents(nb_conf_dir() . '/dev-mail.log', "TO: $to\nSUBJECT: $subject\n$body\n----\n", FILE_APPEND) !== false;
+    $user = (string) nb_config('smtp_user', ''); $pass = (string) nb_config('smtp_pass', '');
+    if ($user === '' || $pass === '') return false;
+    $fp = @stream_socket_client('ssl://smtp.hostinger.com:465', $no, $err, 12);
+    if (!$fp) return false;
+    stream_set_timeout($fp, 12);
+    $read = function () use ($fp): string { $r = ''; while (($l = fgets($fp, 515)) !== false) { $r .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $r; };
+    $cmd = function (string $c, string $ok) use ($fp, $read): bool { fwrite($fp, $c . "\r\n"); return str_starts_with($read(), $ok); };
+    $enc = '=?UTF-8?B?' . base64_encode(preg_replace('/[\r\n]+/', ' ', $subject)) . '?=';
+    $ok = str_starts_with($read(), '220') && $cmd('EHLO neboolyte.com', '250') && $cmd('AUTH LOGIN', '334') && $cmd(base64_encode($user), '334') && $cmd(base64_encode($pass), '235')
+        && $cmd('MAIL FROM:<' . $user . '>', '250') && $cmd('RCPT TO:<' . $to . '>', '25') && $cmd('DATA', '354');
+    if ($ok) {
+        $h = 'From: Arfan at Neboolyte <' . $user . ">\r\nTo: <" . $to . ">\r\nSubject: " . $enc . "\r\nDate: " . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . "@neboolyte.com>\r\nList-Unsubscribe: <mailto:" . $user . "?subject=unsubscribe>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n";
+        $ok = $cmd($h . "\r\n" . chunk_split(base64_encode($body)) . "\r\n.", '250');
+    }
+    @fwrite($fp, "QUIT\r\n"); fclose($fp);
+    return $ok;
+}
+
+/** Every outreach email says who sent it and how to stop it (Spam Act: identify the sender, working unsubscribe). */
+function sa_footer(string $body): string {
+    $b = rtrim($body);
+
+    if (stripos($b, 'hello@neboolyte.com') === false) {
+        $b = rtrim(preg_replace('/\n\s*Arfan,? Neboolyte\s*(?=\n|$)/u', "\n", $b . "\n"));   // one signature, with the contact details
+        $opt = "If this isn't useful, just reply 'no' and I won't write again.";
+        $b = rtrim(str_replace($opt, '', $b)) . "\n\nArfan, Neboolyte · neboolyte.com · hello@neboolyte.com\n" . $opt;
+    }
+    return $b;
+}
+
+function sa_sent_today(): int { return (int) qv('SELECT COUNT(*) FROM sa_sent WHERE ok = 1 AND at >= ?', [gmdate('Y-m-d H:i:s', time() - 86400)]); }
+
+/** Send one email for a draft, once. Returns [ok, message]. */
+function sa_send_draft(int $draftId, string $to, string $subject, string $body, bool $auto): array {
+    if (q1('SELECT id FROM sa_sent WHERE draft_id = ? AND ok = 1', [$draftId])) return [true, 'already sent'];
+    $cap = max(1, (int) setting('sales_send_cap', '30'));
+    if (sa_sent_today() >= $cap) return [false, 'daily limit of ' . $cap . ' reached'];
+    $ok = sa_send_mail($to, $subject !== '' ? $subject : 'A quick note from Neboolyte', sa_footer($body));
+    q('INSERT INTO sa_sent (draft_id, to_addr, subject, at, auto, ok) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE at = VALUES(at), ok = VALUES(ok)', [$draftId, $to, mb_substr($subject, 0, 250), now(), $auto ? 1 : 0, $ok ? 1 : 0]);
+    audit($auto ? 'sales_autosend' : 'sales_send', '#' . $draftId, $ok ? 'sent' : 'failed');
+    return [$ok, $ok ? 'sent' : 'the mailbox refused it'];
+}
+
+/** Look in the hello@ inbox for mail from these addresses since a date. Reads only; changes nothing in the mailbox. */
+function sa_inbox(array $addrs, string $since): array {
+    $user = (string) nb_config('smtp_user', ''); $pass = (string) nb_config('smtp_pass', '');
+    if ($user === '' || $pass === '') return ['error' => 'mailbox not configured'];
+    $fp = @stream_socket_client('ssl://imap.hostinger.com:993', $no, $err, 12);
+    if (!$fp) return ['error' => 'could not reach the mailbox'];
+    stream_set_timeout($fp, 15); fgets($fp, 4096);
+    $n = 0;
+    $cmd = function (string $c) use (&$n, $fp): string { $tag = 'A' . (++$n); fwrite($fp, "$tag $c\r\n"); $out = ''; $guard = 0; while (($l = fgets($fp, 16384)) !== false && $guard++ < 4000) { if (preg_match('/^' . $tag . ' (OK|NO|BAD)/', $l)) { $out .= $l; break; } $out .= $l; } return $out; };
+    $qz = fn (string $s) => '"' . addcslashes($s, "\"\\") . '"';
+    if (!str_contains($cmd('LOGIN ' . $qz($user) . ' ' . $qz($pass)), ' OK')) { fclose($fp); return ['error' => 'mailbox login failed']; }
+    $cmd('EXAMINE INBOX');
+    $date = date('j-M-Y', strtotime($since) ?: time() - 30 * 86400);
+    $out = [];
+    foreach (array_slice($addrs, 0, 40) as $a) {
+        if (!filter_var($a, FILTER_VALIDATE_EMAIL)) continue;
+        if (preg_match('/\* SEARCH([ \d]*)/', $cmd('SEARCH SINCE ' . $date . ' FROM ' . $qz($a)), $m) && trim($m[1]) !== '') {
+            $ids = preg_split('/\s+/', trim($m[1])); $id = (int) end($ids);
+            $raw = $cmd('FETCH ' . $id . ' (BODY.PEEK[HEADER.FIELDS (SUBJECT DATE)] BODY.PEEK[TEXT]<0.6000>)');
+            $subj = preg_match('/^Subject:\s*(.+)$/mi', $raw, $s) ? trim(iconv_mime_decode($s[1], ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8') ?: $s[1]) : '';
+            $when = preg_match('/^Date:\s*(.+)$/mi', $raw, $d) ? trim($d[1]) : '';
+            $out[] = ['from' => $a, 'count' => count($ids), 'subject' => mb_substr($subj, 0, 200), 'date' => $when, 'text' => sa_mail_text($raw)];
+        } elseif (preg_match('/\* SEARCH([ \d]*)/', $cmd('SEARCH SINCE ' . $date . ' FROM "mailer-daemon" BODY ' . $qz($a)), $m) && trim($m[1]) !== '') {
+            $out[] = ['from' => $a, 'bounced' => true];
+        }
+    }
+    $cmd('LOGOUT'); fclose($fp);
+    return ['replies' => $out];
+}
+
+/** Best-effort plain text of a fetched message body: enough to read what they said. */
+function sa_mail_text(string $raw): string {
+    $p = strpos($raw, 'BODY[TEXT]'); $t = $p === false ? $raw : substr($raw, (int) strpos($raw, "\n", $p) + 1);
+    if (preg_match('/Content-Type:\s*text\/plain.*?\r?\n\r?\n(.*?)(?:\r?\n--[^\r\n]+|$)/is', $t, $m)) { $part = $m[1]; $head = substr($t, 0, (int) strpos($t, $m[1])); }
+    else { $part = $t; $head = ''; }
+    if (stripos($head, 'base64') !== false) { $dec = base64_decode(preg_replace('/\s+/', '', $part), false); if ($dec !== false && $dec !== '') $part = $dec; }
+    elseif (stripos($head, 'quoted-printable') !== false || preg_match('/=[0-9A-F]{2}|=\r?\n/', $part)) $part = quoted_printable_decode($part);
+    $part = strip_tags(preg_replace('/<(br|\/p|\/div)[^>]*>/i', "\n", $part));
+    $part = preg_split('/\r?\n(?:On .{5,80} wrote:|-{2,} ?Original Message|From: .+\r?\nSent: )/i', $part)[0];
+    $lines = array_filter(preg_split('/\r?\n/', $part), fn ($l) => !str_starts_with(ltrim($l), '>') && !preg_match('/^\)?\s*$|^A\d+ OK|^\* \d+ FETCH/', $l));
+    $txt = trim(implode("\n", $lines));
+    return mb_substr(mb_check_encoding($txt, 'UTF-8') ? $txt : mb_convert_encoding($txt, 'UTF-8', 'ISO-8859-1'), 0, 1500);
 }
