@@ -71,7 +71,9 @@ function sa_json(array $o, int $code = 200): never {
 
 function sales_sync(): never {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') sa_json(['error' => 'POST only'], 405);
-    $key = (string) nb_config('sales_sync_key', '');
+    // The shared key lives in its own file next to public_html (never in git): neboolyte-sales.php
+    $kf = nb_conf_dir() . '/neboolyte-sales.php'; $kc = is_file($kf) ? (@include $kf) : [];
+    $key = (string) (is_array($kc) ? ($kc['sync_key'] ?? '') : '');
     if (strlen($key) < 32) sa_json(['error' => 'sync key not set on the server'], 503);
     $body = (string) file_get_contents('php://input', false, null, 0, 8 * 1024 * 1024);
     $ts = (string) ($_SERVER['HTTP_X_NB_TIME'] ?? '');
