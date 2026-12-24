@@ -1,0 +1,159 @@
+"""Two-way sync with the Neboolyte admin (neboolyte.com/admin, Sales agent section).
+
+1. pull: fetch what Arfan decided in the admin (approve, edit, skip, sent, stage changes, manual leads,
+   one-off hunts, run now, redraft) and apply it here, exactly as if he had pressed it on this Mac.
+2. push: send the whole current state (leads, drafts, events, runs, spend per day) so the admin mirrors it.
+
+Requests are signed: HMAC-SHA256 over "<microsecond timestamp>\n<body>" with SALES_SYNC_KEY from .env,
+which must match sales_sync_key in the server's neboolyte-config.php. The server refuses stale or replayed
+requests. Nothing in a sync sends a message to anyone.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import time
+import urllib.error
+import urllib.request
+
+from . import api, db, draft, web
+from .llm import BudgetExceeded, Claude
+
+
+class SyncError(RuntimeError):
+    pass
+
+
+def _call(cfg: dict, payload: dict) -> dict:
+    key = os.environ.get("SALES_SYNC_KEY", "")
+    url = cfg.get("sync", {}).get("url", "")
+    if not key or not url:
+        raise SyncError("sync not configured (SALES_SYNC_KEY in .env and [sync] url in config.toml)")
+    body = json.dumps(payload, ensure_ascii=False, default=str).encode()
+    ts = str(int(time.time() * 1_000_000))
+    sig = hmac.new(key.encode(), ts.encode() + b"\n" + body, hashlib.sha256).hexdigest()
+    req = urllib.request.Request(url, data=body, method="POST", headers={
+        "Content-Type": "application/json", "X-NB-Time": ts, "X-NB-Sign": sig,
+        "User-Agent": "neboolyte-sales-agent/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        raise SyncError(f"server said {e.code}: {e.read()[:200].decode(errors='ignore')}") from None
+    except urllib.error.URLError as e:
+        raise SyncError(f"could not reach the admin: {e.reason}") from None
+
+
+def _dt(v):
+    return v.replace("T", " ")[:19] if isinstance(v, str) and len(v) >= 19 and v[4] == "-" else v
+
+
+def _rows(con, sql: str, args=()) -> list[dict]:
+    return [{k: _dt(r[k]) for k in r.keys()} for r in con.execute(sql, args)]
+
+
+def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
+    acks = []
+    claude = None
+    for a in actions:
+        p = a.get("payload") or {}
+        result = "ok"
+        try:
+            kind, act = a["kind"], a.get("action")
+            if kind == "draft":
+                if act == "redraft":
+                    if claude is None:
+                        run_id = con.execute("INSERT INTO runs (started, status) VALUES (?, 'redraft')", (db.now(),)).lastrowid
+                        claude = Claude(cfg, con, run_id)
+                    result = draft.redraft(claude, cfg, con, int(a["target_id"]), p.get("instruction", ""))
+                else:
+                    f = {"draft_id": a["target_id"], "action": act}
+                    if "body" in p:
+                        f["body"] = p["body"]
+                    if "subject" in p:
+                        f["subject"] = p["subject"]
+                    web.handle_act(con, f)
+            elif kind == "stage":
+                web.handle_stage(con, {"lead_id": a["target_id"], "stage": p.get("stage")})
+                if p.get("note"):
+                    db.log_event(con, int(a["target_id"]), f"note: {p['note']}")
+            elif kind == "add_lead":
+                lead = {
+                    "business": p.get("business") or "Unnamed lead", "sector": p.get("sector") or None,
+                    "city": p.get("city") or None, "country": p.get("country") or None,
+                    "phone": p.get("phone") or None, "email": p.get("email") or None, "website": p.get("website") or None,
+                    "source": "manual", "source_kind": "manual",
+                    "source_url": p.get("source_url") or "manual:added in admin",
+                    "contact_url": p.get("source_url") or None,
+                    "found_text": "Added by Arfan: " + (p.get("note") or "no notes"),
+                    "facts": {"added_by": "Arfan, in the admin"},
+                }
+                lid, new = db.upsert_lead(con, lead)
+                result = f"added as lead {lid}" if new else f"already in store as lead {lid}"
+            elif kind == "hunt":
+                con.execute("INSERT INTO custom_hunts (brief, kind, market, status, created) VALUES (?,?,?,?,?)",
+                            (p.get("brief", ""), act or "directory", p.get("market") or "Global", "pending", db.now()))
+                result = "queued for the next run"
+            elif kind == "run_now":
+                result = start_background_run()
+            con.commit()
+        except BudgetExceeded as e:
+            result = f"not done: {e}"
+        except Exception as e:  # one bad action never blocks the rest
+            result = f"failed: {e}"[:250]
+            log(f"  action {a.get('id')} failed: {e}")
+        acks.append({"id": a["id"], "result": result})
+        log(f"  action {a['id']} {a['kind']} {a.get('action') or ''}: {result}")
+    return acks
+
+
+def start_background_run() -> str:
+    if db.run_locked():
+        return "a run is already going"
+    subprocess.Popen([str(db.ROOT / "agent"), "run"], cwd=db.ROOT, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+    return "run started"
+
+
+def state(con, cfg) -> dict:
+    runs = []
+    for r in api.runs(con)["runs"]:
+        runs.append({"id": r["id"], "started": _dt(r["started"]), "ended": _dt(r["ended"]), "status": r["status"],
+                     "cost_usd": r["cost_usd"] or 0, "summary": r["summary"], "steps": r["steps"]})
+    return {
+        "leads": _rows(con, "SELECT * FROM leads"),
+        "drafts": _rows(con, "SELECT * FROM drafts"),
+        "events": _rows(con, "SELECT * FROM events ORDER BY id DESC LIMIT 5000"),
+        "runs": runs,
+        "spend_days": _rows(con, "SELECT substr(ts,1,10) day, ROUND(SUM(usd),4) usd, SUM(web_searches) searches "
+                                 "FROM spend GROUP BY day ORDER BY day DESC LIMIT 400"),
+        "agent": {"schedule": "06:30 daily", "cap_run": cfg["budget"]["per_run_usd"],
+                  "cap_month": cfg["budget"]["per_month_usd"], "drafts_per_run": cfg["budget"]["drafts_per_run"],
+                  "hunts_per_run": cfg["budget"]["hunts_per_run"]},
+    }
+
+
+def sync(con, cfg: dict, log) -> dict:
+    pulled = _call(cfg, {"op": "pull"}).get("actions", [])
+    acks = apply_actions(con, cfg, pulled, log) if pulled else []
+    st = state(con, cfg)
+    for row in st["leads"]:
+        row.pop("dedupe_key", None)
+    # Big stores go up in parts so no single request gets too large; each part is an upsert.
+    CH = 250
+    first = {"op": "push", "ack": acks, "runs": st["runs"], "spend_days": st["spend_days"], "agent": st["agent"],
+             "leads": st["leads"][:CH], "drafts": st["drafts"][:CH * 3], "events": st["events"][:CH * 4]}
+    res = _call(cfg, first)
+    pushed = res.get("leads", 0)
+    i = 1
+    while i * CH < len(st["leads"]) or i * CH * 3 < len(st["drafts"]) or i * CH * 4 < len(st["events"]):
+        part = {"op": "push", "leads": st["leads"][i * CH:(i + 1) * CH], "drafts": st["drafts"][i * CH * 3:(i + 1) * CH * 3],
+                "events": st["events"][i * CH * 4:(i + 1) * CH * 4]}
+        pushed += _call(cfg, part).get("leads", 0)
+        i += 1
+    res = {"leads": pushed}
+    log(f"sync: {len(pulled)} decisions applied, {res.get('leads', 0)} leads mirrored")
+    return {"pulled": len(pulled), "pushed": res.get("leads", 0)}

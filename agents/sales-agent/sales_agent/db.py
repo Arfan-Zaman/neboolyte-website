@@ -77,6 +77,15 @@ CREATE TABLE IF NOT EXISTS spend (
   web_searches INTEGER,
   usd REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS custom_hunts (
+  id INTEGER PRIMARY KEY,
+  brief TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  market TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',   -- pending | done
+  created TEXT NOT NULL,
+  found INTEGER
+);
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY,
   ts TEXT NOT NULL,
@@ -84,6 +93,22 @@ CREATE TABLE IF NOT EXISTS events (
   what TEXT NOT NULL
 );
 """
+
+
+LOCK = ROOT / "data" / "run.lock"
+
+
+def run_locked() -> bool:
+    """True while another run is going (its process is still alive)."""
+    import os
+    if not LOCK.exists():
+        return False
+    try:
+        os.kill(int(LOCK.read_text().strip() or 0), 0)
+        return True
+    except (ValueError, ProcessLookupError, PermissionError):
+        LOCK.unlink(missing_ok=True)
+        return False
 
 
 def now() -> str:

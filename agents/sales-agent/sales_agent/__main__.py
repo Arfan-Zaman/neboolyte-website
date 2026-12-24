@@ -6,6 +6,7 @@
   serve               open the live digest to approve, edit or skip
   weekly              write this week's pipeline summary to reports/
   status              counts, spend and the last run, in the terminal
+  sync                two-way sync with the admin (neboolyte.com/admin, Sales agent)
   stage ID STAGE      move a lead (new, contacted, replied, call_booked, won, lost)
 """
 from __future__ import annotations
@@ -29,6 +30,7 @@ def main() -> int:
     s.add_argument("--no-browser", action="store_true")
     sub.add_parser("weekly")
     sub.add_parser("status")
+    sub.add_parser("sync")
     st = sub.add_parser("stage")
     st.add_argument("lead_id", type=int)
     st.add_argument("stage", choices=db.STAGES)
@@ -36,8 +38,18 @@ def main() -> int:
 
     if a.cmd == "run":
         return run(only=a.only, import_files=a.imports, no_hunts=a.no_hunts)
+    from .run import load_env, Log
+    load_env()
     cfg = load_config()
     con = db.connect()
+    if a.cmd == "sync":
+        from . import sync
+        try:
+            sync.sync(con, cfg, Log())
+        except sync.SyncError as e:
+            print("sync:", e)
+            return 1
+        return 0
     if a.cmd == "serve":
         from .web import serve
         serve(cfg, open_browser=not a.no_browser)

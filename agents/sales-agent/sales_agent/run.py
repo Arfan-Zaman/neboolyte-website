@@ -63,6 +63,18 @@ def run(only: str | None = None, import_files: list[str] | None = None, no_hunts
     cfg = load_config()
     log = Log()
     con = db.connect()
+    if db.run_locked():
+        log("another run is already going; not starting a second one")
+        return 0
+    import os
+    db.LOCK.write_text(str(os.getpid()))
+    try:
+        return _run(cfg, log, con, only, import_files, no_hunts)
+    finally:
+        db.LOCK.unlink(missing_ok=True)
+
+
+def _run(cfg, log, con, only, import_files, no_hunts) -> int:
     run_id = con.execute("INSERT INTO runs (started, status) VALUES (?, 'running')", (db.now(),)).lastrowid
     con.commit()
     log(f"run {run_id} started")
@@ -103,6 +115,19 @@ def run(only: str | None = None, import_files: list[str] | None = None, no_hunts
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise NoKey()
         claude = Claude(cfg, con, run_id)
+        for ch in con.execute("SELECT * FROM custom_hunts WHERE status='pending' ORDER BY id").fetchall():
+            hunt = {"id": f"custom-{ch['id']}", "kind": ch["kind"], "market": ch["market"] or "Global", "query": ch["brief"]}
+            log(f"custom hunt {ch['id']}: {ch['brief'][:80]}")
+            try:
+                rows = web_hunt.run_hunt(claude, cfg, hunt, "", log)
+                save(rows)
+                con.execute("UPDATE custom_hunts SET status='done', found=? WHERE id=?", (len(rows), ch["id"]))
+                con.commit()
+                log(f"  {len(rows)} leads recorded")
+            except BudgetExceeded:
+                raise
+            except Exception as e:
+                summary["errors"].append(f"custom hunt {ch['id']}: {e}")
         if not no_hunts and only in (None, "web"):
             hunts = cfg["hunts"]
             areas = cfg["discovery"]["areas"]
@@ -121,7 +146,8 @@ def run(only: str | None = None, import_files: list[str] | None = None, no_hunts
 
         # Map leads with no phone or email: look up the public contact route (cheap, capped).
         need = con.execute(
-            "SELECT * FROM leads WHERE tier IS NULL AND source_kind='maps' AND phone IS NULL AND email IS NULL "
+            "SELECT * FROM leads WHERE tier IS NULL AND source_kind IN ('maps','directory','opening','job') "
+            "AND phone IS NULL AND email IS NULL "
             "AND json_extract(facts,'$.enriched') IS NULL ORDER BY id DESC LIMIT ?",
             (cfg["budget"]["enrich_per_run"],)).fetchall()
         for r in need:
@@ -199,6 +225,12 @@ def run(only: str | None = None, import_files: list[str] | None = None, no_hunts
                 (db.now(), status, cost, json.dumps(summary), run_id))
     con.commit()
     out = report.write_snapshot(con, cfg)
+    if cfg.get("sync", {}).get("enabled"):
+        from . import sync
+        try:
+            sync.sync(con, cfg, log)
+        except Exception as e:
+            log(f"sync to the admin failed: {e}")
     log(f"run {run_id} {status}: US${cost:.3f}; {json.dumps(summary)}")
     log(f"digest snapshot: {out}")
     return 0 if status != "failed" else 1

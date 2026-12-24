@@ -13,6 +13,11 @@ outside_logs = [
   "~/Documents/Neboolyte/.claude/worktrees/*/Clients/_prospects-uae/outreach-log-*.md",
 ]
 
+[sync]
+# Two-way sync with the admin's Sales agent section. Key: SALES_SYNC_KEY in .env.
+enabled = true
+url = "https://neboolyte.com/admin/sales-sync"
+
 [models]
 # Hunting and qualifying read a lot of search text, so they use the cheap model.
 # Drafting is what prospects read, so it uses the strongest model.
@@ -26,16 +31,16 @@ draft_effort = "medium"
 [budget]
 # Hard caps in US dollars. The agent stops calling Claude the moment a cap
 # would be crossed, saves what it has, and says so in the digest and the log.
-per_run_usd = 1.50
+per_run_usd = 2.00
 per_month_usd = 30.00
 # Web searches per hunt (each costs US$0.01).
 searches_per_hunt = 4
 # How many hunts run each day (they rotate through the list below).
-hunts_per_run = 6
+hunts_per_run = 10
 # How many new leads get outreach drafts each day (best first).
-drafts_per_run = 10
+drafts_per_run = 15
 # Contact lookups for map leads that show no phone or email (up to 2 searches each).
-enrich_per_run = 8
+enrich_per_run = 12
 
 # Prices per million tokens (Claude API list prices, checked 24 Dec 2026).
 [prices.claude-haiku-5-5]

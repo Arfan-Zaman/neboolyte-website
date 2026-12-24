@@ -130,3 +130,40 @@ def release_due_followups(con) -> int:
         "UPDATE drafts SET status='pending' WHERE status='waiting' AND due IS NOT NULL AND due<=? "
         "AND lead_id IN (SELECT id FROM leads WHERE stage='contacted')", (today,))
     return cur.rowcount
+
+
+REDRAFT_SCHEMA = {
+    "type": "object",
+    "properties": {"subject": {"type": "string"}, "body": {"type": "string"}},
+    "required": ["subject", "body"],
+    "additionalProperties": False,
+}
+
+
+def redraft(claude, cfg: dict, con, draft_id: int, instruction: str) -> str:
+    """Rewrite one draft following Arfan's instruction from the admin. Same voice, same fact guard."""
+    d = con.execute("SELECT * FROM drafts WHERE id=?", (draft_id,)).fetchone()
+    if not d:
+        return "draft not found"
+    r = con.execute("SELECT * FROM leads WHERE id=?", (d["lead_id"],)).fetchone()
+    facts = lead_facts(r)
+    ask = (f"Channel: {d['channel']}\nMessage type: {d['kind']}\nLead data:\n{facts}\n\n"
+           f"Current draft:\n{d['body']}\n\nArfan's instruction for the rewrite: {instruction or 'make it better'}\n"
+           "Rewrite the message following the instruction and all the rules. Do not add facts that are not in the lead data. "
+           "subject is only for email; else empty.")
+    resp = claude.create(step="redraft", model=cfg["models"]["draft"], effort=cfg["models"]["draft_effort"],
+                         max_tokens=4000, est_input=2500, fallback=True,
+                         system=[{"type": "text", "text": VOICE, "cache_control": {"type": "ephemeral"}}],
+                         messages=[{"role": "user", "content": ask}],
+                         output_config={"format": {"type": "json_schema", "schema": REDRAFT_SCHEMA}})
+    if resp.stop_reason not in ("end_turn", "stop_sequence"):
+        con.execute("UPDATE drafts SET status='pending' WHERE id=?", (draft_id,))
+        return f"not rewritten ({resp.stop_reason})"
+    out = first_json(resp)
+    body, removed = guard.clean(out["body"], facts)
+    subj = guard.clean(out["subject"], facts)[0] if d["channel"] == "email" and out["subject"] else d["subject"]
+    con.execute("UPDATE drafts SET body=?, subject=?, guard_notes=?, status=? WHERE id=?",
+                (body or d["body"], subj, "\n".join(removed) or None,
+                 "pending" if d["status"] in ("pending", "redrafting") else d["status"], draft_id))
+    db.log_event(con, d["lead_id"], f"draft {draft_id} rewritten: {instruction[:120]}")
+    return "rewritten"
