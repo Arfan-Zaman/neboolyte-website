@@ -14,7 +14,7 @@ const SA_ANGLES = ['no_website' => 'No website', 'site_problem' => 'Website prob
 const SA_STAGES = ['new' => 'New', 'contacted' => 'Contacted', 'replied' => 'Replied', 'call_booked' => 'Call booked', 'won' => 'Won', 'lost' => 'Lost'];
 const SA_TIERS = ['hot' => 'Hot', 'maybe' => 'Maybe', 'park' => 'Park', 'excluded' => 'Excluded'];
 const SA_DIMS = ['fit' => 'Fit', 'urgency' => 'Urgency', 'ability_to_pay' => 'Can pay', 'untapped' => 'Untapped'];
-const SA_CH = ['whatsapp' => 'WhatsApp', 'email' => 'Email', 'forum_reply' => 'Public reply', 'tender_form' => 'Tender reply', 'listing' => 'Through their listing', 'linkedin_manual' => 'LinkedIn, by hand', 'phone' => 'Phone call (your script)'];
+const SA_CH = ['whatsapp' => 'WhatsApp', 'email' => 'Email', 'forum_reply' => 'Public reply', 'tender_form' => 'Tender reply', 'listing' => 'Through their listing', 'linkedin_manual' => 'LinkedIn, by hand', 'phone' => 'Phone call (your script)', 'bid' => 'Bid on the job site'];
 const SA_KIND = ['first' => 'First message', 'day3' => 'Follow-up, day 3', 'day7' => 'Follow-up, day 7', 'reply' => 'Your answer'];
 
 function sa_migrate(): void {
@@ -256,7 +256,7 @@ function sa_wa(?string $p): ?string {
 function sa_send_link(array $d): ?array {
     if ($d['channel'] === 'whatsapp' && ($n = sa_wa($d['phone']))) return ['https://wa.me/' . $n . '?text=' . rawurlencode($d['body']), 'Open in WhatsApp'];
     if ($d['channel'] === 'email' && $d['email']) return ['mailto:' . $d['email'] . '?subject=' . rawurlencode((string) $d['subject']) . '&body=' . rawurlencode($d['body']), 'Open in Mail'];
-    if (in_array($d['channel'], ['forum_reply', 'tender_form', 'listing'], true) && str_starts_with((string) $d['contact_url'], 'http')) return [$d['contact_url'], 'Open the page'];
+    if (in_array($d['channel'], ['forum_reply', 'tender_form', 'listing', 'bid'], true) && str_starts_with((string) $d['contact_url'], 'http')) return [$d['contact_url'], $d['channel'] === 'bid' ? 'Open the job post' : 'Open the page'];
     if ($d['channel'] === 'phone' && $d['phone']) return ['tel:' . $d['phone'], 'Call ' . $d['phone']];
     return null;
 }
