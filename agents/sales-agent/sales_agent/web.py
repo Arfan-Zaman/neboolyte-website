@@ -67,6 +67,14 @@ def handle_act(con, f: dict) -> None:
 def handle_stage(con, f: dict) -> None:
     lead_id, stage = int(f["lead_id"]), f["stage"]
     db.set_stage(con, lead_id, stage, "set in digest")
+    if stage in ("won", "lost"):   # outcomes: what it was worth, or why it was lost
+        if f.get("value") not in (None, ""):
+            try:
+                con.execute("UPDATE leads SET deal_value=? WHERE id=?", (float(f["value"]), lead_id))
+            except ValueError:
+                pass
+        if f.get("reason"):
+            con.execute("UPDATE leads SET close_reason=? WHERE id=?", (str(f["reason"])[:300], lead_id))
     if stage != "contacted":  # replied/booked/won/lost: stop pending follow-ups
         con.execute("UPDATE drafts SET status='skipped', decided=? WHERE lead_id=? AND status IN ('waiting','pending') "
                     "AND kind!='first'", (db.now(), lead_id))

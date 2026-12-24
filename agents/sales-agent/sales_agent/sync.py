@@ -82,7 +82,8 @@ def apply_actions(con, cfg: dict, actions: list[dict], log) -> list[dict]:
                         f["subject"] = p["subject"]
                     web.handle_act(con, f)
             elif kind == "stage":
-                web.handle_stage(con, {"lead_id": a["target_id"], "stage": p.get("stage")})
+                web.handle_stage(con, {"lead_id": a["target_id"], "stage": p.get("stage"), "value": p.get("value"),
+                                       "reason": p.get("note")})
                 if p.get("note"):
                     db.log_event(con, int(a["target_id"]), f"note: {p['note']}")
                 if p.get("stage") == "call_booked":

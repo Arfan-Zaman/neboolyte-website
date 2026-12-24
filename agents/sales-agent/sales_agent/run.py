@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import db, draft, qualify, report
 from .llm import BudgetExceeded, Claude
-from .sources import import_md, osm, outside, web_hunt
+from .sources import import_md, osm, outside, sitecheck, web_hunt
 
 import anthropic
 
@@ -184,6 +184,7 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             con.commit()
         log(f"contact lookups: {len(need)}")
 
+        sitecheck.run(con, log)   # free: measured facts about their own website, used as the opening hook
         summary["qualified"] = qualify.qualify_new(claude, cfg, con, log)
         log(f"qualified {summary['qualified']}")
 

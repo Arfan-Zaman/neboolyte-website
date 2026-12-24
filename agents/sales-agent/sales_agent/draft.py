@@ -24,6 +24,9 @@ How Arfan writes:
 - No prices. No guarantees, no results promises, no client counts, no "we've helped", no rankings.
 - Never invent a fact. If a detail is not in the lead data, do not mention it. Don't pretend to have visited them.
   For map or directory data, say "your listing shows ...", never "you have no website".
+- If the lead data has a site_check, those are measured facts about their own website (checked on that date):
+  you may use one of them as the hook, worded as what the check found ("when I opened your site on my phone...").
+  Never claim more than the check shows, and do not list several faults.
 - No flattery, no buzzwords, no em dashes, no exclamation marks, no emojis, no "I hope this finds you well",
   no "I came across", no "I wanted to reach out".
 - Never say where Neboolyte or Arfan is based, and never call Neboolyte "local". It works with clients in many countries.
@@ -46,6 +49,10 @@ Follow-ups (day3, day7): one or two sentences each, a gentle nudge that adds one
 The day7 message says it is the last note unless they want to talk.
 Write in English."""
 
+# The hook a first message leads with. Tagged so reply rates can be compared honestly later.
+ANGLES = ["no_website", "site_problem", "reviews", "missed_calls", "online_booking", "whatsapp_orders", "content",
+          "ads", "ai_search", "tender", "hiring", "their_question", "other"]
+
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -54,8 +61,9 @@ SCHEMA = {
         "day3": {"type": "string"},
         "day7": {"type": "string"},
         "why": {"type": "string", "description": "one line: which real detail from the lead the message uses"},
+        "angle": {"type": "string", "enum": ANGLES, "description": "the one main hook of the first message"},
     },
-    "required": ["subject", "first", "day3", "day7", "why"],
+    "required": ["subject", "first", "day3", "day7", "why", "angle"],
     "additionalProperties": False,
 }
 
@@ -111,10 +119,10 @@ def _store(con, r, ch: str, facts: str, d: dict) -> int:
             continue
         subj = guard.clean(d["subject"], facts)[0] if ch == "email" and kind == "first" else None
         con.execute(
-            "INSERT INTO drafts (lead_id, kind, channel, subject, body, why, guard_notes, status, due, created)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO drafts (lead_id, kind, channel, subject, body, why, guard_notes, status, due, created, angle)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (r["id"], kind, ch, subj, body, d["why"], "\n".join(removed) or None,
-             "pending" if kind == "first" else "waiting", due.isoformat() if due else None, db.now()))
+             "pending" if kind == "first" else "waiting", due.isoformat() if due else None, db.now(), d.get("angle")))
         n += 1
     db.log_event(con, r["id"], f"drafted {n} messages for {ch}")
     con.commit()

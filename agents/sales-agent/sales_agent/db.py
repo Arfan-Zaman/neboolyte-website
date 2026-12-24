@@ -124,8 +124,12 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
-    if "brief" not in {c[1] for c in con.execute("PRAGMA table_info(leads)")}:
-        con.execute("ALTER TABLE leads ADD COLUMN brief TEXT")
+    lc = {c[1] for c in con.execute("PRAGMA table_info(leads)")}
+    for col, typ in (("brief", "TEXT"), ("deal_value", "REAL"), ("close_reason", "TEXT")):
+        if col not in lc:
+            con.execute(f"ALTER TABLE leads ADD COLUMN {col} {typ}")
+    if "angle" not in {c[1] for c in con.execute("PRAGMA table_info(drafts)")}:
+        con.execute("ALTER TABLE drafts ADD COLUMN angle TEXT")
     return con
 
 
