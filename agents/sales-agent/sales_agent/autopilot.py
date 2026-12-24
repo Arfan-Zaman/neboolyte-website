@@ -129,9 +129,30 @@ def send_due(con, cfg, call, log) -> int:
     return n
 
 
+def send_approved(con, cfg, call, log) -> int:
+    """Arfan's rule: an email he approved is sent, not left for him to send by hand. This catches any approved
+    email the admin did not send at the moment of approval (approved in the local app, or a mailbox hiccup)."""
+    n = 0
+    for d in con.execute("SELECT d.*, l.email, l.business FROM drafts d JOIN leads l ON l.id=d.lead_id "
+                         "WHERE d.channel='email' AND d.status='approved' AND l.email IS NOT NULL").fetchall():
+        res = call(cfg, {"op": "send", "draft_id": d["id"], "to": d["email"], "subject": d["subject"] or "", "body": d["body"]})
+        if not res.get("ok"):
+            log(f"approved email not sent ({res.get('error') or res.get('message')})")
+            break
+        web.handle_act(con, {"draft_id": d["id"], "action": "sent"})
+        db.log_event(con, d["lead_id"], f"sent on Arfan's approval to {d['email']}")
+        n += 1
+    con.commit()
+    return n
+
+
 def step(con, cfg, call, brain, log) -> None:
     draft.release_due_followups(con)
     con.commit()
+    try:
+        send_approved(con, cfg, call, log)
+    except Exception as e:
+        log(f"approved emails not sent: {e}")
     if not cfg.get("autopilot", {}).get("enabled"):
         return
     try:
