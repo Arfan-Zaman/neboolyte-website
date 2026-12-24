@@ -13,7 +13,7 @@ import re
 # Numbers Neboolyte may always use: the 15-minute call, day counts in follow-ups.
 ALLOWED_NUMBERS = {"15", "3", "7", "24", "90"}
 
-CLAIMS = [r"\bguarantee", r"\bpromise you\b", r"\bproven\b", r"\b100\s?%", r"\b#1\b", r"\bnumber one\b",
+CLAIMS = [r"\banywhere on (?:the|your) (?:web)?site\b", r"\bguarantee", r"\bpromise you\b", r"\bproven\b", r"\b100\s?%", r"\b#1\b", r"\bnumber one\b",
           r"\bwe(?:'ve| have) helped\b", r"\bour clients\b", r"\bclients like\b", r"\bdouble your\b",
           r"\btriple your\b", r"\bfirst page of google\b", r"\brank (?:you )?(?:first|#)"]
 

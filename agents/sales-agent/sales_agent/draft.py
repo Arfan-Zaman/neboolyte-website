@@ -26,7 +26,9 @@ How Arfan writes:
   For map or directory data, say "your listing shows ...", never "you have no website".
 - If the lead data has a site_check, those are measured facts about their own website (checked on that date):
   you may use one of them as the hook, worded as what the check found ("when I opened your site on my phone...").
-  Never claim more than the check shows, and do not list several faults.
+  Never claim more than the check shows, and do not list several faults. The check read only their HOME PAGE:
+  say "on the home page", never "anywhere on your site". Do not call a business new, small, growing or busy
+  unless the lead data says so.
 - No flattery, no buzzwords, no em dashes, no exclamation marks, no emojis, no "I hope this finds you well",
   no "I came across", no "I wanted to reach out".
 - Never say where Neboolyte or Arfan is based, and never call Neboolyte "local". It works with clients in many countries.
