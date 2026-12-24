@@ -1,0 +1,135 @@
+---
+// Neboolyte admin. Designed with the /neboolyte-design skill (Pierre's "unslop" sense on the confirmed palette).
+// Honesty rule: nothing on this page is invented. The offer, blog and LinkedIn schedule are read from the repo
+// at build time; leads, clients, invoices, tasks and team are what the owner enters (kept in this browser,
+// exportable as JSON). Empty sections show a designed empty state, never sample numbers.
+// Not for the public: noindex, left out of the sitemap. Put server-side auth (e.g. hPanel password-protect
+// on /admin) in front of it before it goes live.
+import "@fontsource-variable/sora";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/big-shoulders-display";
+import "../../admin/admin.css";
+import fs from "node:fs";
+import path from "node:path";
+import { plans, services, products } from "../../data/offer";
+
+// Blog posts (all, including future-dated ones, so the admin sees what is queued).
+type Front = { title: string; description: string; date: string; topic: string; words: number };
+const blogFiles = Object.entries(import.meta.glob<{ frontmatter: Front }>("../../content/blog/*.md", { eager: true }));
+const blog = blogFiles
+  .map(([file, m]) => ({ slug: file.split("/").pop()!.replace(/\.md$/, ""), title: m.frontmatter.title, date: m.frontmatter.date, topic: m.frontmatter.topic, words: m.frontmatter.words }))
+  .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+// LinkedIn Field Notes schedule, parsed from content/plan.md so it never drifts from the plan.
+const MONTHS: Record<string, string> = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+let schedule: { no: number; when: string; date: string | null; id: string; format: string; service: string; title: string }[] = [];
+try {
+  const plan = fs.readFileSync(path.resolve(process.cwd(), "../content/plan.md"), "utf8");
+  for (const line of plan.split("\n")) {
+    const c = line.split("|").map((s) => s.trim());
+    if (c.length < 8 || !/^\d+$/.test(c[1]) || !/^[PA]\d+$/.test(c[3])) continue;
+    const m = c[2].match(/(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: (\d{4}))?/);
+    const year = m?.[3] ?? (m ? (m[2] === "Dec" ? "2026" : "2027") : null);
+    const date = m ? `${year}-${MONTHS[m[2]]}-${m[1].padStart(2, "0")}` : null;
+    schedule.push({ no: +c[1], when: c[2], date, id: c[3], format: c[4], service: c[5], title: c[6].replace(/`/g, "") });
+  }
+} catch { schedule = []; }
+
+// Every public page, with the repo file that holds its words (for SEO checks and "Edit source").
+const pages: { path: string; file: string; kind: string }[] = [];
+const pagesDir = path.resolve(process.cwd(), "src/pages");
+const walk = (dir: string) => {
+  for (const name of fs.readdirSync(dir)) {
+    const full = path.join(dir, name);
+    const rel = path.relative(pagesDir, full).split(path.sep).join("/");
+    if (fs.statSync(full).isDirectory()) { if (!["lab", "admin", "api"].includes(rel.split("/")[0])) walk(full); continue; }
+    if (!name.endsWith(".astro") || rel === "404.astro") continue;
+    const file = "site/src/pages/" + rel;
+    if (rel.endsWith("[slug].astro")) {
+      const base = rel.split("/")[0];
+      const list = base === "services" ? services.map((s) => s.slug) : base === "products" ? products.map((p) => p.slug) : base === "blog" ? blog.map((b) => b.slug) : [];
+      for (const slug of list) pages.push({ path: `/${base}/${slug}/`, file: base === "blog" ? `site/src/content/blog/${slug}.md` : "site/src/data/offer-details.ts", kind: base });
+      continue;
+    }
+    const route = "/" + rel.replace(/(^|\/)index\.astro$/, "").replace(/\.astro$/, "");
+    pages.push({ path: route === "/" ? "/" : route.replace(/\/?$/, "/"), file, kind: "page" });
+  }
+};
+try { walk(pagesDir); } catch {}
+pages.sort((a, b) => (a.path < b.path ? -1 : 1));
+
+const seed = {
+  builtAt: new Date().toISOString(),
+  pages,
+  covers: (() => { try { return fs.readdirSync(path.resolve(process.cwd(), "public/blog")).filter((f) => /\.(webp|jpe?g|png)$/i.test(f)).map((f) => "/blog/" + f); } catch { return []; } })(),
+  plans: plans.map((p) => ({ id: p.id, price: p.price, unit: p.unit, note: p.note, who: p.who, lines: [...p.lines] })),
+  services: services.map((s) => ({ slug: s.slug, name: s.name, line: s.line })),
+  products: products.map((p) => ({ slug: p.slug, name: p.name, lede: p.lede, modules: [...p.modules] })),
+  blog,
+  schedule,
+};
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0C0D11" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>Admin · Neboolyte</title>
+  </head>
+  <body>
+    <div class="scene" aria-hidden="true"></div>
+    <script is:inline>try { if (localStorage.getItem("nb-admin-rail") === "1") document.documentElement.classList.add("rail"); if (localStorage.getItem("nb-calm") === "1") document.documentElement.classList.add("calm"); localStorage.removeItem("nb-admin-ramp"); } catch {}</script>
+
+    <!-- Glass sidebar: an icon rail that expands to a labelled panel (from @clevr_ai's glass sidebar, in our palette). -->
+    <aside class="side" id="side" aria-label="Admin navigation">
+      <div class="side-head">
+        <a class="logo" href="#today" aria-label="Neboolyte admin home">
+          <span class="logo-dot"><svg viewBox="0 0 64 32" aria-hidden="true"><path d="M32 16c-6-7-10-10-15-10a10 10 0 0 0 0 20c5 0 9-3 15-10s10-10 15-10a10 10 0 0 1 0 20c-5 0-9-3-15-10Z" /></svg></span>
+          <span class="logo-txt"><b>Neboolyte</b><small>Admin workspace</small></span>
+        </a>
+        <button class="rail-btn" id="rail-btn" type="button" aria-label="Collapse sidebar" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+      </div>
+      <button class="side-search" id="open-palette" type="button" aria-label="Search and commands" data-label="Search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg><span>Search</span><kbd>⌘K</kbd>
+      </button>
+      <nav class="side-nav" id="nav" aria-label="Sections"></nav>
+      <div class="side-foot">
+        <label class="side-toggle" data-label="Calm motion"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></svg><span>Calm motion</span><input type="checkbox" id="calm" /><i class="sw"></i></label>
+        <div class="me" data-label="Neboolyte HQ"><span class="av">N</span><span class="me-txt"><b>Neboolyte HQ</b><small id="me-sub">Owner</small></span></div>
+      </div>
+    </aside>
+    <header class="mtop"><a class="logo" href="#today"><span class="logo-dot"><svg viewBox="0 0 64 32" aria-hidden="true"><path d="M32 16c-6-7-10-10-15-10a10 10 0 0 0 0 20c5 0 9-3 15-10s10-10 15-10a10 10 0 0 1 0 20c-5 0-9-3-15-10Z" /></svg></span><b>Neboolyte</b></a><button class="menu-btn" id="open-menu" type="button" aria-label="Open menu">Menu</button></header>
+    <div class="side-scrim" id="side-scrim"></div>
+
+    <main id="view" class="view" tabindex="-1"></main>
+
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer-scrim" data-close></div>
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="drawer-head"><p class="meta" id="drawer-meta"></p><h2 id="drawer-title"></h2><button class="x" data-close aria-label="Close" type="button">✕</button></div>
+        <div class="drawer-body" id="drawer-body"></div>
+      </div>
+    </aside>
+
+    <div class="palette" id="palette" aria-hidden="true">
+      <div class="palette-scrim" data-pclose></div>
+      <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search and commands">
+        <input id="palette-input" type="text" placeholder="Search or run a command" autocomplete="off" />
+        <ul id="palette-list" role="listbox"></ul>
+        <p class="palette-foot meta">↑↓ move · ↵ open · esc close</p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="tip" id="tip" role="tooltip"></div>
+
+    <script type="application/json" id="seed" set:html={JSON.stringify(seed)} />
+    <script>
+      import "../../admin/app.ts";
+    </script>
+  </body>
+</html>
