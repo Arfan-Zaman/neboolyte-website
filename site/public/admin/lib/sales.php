@@ -70,7 +70,7 @@ function sa_config(): array {
     $c = json_decode(setting('sales_config', '{}'), true);
     return (is_array($c) ? $c : []) + ['drafts_per_run' => 15, 'enrich_per_run' => 12, 'per_run_usd' => 2.0, 'per_month_usd' => 30.0, 'autopilot_tiers' => 'all',
         'strict_email' => false, 'max_per_day' => 30, 'sectors_off' => [], 'areas_off' => [], 'extra_areas' => [],
-        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => ''];
+        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false];
 }
 
 /** Pending count for the sidebar badge; zero when the section is not set up yet. */
@@ -339,7 +339,7 @@ function app_sales(): void {
     if (isset($_GET['guide']) || setting($gk, '') === '') {
         echo '<section class="card sa-guide"><div class="card-head"><h2>How to use the sales agent</h2><form method="post" action="' . url('sales') . '">' . csrf_field() . '<input type="hidden" name="guide_done" value="1"><button class="btn small">Got it, hide this</button></form></div><ol>';
         echo '<li><b>Every morning the agent finds businesses</b> that fit Neboolyte, studies each one, and writes a message about the one gap it found. You do not start anything.</li>';
-        echo '<li><b>Emails go out by themselves</b> in the lead\'s working hours. You can read what was sent on the Agent tab and switch this off there.</li>';
+        echo '<li><b>First contact is by WhatsApp, call, job-post bid or forum answer.</b> Email is kept for people who have replied or enquired, because the host\'s rules forbid cold email.</li>';
         echo '<li><b>This page is what needs you:</b> WhatsApp messages, call scripts and forms. Read the message, change any words you like, then press Approve. Use the button that appears to open WhatsApp and send it, then press “I sent it”.</li>';
         echo '<li><b>When someone answers,</b> open that lead, paste what they wrote into “They replied?”, and the agent drafts your answer. Email replies are picked up automatically.</li>';
         echo '<li><b>Move the lead along</b> on its page or on Pipeline: Replied, Call booked (the agent writes your call notes), Won or Lost.</li>';
@@ -672,7 +672,7 @@ function app_sales_agent(): void {
     $apOn = setting('sales_autopilot', 'on') === 'on'; $apCap = (int) setting('sales_send_cap', '30');
     $sentRows = []; try { $sentRows = q('SELECT s.*, l.business FROM sa_sent s LEFT JOIN sa_drafts d ON d.id = s.draft_id LEFT JOIN sa_leads l ON l.id = d.lead_id ORDER BY s.id DESC LIMIT 15')->fetchAll(); } catch (Throwable) {}
     echo '<section class="card"><div class="card-head"><h2>Email autopilot <span class="chip"><i' . ($apOn ? '' : ' class="hot"') . '></i>' . ($apOn ? 'on' : 'off') . '</span></h2><span class="muted small">' . sa_sent_today() . ' sent in the last 24 hours · limit ' . $apCap . '</span></div>';
-    echo '<p class="muted small">When on, the agent emails every qualified lead that has an email address by itself: it analyses the business, writes to the gap it found, and sends the first message and the day-3 and day-7 follow-ups in their working hours, starting at 5 a day and growing slowly. It never auto-sends WhatsApp or answers to replies; those wait for you. It stops for anyone who replies, bounces or says no.</p>';
+    echo '<p class="muted small">Cold email is ' . (empty(sa_config()['cold_email']) ? '<b>off</b> in Settings, so nothing here sends: the agent only reads replies' : 'on') . '. When both are on, the agent emails every qualified lead that has an email address by itself: it analyses the business, writes to the gap it found, and sends the first message and the day-3 and day-7 follow-ups in their working hours, starting at 5 a day and growing slowly. It never auto-sends WhatsApp or answers to replies; those wait for you. It stops for anyone who replies, bounces or says no.</p>';
     if (is_owner()) echo '<form method="post" action="' . url('sales-agent') . '" class="sa-inline">' . csrf_field() . '<input type="hidden" name="what" value="autopilot"><label class="small muted">Daily limit <input name="cap" type="number" min="1" max="100" value="' . $apCap . '" class="sa-cap"></label><button class="btn' . ($apOn ? ' bad' : ' primary') . '" name="state" value="' . ($apOn ? 'off' : 'on') . '">' . ($apOn ? 'Switch autopilot off' : 'Switch autopilot on') . '</button><button class="btn" name="state" value="' . ($apOn ? 'on' : 'off') . '">Save limit</button></form>';
     if ($sentRows) { echo '<table class="tbl dense"><thead><tr><th>When</th><th>To</th><th>Subject</th><th>How</th></tr></thead><tbody>'; foreach ($sentRows as $x) echo '<tr><td class="mono small">' . e(local_time($x['at'], 'j M, g:i a')) . '</td><td>' . e($x['business'] ?: $x['to_addr']) . '<small>' . e($x['to_addr']) . '</small></td><td>' . e($x['subject']) . '</td><td>' . ($x['ok'] ? ($x['auto'] ? '<span class="badge">autopilot</span>' : '<span class="badge">you</span>') : '<span class="badge warn">failed</span>') . '</td></tr>'; echo '</tbody></table>'; }
     else echo '<p class="muted small">No emails sent through the agent yet.</p>';
@@ -755,6 +755,11 @@ function sa_sent_today(): int { return (int) qv('SELECT COUNT(*) FROM sa_sent WH
 /** Send one email for a draft, once. Returns [ok, message]. */
 function sa_send_draft(int $draftId, string $to, string $subject, string $body, bool $auto): array {
     if (q1('SELECT id FROM sa_sent WHERE draft_id = ? AND ok = 1', [$draftId])) return [true, 'already sent'];
+    if (empty(sa_config()['cold_email'])) {
+        $k = q1('SELECT d.kind, l.stage, l.source_kind FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.id = ?', [$draftId]);
+        $consented = $k && ($k['kind'] === 'reply' || $k['source_kind'] === 'inbound' || in_array($k['stage'], ['replied', 'call_booked', 'won'], true));
+        if (!$consented) return [false, 'cold email is switched off (Settings): this person has not written to us'];
+    }
     $cap = max(1, (int) setting('sales_send_cap', '30'));
     if (sa_sent_today() >= $cap) return [false, 'daily limit of ' . $cap . ' reached'];
     $ok = sa_send_mail($to, $subject !== '' ? $subject : 'A quick note from Neboolyte', sa_footer($body));
@@ -826,6 +831,7 @@ function app_sales_settings(): void {
         $n['max_per_day'] = (int) $num('max_per_day', 1, 100, 30);
         $n['autopilot_tiers'] = ($_POST['autopilot_tiers'] ?? '') === 'hot' ? 'hot' : 'all';
         $n['strict_email'] = !empty($_POST['strict_email']);
+        $n['cold_email'] = !empty($_POST['cold_email']);
         $n['sectors_off'] = array_values(array_diff(SA_SECTORS, (array) ($_POST['sectors'] ?? [])));
         $n['areas_off'] = array_values(array_diff($areas, (array) ($_POST['areas'] ?? [])));
         $n['footer_identity'] = mb_substr(trim((string) ($_POST['footer_identity'] ?? '')), 0, 200);
@@ -849,7 +855,9 @@ function app_sales_settings(): void {
     echo '<form method="post" action="' . url('sales-settings') . '" class="sa-set">' . csrf_field();
     echo '<section class="card"><h2>How much it does each day</h2><div class="sa-row"><label class="field"><span>New leads to write to each day</span><input name="drafts_per_run" type="number" min="1" max="60" value="' . (int) $c['drafts_per_run'] . '"><small>Each costs about US$0.04 (analysis plus the message).</small></label><label class="field"><span>Contact lookups each day</span><input name="enrich_per_run" type="number" min="0" max="60" value="' . (int) $c['enrich_per_run'] . '"><small>Finds a phone or email for leads that have none. About US$0.02 each.</small></label></div></section>';
     echo '<section class="card"><h2>Spending limits</h2><div class="sa-row"><label class="field"><span>Most it may spend in one run (US$)</span><input name="per_run_usd" type="number" step="0.1" min="0.2" max="20" value="' . e((string) $c['per_run_usd']) . '"></label><label class="field"><span>Most it may spend in a month (US$)</span><input name="per_month_usd" type="number" step="1" min="1" max="500" value="' . e((string) $c['per_month_usd']) . '"></label></div><p class="muted small">These are hard stops on the Claude bill. The agent checks them before every call and keeps what it has found when it stops.</p></section>';
-    echo '<section class="card"><h2>Email autopilot</h2><div class="sa-row"><label class="field"><span>Who gets emails without your approval</span><select name="autopilot_tiers"><option value="all"' . ($c['autopilot_tiers'] === 'all' ? ' selected' : '') . '>Every qualified lead with an email (hot and maybe)</option><option value="hot"' . ($c['autopilot_tiers'] === 'hot' ? ' selected' : '') . '>Hot leads only; the rest wait for me</option></select></label><label class="field"><span>Most emails in one day</span><input name="max_per_day" type="number" min="1" max="100" value="' . (int) $c['max_per_day'] . '"><small>It still starts at 5 a day and grows by 2, so a new sender is not marked as spam.</small></label></div>';
+    echo '<section class="card"><h2>Cold email</h2><label class="sa-check"><input type="checkbox" name="cold_email" value="1"' . $chk(!empty($c['cold_email'])) . '> Allow first emails to businesses that have not written to us</label>';
+    echo '<p class="sa-note warn">Leave this off while email goes through Hostinger. Their terms (section 12, No Spam Policy) forbid unsolicited commercial email without the recipient\'s prior consent, and they can suspend the mailbox or the whole hosting account, which also holds this website and admin. With it off, the agent makes first contact by WhatsApp, call script, job-post bid or forum answer, and uses email only to answer people who have replied or enquired.</p></section>';
+    echo '<section class="card"><h2>Email autopilot</h2>' . (empty($c['cold_email']) ? '<p class="muted small">These apply only when cold email is allowed above.</p>' : '') . '<div class="sa-row"><label class="field"><span>Who gets emails without your approval</span><select name="autopilot_tiers"><option value="all"' . ($c['autopilot_tiers'] === 'all' ? ' selected' : '') . '>Every qualified lead with an email (hot and maybe)</option><option value="hot"' . ($c['autopilot_tiers'] === 'hot' ? ' selected' : '') . '>Hot leads only; the rest wait for me</option></select></label><label class="field"><span>Most emails in one day</span><input name="max_per_day" type="number" min="1" max="100" value="' . (int) $c['max_per_day'] . '"><small>It still starts at 5 a day and grows by 2, so a new sender is not marked as spam.</small></label></div>';
     echo '<label class="sa-check"><input type="checkbox" name="strict_email" value="1"' . $chk((bool) $c['strict_email']) . '> Only auto-email an address that also appears on the business\'s own website or a public page <span class="muted small">(the careful reading of Australian spam law; others wait for your approval)</span></label>';
     echo '<p class="muted small">Switch autopilot on or off on the Agent tab. WhatsApp, calls and answers to replies are never sent automatically.</p></section>';
     echo '<section class="card"><h2>Who to look for</h2><p class="muted small">Sectors the free business database is searched for.</p><div class="sa-checks">';
