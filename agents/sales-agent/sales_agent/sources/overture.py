@@ -40,7 +40,7 @@ def _file(area: dict) -> Path:
     return f
 
 
-def run(con, area: dict, limit: int, min_conf: float, log) -> list[dict]:
+def run(con, area: dict, limit: int, min_conf: float, log, sectors_off=()) -> list[dict]:
     f = _file(area)
     have_ids = {r[0] for r in con.execute("SELECT json_extract(facts,'$.overture_id') FROM leads WHERE source='overture'")}
     cands = []
@@ -52,7 +52,7 @@ def run(con, area: dict, limit: int, min_conf: float, log) -> list[dict]:
         p = feat["properties"]
         sector = SECTORS.get(p.get("basic_category"))
         name = (p.get("names") or {}).get("primary")
-        if not sector or not name or feat.get("id") in have_ids:
+        if not sector or sector in sectors_off or not name or feat.get("id") in have_ids:
             continue
         if p.get("brand") or (p.get("confidence") or 0) < min_conf or not (p.get("phones") or p.get("emails")):
             continue        # chains, shaky records and places with no way to reach them are left out

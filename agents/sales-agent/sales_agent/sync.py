@@ -11,6 +11,7 @@ requests. Nothing in a sync sends a message to anyone.
 from __future__ import annotations
 
 import hashlib
+import tomllib
 import hmac
 import json
 import os
@@ -119,6 +120,19 @@ def apply_actions(con, cfg: dict, actions: list[dict], log, brain=None) -> list[
                 if st and st["stage"] in ("new", "contacted"):
                     web.handle_stage(con, {"lead_id": lid, "stage": "replied"})
                 result = draft.reply(brain(), cfg, con, lid, p.get("text", ""))
+            elif kind == "edit_lead":
+                lid = int(a["target_id"])
+                for f in ("phone", "email", "website", "person"):
+                    if p.get(f):
+                        con.execute(f"UPDATE leads SET {f}=?, updated=? WHERE id=?", (p[f], db.now(), lid))
+                if p.get("next_follow_up"):
+                    con.execute("UPDATE leads SET next_follow_up=? WHERE id=?", (p["next_follow_up"], lid))
+                if p.get("email"):      # an address Arfan typed himself is one he vouches for
+                    row = con.execute("SELECT facts FROM leads WHERE id=?", (lid,)).fetchone()
+                    f2 = json.loads(row["facts"] or "{}"); f2["contact_source"] = "entered by Arfan"
+                    con.execute("UPDATE leads SET facts=? WHERE id=?", (json.dumps(f2, ensure_ascii=False), lid))
+                db.log_event(con, lid, "details edited in the admin" + (f"; note: {p['note']}" if p.get("note") else ""))
+                result = "saved"
             elif kind == "suppress":
                 lead = con.execute("SELECT * FROM leads WHERE id=?", (int(a["target_id"]),)).fetchone()
                 if lead:
@@ -181,7 +195,8 @@ def state(con, cfg) -> dict:
                                  "FROM spend GROUP BY day ORDER BY day DESC LIMIT 400"),
         "agent": {"schedule": "06:30 daily", "cap_run": cfg["budget"]["per_run_usd"],
                   "cap_month": cfg["budget"]["per_month_usd"], "drafts_per_run": cfg["budget"]["drafts_per_run"],
-                  "hunts_per_run": cfg["budget"]["hunts_per_run"]},
+                  "hunts_per_run": cfg["budget"]["hunts_per_run"],
+                  "areas": [a["name"] for a in tomllib.loads((db.ROOT / "config.toml").read_text()).get("overture", {}).get("areas", [])]},
     }
 
 
@@ -194,7 +209,12 @@ def sync(con, cfg: dict, log) -> dict:
             log(f"batch drafts not collected yet: {e}")
     from . import autopilot
     brain = Brain(con, cfg)
-    pulled = _call(cfg, {"op": "pull"}).get("actions", [])
+    res0 = _call(cfg, {"op": "pull"})
+    pulled = res0.get("actions", [])
+    if isinstance(res0.get("config"), dict):      # the admin's Settings tab; used from the next load of the config
+        from .run import OVERRIDES
+        OVERRIDES.parent.mkdir(parents=True, exist_ok=True)
+        OVERRIDES.write_text(json.dumps(res0["config"], ensure_ascii=False, indent=1))
     acks = apply_actions(con, cfg, pulled, log, brain) if pulled else []
     autopilot.step(con, cfg, _call, brain, log)
     brain.close()

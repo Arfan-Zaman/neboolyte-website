@@ -99,8 +99,8 @@ def send_due(con, cfg, call, log) -> int:
     rows = con.execute(
         "SELECT d.*, l.email, l.country, l.tier, l.stage, l.business, l.phone, l.website, l.facts, l.source_kind FROM drafts d JOIN leads l ON l.id=d.lead_id "
         "WHERE d.channel='email' AND d.status='pending' AND d.kind IN ('first','day3','day7') AND length(d.body) > 80 "
-        "AND l.email IS NOT NULL AND l.tier IN ('hot','maybe') AND ((d.kind='first' AND l.stage='new') OR (d.kind!='first' AND l.stage='contacted')) "
-        "ORDER BY d.kind!='first', l.score DESC").fetchall()
+        "AND l.email IS NOT NULL AND l.tier IN ('hot','maybe') AND (l.tier='hot' OR :all) AND ((d.kind='first' AND l.stage='new') OR (d.kind!='first' AND l.stage='contacted')) "
+        "ORDER BY d.kind!='first', l.score DESC", {"all": 1 if "maybe" in ap.get("tiers", ["hot", "maybe"]) else 0}).fetchall()
     n = 0
     for d in rows:
         if n >= room:

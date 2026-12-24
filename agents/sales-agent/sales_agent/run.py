@@ -21,8 +21,29 @@ class NoKey(Exception):
     pass
 
 
+OVERRIDES = ROOT / "data" / "admin-settings.json"
+
+
 def load_config() -> dict:
-    return tomllib.loads((ROOT / "config.toml").read_text())
+    """config.toml, then whatever Arfan set on the admin's Settings tab (saved here at each sync)."""
+    cfg = tomllib.loads((ROOT / "config.toml").read_text())
+    try:
+        o = json.loads(OVERRIDES.read_text())
+    except (OSError, ValueError):
+        return cfg
+    b, ap, ov = cfg["budget"], cfg.setdefault("autopilot", {}), cfg.setdefault("overture", {})
+    for k in ("drafts_per_run", "enrich_per_run", "per_run_usd", "per_month_usd"):
+        if isinstance(o.get(k), (int, float)) and o[k] > 0:
+            b[k] = o[k]
+    if isinstance(o.get("max_per_day"), int):
+        ap["max_per_day"] = o["max_per_day"]
+    ap["tiers"] = ["hot"] if o.get("autopilot_tiers") == "hot" else ["hot", "maybe"]
+    ap["only_addresses_seen_on_their_site"] = bool(o.get("strict_email"))
+    ov["sectors_off"] = list(o.get("sectors_off") or [])
+    off = set(o.get("areas_off") or [])
+    ov["areas"] = [a for a in ov.get("areas", []) + list(o.get("extra_areas") or []) if a.get("name") not in off]
+    cfg["summary_email"] = o.get("summary_email") or ""
+    return cfg
 
 
 def load_env() -> None:
@@ -106,7 +127,8 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         if not no_hunts and ov.get("enabled") and only in (None, "osm"):
             for area in _rotate(ov["areas"], ov.get("areas_per_run", 2), salt=7):
                 try:
-                    found += overture.run(con, area, ov.get("leads_per_area", 15), ov.get("min_confidence", 0.7), log)
+                    found += overture.run(con, area, ov.get("leads_per_area", 15), ov.get("min_confidence", 0.7), log,
+                                          set(ov.get("sectors_off", [])))
                 except Exception as e:
                     summary["errors"].append(f"overture {area['name']}: {e}")
                     log(f"overture {area['name']} failed: {e}")
@@ -303,6 +325,26 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         from . import sync
         try:
             sync.sync(con, cfg, log)
+            if status != "no_key":
+                q = lambda sql: con.execute(sql).fetchone()[0]
+                manual = q("SELECT COUNT(*) FROM drafts WHERE status='pending' AND channel!='email' AND kind!='reply'")
+                answers = q("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='reply'")
+                queued = q("SELECT COUNT(*) FROM drafts WHERE status='pending' AND channel='email' AND kind!='reply'")
+                st = {k: q(f"SELECT COUNT(*) FROM leads WHERE stage='{k}'") for k in ("contacted", "replied", "call_booked", "won")}
+                lines = [
+                    f"Today's run: {summary['new_leads']} new leads, {summary['qualified']} qualified, {summary['drafted']} written to. Cost US${cost:.2f}.",
+                    "",
+                    f"Waiting for you: {manual} messages to approve (WhatsApp, calls, forms) and {answers} replies to answer.",
+                    f"Emails queued for autopilot: {queued}.",
+                    f"Pipeline: {st['contacted']} contacted, {st['replied']} replied, {st['call_booked']} calls booked, {st['won']} won.",
+                ]
+                if summary.get("stopped"):
+                    lines += ["", f"Stopped early: {summary['stopped']}"]
+                if summary.get("errors"):
+                    lines += ["", f"{len(summary['errors'])} problems, see Spend & runs."]
+                lines += ["", "Open: https://neboolyte.com/admin/sales"]
+                body = "\n".join(lines)
+                sync._call(cfg, {"op": "notify", "subject": f"Sales agent: {summary['new_leads']} new leads, {summary['drafted']} written to", "body": body})
         except Exception as e:
             log(f"sync to the admin failed: {e}")
     log(f"run {run_id} {status}: US${cost:.3f}; {json.dumps(summary)}")
