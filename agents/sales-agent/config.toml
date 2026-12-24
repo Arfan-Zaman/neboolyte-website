@@ -1,0 +1,141 @@
+# Neboolyte sales agent settings. Edit freely; nothing here is secret.
+# Keys go in .env (see .env.example), never in this file.
+
+[agent]
+timezone = "Asia/Dubai"
+# Where the morning digest is served on this Mac (local only, never public).
+digest_host = "127.0.0.1"
+digest_port = 8765
+# Outreach logs written outside this agent (other sessions, by hand). Every phone
+# number and email in them is treated as already contacted: no drafts for them.
+outside_logs = [
+  "~/Documents/Neboolyte/Clients/_prospects-uae/outreach-log-*.md",
+  "~/Documents/Neboolyte/.claude/worktrees/*/Clients/_prospects-uae/outreach-log-*.md",
+]
+
+[models]
+# Hunting and qualifying read a lot of search text, so they use the cheap model.
+# Drafting is what prospects read, so it uses the strongest model.
+hunt = "claude-haiku-5-5"
+hunt_effort = "low"
+qualify = "claude-haiku-5-5"
+qualify_effort = "low"
+draft = "claude-opus-5-5"
+draft_effort = "medium"
+
+[budget]
+# Hard caps in US dollars. The agent stops calling Claude the moment a cap
+# would be crossed, saves what it has, and says so in the digest and the log.
+per_run_usd = 1.50
+per_month_usd = 30.00
+# Web searches per hunt (each costs US$0.01).
+searches_per_hunt = 4
+# How many hunts run each day (they rotate through the list below).
+hunts_per_run = 6
+# How many new leads get outreach drafts each day (best first).
+drafts_per_run = 10
+# Contact lookups for map leads that show no phone or email (up to 2 searches each).
+enrich_per_run = 8
+
+# Prices per million tokens (Claude API list prices, checked 24 Dec 2026).
+[prices.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+[prices.claude-opus-5-5]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+[prices.claude-sonnet-5-5]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+[prices.web_search]
+per_search = 0.01
+
+# ---------------------------------------------------------------------------
+# Hunts: what to look for on the open web. Each hunt is one Claude call with
+# web search. {area} rotates through the areas list. Only public pages are read:
+# no logins, no LinkedIn, no scraping behind walls.
+# kind: forum | opening | tender | job | directory
+# ---------------------------------------------------------------------------
+[discovery]
+areas = ["Dubai", "Sharjah", "Ajman", "Abu Dhabi", "Al Ain", "Ras Al Khaimah", "Fujairah"]
+
+[[hunts]]
+id = "forum-uae-website-help"
+kind = "forum"
+market = "UAE"
+query = "Public forum or Q&A threads from the last 60 days where a business owner in the UAE asks for help with a website, Google Maps listing, getting more customers, or recommendations for a marketing agency or web designer (Reddit r/dubai r/UAE, Quora, expat forums)."
+
+[[hunts]]
+id = "forum-small-biz-global"
+kind = "forum"
+market = "Global"
+query = "Recent public threads (last 60 days) on Reddit (r/smallbusiness, r/Entrepreneur, r/marketing) or Quora where a small business owner asks who can build their website, run their Google or Meta ads, or set up an AI receptionist / WhatsApp booking, and has not yet chosen anyone."
+
+[[hunts]]
+id = "openings-uae"
+kind = "opening"
+market = "UAE"
+query = "News or announcements from the last 45 days of new cafes, salons, barbershops, clinics, pharmacies or used-car showrooms opening in {area}, UAE, especially independents that do not yet show a website."
+
+[[hunts]]
+id = "tenders-uae-digital"
+kind = "tender"
+market = "UAE"
+query = "Open public tenders or RFPs in the UAE (government portals, chambers of commerce, free zones, schools, hospitals, associations) for website development, digital marketing, social media management, SEO, chatbots or AI automation, with a closing date still in the future."
+
+[[hunts]]
+id = "tenders-global-digital"
+kind = "tender"
+market = "Global"
+query = "Open public RFPs or tenders (any English-speaking country) from small organisations, councils, charities or schools for a website redesign, digital marketing or chatbot, closing date still in the future, budget small enough for a small agency."
+
+[[hunts]]
+id = "jobs-uae-marketing"
+kind = "job"
+market = "UAE"
+query = "Job posts from the last 30 days by small UAE businesses (car dealers, pharmacies, real estate brokers, salons, cafes, clinics) hiring a social media manager, digital marketing executive, web developer or receptionist; a sign they need marketing help they could outsource. Use public job boards only (company career pages, Bayt, GulfTalent, Indeed). Do not use LinkedIn."
+
+[[hunts]]
+id = "directory-cars"
+kind = "directory"
+market = "UAE"
+query = "Public business directory pages listing independent used-car dealers or showrooms in {area}, UAE, that show no website, only a phone number, or very few reviews."
+
+[[hunts]]
+id = "directory-pharmacy"
+kind = "directory"
+market = "UAE"
+query = "Public business directory pages listing independent (non-chain) pharmacies in {area}, UAE, that show no website or online ordering, only a phone number."
+
+[[hunts]]
+id = "directory-salons"
+kind = "directory"
+market = "UAE"
+query = "Public directory or booking listings of independent salons and barbershops in {area}, UAE, with no own website, few reviews, or bookings only by phone."
+
+[[hunts]]
+id = "directory-realestate"
+kind = "directory"
+market = "UAE"
+query = "Small independent real estate brokerages in {area}, UAE, listed in public directories with no website or a very basic one, few reviews, or no office address."
+
+# ---------------------------------------------------------------------------
+# OpenStreetMap: free, open-licensed (ODbL) map data, legal to store with
+# attribution. Used to find local businesses whose map entry has no website.
+# One area + category pair is checked per run, rotating.
+# ---------------------------------------------------------------------------
+[osm]
+enabled = true
+per_run = 2
+max_results = 25
+categories = [
+  { tag = "amenity=pharmacy", sector = "Pharmacy" },
+  { tag = "shop=car", sector = "Used cars" },
+  { tag = "shop=hairdresser", sector = "Salon / barber" },
+  { tag = "shop=beauty", sector = "Salon / barber" },
+  { tag = "amenity=cafe", sector = "Cafe" },
+  { tag = "office=estate_agent", sector = "Real estate" },
+]

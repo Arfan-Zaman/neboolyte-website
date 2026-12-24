@@ -1,0 +1,157 @@
+# Neboolyte sales agent
+
+A daily agent that finds potential Neboolyte clients on the open web, qualifies them honestly, keeps them in one
+lead store, drafts outreach in Arfan's voice, and puts everything on one page for him to approve, edit or skip.
+
+**It sends nothing.** Every message goes out only when Arfan presses the button on the digest and sends it himself.
+LinkedIn is never automated: the agent only prepares the text.
+
+## What a run does
+
+```
+find ──► store (dedupe) ──► look up contact ──► qualify ──► draft ──► digest
+```
+
+1. **Find** (sources, all public and terms-compliant)
+   - **Open-web hunts** with Claude's web search tool: forum and Q&A threads where owners ask for help (Reddit,
+     Quora, expat forums), new business openings, open tenders and RFPs, job posts that show a marketing need, and
+     public directory pages of local businesses. Ten hunts are in `config.toml`; six rotate each day.
+   - **OpenStreetMap** (Overpass API, open ODbL data): named pharmacies, car dealers, salons, cafes and estate
+     agents whose map entry has no website. Free; two area/category pairs a day.
+   - **Imports** of Arfan's own research tables: `./agent run --import path/to/table.md`.
+   - LinkedIn, Facebook and Instagram are blocked as sources, and nothing behind a login is read.
+2. **Store**: one SQLite file, `data/leads.sqlite`. A lead is the same lead if its phone (any format), website
+   domain, thread URL, or name + city match. Seeing a lead again only refreshes it; it never resets its stage.
+3. **Look up contact**: map leads with no phone or email get one or two web searches to find their public listing.
+   If that shows they already have a website, the lead says so and scores lower.
+4. **Qualify**: Claude rates fit, urgency, ability to pay and how untapped the lead is (0–3 each) and has to quote
+   the evidence. The code then checks every quote is really in the source text; a quote that isn't becomes
+   "unknown", never a guess. The code computes the score and tier:
+   - **hot** (65+ with evidence on most signals), **maybe** (borderline, or not enough evidence yet),
+     **park** (weak, kept for later), **excluded** (clear non-buyers: agencies, job seekers, closed).
+   - Missing information never sinks a lead: unknowns count at the midpoint and push a lead to *maybe*.
+   - Nothing is deleted. Excluded leads stay visible with the reason, so a wrong call can be spotted.
+5. **Draft**: for the best ten new leads that have a real contact route, Claude writes the first message plus
+   day-3 and day-7 follow-ups, for the right channel (WhatsApp, email, public forum reply, tender expression of
+   interest, LinkedIn by hand, or phone). A **fact guard in code** then removes any sentence with a number that is
+   not in the lead's data, any claim Neboolyte can't back (guarantees, client counts, rankings) and stock AI
+   phrases, and shows what it removed beside the draft.
+6. **Digest**: `digests/YYYY-MM-DD.html` (read-only snapshot) and the live page (`./agent serve`).
+
+## Every day for Arfan
+
+```bash
+./agent serve
+```
+
+Opens http://127.0.0.1:8765 (only on this Mac). For each draft: **Approve**, **Save edit**, **Skip**, or
+**Not a fit**. Approved messages get a button that opens WhatsApp, Mail or the thread with the text filled in;
+he sends it himself and presses **I sent it**. That moves the lead to *Contacted* and schedules the day-3 and
+day-7 follow-ups, which reappear in the queue on their day unless he marks the lead *Replied*, *Call booked*,
+*Won* or *Lost* in the Pipeline table.
+
+## Set up (once)
+
+```bash
+cd agents/sales-agent
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env      # then paste the Claude API key into .env yourself
+./agent run               # one run now
+./agent serve             # approve the drafts
+```
+
+Get the key in the Claude Console (platform.claude.com) under API keys. Best practice: make a workspace just for
+this agent and set a monthly spend limit on that workspace too, so there are two caps (the Console's and the
+agent's own).
+
+## Cost and the hard cap
+
+Models (in `config.toml`): **Claude Haiku 5.5** for hunting, contact lookups and qualifying (it reads a lot of
+search text and is cheap: US$0.10 / US$0.50 per million tokens), and **Claude Opus 5.5** at medium effort for the
+drafts prospects read (US$4 / US$20). Web search costs US$0.01 per search.
+
+Estimated per daily run, before measurement:
+
+| Step | Calls | Estimate |
+|---|---|---|
+| 6 hunts × up to 4 searches | Haiku 5.5 | ~US$0.30 |
+| up to 8 contact lookups × 2 searches | Haiku 5.5 | ~US$0.20 |
+| Qualify ~50 leads | Haiku 5.5 | ~US$0.01 |
+| 10 leads × 3 messages | Opus 5.5 | ~US$0.40 |
+| **Total** | | **~US$0.90 a run, ~US$27 a month** |
+
+The measured cost of the first real run is in the run table on the digest and in `./agent status`.
+
+**Hard caps** (`[budget]` in `config.toml`): **US$1.50 per run** and **US$30 per calendar month**. Before every
+Claude call the agent adds up what this run and this month have already cost (from the usage the API returns) plus
+a worst-case figure for the next call. If that would cross a cap it makes no more calls, keeps everything found so
+far, and says so at the top of the digest. With about US$100 of credit this lasts over three months; lower
+`hunts_per_run`, `enrich_per_run` or `drafts_per_run`, or set `draft_effort = "low"`, to stretch it.
+
+Drafting uses the server-side refusal fallback (beta `server-side-fallback-2026-07-01`): if a safety classifier
+declines a draft, the API retries it on a suitable model in the same call.
+
+## Where it runs
+
+The repo copy (`agents/sales-agent/`) is the source. The **running copy** lives in `~/neboolyte-sales-agent`
+(code, lead database, logs, digests and `.env`), because app session worktrees can be deleted, and git-ignored
+files go with them. After changing the code here, run `./scripts/install.sh` to update the running copy; it
+never overwrites the data or `.env` already there. Use the running copy day to day:
+
+```bash
+~/neboolyte-sales-agent/agent serve
+```
+
+## Schedule
+
+```bash
+./scripts/schedule.sh on     # every day at 06:30 Mac time (launchd); runs on wake if the Mac was asleep
+./scripts/schedule.sh off
+./scripts/schedule.sh        # shows ON or OFF
+```
+
+Logs: `logs/YYYY-MM-DD.log`. Weekly pipeline summary (new leads by source and tier, drafts approved, skipped
+and sent, stage moves, spend): `./agent weekly` writes `reports/weekly-YYYY-Www.md`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `./agent run` | the daily run |
+| `./agent run --import FILE` | also import a research table |
+| `./agent run --no-hunts` | only qualify and draft what is already stored |
+| `./agent serve` | the live digest |
+| `./agent status` | counts, spend, last run |
+| `./agent weekly` | this week's summary |
+| `./agent stage ID STAGE` | move a lead (new, contacted, replied, call_booked, won, lost) |
+| `.venv/bin/python -m unittest discover tests` | offline checks of the fact guard, dedupe and scoring |
+
+## Rules this agent keeps
+
+- No invented facts: contact details only from the page that shows them; evidence quotes checked in code; numbers
+  in drafts checked in code. Map data is worded as "your listing shows no website", never "you have no website".
+- Only public pages. No logins, no LinkedIn or Facebook harvesting, no automated sending.
+- Messages are one to one, from Arfan, with an easy way to say no. WhatsApp's terms forbid bulk or automated
+  messages, so WhatsApp texts open in his own app for him to send one by one.
+- Everything personal stays on this Mac: `data/`, `logs/`, `digests/`, `reports/` and `.env` are git-ignored
+  (this repository is public).
+
+## Files
+
+```
+agent                     launcher
+config.toml               models, caps, hunts, map categories
+sales_agent/run.py        the daily pipeline
+sales_agent/sources/      web_hunt.py (Claude web search + contact lookup), osm.py, import_md.py
+sales_agent/qualify.py    ratings with evidence, scoring and tiers in code
+sales_agent/draft.py      Arfan's voice, channels, follow-ups
+sales_agent/guard.py      fact and voice guard
+sales_agent/llm.py        Claude API calls with the spend cap
+sales_agent/db.py         SQLite store, dedupe, stages
+sales_agent/report.py     digest page and weekly summary
+sales_agent/web.py        local approval server
+scripts/schedule.sh       turn the daily launchd job on or off
+```
+
+Built on the Claude API (Messages API with a code-controlled loop) rather than a hosted agent, so the spend cap,
+the fact checks and the approval step are all enforced in this code.

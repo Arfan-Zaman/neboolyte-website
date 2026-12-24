@@ -1,0 +1,204 @@
+"""The daily run: find -> store -> qualify -> draft -> digest. Sends nothing."""
+from __future__ import annotations
+
+import json
+import tomllib
+import traceback
+from datetime import date, datetime
+from pathlib import Path
+
+from . import db, draft, qualify, report
+from .llm import BudgetExceeded, Claude
+from .sources import import_md, osm, outside, web_hunt
+
+import anthropic
+
+ROOT = db.ROOT
+LOGS = ROOT / "logs"
+
+
+class NoKey(Exception):
+    pass
+
+
+def load_config() -> dict:
+    return tomllib.loads((ROOT / "config.toml").read_text())
+
+
+def load_env() -> None:
+    """Read .env (KEY=value lines) into the environment without printing anything."""
+    import os
+    p = ROOT / ".env"
+    if not p.exists():
+        return
+    for line in p.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+class Log:
+    def __init__(self):
+        LOGS.mkdir(exist_ok=True)
+        self.path = LOGS / f"{date.today().isoformat()}.log"
+        self.f = self.path.open("a")
+
+    def __call__(self, msg: str) -> None:
+        line = f"{datetime.now().strftime('%H:%M:%S')} {msg}"
+        print(line, flush=True)
+        self.f.write(line + "\n")
+        self.f.flush()
+
+
+def _rotate(items: list, n: int, salt: int = 0) -> list:
+    if not items:
+        return []
+    start = (date.today().toordinal() * n + salt) % len(items)
+    return [items[(start + i) % len(items)] for i in range(min(n, len(items)))]
+
+
+def run(only: str | None = None, import_files: list[str] | None = None, no_hunts: bool = False) -> int:
+    load_env()
+    cfg = load_config()
+    log = Log()
+    con = db.connect()
+    run_id = con.execute("INSERT INTO runs (started, status) VALUES (?, 'running')", (db.now(),)).lastrowid
+    con.commit()
+    log(f"run {run_id} started")
+    summary = {"new_leads": 0, "seen_again": 0, "qualified": 0, "drafted": 0, "followups_due": 0,
+               "stopped": None, "errors": []}
+    claude = None
+    try:
+        summary["followups_due"] = draft.release_due_followups(con)
+        con.commit()
+
+        found: list[dict] = []
+        for path in import_files or []:
+            rows = import_md.run(path)
+            log(f"import {path}: {len(rows)} rows")
+            found += rows
+
+        if not no_hunts and cfg["osm"]["enabled"] and only in (None, "osm"):
+            pairs = [(a, c) for a in cfg["discovery"]["areas"] for c in cfg["osm"]["categories"]]
+            for area, cat in _rotate(pairs, cfg["osm"]["per_run"], salt=3):
+                try:
+                    rows = osm.run(area, cat, cfg["osm"]["max_results"])
+                    log(f"osm {cat['tag']} in {area}: {len(rows)} without a website tag")
+                    found += rows
+                except Exception as e:  # network or Overpass busy: skip, try another day
+                    summary["errors"].append(f"osm {area} {cat['tag']}: {e}")
+                    log(f"osm {area} {cat['tag']} failed: {e}")
+
+        def save(rows):
+            for lead in rows:
+                _, new = db.upsert_lead(con, lead)
+                summary["new_leads" if new else "seen_again"] += 1
+            con.commit()
+
+        save(found)
+        outside.apply(con, cfg["agent"].get("outside_logs", []), log)
+
+        import os
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            raise NoKey()
+        claude = Claude(cfg, con, run_id)
+        if not no_hunts and only in (None, "web"):
+            hunts = cfg["hunts"]
+            areas = cfg["discovery"]["areas"]
+            for i, hunt in enumerate(_rotate(hunts, cfg["budget"]["hunts_per_run"])):
+                area = _rotate(areas, 1, salt=i)[0]
+                log(f"hunt {hunt['id']} ({area})")
+                try:
+                    rows = web_hunt.run_hunt(claude, cfg, hunt, area, log)
+                    log(f"  {len(rows)} leads recorded")
+                    save(rows)
+                except BudgetExceeded:
+                    raise
+                except Exception as e:
+                    summary["errors"].append(f"hunt {hunt['id']}: {e}")
+                    log(f"  hunt failed: {e}")
+
+        # Map leads with no phone or email: look up the public contact route (cheap, capped).
+        need = con.execute(
+            "SELECT * FROM leads WHERE tier IS NULL AND source_kind='maps' AND phone IS NULL AND email IS NULL "
+            "AND json_extract(facts,'$.enriched') IS NULL ORDER BY id DESC LIMIT ?",
+            (cfg["budget"]["enrich_per_run"],)).fetchall()
+        for r in need:
+            try:
+                c = web_hunt.enrich(claude, cfg, r)
+            except BudgetExceeded:
+                raise
+            except Exception as e:
+                summary["errors"].append(f"enrich {r['business']}: {e}")
+                continue
+            facts = json.loads(r["facts"] or "{}")
+            facts["enriched"] = date.today().isoformat()
+            if c:
+                if c["own_website"]:
+                    facts["own_website_found"] = c["own_website"]
+                if c["reviews"]:
+                    facts["reviews_shown"] = c["reviews"]
+                facts["contact_source"] = c["source_url"]
+                con.execute("UPDATE leads SET phone=COALESCE(phone, NULLIF(?,'')), email=COALESCE(email, NULLIF(?,'')), "
+                            "website=COALESCE(website, NULLIF(?,'')), found_text=found_text || ? WHERE id=?",
+                            (c["phone"], c["email"], c["own_website"],
+                             f" | Contact lookup ({c['source_url']}): {c['found_text']}", r["id"]))
+                db.log_event(con, r["id"], f"contact found via {c['source_url']}")
+            con.execute("UPDATE leads SET facts=? WHERE id=?", (json.dumps(facts, ensure_ascii=False), r["id"]))
+            con.commit()
+        log(f"contact lookups: {len(need)}")
+
+        summary["qualified"] = qualify.qualify_new(claude, cfg, con, log)
+        log(f"qualified {summary['qualified']}")
+
+        todo = con.execute(
+            "SELECT * FROM leads WHERE tier IN ('hot','maybe') AND stage='new' "
+            "AND id NOT IN (SELECT lead_id FROM drafts) "
+            "AND (phone IS NOT NULL OR email IS NOT NULL OR contact_url LIKE 'http%') "
+            "ORDER BY tier='hot' DESC, score DESC LIMIT ?",
+            (cfg["budget"]["drafts_per_run"],)).fetchall()
+        for r in todo:
+            try:
+                summary["drafted"] += 1 if draft.draft_for(claude, cfg, con, r) else 0
+            except BudgetExceeded:
+                raise
+            except Exception as e:
+                summary["errors"].append(f"draft {r['business']}: {e}")
+                log(f"  draft failed for {r['business']}: {e}")
+        log(f"drafted {summary['drafted']} leads")
+        status = "ok"
+    except NoKey:
+        summary["stopped"] = "no ANTHROPIC_API_KEY in .env"
+        log("No Claude API key: leads saved; qualifying and drafting wait for the key.")
+        status = "no_key"
+    except anthropic.AuthenticationError as e:
+        summary["stopped"] = f"Claude API key rejected: {e.status_code}"
+        log("Claude API key was rejected; check agents/sales-agent/.env")
+        status = "no_key"
+    except anthropic.BadRequestError as e:
+        if "credit balance" in str(e).lower():
+            summary["stopped"] = "Claude API credit balance too low"
+            log("STOPPED: the Claude Console organisation has no credit left.")
+            status = "capped"
+        else:
+            summary["errors"].append(repr(e))
+            log("run failed:\n" + traceback.format_exc())
+            status = "failed"
+    except BudgetExceeded as e:
+        summary["stopped"] = str(e)
+        log(f"STOPPED by spend cap: {e}")
+        status = "capped"
+    except Exception as e:
+        summary["errors"].append(repr(e))
+        log("run failed:\n" + traceback.format_exc())
+        status = "failed"
+
+    cost = claude.run_spent() if claude else 0.0
+    con.execute("UPDATE runs SET ended=?, status=?, cost_usd=?, summary=? WHERE id=?",
+                (db.now(), status, cost, json.dumps(summary), run_id))
+    con.commit()
+    out = report.write_snapshot(con, cfg)
+    log(f"run {run_id} {status}: US${cost:.3f}; {json.dumps(summary)}")
+    log(f"digest snapshot: {out}")
+    return 0 if status != "failed" else 1

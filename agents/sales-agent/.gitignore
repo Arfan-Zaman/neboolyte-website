@@ -1,0 +1,8 @@
+# Private: leads, drafts, spend, logs and keys never go in git (this repo is public)
+.env
+.venv/
+data/
+logs/
+digests/
+reports/
+__pycache__/

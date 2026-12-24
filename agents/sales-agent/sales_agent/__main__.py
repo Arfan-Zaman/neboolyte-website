@@ -1,0 +1,63 @@
+"""Command line: ./agent <command>
+
+  run                 the daily run (find, qualify, draft, write the digest)
+  run --import FILE   also import one of Arfan's research tables
+  run --no-hunts      only qualify/draft what is already stored (plus imports)
+  serve               open the live digest to approve, edit or skip
+  weekly              write this week's pipeline summary to reports/
+  status              counts, spend and the last run, in the terminal
+  stage ID STAGE      move a lead (new, contacted, replied, call_booked, won, lost)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from . import db, report
+from .run import load_config, run
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="agent", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--import", dest="imports", action="append", default=[])
+    r.add_argument("--no-hunts", action="store_true")
+    r.add_argument("--only", choices=["osm", "web"])
+    s = sub.add_parser("serve")
+    s.add_argument("--no-browser", action="store_true")
+    sub.add_parser("weekly")
+    sub.add_parser("status")
+    st = sub.add_parser("stage")
+    st.add_argument("lead_id", type=int)
+    st.add_argument("stage", choices=db.STAGES)
+    a = ap.parse_args()
+
+    if a.cmd == "run":
+        return run(only=a.only, import_files=a.imports, no_hunts=a.no_hunts)
+    cfg = load_config()
+    con = db.connect()
+    if a.cmd == "serve":
+        from .web import serve
+        serve(cfg, open_browser=not a.no_browser)
+    elif a.cmd == "weekly":
+        print(report.weekly(con))
+    elif a.cmd == "stage":
+        db.set_stage(con, a.lead_id, a.stage, "set from command line")
+        con.commit()
+    elif a.cmd == "status":
+        q = lambda sql: con.execute(sql).fetchall()
+        print("leads by tier:", {r[0]: r[1] for r in q("SELECT COALESCE(tier,'unqualified'), COUNT(*) FROM leads GROUP BY 1")})
+        print("leads by stage:", {r[0]: r[1] for r in q("SELECT stage, COUNT(*) FROM leads GROUP BY 1")})
+        print("drafts:", {r[0]: r[1] for r in q("SELECT status, COUNT(*) FROM drafts GROUP BY 1")})
+        print("spend this month: US$%.3f" % q("SELECT COALESCE(SUM(usd),0) FROM spend WHERE substr(ts,1,7)=strftime('%Y-%m','now','localtime')")[0][0])
+        last = q("SELECT * FROM runs ORDER BY id DESC LIMIT 1")
+        if last:
+            print("last run:", last[0]["started"], last[0]["status"], "US$%.3f" % (last[0]["cost_usd"] or 0),
+                  json.loads(last[0]["summary"] or "{}"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
