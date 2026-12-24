@@ -67,8 +67,9 @@ SCHEMA = {
         "day7": {"type": "string"},
         "why": {"type": "string", "description": "one line: which real detail from the lead the message uses"},
         "angle": {"type": "string", "enum": ANGLES, "description": "the one main hook of the first message"},
+        "first_arabic": {"type": "string", "description": "Arabic version of the first message, only when asked for; else empty"},
     },
-    "required": ["subject", "first", "day3", "day7", "why", "angle"],
+    "required": ["subject", "first", "day3", "day7", "why", "angle", "first_arabic"],
     "additionalProperties": False,
 }
 
@@ -104,14 +105,26 @@ def lead_facts(r) -> str:
     return json.dumps(data, ensure_ascii=False, indent=1)
 
 
+GULF = {"uae", "united arab emirates", "saudi arabia", "qatar", "kuwait", "bahrain", "oman"}
+
+
+def wants_arabic(r, ch: str) -> bool:
+    """An Arabic version is offered beside the English one for Gulf leads on channels Arfan sends by hand.
+    Autopilot emails stay in English: nobody on the team can yet check Arabic before it goes out."""
+    return (r["country"] or "").strip().lower() in GULF and ch in ("whatsapp", "phone", "listing")
+
+
 def _params(cfg: dict, r, con=None) -> tuple[str, str, dict]:
     ch = channel_for(r)
     facts = lead_facts(r)
+    ask_ar = ("\nAlso give first_arabic: the same first message in natural Gulf business Arabic (not a word-for-word "
+              "translation), same facts, Western digits, the business name as written, signed \"عرفان، Neboolyte\"."
+              if wants_arabic(r, ch) else "\nLeave first_arabic empty.")
     return ch, facts, dict(
         model=cfg["models"]["draft"], max_tokens=6000,
         system=[{"type": "text", "text": VOICE + (voice_examples(con, ch) if con is not None else ""),
                  "cache_control": {"type": "ephemeral"}}],
-        messages=[{"role": "user", "content": f"Channel: {ch}\nLead data:\n{facts}"}],
+        messages=[{"role": "user", "content": f"Channel: {ch}\nLead data:\n{facts}{ask_ar}"}],
         output_config={"effort": cfg["models"]["draft_effort"], "format": {"type": "json_schema", "schema": SCHEMA}})
 
 
@@ -128,6 +141,10 @@ def _store(con, r, ch: str, facts: str, d: dict) -> int:
             " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (r["id"], kind, ch, subj, body, d["why"], "\n".join(removed) or None,
              "pending" if kind == "first" else "waiting", due.isoformat() if due else None, db.now(), d.get("angle")))
+        if kind == "first" and (d.get("first_arabic") or "").strip():
+            # numbers in the Arabic text are checked against the lead data like any other draft
+            ar, _ = guard.clean(d["first_arabic"], facts)
+            con.execute("UPDATE drafts SET alt_body=? WHERE id=last_insert_rowid()", (ar,))
         n += 1
     db.log_event(con, r["id"], f"drafted {n} messages for {ch}")
     con.commit()

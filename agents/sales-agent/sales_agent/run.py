@@ -220,10 +220,11 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
         log(f"qualified {summary['qualified']}")
 
         todo = con.execute(
-            "SELECT * FROM leads WHERE tier IN ('hot','maybe') AND stage='new' "
+            "SELECT * FROM leads WHERE (tier IN ('hot','maybe') OR (json_extract(facts,'$.write_next') IS NOT NULL "
+            "AND COALESCE(tier,'') != 'excluded')) AND stage='new' "
             "AND id NOT IN (SELECT lead_id FROM drafts) "
             "AND (phone IS NOT NULL OR email IS NOT NULL OR contact_url LIKE 'http%') "
-            "ORDER BY tier='hot' DESC, score DESC LIMIT ?",
+            "ORDER BY json_extract(facts,'$.write_next') IS NOT NULL DESC, tier='hot' DESC, score DESC LIMIT ?",
             (cfg["budget"]["drafts_per_run"],)).fetchall()
         todo = [r for r in todo if not db.is_suppressed(con, r)]
         # Drafts that need Arfan's own hand (WhatsApp, calls, forms) must not pile up unread; emails go out by

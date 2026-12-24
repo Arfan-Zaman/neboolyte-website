@@ -106,6 +106,8 @@ def apply_actions(con, cfg: dict, actions: list[dict], log, brain=None) -> list[
                         f["body"] = p["body"]
                     if "subject" in p:
                         f["subject"] = p["subject"]
+                    if "alt_body" in p:
+                        f["alt_body"] = p["alt_body"]
                     web.handle_act(con, f)
             elif kind == "stage":
                 web.handle_stage(con, {"lead_id": a["target_id"], "stage": p.get("stage"), "value": p.get("value"),
@@ -120,6 +122,15 @@ def apply_actions(con, cfg: dict, actions: list[dict], log, brain=None) -> list[
                 if st and st["stage"] in ("new", "contacted"):
                     web.handle_stage(con, {"lead_id": lid, "stage": "replied"})
                 result = draft.reply(brain(), cfg, con, lid, p.get("text", ""))
+            elif kind == "prioritise":
+                lid = int(a["target_id"])
+                row = con.execute("SELECT facts FROM leads WHERE id=?", (lid,)).fetchone()
+                if row:
+                    f2 = json.loads(row["facts"] or "{}")
+                    f2["write_next"] = db.now()[:10]
+                    con.execute("UPDATE leads SET facts=? WHERE id=?", (json.dumps(f2, ensure_ascii=False), lid))
+                    db.log_event(con, lid, "moved to the front by Arfan: write to this one next")
+                    result = "at the front of the next run"
             elif kind == "edit_lead":
                 lid = int(a["target_id"])
                 for f in ("phone", "email", "website", "person"):

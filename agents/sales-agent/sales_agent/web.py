@@ -40,6 +40,8 @@ def handle_act(con, f: dict) -> None:
                     (d["channel"], d["kind"], d["body"], body, t))
     if action == "save":
         con.execute("UPDATE drafts SET body=?, subject=? WHERE id=?", (body, subject, did))
+        if "alt_body" in f:
+            con.execute("UPDATE drafts SET alt_body=? WHERE id=?", (f["alt_body"], did))
     elif action == "approve":
         con.execute("UPDATE drafts SET body=?, subject=?, status='approved', decided=? WHERE id=?", (body, subject, t, did))
         db.log_event(con, d["lead_id"], f"draft {did} approved")

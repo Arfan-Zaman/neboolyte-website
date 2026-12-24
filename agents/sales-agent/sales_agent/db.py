@@ -128,8 +128,10 @@ def connect() -> sqlite3.Connection:
     for col, typ in (("brief", "TEXT"), ("deal_value", "REAL"), ("close_reason", "TEXT")):
         if col not in lc:
             con.execute(f"ALTER TABLE leads ADD COLUMN {col} {typ}")
-    if "angle" not in {c[1] for c in con.execute("PRAGMA table_info(drafts)")}:
-        con.execute("ALTER TABLE drafts ADD COLUMN angle TEXT")
+    dc = {c[1] for c in con.execute("PRAGMA table_info(drafts)")}
+    for col in ("angle", "alt_body"):
+        if col not in dc:
+            con.execute(f"ALTER TABLE drafts ADD COLUMN {col} TEXT")
     return con
 
 
