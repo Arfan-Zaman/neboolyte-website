@@ -230,7 +230,8 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
 
         # Map leads with no phone or email: look up the public contact route (cheap, capped).
         need = con.execute(
-            "SELECT * FROM leads WHERE tier IS NULL AND source_kind IN ('maps','directory','opening','job') "
+            "SELECT * FROM leads WHERE (tier IS NULL OR (:no_cold AND tier IN ('hot','maybe') AND stage='new')) "
+            "AND source_kind IN ('maps','directory','opening','job') "
             "AND phone IS NULL AND (email IS NULL OR :no_cold) "
             "AND json_extract(facts,'$.enriched') IS NULL ORDER BY id DESC LIMIT :n",
             {"n": cfg["budget"]["enrich_per_run"], "no_cold": 0 if draft.COLD_EMAIL else 1}).fetchall()
