@@ -13,7 +13,7 @@ const SA_SCHEMA = 2;
 const SA_STAGES = ['new' => 'New', 'contacted' => 'Contacted', 'replied' => 'Replied', 'call_booked' => 'Call booked', 'won' => 'Won', 'lost' => 'Lost'];
 const SA_TIERS = ['hot' => 'Hot', 'maybe' => 'Maybe', 'park' => 'Park', 'excluded' => 'Excluded'];
 const SA_DIMS = ['fit' => 'Fit', 'urgency' => 'Urgency', 'ability_to_pay' => 'Can pay', 'untapped' => 'Untapped'];
-const SA_CH = ['whatsapp' => 'WhatsApp', 'email' => 'Email', 'forum_reply' => 'Public reply', 'tender_form' => 'Tender reply', 'listing' => 'Through their listing', 'linkedin_manual' => 'LinkedIn, by hand', 'phone' => 'Phone call'];
+const SA_CH = ['whatsapp' => 'WhatsApp', 'email' => 'Email', 'forum_reply' => 'Public reply', 'tender_form' => 'Tender reply', 'listing' => 'Through their listing', 'linkedin_manual' => 'LinkedIn, by hand', 'phone' => 'Phone call (your script)'];
 const SA_KIND = ['first' => 'First message', 'day3' => 'Follow-up, day 3', 'day7' => 'Follow-up, day 7', 'reply' => 'Your answer'];
 
 function sa_migrate(): void {
@@ -151,6 +151,9 @@ function sa_apply_local(array $a): void {
                 }
                 break;
         }
+    } elseif ($a['kind'] === 'suppress') {
+        q("UPDATE sa_leads SET stage = 'lost', next_follow_up = NULL, notes = 'Do not contact' WHERE id = ?", [(int) $a['target_id']]);
+        q("UPDATE sa_drafts SET status = 'skipped' WHERE lead_id = ? AND status IN ('pending','waiting','approved')", [(int) $a['target_id']]);
     } elseif ($a['kind'] === 'reply') {
         q("UPDATE sa_leads SET stage = 'replied', next_follow_up = NULL WHERE id = ? AND stage IN ('new','contacted')", [(int) $a['target_id']]);
         q("UPDATE sa_drafts SET status = 'skipped' WHERE lead_id = ? AND kind IN ('day3','day7') AND status IN ('waiting','pending')", [(int) $a['target_id']]);
@@ -205,6 +208,14 @@ function sa_send_link(array $d): ?array {
     if (in_array($d['channel'], ['forum_reply', 'tender_form', 'listing'], true) && str_starts_with((string) $d['contact_url'], 'http')) return [$d['contact_url'], 'Open the page'];
     if ($d['channel'] === 'phone' && $d['phone']) return ['tel:' . $d['phone'], 'Call ' . $d['phone']];
     return null;
+}
+/** Their local time and whether now is a fair hour to message or call. Only for countries we can place. */
+function sa_when(array $l): string {
+    $tz = ['UAE' => 'Asia/Dubai', 'United Arab Emirates' => 'Asia/Dubai', 'Australia' => 'Australia/Sydney', 'UK' => 'Europe/London', 'United Kingdom' => 'Europe/London', 'England' => 'Europe/London', 'India' => 'Asia/Kolkata', 'Bangladesh' => 'Asia/Dhaka', 'Saudi Arabia' => 'Asia/Riyadh', 'Qatar' => 'Asia/Qatar'][trim((string) ($l['country'] ?? ''))] ?? null;
+    if (!$tz) return '';
+    $now = new DateTime('now', new DateTimeZone($tz)); $h = (int) $now->format('G'); $dow = (int) $now->format('N');
+    $ok = $h >= 9 && $h < 18 && $dow !== 7;
+    return '<p class="sa-when' . ($ok ? '' : ' off') . '">Their time now: <b>' . $now->format('D g:i a') . '</b> · ' . ($ok ? 'a fair time to reach them' : 'outside 9 am to 6 pm or a Sunday: approve now, send later') . '</p>';
 }
 function sa_next(array $l, ?array $d): string {
     if ($d && $d['status'] === 'pending') return $d['kind'] === 'first' ? 'Draft to approve' : 'Follow-up due';
@@ -278,6 +289,7 @@ function app_sales(): void {
         echo '<form method="post" action="' . url('sales') . '" class="card sa-focus" id="sa-focus">' . csrf_field() . '<input type="hidden" name="draft_id" value="' . (int) $d['id'] . '"><input type="hidden" name="next" value="' . (int) $next . '">';
         echo '<p class="crumb">' . e(strtoupper(SA_KIND[$d['kind']] ?? $d['kind'])) . ' · ' . ($cur + 1) . ' OF ' . count($queue) . '</p>';
         echo '<div class="sa-fh"><div><h2>' . e($d['business']) . '</h2><p class="muted small">' . e(sa_where($d)) . ' · found via ' . e(sa_src($d['source'])) . ' · ' . $src . '</p></div><a class="btn" href="' . url('sales-lead', ['id' => $d['lead_id']]) . '">Lead details</a></div>';
+        echo sa_when($d);
         if ($d['kind'] === 'first') {
             echo '<div class="sa-ev">';
             foreach (SA_DIMS as $k => $name) { $v = $dims[$k] ?? []; echo ($v['score'] ?? null) === null ? '<span class="u"><b>' . e($name) . '</b> unknown</span>' : '<span><b>' . e($name) . ' ' . (int) $v['score'] . '/3</b> “' . e(sa_evidence((string) ($v['evidence'] ?? ''))) . '”</span>'; }
@@ -376,6 +388,7 @@ function app_sales_lead(): void {
     if (is_post() && can_edit()) {
         $theirs = trim((string) ($_POST['their_reply'] ?? ''));
         if ($theirs !== '') { sa_queue('reply', $id, 'received', ['text' => mb_substr($theirs, 0, 4000)]); flash('Saved. The agent drafts your answer; it appears in Today within about 10 minutes.'); redirect('sales-lead', ['id' => $id]); }
+        if (($_POST['what'] ?? '') === 'suppress') { sa_queue('suppress', $id, 'add', ['reason' => mb_substr(trim((string) ($_POST['reason'] ?? '')), 0, 200) ?: 'asked not to be contacted']); flash('Added to the do-not-contact list. The agent will never draft for this business again.'); redirect('sales-lead', ['id' => $id]); }
         if (($_POST['what'] ?? '') === 'brief') { sa_queue('brief', $id, 'write'); flash('The agent is writing the call brief. It appears here within about 10 minutes.'); redirect('sales-lead', ['id' => $id]); }
         $stage = (string) ($_POST['stage'] ?? '');
         if (isset(SA_STAGES[$stage])) { sa_queue('stage', $id, 'set', ['stage' => $stage, 'note' => mb_substr(trim((string) ($_POST['note'] ?? '')), 0, 300)]); flash('Stage saved.'); }
@@ -386,7 +399,7 @@ function app_sales_lead(): void {
     $sig = json_decode((string) $l['signals'], true) ?: []; $dims = $sig['dims'] ?? []; $facts = array_filter(json_decode((string) $l['facts'], true) ?: [], fn ($v) => $v !== null && $v !== '');
     $drafts = q('SELECT * FROM sa_drafts WHERE lead_id = ? ORDER BY id', [$id])->fetchAll();
     $events = q('SELECT ts, what FROM sa_events WHERE lead_id = ? ORDER BY ts, id', [$id])->fetchAll();
-    $acts = q('SELECT at, kind, action, payload, acked_at FROM sa_actions WHERE (kind IN (\'stage\',\'reply\',\'brief\') AND target_id = ?) OR (kind = \'draft\' AND target_id IN (SELECT id FROM sa_drafts WHERE lead_id = ?)) ORDER BY id', [$id, $id])->fetchAll();
+    $acts = q('SELECT at, kind, action, payload, acked_at FROM sa_actions WHERE (kind IN (\'stage\',\'reply\',\'brief\',\'suppress\') AND target_id = ?) OR (kind = \'draft\' AND target_id IN (SELECT id FROM sa_drafts WHERE lead_id = ?)) ORDER BY id', [$id, $id])->fetchAll();
     $isUrl = str_starts_with((string) $l['source_url'], 'http');
 
     sa_head($l['business'] . ' · Sales agent', 'sales-leads');
@@ -424,6 +437,7 @@ function app_sales_lead(): void {
     echo '<h2>Messages</h2>';
     if (!$drafts) echo '<p class="muted small">No drafts yet.' . ($l['stage'] === 'new' ? ' The agent writes them for the best leads each run.' : '') . '</p>';
     foreach ($drafts as $d) echo '<div class="sa-msg"><p class="h">' . e(SA_KIND[$d['kind']] ?? $d['kind']) . ' · ' . e(SA_CH[$d['channel']] ?? $d['channel']) . ' · <b>' . e($d['status']) . '</b>' . ($d['due'] ? ' · due ' . e(date('j M', strtotime($d['due']))) : '') . ($d['status'] === 'pending' ? ' · <a href="' . url('sales', ['d' => $d['id']]) . '">open in Today</a>' : '') . '</p>' . ($d['subject'] ? '<p><b>' . e($d['subject']) . '</b></p>' : '') . '<p class="b">' . nl2br(e($d['body'])) . '</p></div>';
+    if (can_edit() && !str_starts_with((string) $l['notes'], 'Do not contact')) echo '<form method="post" action="' . url('sales-lead', ['id' => $id]) . '" class="sa-inline">' . csrf_field() . '<input type="hidden" name="what" value="suppress"><input name="reason" placeholder="Reason (optional)" maxlength="200"><button class="btn bad" data-confirm="Never contact this business again? This closes the lead and blocks future drafts.">Do not contact</button></form>';
     echo '<h2 class="sa-h2">History</h2><ol class="timeline sa-tl">';
     foreach ($events as $ev) echo '<li><time>' . e(date('j M, H:i', strtotime($ev['ts']))) . '</time> ' . e($ev['what']) . '</li>';
     foreach ($acts as $a) if (!$a['acked_at']) echo '<li><time>' . e(local_time($a['at'], 'j M, g:i a')) . '</time> ' . e((['stage' => 'stage set here', 'reply' => 'their reply saved here', 'brief' => 'call brief requested'][$a['kind']] ?? 'draft ' . $a['action'] . ' here') . ', waiting for the agent to sync') . '</li>';
@@ -513,6 +527,7 @@ function app_sales_agent(): void {
     if (!$queued) echo '<p class="muted small">Nothing requested yet.</p>';
     else { echo '<table class="tbl dense"><thead><tr><th>When</th><th>Request</th><th>Status</th></tr></thead><tbody>'; foreach ($queued as $a) { $p = json_decode((string) $a['payload'], true) ?: []; $label = ['run_now' => 'Run now', 'hunt' => 'Hunt: ' . ($p['brief'] ?? ''), 'add_lead' => 'Add lead: ' . ($p['business'] ?? '')][$a['kind']] ?? $a['kind']; echo '<tr><td class="mono small">' . e(local_time($a['at'], 'j M, g:i a')) . '</td><td>' . e(mb_strimwidth($label, 0, 120, '…')) . '</td><td>' . ($a['acked_at'] ? '<span class="badge">done' . ($a['result'] && $a['result'] !== 'ok' ? ': ' . e($a['result']) : '') . '</span>' : '<span class="badge warn">waiting for the agent</span>') . '</td></tr>'; } echo '</tbody></table>'; }
     echo '</section>';
+    echo '<section class="card"><h2>Reaching people fairly</h2><ul class="sa-ul"><li>One message to one business, sent by you. Never bulk, never automated.</li><li>Stop at the first no. Press “Do not contact” on the lead, or paste their reply: a clear no adds them to the list automatically.</li><li>WhatsApp\'s business rules expect people to have opted in. A single, relevant, polite first message is the most a cold contact should get; if they do not answer the two follow-ups, the agent stops.</li><li>UAE: call or message between 9 am and 6 pm their time, from a business number. The Today page shows their local time.</li><li>Emails always say who you are and how to say no.</li></ul></section>';
     echo '<section class="card"><h2>How it works</h2><p class="muted small">The agent runs on Arfan\'s Mac. Every morning it searches public pages (never LinkedIn or anything behind a login), OpenStreetMap and your own lists, checks every claim against its source, and writes drafts. It syncs here after each run and every ten minutes, picking up what you decide on these pages. Nothing is ever sent for you: approved messages open in WhatsApp or Mail for you to send.</p></section>';
     sa_foot();
 }
