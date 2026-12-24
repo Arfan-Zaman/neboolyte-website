@@ -374,7 +374,8 @@ ENQUIRY_ASK = (
     "They wrote to us first, through the form on neboolyte.com, and nobody has answered them yet. Write Arfan's first "
     "answer: thank them in a few words, answer what they asked, and make the next step easy (two call times to pick "
     "from, or neboolyte.com/book). If they left no message, ask the one question he needs in order to help. Say nothing "
-    "about their business beyond what they wrote themselves. If the lead data has from_the_form_or_growth_check with a "
+    "about their business beyond what they wrote themselves. They asked to hear from him, so leave out any line about "
+    "stopping or not writing again. If the lead data has from_the_form_or_growth_check with a "
     "growth score or diagnosis, that is the result our own Growth Check tool gave them: he may refer to it as 'your "
     "Growth Check', never as something he has checked himself. subject is only for email: short and plain, such as "
     "'Your enquiry to Neboolyte'; else empty.")
@@ -391,7 +392,7 @@ def reply(claude, cfg: dict, con, lead_id: int, their_text: str, *, channel: str
     last = con.execute("SELECT channel FROM drafts WHERE lead_id=? AND status='sent' ORDER BY decided DESC LIMIT 1", (lead_id,)).fetchone()
     ch = channel or (last["channel"] if last else channel_for(r))
     facts, convo = lead_facts(r), thread(con, lead_id)
-    ask = (f"Channel: {ch}\nLead data:\n{facts}\n\nConversation so far:\n{convo}\n\n" + (ENQUIRY_ASK if enquiry else
+    ask = (f"Today is {date.today():%A %d %B %Y}.\nChannel: {ch}\nLead data:\n{facts}\n\nConversation so far:\n{convo}\n\n" + (ENQUIRY_ASK if enquiry else
            "Write Arfan's answer to their latest message. subject is only for email (keep the thread's subject or 'Re: ...'); else empty."))
     resp = claude.create(step="reply", model=cfg["models"]["draft"], effort=cfg["models"]["draft_effort"],
                          max_tokens=4000, est_input=3500, fallback=True,
