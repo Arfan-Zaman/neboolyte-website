@@ -66,7 +66,7 @@ def main() -> int:
             elif a.cmd == "backup-pull":
                 i = backup.pull(cfg)
                 print(f"{stamp} copied {i['name']} from the server: {i['leads']} leads, {i['drafts']} drafts, "
-                      f"{i['bytes'] // 1024} KB, opens cleanly; {i['kept']} days kept in {Path(i['path']).parent}")
+                      f"{i['bytes'] // 1024} KB, opens cleanly; {i['kept']} day{'' if i['kept'] == 1 else 's'} kept in {Path(i['path']).parent}")
             else:
                 i = backup.restore(Path(a.file).expanduser())
                 print(f"{stamp} restored: {i['leads']} leads, {i['drafts']} drafts, {i['do_not_contact']} on the do-not-contact list.")
