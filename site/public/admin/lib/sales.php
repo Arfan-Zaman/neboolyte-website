@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const SA_SCHEMA = 1;
+const SA_SCHEMA = 2;
 const SA_STAGES = ['new' => 'New', 'contacted' => 'Contacted', 'replied' => 'Replied', 'call_booked' => 'Call booked', 'won' => 'Won', 'lost' => 'Lost'];
 const SA_TIERS = ['hot' => 'Hot', 'maybe' => 'Maybe', 'park' => 'Park', 'excluded' => 'Excluded'];
 const SA_DIMS = ['fit' => 'Fit', 'urgency' => 'Urgency', 'ability_to_pay' => 'Can pay', 'untapped' => 'Untapped'];
 const SA_CH = ['whatsapp' => 'WhatsApp', 'email' => 'Email', 'forum_reply' => 'Public reply', 'tender_form' => 'Tender reply', 'listing' => 'Through their listing', 'linkedin_manual' => 'LinkedIn, by hand', 'phone' => 'Phone call'];
-const SA_KIND = ['first' => 'First message', 'day3' => 'Follow-up, day 3', 'day7' => 'Follow-up, day 7'];
+const SA_KIND = ['first' => 'First message', 'day3' => 'Follow-up, day 3', 'day7' => 'Follow-up, day 7', 'reply' => 'Your answer'];
 
 function sa_migrate(): void {
     if ((int) setting('sales_schema', '0') >= SA_SCHEMA) return;
@@ -52,6 +52,7 @@ function sa_migrate(): void {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
     ];
     foreach ($sql as $s) nb_db()->exec($s);
+    try { nb_db()->exec('ALTER TABLE sa_leads ADD COLUMN brief MEDIUMTEXT NULL'); } catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; }
     setting_set('sales_schema', (string) SA_SCHEMA);
 }
 
@@ -99,7 +100,7 @@ function sales_sync(): never {
         foreach ((array) ($in['ack'] ?? []) as $ack) {
             q('UPDATE sa_actions SET acked_at = ?, result = ? WHERE id = ?', [now(), mb_substr((string) ($ack['result'] ?? 'ok'), 0, 255), (int) ($ack['id'] ?? 0)]);
         }
-        $leadCols = ['id', 'business', 'person', 'sector', 'city', 'country', 'market', 'source', 'source_kind', 'source_url', 'found_text', 'website', 'phone', 'email', 'contact_url', 'facts', 'signals', 'fit', 'urgency', 'ability_to_pay', 'untapped', 'score', 'tier', 'tier_reason', 'stage', 'next_follow_up', 'notes', 'first_seen', 'last_seen', 'updated'];
+        $leadCols = ['id', 'business', 'person', 'sector', 'city', 'country', 'market', 'source', 'source_kind', 'source_url', 'found_text', 'website', 'phone', 'email', 'contact_url', 'facts', 'signals', 'fit', 'urgency', 'ability_to_pay', 'untapped', 'score', 'tier', 'tier_reason', 'stage', 'next_follow_up', 'notes', 'first_seen', 'last_seen', 'updated', 'brief'];
         sa_upsert('sa_leads', $leadCols, (array) ($in['leads'] ?? []));
         sa_upsert('sa_drafts', ['id', 'lead_id', 'kind', 'channel', 'subject', 'body', 'why', 'guard_notes', 'status', 'due', 'created', 'decided'], (array) ($in['drafts'] ?? []));
         sa_upsert('sa_events', ['id', 'lead_id', 'ts', 'what'], (array) ($in['events'] ?? []));
@@ -150,6 +151,9 @@ function sa_apply_local(array $a): void {
                 }
                 break;
         }
+    } elseif ($a['kind'] === 'reply') {
+        q("UPDATE sa_leads SET stage = 'replied', next_follow_up = NULL WHERE id = ? AND stage IN ('new','contacted')", [(int) $a['target_id']]);
+        q("UPDATE sa_drafts SET status = 'skipped' WHERE lead_id = ? AND kind IN ('day3','day7') AND status IN ('waiting','pending')", [(int) $a['target_id']]);
     } elseif ($a['kind'] === 'stage' && isset(SA_STAGES[$p['stage'] ?? ''])) {
         q('UPDATE sa_leads SET stage = ? WHERE id = ?', [$p['stage'], (int) $a['target_id']]);
         if ($p['stage'] !== 'contacted') q("UPDATE sa_drafts SET status = 'skipped' WHERE lead_id = ? AND kind != 'first' AND status IN ('waiting','pending')", [(int) $a['target_id']]);
@@ -231,17 +235,17 @@ function app_sales(): void {
         redirect('sales', $next ? ['d' => $next] : []);
     }
     $draftCols = 'd.*, l.business, l.sector, l.city, l.country, l.source, l.source_url, l.phone, l.email, l.contact_url, l.tier, l.score, l.signals, l.fit, l.urgency, l.ability_to_pay, l.untapped';
-    $queue = q("SELECT $draftCols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status IN ('pending','redrafting') ORDER BY d.kind != 'first', l.tier = 'hot' DESC, l.score DESC, d.id")->fetchAll();
+    $queue = q("SELECT $draftCols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status IN ('pending','redrafting') ORDER BY d.kind = 'reply' DESC, d.kind != 'first', l.tier = 'hot' DESC, l.score DESC, d.id")->fetchAll();
     $ready = q("SELECT $draftCols FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.status = 'approved' ORDER BY d.decided")->fetchAll();
     $talking = q("SELECT id, business, stage, next_follow_up FROM sa_leads WHERE stage IN ('replied','call_booked') ORDER BY updated DESC")->fetchAll();
     $hotNew = q("SELECT l.id, l.business, l.sector, l.city, l.phone, l.email, l.contact_url FROM sa_leads l WHERE l.tier = 'hot' AND l.stage = 'new' AND NOT EXISTS (SELECT 1 FROM sa_drafts d WHERE d.lead_id = l.id) ORDER BY l.score DESC LIMIT 8")->fetchAll();
     $stage = []; foreach (q('SELECT stage, COUNT(*) n FROM sa_leads GROUP BY stage')->fetchAll() as $r) $stage[$r['stage']] = (int) $r['n'];
-    $firsts = count(array_filter($queue, fn ($d) => $d['kind'] === 'first')); $fups = count($queue) - $firsts;
+    $firsts = count(array_filter($queue, fn ($d) => $d['kind'] === 'first')); $answers = count(array_filter($queue, fn ($d) => $d['kind'] === 'reply')); $fups = count($queue) - $firsts - $answers;
     $n = count($queue) + count($ready);
 
     sa_head('Sales agent', 'sales');
     echo '<header class="sa-h"><div><p class="crumb">SALES AGENT / TODAY / ' . e(local_time(now(), 'D j M')) . '</p><h1>' . ($n ? 'Today. ' . $n . ' thing' . ($n === 1 ? ' needs' : 's need') . ' you.' : 'Today. Nothing waiting.') . '</h1></div>';
-    echo '<div class="stats"><div class="stat"><span>To approve</span><strong>' . $firsts . '</strong></div><div class="stat"><span>Follow-ups due</span><strong>' . $fups . '</strong></div><div class="stat"><span>Ready to send</span><strong>' . count($ready) . '</strong></div><div class="stat"><span>Replies</span><strong>' . ($stage['replied'] ?? 0) . '</strong></div><div class="stat"><span>Calls booked</span><strong>' . ($stage['call_booked'] ?? 0) . '</strong></div></div></header>';
+    echo '<div class="stats"><div class="stat"><span>Replies to answer</span><strong>' . $answers . '</strong></div><div class="stat"><span>To approve</span><strong>' . $firsts . '</strong></div><div class="stat"><span>Follow-ups due</span><strong>' . $fups . '</strong></div><div class="stat"><span>Ready to send</span><strong>' . count($ready) . '</strong></div><div class="stat"><span>Replies</span><strong>' . ($stage['replied'] ?? 0) . '</strong></div><div class="stat"><span>Calls booked</span><strong>' . ($stage['call_booked'] ?? 0) . '</strong></div></div></header>';
 
     if ($ready) {
         echo '<section class="sa-send"><h2>Approved. Send these yourself, then mark them sent.</h2>';
@@ -261,11 +265,11 @@ function app_sales(): void {
         if ($cur === null) $cur = 0;
         $d = $queue[$cur]; $next = $queue[$cur + 1]['id'] ?? ($queue[$cur - 1]['id'] ?? 0);
         echo '<section class="sa-grid"><nav class="sa-queue card" aria-label="Drafts">';
-        foreach (['first' => 'First messages', 'f' => 'Follow-ups due'] as $grp => $label) {
-            $items = array_filter($queue, fn ($x) => $grp === 'first' ? $x['kind'] === 'first' : $x['kind'] !== 'first');
+        foreach (['reply' => 'Replies to answer', 'first' => 'First messages', 'f' => 'Follow-ups due'] as $grp => $label) {
+            $items = array_filter($queue, fn ($x) => $grp === 'f' ? !in_array($x['kind'], ['first', 'reply'], true) : $x['kind'] === $grp);
             if (!$items) continue;
             echo '<p class="sa-ql">' . e($label) . ' <span>' . count($items) . '</span></p>';
-            foreach ($items as $i => $x) echo '<a href="' . url('sales', ['d' => $x['id']]) . '" class="sa-qi' . ($x['status'] === 'redrafting' ? ' busy' : '') . '"' . ($i === $cur ? ' aria-current="true"' : '') . ' data-i="' . $i . '"><b>' . sa_tier($x['tier']) . ' ' . e($x['business']) . '</b><small>' . e(SA_CH[$x['channel']] ?? $x['channel']) . ($x['kind'] !== 'first' ? ' · ' . e(SA_KIND[$x['kind']]) : '') . ($x['status'] === 'redrafting' ? ' · rewriting' : '') . '</small></a>';
+            foreach ($items as $i => $x) echo '<a href="' . url('sales', ['d' => $x['id']]) . '" class="sa-qi' . ($x['status'] === 'redrafting' ? ' busy' : '') . '"' . ($i === $cur ? ' aria-current="true"' : '') . ' data-i="' . $i . '"><b>' . sa_tier($x['tier']) . ' ' . e($x['business']) . '</b><small>' . e(SA_CH[$x['channel']] ?? $x['channel']) . (!in_array($x['kind'], ['first', 'reply'], true) ? ' · ' . e(SA_KIND[$x['kind']]) : '') . ($x['status'] === 'redrafting' ? ' · rewriting' : '') . '</small></a>';
         }
         echo '</nav>';
 
@@ -279,11 +283,15 @@ function app_sales(): void {
             foreach (SA_DIMS as $k => $name) { $v = $dims[$k] ?? []; echo ($v['score'] ?? null) === null ? '<span class="u"><b>' . e($name) . '</b> unknown</span>' : '<span><b>' . e($name) . ' ' . (int) $v['score'] . '/3</b> “' . e(sa_evidence((string) ($v['evidence'] ?? ''))) . '”</span>'; }
             echo '</div>';
         }
+        if ($d['kind'] === 'reply') {
+            $theirs = qv("SELECT what FROM sa_events WHERE lead_id = ? AND what LIKE 'they replied: %' ORDER BY ts DESC, id DESC LIMIT 1", [$d['lead_id']]);
+            if ($theirs) echo '<div class="sa-theirs"><span class="cap">They wrote</span><p>' . nl2br(e(substr((string) $theirs, 14))) . '</p></div>';
+        }
         $busy = $d['status'] === 'redrafting';
         if ($d['channel'] === 'whatsapp') echo '<div class="sa-stage wa"><span class="cap">WhatsApp · to ' . e($d['phone']) . '</span><div class="sa-bubble"><textarea name="body" data-grow aria-label="Message"' . ($busy ? ' readonly' : '') . '>' . e($d['body']) . '</textarea><span class="tick">preview</span></div></div>';
         elseif ($d['channel'] === 'email') echo '<div class="sa-stage mail"><span class="cap">Email · from hello@neboolyte.com</span><div class="sa-mail"><p><span>To</span>' . e($d['email']) . '</p><p><span>Subject</span><input name="subject" value="' . e($d['subject']) . '"></p><textarea name="body" data-grow aria-label="Message"' . ($busy ? ' readonly' : '') . '>' . e($d['body']) . '</textarea></div></div>';
         else echo '<div class="sa-stage plain"><span class="cap">' . e(SA_CH[$d['channel']] ?? $d['channel']) . '</span><textarea name="body" data-grow aria-label="Message"' . ($busy ? ' readonly' : '') . '>' . e($d['body']) . '</textarea></div>';
-        echo '<p class="muted small">Built from: ' . e($d['why']) . '</p>';
+        echo '<p class="muted small">' . ($d['kind'] === 'reply' ? '' : 'Built from: ') . e($d['why']) . '</p>';
         if ($d['guard_notes']) echo '<p class="sa-guard">Fact guard removed: ' . e($d['guard_notes']) . '</p>';
         if ($busy) echo '<p class="sa-guard ok">The agent is rewriting this one. It comes back here within about 10 minutes.</p>';
         elseif (can_edit()) {
@@ -366,6 +374,9 @@ function app_sales_lead(): void {
     sa_migrate();
     $id = (int) ($_GET['id'] ?? 0);
     if (is_post() && can_edit()) {
+        $theirs = trim((string) ($_POST['their_reply'] ?? ''));
+        if ($theirs !== '') { sa_queue('reply', $id, 'received', ['text' => mb_substr($theirs, 0, 4000)]); flash('Saved. The agent drafts your answer; it appears in Today within about 10 minutes.'); redirect('sales-lead', ['id' => $id]); }
+        if (($_POST['what'] ?? '') === 'brief') { sa_queue('brief', $id, 'write'); flash('The agent is writing the call brief. It appears here within about 10 minutes.'); redirect('sales-lead', ['id' => $id]); }
         $stage = (string) ($_POST['stage'] ?? '');
         if (isset(SA_STAGES[$stage])) { sa_queue('stage', $id, 'set', ['stage' => $stage, 'note' => mb_substr(trim((string) ($_POST['note'] ?? '')), 0, 300)]); flash('Stage saved.'); }
         redirect('sales-lead', ['id' => $id]);
@@ -375,7 +386,7 @@ function app_sales_lead(): void {
     $sig = json_decode((string) $l['signals'], true) ?: []; $dims = $sig['dims'] ?? []; $facts = array_filter(json_decode((string) $l['facts'], true) ?: [], fn ($v) => $v !== null && $v !== '');
     $drafts = q('SELECT * FROM sa_drafts WHERE lead_id = ? ORDER BY id', [$id])->fetchAll();
     $events = q('SELECT ts, what FROM sa_events WHERE lead_id = ? ORDER BY ts, id', [$id])->fetchAll();
-    $acts = q('SELECT at, kind, action, payload, acked_at FROM sa_actions WHERE (kind = \'stage\' AND target_id = ?) OR (kind = \'draft\' AND target_id IN (SELECT id FROM sa_drafts WHERE lead_id = ?)) ORDER BY id', [$id, $id])->fetchAll();
+    $acts = q('SELECT at, kind, action, payload, acked_at FROM sa_actions WHERE (kind IN (\'stage\',\'reply\',\'brief\') AND target_id = ?) OR (kind = \'draft\' AND target_id IN (SELECT id FROM sa_drafts WHERE lead_id = ?)) ORDER BY id', [$id, $id])->fetchAll();
     $isUrl = str_starts_with((string) $l['source_url'], 'http');
 
     sa_head($l['business'] . ' · Sales agent', 'sales-leads');
@@ -399,12 +410,23 @@ function app_sales_lead(): void {
     echo '<p class="muted small">' . e($l['tier_reason']) . (!empty($sig['angle']) ? ' · ' . e($sig['angle']) : '') . '</p>';
     if ($facts) { echo '<h2 class="sa-h2">Checked facts</h2><dl class="kv">'; foreach ($facts as $k => $v) echo '<dt>' . e(str_replace('_', ' ', (string) $k)) . '</dt><dd>' . e(is_scalar($v) ? (string) $v : json_encode($v)) . '</dd>'; echo '</dl>'; }
     if ($l['notes']) echo '<p class="muted small">Note: ' . e($l['notes']) . '</p>';
-    echo '</article><article class="card"><h2>Messages</h2>';
+    echo '</article><article class="card">';
+    $brief = json_decode((string) ($l['brief'] ?? ''), true);
+    if (is_array($brief)) {
+        echo '<h2>Call brief</h2><p>' . e($brief['summary'] ?? '') . '</p>';
+        foreach (['what_we_know' => 'What we know', 'to_check_on_the_call' => 'To check on the call (not confirmed)', 'questions_to_ask' => 'Questions to ask', 'watch_outs' => 'Watch out for'] as $k => $t) { if (!empty($brief[$k])) { echo '<h3 class="sa-h3">' . e($t) . '</h3><ul class="sa-ul">'; foreach ((array) $brief[$k] as $x) echo '<li>' . e($x) . '</li>'; echo '</ul>'; } }
+        echo '<h3 class="sa-h3">What to offer</h3><p>' . e($brief['what_to_offer'] ?? '') . '</p><h3 class="sa-h3">How to open</h3><blockquote class="sa-quote">' . e($brief['opening_line'] ?? '') . '</blockquote><hr class="sa-hr">';
+    }
+    if (can_edit()) {
+        echo '<h2>They replied?</h2><form method="post" action="' . url('sales-lead', ['id' => $id]) . '" class="sa-form">' . csrf_field() . '<textarea name="their_reply" rows="3" maxlength="4000" placeholder="Paste what they wrote (WhatsApp, email, a call note). The agent reads it and drafts your answer." required></textarea><div class="sa-row"><button class="btn primary">Draft my answer</button></div></form>';
+        echo '<form method="post" action="' . url('sales-lead', ['id' => $id]) . '" class="sa-inline">' . csrf_field() . '<input type="hidden" name="what" value="brief"><button class="btn">' . (is_array($brief) ? 'Rewrite the call brief' : 'Write a call brief') . '</button><span class="muted small">Written automatically when you set the stage to Call booked.</span></form><hr class="sa-hr">';
+    }
+    echo '<h2>Messages</h2>';
     if (!$drafts) echo '<p class="muted small">No drafts yet.' . ($l['stage'] === 'new' ? ' The agent writes them for the best leads each run.' : '') . '</p>';
     foreach ($drafts as $d) echo '<div class="sa-msg"><p class="h">' . e(SA_KIND[$d['kind']] ?? $d['kind']) . ' · ' . e(SA_CH[$d['channel']] ?? $d['channel']) . ' · <b>' . e($d['status']) . '</b>' . ($d['due'] ? ' · due ' . e(date('j M', strtotime($d['due']))) : '') . ($d['status'] === 'pending' ? ' · <a href="' . url('sales', ['d' => $d['id']]) . '">open in Today</a>' : '') . '</p>' . ($d['subject'] ? '<p><b>' . e($d['subject']) . '</b></p>' : '') . '<p class="b">' . nl2br(e($d['body'])) . '</p></div>';
     echo '<h2 class="sa-h2">History</h2><ol class="timeline sa-tl">';
     foreach ($events as $ev) echo '<li><time>' . e(date('j M, H:i', strtotime($ev['ts']))) . '</time> ' . e($ev['what']) . '</li>';
-    foreach ($acts as $a) if (!$a['acked_at']) echo '<li><time>' . e(local_time($a['at'], 'j M, g:i a')) . '</time> ' . e(($a['kind'] === 'stage' ? 'stage set here' : 'draft ' . $a['action'] . ' here') . ', waiting for the agent to sync') . '</li>';
+    foreach ($acts as $a) if (!$a['acked_at']) echo '<li><time>' . e(local_time($a['at'], 'j M, g:i a')) . '</time> ' . e((['stage' => 'stage set here', 'reply' => 'their reply saved here', 'brief' => 'call brief requested'][$a['kind']] ?? 'draft ' . $a['action'] . ' here') . ', waiting for the agent to sync') . '</li>';
     echo '</ol></article></section>';
     sa_foot();
 }
@@ -433,7 +455,12 @@ function app_sales_pipeline(): void {
     sa_head('Pipeline · Sales agent', 'sales-pipeline');
     $past = ($counts['contacted'] ?? 0) + ($counts['replied'] ?? 0) + ($counts['call_booked'] ?? 0) + ($counts['won'] ?? 0);
     echo '<header class="sa-h"><div><p class="crumb">SALES AGENT / PIPELINE</p><h1>Pipeline <span class="chip">' . count($live) . ' live leads</span></h1></div><div class="stats"><div class="stat"><span>Contacted</span><strong>' . $past . '</strong></div><div class="stat"><span>Replied</span><strong>' . (($counts['replied'] ?? 0) + ($counts['call_booked'] ?? 0) + ($counts['won'] ?? 0)) . '</strong></div><div class="stat"><span>Won</span><strong>' . ($counts['won'] ?? 0) . '</strong></div><div class="stat"><span>Lost</span><strong>' . ($counts['lost'] ?? 0) . '</strong></div></div></header>';
-    echo '<div class="card sa-loopcard">' . sa_loop($counts) . '</div><div class="sa-cols">';
+    echo '<div class="card sa-loopcard">' . sa_loop($counts) . '</div>';
+    $by = q("SELECT d.channel, COUNT(*) sent, SUM(l.stage IN ('replied','call_booked','won')) replied, SUM(l.stage IN ('call_booked','won')) calls, SUM(l.stage = 'won') won FROM sa_drafts d JOIN sa_leads l ON l.id = d.lead_id WHERE d.kind = 'first' AND d.status = 'sent' GROUP BY d.channel ORDER BY sent DESC")->fetchAll();
+    echo '<section class="card sa-rates"><div class="card-head"><h2>What is working</h2><span class="muted small">first messages you marked sent, by channel</span></div>';
+    if (!$by) echo '<p class="muted small">Nothing sent through the agent yet. Reply rates appear here after you mark messages sent.</p>';
+    else { echo '<table class="tbl dense"><thead><tr><th>Channel</th><th class="num">Sent</th><th class="num">Replied</th><th class="num">Reply rate</th><th class="num">Calls</th><th class="num">Won</th></tr></thead><tbody>'; foreach ($by as $b) echo '<tr><td>' . e(SA_CH[$b['channel']] ?? $b['channel']) . '</td><td class="num mono">' . (int) $b['sent'] . '</td><td class="num mono">' . (int) $b['replied'] . '</td><td class="num mono">' . round((int) $b['replied'] / max(1, (int) $b['sent']) * 100) . '%</td><td class="num mono">' . (int) $b['calls'] . '</td><td class="num mono">' . (int) $b['won'] . '</td></tr>'; echo '</tbody></table>'; }
+    echo '</section><div class="sa-cols">';
     foreach (['new', 'contacted', 'replied', 'call_booked', 'won'] as $s) {
         $cards = array_values(array_filter($live, fn ($l) => $l['stage'] === $s));
         echo '<section class="sa-col card" id="col-' . $s . '"><h2>' . e(SA_STAGES[$s]) . ' <span>' . count($cards) . '</span></h2>';
