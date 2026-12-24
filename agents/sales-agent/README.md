@@ -15,7 +15,7 @@ find ──► store (dedupe) ──► look up contact ──► qualify ──
 1. **Find** (sources, all public and terms-compliant)
    - **Open-web hunts** with Claude's web search tool: forum and Q&A threads where owners ask for help (Reddit,
      Quora, expat forums), new business openings, open tenders and RFPs, job posts that show a marketing need, and
-     public directory pages of local businesses. Ten hunts are in `config.toml` and all run each day; one-off hunts can be queued from the admin.
+     public directory pages of local businesses. Ten hunts are in `config.toml`; six rotate each day, three searches each; one-off hunts can be queued from the admin.
    - **OpenStreetMap** (Overpass API, open ODbL data): named pharmacies, car dealers, salons, cafes and estate
      agents whose map entry has no website. Free; two area/category pairs a day.
    - **Imports** of Arfan's own research tables: `./agent run --import path/to/table.md`.
@@ -82,7 +82,7 @@ Estimated per daily run, before measurement:
 
 The measured cost of the first real run is in the run table on the digest and in `./agent status`.
 
-**Hard caps** (`[budget]` in `config.toml`): **US$2 per run** and **US$30 per calendar month**. Before every
+**Hard caps** (`[budget]` in `config.toml`): **US$1 per run** and **US$15 per calendar month**. Before every
 Claude call the agent adds up what this run and this month have already cost (from the usage the API returns) plus
 a worst-case figure for the next call. If that would cross a cap it makes no more calls, keeps everything found so
 far, and says so at the top of the digest. With about US$100 of credit this lasts over three months; lower

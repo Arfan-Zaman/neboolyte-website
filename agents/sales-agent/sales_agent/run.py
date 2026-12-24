@@ -184,6 +184,11 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
             "AND (phone IS NOT NULL OR email IS NOT NULL OR contact_url LIKE 'http%') "
             "ORDER BY tier='hot' DESC, score DESC LIMIT ?",
             (cfg["budget"]["drafts_per_run"],)).fetchall()
+        waiting = con.execute("SELECT COUNT(*) FROM drafts WHERE status='pending' AND kind='first'").fetchone()[0]
+        room = max(0, cfg["budget"]["drafts_per_run"] - waiting)
+        if room < len(todo):
+            log(f"{waiting} drafts still wait for approval; writing {room} new ones")
+        todo = todo[:room]
         for r in todo:
             try:
                 summary["drafted"] += 1 if draft.draft_for(claude, cfg, con, r) else 0
