@@ -22,6 +22,7 @@ import urllib.request
 
 from . import api, db, draft, web
 from .llm import BudgetExceeded, Claude
+from .sources import foursquare
 
 
 class SyncError(RuntimeError):
@@ -218,6 +219,7 @@ def state(con, cfg) -> dict:
         "agent": {"schedule": "06:30 daily", "backup": _latest_backup(), "cap_run": cfg["budget"]["per_run_usd"],
                   "cap_month": cfg["budget"]["per_month_usd"], "drafts_per_run": cfg["budget"]["drafts_per_run"],
                   "hunts_per_run": cfg["budget"]["hunts_per_run"],
+                  "foursquare": foursquare.status(),
                   "areas": [a["name"] for a in tomllib.loads((db.ROOT / "config.toml").read_text()).get("overture", {}).get("areas", [])]},
     }
 

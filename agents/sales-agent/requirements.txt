@@ -2,3 +2,4 @@ anthropic>=2.25,<3
 overturemaps>=0.10
 certifi
 phonenumbers>=8.13
+huggingface_hub>=0.30

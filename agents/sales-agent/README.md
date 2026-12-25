@@ -145,7 +145,7 @@ terms forbid it (LinkedIn automation, building a list from Google Maps, cold ema
 
 | The paid tool sells | What this agent uses instead |
 |---|---|
-| A business database | Overture Maps and OpenStreetMap (open licences), and the hunts on public pages |
+| A business database | Overture Maps and OpenStreetMap (open licences), Foursquare Open Source Places once its free token is added, and the hunts on public pages |
 | "Intent signals" | Newly issued business licences from public registers (`sources/licences.py`), job posts asking for help, businesses with no website |
 | Verified phone numbers | Google's libphonenumber, offline (`phones.py`): real number for its country, mobile or landline |
 | An enrichment "waterfall" | The agent's own steps: the business's site, its public pages, then the gap analysis |
@@ -160,6 +160,28 @@ on the same system can be added to `FEEDS` if its terms allow business use and i
 message written for a landline is withdrawn so the lead gets a call script instead, and a number that cannot exist is
 kept off the call list. A field with two numbers or a note is handled, and anything unclear is left alone. This does
 not tell whether a number is in service or on WhatsApp: no free, allowed way to learn that exists.
+
+**Foursquare Open Source Places** (`sources/foursquare.py`). About 100 million places with phones, websites, emails
+and social pages, published monthly under the Apache 2.0 licence. Foursquare gives it free, but only to a signed-in
+account, so this source does nothing until the owner adds a token. It is his account to make, about five minutes:
+
+1. Sign up at huggingface.co (free).
+2. Open https://huggingface.co/datasets/foursquare/fsq-os-places and press "Agree and access repository". This
+   shares the account's username and email with Foursquare.
+3. In Settings, Access Tokens, create a token of type "Read".
+4. On the server, add one line to `sales-agent/.env`: `HF_TOKEN=` followed by the token. Never put it in chat or git.
+5. Run `./agent foursquare-check`. It reads the newest release's index, says how many of the areas in
+   `config.toml` can be read, reads the smallest one, and prints how many usable businesses it holds. It costs
+   nothing and adds no leads.
+
+After that each run takes `leads_per_area` businesses from `areas_per_run` of the Overture areas: open, confirmed
+by Foursquare within `fresh_days`, with a phone number, not a chain (three or more places of one name in the area),
+and not already in the store from another source. The admin's Agent page shows whether the source is working.
+Two limits to know. The files are 11.6 GB in 100 parts, and the agent reads only the blocks that cover one area;
+if a release is not ordered by place closely enough, one area would cost more than `max_download_mb`, so the
+agent downloads nothing and says so. And the link kept as evidence is Foursquare's own page for the place, which
+may ask for a Foursquare sign-in to view.
+Attribution: contains data from Foursquare Open Source Places, © Foursquare Labs, Inc., Apache 2.0.
 
 ## Job-post bids
 
@@ -238,6 +260,7 @@ Everything above stays under `data/`, which git ignores.
 | `./agent status` | counts, spend, last run |
 | `./agent weekly` | this week's summary |
 | `./agent stage ID STAGE` | move a lead (new, contacted, replied, call_booked, won, lost) |
+| `./agent foursquare-check` | prove the Foursquare data token works (free, adds no leads) |
 | `.venv/bin/python -m unittest discover tests` | offline checks of the fact guard, dedupe and scoring |
 
 ## Rules this agent keeps
@@ -245,6 +268,8 @@ Everything above stays under `data/`, which git ignores.
 - No invented facts: contact details only from the page that shows them; evidence quotes checked in code; numbers
   in drafts checked in code. Map data is worded as "your listing shows no website", never "you have no website".
 - Only public pages. No logins, no LinkedIn or Facebook harvesting, no automated sending.
+  The one token-gated source is Foursquare's open dataset: a licensed download the publisher gives to any
+  signed-in account under Apache 2.0, read with the owner's own token. That is not reading a site behind a login.
 - Messages are one to one, from Arfan, with an easy way to say no. WhatsApp's terms forbid bulk or automated
   messages, so WhatsApp texts open in his own app for him to send one by one.
 - Everything personal stays on this Mac: `data/`, `logs/`, `digests/`, `reports/` and `.env` are git-ignored

@@ -11,6 +11,7 @@
   reply ID TEXT       record what a lead answered and draft Arfan's reply
   adopt FILE          take over leads messaged outside the agent (JSON list: lead_id, sent_on, channel, text)
   stage ID STAGE      move a lead (new, contacted, replied, call_booked, won, lost)
+  foursquare-check    prove the Foursquare data token in .env works (free, adds no leads)
 """
 from __future__ import annotations
 
@@ -45,6 +46,7 @@ def main() -> int:
     sub.add_parser("backup-pull", help="on another computer: fetch the newest snapshot from the server")
     rs = sub.add_parser("restore", help="put a snapshot back as the live store")
     rs.add_argument("file")
+    sub.add_parser("foursquare-check", help="prove the Foursquare data token works; costs nothing, adds no leads")
     st = sub.add_parser("stage")
     st.add_argument("lead_id", type=int)
     st.add_argument("stage", choices=db.STAGES)
@@ -76,6 +78,11 @@ def main() -> int:
             print(f"{stamp} {a.cmd} failed: {e}")
             return 1
         return 0
+    if a.cmd == "foursquare-check":
+        from .sources import foursquare
+        fsq = cfg.get("foursquare", {})
+        s = foursquare.check(cfg.get("overture", {}).get("areas", []), fsq.get("max_download_mb", 300))
+        return 0 if s["state"] == "ready" else 1
     con = db.connect()
     if a.cmd == "sync":
         from . import sync

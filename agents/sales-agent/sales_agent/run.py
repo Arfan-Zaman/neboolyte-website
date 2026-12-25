@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import bids, db, draft, qualify, report
 from .llm import BudgetExceeded, Claude
-from .sources import import_md, licences, osm, outside, overture, sitecheck, web_hunt
+from .sources import foursquare, import_md, licences, osm, outside, overture, sitecheck, web_hunt
 
 import anthropic
 
@@ -43,6 +43,8 @@ def load_config() -> dict:
     ov["sectors_off"] = list(o.get("sectors_off") or [])
     if "licences_on" in o:
         cfg.setdefault("licences", {})["enabled"] = bool(o["licences_on"])
+    if "foursquare_on" in o:
+        cfg.setdefault("foursquare", {})["enabled"] = bool(o["foursquare_on"])
     off = set(o.get("areas_off") or [])
     ov["areas"] = [a for a in ov.get("areas", []) + list(o.get("extra_areas") or []) if a.get("name") not in off]
     cfg["summary_email"] = o.get("summary_email") or ""
@@ -193,6 +195,27 @@ def _run(cfg, log, con, only, import_files, no_hunts) -> int:
                 except Exception as e:  # the register is down or changed: skip, try another day
                     summary["errors"].append(f"licences {key}: {e}")
                     log(f"licences {key} failed: {e}")
+
+        fsq = cfg.get("foursquare", {})
+        if not no_hunts and fsq.get("enabled") and only in (None, "osm"):
+            if not foursquare.token():
+                log("foursquare: no HF_TOKEN in .env, skipped")
+            else:
+                release = None
+                for area in _by_region(ov.get("areas", []), fsq.get("areas_per_run", 4), ov.get("always_regions")):
+                    try:
+                        rows = foursquare.run(con, area, fsq.get("leads_per_area", 3), log, set(ov.get("sectors_off", [])),
+                                              fsq.get("fresh_days", 365), fsq.get("max_download_mb", 300))
+                        found += rows
+                        release = (rows[0]["facts"]["data_from"].rsplit(" ", 1)[-1] if rows else release)
+                        foursquare._note("ready", f"Last read {area['name']}: took {len(rows)}.", release)
+                    except Exception as e:  # refused token, files too broad, network: say why, try another day
+                        state, note = foursquare.explain(e)
+                        foursquare._note(state, note)
+                        summary["errors"].append(f"foursquare {area['name']}: {note}")
+                        log(f"foursquare {area['name']} failed: {note}")
+                        if state in ("refused", "too_broad"):
+                            break       # the next area would fail the same way
 
         def save(rows):
             for lead in rows:

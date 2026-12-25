@@ -369,3 +369,92 @@ class Licences(Store):
             db.upsert_lead(self.con, g)
         self.assertEqual(licences.run(self.con, "nyc", 5, 45, lambda m: None, fetch=fetch), [])      # already in the store
         self.assertEqual(len(licences.run(self.con, "nyc", 5, 45, lambda m: None, {"Used cars"}, fetch=lambda u: self.ROWS[1:2])), 0)
+
+
+class Foursquare(Store):
+    """The Foursquare source, on a made-up release laid out like the real one (no network, invented businesses)."""
+
+    def setUp(self):
+        super().setUp()
+        import os
+        from pathlib import Path
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        from sales_agent.sources import foursquare
+        self.fsq = foursquare
+        self.old_cache, foursquare.CACHE = foursquare.CACHE, Path(self.tmp.name) / "fsq"
+        self.old_token = os.environ.pop("HF_TOKEN", None)
+        root = Path(self.tmp.name) / "hub" / "release" / "dt=2026-12-17" / "places" / "parquet"
+        root.mkdir(parents=True)
+
+        def place(i, name, lat, lon, label, **kw):
+            return {"fsq_place_id": f"id{i}", "name": name, "latitude": lat, "longitude": lon, "address": f"{i} Test St",
+                    "locality": "Testville", "region": "SA", "postcode": "5000", "country": "AU",
+                    "date_created": "2020-01-01", "date_refreshed": "2026-10-01", "date_closed": None,
+                    "tel": f"(08) 7000 00{i:02d}", "website": None, "email": None, "facebook_id": None, "instagram": None,
+                    "fsq_category_labels": [label], "placemaker_url": None, "unresolved_flags": [], **kw}
+        adelaide = [
+            place(1, "Example Barber", -34.92, 138.60, "Business and Professional Services > Health and Beauty Service > Barbershop"),
+            place(2, "Example Dental", -34.93, 138.61, "Health and Medicine > Dentist", website="https://dental.example"),
+            place(3, "Example Thai", -34.91, 138.59, "Dining and Drinking > Restaurant > Asian Restaurant > Thai Restaurant"),
+            place(4, "Shut Cafe", -34.92, 138.60, "Dining and Drinking > Cafe, Coffee, and Tea House > Café", date_closed="2026-01-01"),
+            place(5, "Stale Gym", -34.92, 138.60, "Sports and Recreation > Gym and Studio > Gym", date_refreshed="2022-01-01"),
+            place(6, "No Phone Pharmacy", -34.92, 138.60, "Retail > Pharmacy", tel=None),
+            place(7, "Chain Coffee", -34.92, 138.60, "Dining and Drinking > Cafe, Coffee, and Tea House > Coffee Shop"),
+            place(8, "Chain Coffee", -34.93, 138.61, "Dining and Drinking > Cafe, Coffee, and Tea House > Coffee Shop"),
+            place(9, "Chain Coffee", -34.94, 138.62, "Dining and Drinking > Cafe, Coffee, and Tea House > Coffee Shop"),
+            place(10, "A Park", -34.92, 138.60, "Landmarks and Outdoors > Park"),
+            place(11, "Spanish Table", -34.92, 138.60, "Retail > Furniture and Home Store"),
+        ]
+        london = [place(20 + i, f"Far Shop {i}", 51.5, -0.12, "Retail > Pharmacy", country="GB") for i in range(50)]
+        pq.write_table(pa.Table.from_pylist(adelaide), root / "places_000000.parquet")
+        pq.write_table(pa.Table.from_pylist(london), root / "places_000001.parquet")
+        self.hub = foursquare.Folder(Path(self.tmp.name) / "hub")
+        self.area = {"name": "Adelaide city and inner suburbs", "region": "Australia: Adelaide", "tz": "Australia/Adelaide",
+                     "bbox": "138.56,-34.96,138.64,-34.89"}
+
+    def tearDown(self):
+        import os
+        self.fsq.CACHE = self.old_cache
+        if self.old_token is not None:
+            os.environ["HF_TOKEN"] = self.old_token
+        super().tearDown()
+
+    def test_only_the_blocks_for_the_area_are_read(self):
+        idx = self.fsq.index(self.hub, "dt=2026-12-17")
+        todo, size, rows = self.fsq.plan(idx, self.area["bbox"])
+        self.assertEqual([p.rsplit("/", 1)[-1] for p, _ in todo], ["places_000000.parquet"])
+        self.assertEqual(rows, 11)
+        with self.assertRaises(self.fsq.TooBroad):      # a limit of 0 MB: it must stop, and leave nothing behind
+            self.fsq.run(self.con, self.area, 5, lambda m: None, hub=self.hub, max_mb=0)
+        self.assertEqual(list(self.fsq.CACHE.glob("*.jsonl")), [])
+
+    def test_real_open_independent_businesses_become_leads_once(self):
+        from sales_agent import db
+        leads = self.fsq.run(self.con, self.area, 10, lambda m: None, hub=self.hub)
+        self.assertEqual([l["business"] for l in leads], ["Example Barber", "Example Dental", "Example Thai"])     # sectors take turns
+        barber = leads[0]
+        self.assertEqual((barber["sector"], barber["country"], barber["source_kind"]), ("Salon / barber", "Australia", "maps"))
+        self.assertIn("release 2026-12-17", barber["found_text"])
+        self.assertEqual(barber["source_url"], "https://foursquare.com/placemakers/review-place/id1")
+        self.assertEqual(barber["facts"]["listing_website"], "none listed")
+        for lead in leads:
+            db.upsert_lead(self.con, lead)
+        self.con.commit()
+        self.assertEqual(self.fsq.run(self.con, self.area, 10, lambda m: None, hub=self.hub), [])
+
+    def test_a_business_already_stored_from_another_source_is_not_taken_again(self):
+        from sales_agent import db
+        db.upsert_lead(self.con, {"business": "Example Barber", "city": self.area["name"], "country": "Australia", "source": "overture",
+                                  "source_kind": "maps", "source_url": "https://explore.overturemaps.org/#16/-34.92/138.60",
+                                  "phone": "+61 8 7000 0001", "facts": {}})
+        self.con.commit()
+        names = [l["business"] for l in self.fsq.run(self.con, self.area, 10, lambda m: None, hub=self.hub)]
+        self.assertNotIn("Example Barber", names)
+
+    def test_no_token_means_no_reading(self):
+        self.assertEqual(self.fsq.status()["state"], "no_token")
+        with self.assertRaises(self.fsq.NoToken):
+            self.fsq.run(self.con, self.area, 5, lambda m: None)
+        self.assertEqual(self.fsq.sector_for(["Dining and Drinking > Restaurant > Spanish Restaurant"]), "Restaurant")
+        self.assertIsNone(self.fsq.sector_for(["Travel and Transportation > Parking > Car Park"]))

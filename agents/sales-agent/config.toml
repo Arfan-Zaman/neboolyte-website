@@ -197,6 +197,14 @@ feeds = ["nyc"]
 per_run = 4
 days = 45
 
+[foursquare]
+# Foursquare Open Source Places (free, Apache 2.0). Does nothing until HF_TOKEN is in .env: see the README.
+enabled = true
+areas_per_run = 4        # the same areas as [overture]: one Adelaide, one Perth, the rest rotate
+leads_per_area = 3
+fresh_days = 365         # only places Foursquare has confirmed within this many days
+max_download_mb = 300    # never download more than this for one area; stop and report instead
+
 [overture]
 enabled = true
 areas_per_run = 5
