@@ -1,0 +1,245 @@
+# Neboolyte sales agent settings. Edit freely; nothing here is secret.
+# Keys go in .env (see .env.example), never in this file.
+
+[agent]
+timezone = "Asia/Dubai"
+# Where the morning digest is served on this Mac (local only, never public).
+digest_host = "127.0.0.1"
+digest_port = 8765
+# Outreach logs written outside this agent (other sessions, by hand). Every phone
+# number and email in them is treated as already contacted: no drafts for them.
+outside_logs = [
+  "~/Documents/Neboolyte/Clients/_prospects-uae/outreach-log-*.md",
+  "~/Documents/Neboolyte/.claude/worktrees/*/Clients/_prospects-uae/outreach-log-*.md",
+]
+
+[sync]
+# Two-way sync with the admin's Sales agent section. Key: SALES_SYNC_KEY in .env.
+enabled = true
+url = "https://neboolyte.com/admin/sales-sync"
+
+[outreach]
+# Cold email = a first email to someone who has not written to us. Hostinger's terms (section 12, No Spam Policy)
+# forbid it from the hello@ mailbox, and other providers have the same rule, so it is OFF. With it off the agent
+# makes first contact by WhatsApp, call script, job-post bid or forum answer, and uses email only to answer people
+# who have replied or enquired. The admin's Settings tab can change this.
+cold_email = false
+
+[autopilot]
+# Email autopilot, chosen by Arfan on 25 Dec 2026. The agent emails HOT leads by itself (first message and
+# due follow-ups). Everything else still waits for his approval. Off switch and server-side limit: admin > Agent.
+enabled = true
+start_per_day = 5      # warm-up: the first sending day
+grow_per_day = 2       # added for each earlier day it sent
+max_per_day = 30
+# true = only auto-email an address also seen on the business's own site or a public page (stricter reading of the
+# Spam Act). false (Arfan's instruction, 25 Dec 2026) = every email draft goes out by itself.
+only_addresses_seen_on_their_site = false
+
+[models]
+# Hunting and qualifying read a lot of search text, so they use the cheap model.
+# Drafting is what prospects read, so it uses the strongest model.
+hunt = "claude-haiku-5-5"
+hunt_effort = "low"
+qualify = "claude-haiku-5-5"
+qualify_effort = "low"
+draft = "claude-opus-5-5"
+draft_effort = "medium"
+
+[budget]
+# Hard caps in US dollars. The agent stops calling Claude the moment a cap
+# would be crossed, saves what it has, and says so in the digest and the log.
+per_run_usd = 2.00
+per_month_usd = 30.00
+# Web searches per hunt (each costs US$0.01).
+searches_per_hunt = 4
+# How many hunts run each day (they rotate through the list below).
+hunts_per_run = 10
+# How many new leads get outreach drafts each day (best first). No new drafts are written
+# while this many are still waiting for approval, so unread drafts never cost money.
+drafts_per_run = 15
+# Contact lookups for map leads that show no phone or email (up to 2 searches each).
+enrich_per_run = 12
+# Drafts go through the Message Batches API: same model and prompt, half the price, a few minutes slower.
+batch_drafts = true
+batch_wait_seconds = 900
+
+# Prices per million tokens (Claude API list prices, checked 24 Dec 2026).
+[prices.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+[prices.claude-opus-5-5]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+[prices.claude-sonnet-5-5]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+[prices.web_search]
+per_search = 0.01
+
+# ---------------------------------------------------------------------------
+# Hunts: what to look for on the open web. Each hunt is one Claude call with web search.
+# {area} rotates through the cities below, so no region is favoured. Only public pages are
+# read: no logins, no LinkedIn, no scraping behind walls.
+# kind: request | forum | opening | job | directory. Tenders are switched off (Arfan, 25 Dec 2026): the agent looks for
+# small businesses and owners asking for help, not formal bids.
+# ---------------------------------------------------------------------------
+[bids]
+# Job posts (kind "request") close within days. One that has waited this long without a bid is closed as expired.
+stale_days = 7
+# A placed bid with no answer after this long is closed as unanswered.
+unanswered_days = 30
+# Job sites where Arfan has no account yet (he says so in the admin, Sales > Bids): nothing is drafted for their posts.
+no_account = []
+
+[discovery]
+# false = ignore tenders and RFPs entirely, and park any already in the store.
+tenders = false
+# One city from each region in turn. Adelaide and Perth are Neboolyte's home markets and stay in.
+areas = ["Adelaide", "Dubai", "London", "Perth", "Houston", "Riyadh", "Toronto", "Melbourne", "Sharjah",
+         "Manchester", "Auckland", "Phoenix", "Doha", "Sydney", "Singapore", "Dublin", "Abu Dhabi", "Vancouver",
+         "Brisbane", "Johannesburg"]
+
+# Owners asking for help. Reddit cannot be read by the search, so these use sites it can read. "domains" limits a
+# hunt to those sites. kind "request" = a paid job post (Arfan bids on the site); kind "forum" = a public question
+# (Arfan answers it helpfully).
+[[hunts]]
+id = "requests-websites"
+kind = "request"
+market = "Global"
+domains = ["freelancer.com", "upwork.com", "peopleperhour.com", "airtasker.com"]
+query = "Job posts where a small business owner wants a website built or rebuilt for their OWN local business (shop, cafe, salon, clinic, dealer, trade, agency). Prefer posts that look open and recent. Skip agencies outsourcing client work, skip app or software projects, skip anything clearly closed or awarded."
+
+[[hunts]]
+id = "requests-marketing"
+kind = "request"
+market = "Global"
+domains = ["freelancer.com", "upwork.com", "peopleperhour.com", "airtasker.com"]
+query = "Job posts where a small business owner wants help for their OWN business with Google Business Profile or local SEO, Google or Meta ads, social media management, a chatbot, an AI receptionist or WhatsApp booking. Prefer posts that look open and recent. Skip agencies outsourcing client work and anything clearly closed or awarded."
+
+[[hunts]]
+id = "community-google-profile"
+kind = "forum"
+market = "Global"
+domains = ["support.google.com"]
+query = "Google Business Profile Community threads from the last 60 days where a business owner has a problem with their own listing: suspended or not showing, cannot verify, wrong details, fake or missing reviews, or asks how to get more calls from Google. Record the business if named."
+
+[[hunts]]
+id = "community-owner-forums"
+kind = "forum"
+market = "Global"
+domains = ["ukbusinessforums.co.uk", "quora.com", "flyingsolo.com.au", "alignable.com", "community.shopify.com"]
+query = "Threads from the last 90 days where the owner of a small business asks how to get more customers, whether they need a website, who can build or fix their site, or how to market locally. The poster must be the owner, not someone selling marketing."
+
+[[hunts]]
+id = "openings"
+kind = "opening"
+market = "Global"
+query = "News or announcements from the last 45 days of new independent cafes, salons, barbershops, clinics, pharmacies, gyms or car dealers opening in {area}, especially ones that do not yet show a website."
+
+[[hunts]]
+id = "jobs-marketing-need"
+kind = "job"
+market = "Global"
+query = "Job posts from the last 30 days by small independent businesses in {area} (car dealers, pharmacies, real estate agencies, salons, cafes, clinics, trades) hiring a social media manager, marketing coordinator, web developer or receptionist: a sign they need marketing help they could outsource. Use public job boards and company career pages only. Do not use LinkedIn."
+
+[[hunts]]
+id = "directory-cars"
+kind = "directory"
+market = "Global"
+query = "Public business directory pages listing independent used-car dealers in {area} that show no website, only a phone number, or very few reviews."
+
+[[hunts]]
+id = "directory-health"
+kind = "directory"
+market = "Global"
+query = "Public directory listings of independent (non-chain) pharmacies, dental clinics or physiotherapy clinics in {area} that show no website or no online booking, only a phone number."
+
+[[hunts]]
+id = "directory-salons"
+kind = "directory"
+market = "Global"
+query = "Public directory or booking listings of independent salons, barbershops and beauty clinics in {area} with no own website, few reviews, or bookings only by phone."
+
+[[hunts]]
+id = "directory-realestate-trades"
+kind = "directory"
+market = "Global"
+query = "Small independent real estate agencies, or local trades (plumbers, electricians, builders), in {area} listed in public directories with no website or a very basic one, and few reviews."
+
+# ---------------------------------------------------------------------------
+# OpenStreetMap is switched off: Overture Maps below covers the same ground with phone numbers and emails.
+# ---------------------------------------------------------------------------
+[osm]
+enabled = false
+per_run = 2
+max_results = 25
+categories = [
+  { tag = "amenity=pharmacy", sector = "Pharmacy" },
+  { tag = "shop=car", sector = "Used cars" },
+]
+
+# ---------------------------------------------------------------------------
+# Overture Maps: the free, open business database (Meta, Microsoft and Foursquare data; storing it is allowed).
+# Each area is a box "west,south,east,north" with its region and time zone. Every run takes one area from each
+# of several regions in turn, so no region is favoured. Add any city the same way, here or in the admin's
+# Settings tab (corners from https://boundingbox.klokantech.com, CSV format).
+# ---------------------------------------------------------------------------
+# Newly licensed businesses from public government registers (free, no key). A licence issued in the last few weeks
+# is a sign of a new business that has to be found by customers. "nyc" is New York City's register, which carries
+# the business's contact phone. Can be switched off in the admin under Settings.
+[licences]
+enabled = true
+feeds = ["nyc"]
+per_run = 4
+days = 45
+
+[foursquare]
+# Foursquare Open Source Places (free, Apache 2.0). Does nothing until HF_TOKEN is in .env: see the README.
+enabled = true
+areas_per_run = 4        # the same areas as [overture]: one Adelaide, one Perth, the rest rotate
+leads_per_area = 3
+fresh_days = 365         # only places Foursquare has confirmed within this many days
+max_download_mb = 300    # never download more than this for one area; stop and report instead
+
+[overture]
+enabled = true
+areas_per_run = 5
+leads_per_area = 7
+# Home markets: one area from each of these regions is in every run. The other slots rotate through the world.
+always_regions = ["Australia: Adelaide", "Australia: Perth"]
+min_confidence = 0.7
+areas = [
+  { name = "Adelaide city and inner suburbs", region = "Australia: Adelaide", tz = "Australia/Adelaide", bbox = "138.56,-34.96,138.64,-34.89" },
+  { name = "Adelaide north (Prospect, Enfield)", region = "Australia: Adelaide", tz = "Australia/Adelaide", bbox = "138.57,-34.89,138.65,-34.83" },
+  { name = "Adelaide south-west (Glenelg, Marion)", region = "Australia: Adelaide", tz = "Australia/Adelaide", bbox = "138.50,-35.02,138.58,-34.95" },
+  { name = "Perth city and inner suburbs", region = "Australia: Perth", tz = "Australia/Perth", bbox = "115.82,-31.98,115.90,-31.92" },
+  { name = "Perth south (Fremantle)", region = "Australia: Perth", tz = "Australia/Perth", bbox = "115.73,-32.08,115.79,-32.03" },
+  { name = "Perth north (Osborne Park, Stirling)", region = "Australia: Perth", tz = "Australia/Perth", bbox = "115.78,-31.92,115.86,-31.86" },
+  { name = "Melbourne inner", region = "Australia: east coast", tz = "Australia/Melbourne", bbox = "144.94,-37.84,145.00,-37.79" },
+  { name = "Sydney inner west", region = "Australia: east coast", tz = "Australia/Sydney", bbox = "151.14,-33.91,151.20,-33.86" },
+  { name = "Brisbane inner", region = "Australia: east coast", tz = "Australia/Brisbane", bbox = "153.00,-27.49,153.06,-27.44" },
+  { name = "Ajman", region = "UAE", tz = "Asia/Dubai", bbox = "55.40,25.37,55.56,25.45" },
+  { name = "Sharjah", region = "UAE", tz = "Asia/Dubai", bbox = "55.36,25.28,55.48,25.40" },
+  { name = "Dubai Deira and Bur Dubai", region = "UAE", tz = "Asia/Dubai", bbox = "55.27,25.22,55.36,25.30" },
+  { name = "Dubai Marina, JLT and Al Barsha", region = "UAE", tz = "Asia/Dubai", bbox = "55.12,25.05,55.25,25.13" },
+  { name = "Abu Dhabi island", region = "UAE", tz = "Asia/Dubai", bbox = "54.32,24.42,54.45,24.52" },
+  { name = "Riyadh Olaya", region = "Gulf", tz = "Asia/Riyadh", bbox = "46.66,24.68,46.72,24.73" },
+  { name = "Jeddah", region = "Gulf", tz = "Asia/Riyadh", bbox = "39.15,21.52,39.21,21.57" },
+  { name = "Doha", region = "Gulf", tz = "Asia/Qatar", bbox = "51.50,25.26,51.56,25.31" },
+  { name = "London Shoreditch and Hackney", region = "UK and Ireland", tz = "Europe/London", bbox = "-0.09,51.52,-0.05,51.55" },
+  { name = "Manchester", region = "UK and Ireland", tz = "Europe/London", bbox = "-2.26,53.46,-2.21,53.49" },
+  { name = "Birmingham", region = "UK and Ireland", tz = "Europe/London", bbox = "-1.92,52.46,-1.87,52.49" },
+  { name = "Dublin", region = "UK and Ireland", tz = "Europe/Dublin", bbox = "-6.29,53.33,-6.23,53.36" },
+  { name = "Houston south-west", region = "North America", tz = "America/Chicago", bbox = "-95.56,29.68,-95.50,29.73" },
+  { name = "Phoenix central", region = "North America", tz = "America/Phoenix", bbox = "-112.10,33.45,-112.04,33.50" },
+  { name = "Miami", region = "North America", tz = "America/New_York", bbox = "-80.24,25.76,-80.19,25.80" },
+  { name = "Toronto Scarborough", region = "North America", tz = "America/Toronto", bbox = "-79.30,43.74,-79.24,43.78" },
+  { name = "Vancouver", region = "North America", tz = "America/Vancouver", bbox = "-123.13,49.26,-123.08,49.29" },
+  { name = "Singapore central", region = "Asia Pacific and Africa", tz = "Asia/Singapore", bbox = "103.83,1.29,103.87,1.32" },
+  { name = "Auckland", region = "Asia Pacific and Africa", tz = "Pacific/Auckland", bbox = "174.74,-36.87,174.79,-36.84" },
+  { name = "Johannesburg Sandton", region = "Asia Pacific and Africa", tz = "Africa/Johannesburg", bbox = "28.04,-26.12,28.08,-26.09" },
+]
