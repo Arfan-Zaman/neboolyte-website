@@ -94,7 +94,7 @@ function sa_config(): array {
     $c = json_decode(setting('sales_config', '{}'), true);
     return (is_array($c) ? $c : []) + ['drafts_per_run' => 15, 'enrich_per_run' => 12, 'per_run_usd' => 2.0, 'per_month_usd' => 30.0, 'autopilot_tiers' => 'all',
         'strict_email' => false, 'max_per_day' => 30, 'sectors_off' => [], 'areas_off' => [], 'extra_areas' => [],
-        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10, 'enquiries' => true, 'licences_on' => true, 'bid_accounts' => [], 'bid_stale_days' => 7];
+        'footer_identity' => 'Arfan, Neboolyte · neboolyte.com · hello@neboolyte.com', 'summary_email' => '', 'cold_email' => false, 'run_target' => 10, 'enquiries' => true, 'licences_on' => true, 'foursquare_on' => true, 'bid_accounts' => [], 'bid_stale_days' => 7];
 }
 
 /** Pending count for the sidebar badge; zero when the section is not set up yet. */
@@ -365,7 +365,7 @@ function sa_queue(string $kind, ?int $target, ?string $action, array $payload = 
 function sa_head(string $title, string $tab): void {
     sa_migrate();
     page_head($title, 'sales');
-    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=5">';
+    echo '<link rel="stylesheet" href="' . url('assets/sales.css') . '?v=6">';
     $pending = sa_pending_count();
     $seen = setting('sales_agent_seen', '');
     $tabs = ['sales' => 'Today', 'sales-run' => 'Send run', 'sales-bids' => 'Bids', 'sales-leads' => 'Leads', 'sales-pipeline' => 'Pipeline', 'sales-agent' => 'Agent', 'sales-runs' => 'Spend & runs', 'sales-settings' => 'Settings'];
@@ -393,6 +393,34 @@ function sa_health(): string {
 }
 
 /** What is set up and what is still the owner's to do, each read from stored settings and records. [done, title when done, title when not, note, route] */
+/** What the agent last reported about the Foursquare source: state, note, release, checked. */
+function sa_foursquare(): array {
+    $info = json_decode(setting('sales_agent_info', '{}'), true) ?: [];
+    $f = is_array($info['foursquare'] ?? null) ? $info['foursquare'] : [];
+    return ['state' => (string) ($f['state'] ?? 'unknown'), 'note' => (string) ($f['note'] ?? ''), 'release' => (string) ($f['release'] ?? ''), 'checked' => (string) ($f['checked'] ?? '')];
+}
+
+function sa_sources_card(array $info): string {
+    $c = sa_config(); $fs = sa_foursquare();
+    $n = fn (string $src) => (int) qv("SELECT COUNT(*) FROM sa_leads WHERE source = ?", [$src]);
+    $leads = fn (int $k) => $k ? $k . ' lead' . ($k === 1 ? '' : 's') . ' so far' : 'no leads yet';
+    $areas = count((array) ($info['areas'] ?? []));
+    $h = '<section class="card"><div class="card-head"><h2>Business databases</h2><span class="muted small">free and open; records may be stored</span></div><table class="tbl dense"><tbody>';
+    $h .= '<tr><td>Overture Maps</td><td>In use <small>' . ($areas ? $areas . ' areas worldwide · ' : '') . $leads($n('overture')) . '</small></td></tr>';
+    $on = !empty($c['foursquare_on']); $checked = $fs['checked'] !== '' ? ' · checked ' . e(ago(str_replace('T', ' ', substr($fs['checked'], 0, 19)))) : '';
+    $state = !$on ? '<span class="muted">Switched off in <a href="' . url('sales-settings') . '">Settings</a></span>' : match ($fs['state']) {
+        'ready' => 'Working <small>' . ($fs['release'] !== '' ? 'release ' . e($fs['release']) . ' · ' : '') . $leads($n('foursquare')) . $checked . '</small>',
+        'no_token' => 'Waiting for your free token <small>idle until then; nothing is downloaded</small>',
+        'untested' => 'Token found <small>the agent reads it for the first time at its next run</small>',
+        'refused', 'too_broad', 'error' => '<span class="sa-warn">Not working</span> <small>' . e($fs['note']) . $checked . '</small>',
+        default => '<span class="muted">Not reported yet</span> <small>the agent says at its next check, within about 10 minutes</small>',
+    };
+    $h .= '<tr><td>Foursquare Open Source Places</td><td>' . $state . '</td></tr></tbody></table>';
+    if ($on && in_array($fs['state'], ['no_token', 'refused', 'unknown'], true))
+        $h .= '<p class="muted small">To connect Foursquare, about five minutes, free, and yours to do because it is your account:</p><ol class="sa-ol muted small"><li>Make a free account at huggingface.co.</li><li>Open huggingface.co/datasets/foursquare/fsq-os-places and press “Agree and access repository”. This shares your username and email with Foursquare.</li><li>In Settings, Access Tokens, create a token of type “Read”.</li><li>In hPanel’s File Manager open <span class="mono">domains/neboolyte.com/sales-agent/.env</span> and add a line: <span class="mono">HF_TOKEN=</span> followed by the token. Keep it out of chat and email.</li><li>The agent reads it at its next morning run, or press “Run now”, and this card then shows the result.</li></ol>';
+    return $h . '<p class="muted small">Contains data from Overture Maps Foundation and, once connected, Foursquare Open Source Places (© Foursquare Labs, Inc., Apache 2.0).</p></section>';
+}
+
 function sa_setup(): array {
     $c = sa_config(); $seen = setting('sales_agent_seen', ''); $bp = setting('sales_backup_pulled', '');
     $n = fn (string $sql) => (int) qv($sql);
@@ -406,6 +434,9 @@ function sa_setup(): array {
         [$n("SELECT COUNT(*) FROM sa_drafts WHERE status = 'sent' AND channel = 'bid'") > 0, 'First bid placed', 'Place your first bid', 'Place the first bid the agent wrote for a job post.', 'sales-bids'],
         [$n("SELECT COUNT(*) FROM sa_leads WHERE stage IN ('replied','call_booked','won')") > 0, 'First answer from a lead', 'Log your first answer', 'When someone answers, paste it on the lead’s page and the agent drafts your reply.', 'sales-leads'],
     ];
+    $fs = sa_foursquare();
+    if (!empty($c['foursquare_on']) && $fs['state'] !== 'too_broad')
+        $items[] = [$fs['state'] === 'ready', 'The Foursquare business database is connected', 'Connect the free Foursquare business database', 'Optional and free: a second worldwide database with phone numbers. It needs a token from your own account; the steps are on the Agent page.', 'sales-agent'];
     usort($items, fn ($a, $b) => $a[0] <=> $b[0]);      // what is still to do comes first
     return $items;
 }
@@ -1142,6 +1173,7 @@ function app_sales_agent(): void {
     echo '<tr><td>Waiting to be taken in</td><td>' . $enqWait . ($enqOn ? ($enqWait ? ' <small>at the agent\'s next check, within about 10 minutes</small>' : '') : ' <small>switched off in <a href="' . url('sales-settings') . '">Settings</a></small>') . '</td></tr>';
     if ($enqOurs) echo '<tr><td>Left out</td><td>' . $enqOurs . ' <small>sent from an admin user\'s own email address, so counted as the team testing the site</small></td></tr>';
     echo '</tbody></table><p class="muted small">Each new enquiry gets an answer drafted for you in Today. Deleting an enquiry, or erasing a person for a privacy request, erases it from Sales as well.</p></section>';
+    echo sa_sources_card($info);
     $bk = is_array($info['backup'] ?? null) ? $info['backup'] : null; $bi = json_decode(setting('sales_backup_info', '{}'), true) ?: []; $bp = setting('sales_backup_pulled', '');
     echo '<section class="card"><div class="card-head"><h2>Backups</h2><span class="muted small">leads, drafts, do-not-contact list</span></div><table class="tbl dense"><tbody>';
     echo '<tr><td>On this server</td><td>' . ($bk ? 'snapshot made ' . e(ago(str_replace('T', ' ', (string) ($bk['at'] ?? '')))) . ' <small>' . (int) ($bk['leads'] ?? 0) . ' leads · ' . (int) ($bk['drafts'] ?? 0) . ' drafts · checked that it opens · 14 days kept</small>' : '<span class="muted">none yet; the agent makes the first one at its next check</span>') . '</td></tr>';
@@ -1305,6 +1337,7 @@ function app_sales_settings(): void {
         $n['cold_email'] = !empty($_POST['cold_email']);
         $n['enquiries'] = !empty($_POST['enquiries']);
         $n['licences_on'] = !empty($_POST['licences_on']);
+        $n['foursquare_on'] = !empty($_POST['foursquare_on']);
         $n['sectors_off'] = array_values(array_diff(SA_SECTORS, (array) ($_POST['sectors'] ?? [])));
         $n['areas_off'] = array_values(array_diff($areas, (array) ($_POST['areas'] ?? [])));
         $n['footer_identity'] = mb_substr(trim((string) ($_POST['footer_identity'] ?? '')), 0, 200);
@@ -1338,6 +1371,7 @@ function app_sales_settings(): void {
     echo '<section class="card"><h2>Who to look for</h2><p class="muted small">Sectors the free business database is searched for.</p><div class="sa-checks">';
     foreach (SA_SECTORS as $sname) echo '<label class="sa-check"><input type="checkbox" name="sectors[]" value="' . e($sname) . '"' . $chk(!in_array($sname, (array) $c['sectors_off'], true)) . '> ' . e($sname) . '</label>';
     echo '</div><label class="sa-check"><input type="checkbox" name="licences_on" value="1"' . $chk(!empty($c['licences_on'])) . '> Newly licensed businesses <span class="muted small">(New York City\'s public register: a licence issued in the last 45 days, with the phone number the business gave the city. Up to 4 a day, as call scripts.)</span></label>';
+    echo '<label class="sa-check"><input type="checkbox" name="foursquare_on" value="1"' . $chk(!empty($c['foursquare_on'])) . '> Foursquare business database <span class="muted small">(free and open, about 100 million places. It stays idle until your free token is added: the steps are on the <a href="' . url('sales-agent') . '">Agent</a> page.)</span></label>';
     echo '<h2 class="sa-h2">Where</h2>';
     if (!$areas) echo '<p class="muted small">The list of areas appears after the agent\'s next sync.</p>';
     echo '<div class="sa-checks">';

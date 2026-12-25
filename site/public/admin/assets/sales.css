@@ -270,3 +270,7 @@ main { grid-template-columns: minmax(0, 1fr); }
 .sa-setup li i { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--hair-2); }
 .sa-setup li.ok i { background: var(--indigo); box-shadow: none; } .sa-setup li.ok b { color: var(--text-2); font-weight: 400; }
 .sa-setup .btn { flex: none; }
+
+/* Business databases card */
+.sa-warn { color: var(--warn); }
+.sa-ol { margin: 4px 0 10px; padding-left: 20px; } .sa-ol li { margin: 3px 0; overflow-wrap: anywhere; }
