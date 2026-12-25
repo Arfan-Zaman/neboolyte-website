@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin design ideas · December 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-0:#07090F; --bg-1:#0A0F16; --bg-2:#0E1320; --bg-3:#151B2C; --bg-4:#1C2338;
+    --hair:rgba(238,242,246,.08); --hair-2:rgba(238,242,246,.13);
+    --text:#EEF2F6; --text-2:#A9B1C1; --text-3:#7C8599;
+    --indigo:#4650F5; --indigo-ink:#8C93FF; --indigo-3:#252C78; --lemon:#DFFF3C; --warn:#F08A64; --ok:#4CC38A;
+    --f-d:"Sora",system-ui,sans-serif; --f:"Inter",system-ui,sans-serif; --m:"Geist Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box} body{margin:0;background:var(--bg-1);color:var(--text);font:14px/22px var(--f);-webkit-font-smoothing:antialiased}
+  a{color:var(--indigo-ink);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1240px;margin:0 auto;padding:48px 32px 96px}
+  header{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;padding-bottom:32px;border-bottom:1px solid var(--hair)}
+  h1{margin:0;font:500 36px/44px var(--f-d);letter-spacing:-.015em}
+  .lead{color:var(--text-2);margin:12px 0 0;max-width:60ch}
+  .meta{font-size:12px;line-height:16px;color:var(--text-3)}
+  .key{display:grid;gap:8px;justify-self:end}
+  .key div{display:flex;gap:10px;align-items:center;color:var(--text-2);font-size:13px}
+  .pill{display:inline-grid;place-items:center;height:22px;padding:0 8px;border-radius:6px;font:500 12px var(--f);border:1px solid var(--hair-2);background:var(--bg-3);color:var(--text-2);white-space:nowrap}
+  .pill.adopt{color:#0C0D11;background:var(--lemon);border-color:var(--lemon)}
+  .pill.have{color:var(--ok);background:rgba(76,195,138,.08);border-color:rgba(76,195,138,.3)}
+  .pill.try{color:var(--indigo-ink);background:rgba(70,80,245,.12);border-color:rgba(70,80,245,.35)}
+  .pill.avoid{color:var(--warn);background:rgba(240,138,100,.08);border-color:rgba(240,138,100,.3)}
+  h2{font:500 13px/20px var(--f);color:var(--text-3);margin:40px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .card{display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:20px;border-radius:14px;background:var(--bg-2);border:1px solid var(--hair)}
+  .card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .card h3{margin:0;font:500 17px/24px var(--f-d)}
+  .card p{margin:6px 0 0;color:var(--text-2)}
+  .no{font:500 12px var(--m);color:var(--text-3);margin-bottom:4px}
+  .sketch{border-radius:10px;background:var(--bg-0);border:1px solid var(--hair);padding:16px;min-height:150px;display:grid;align-items:center}
+  .apply{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--hair)}
+  .apply b{font-weight:500;font-size:13px}
+  .apply span{color:var(--text-2);font-size:13px}
+  .src{font-size:12px;color:var(--text-3)} .src a{color:var(--text-2)}
+  /* sketch parts */
+  .row{display:flex;align-items:center;gap:8px} .col{display:grid;gap:6px}
+  .nav{display:grid;gap:3px;width:130px} .nav i{display:flex;align-items:center;gap:8px;height:24px;padding:0 8px;border-radius:6px;font:normal 12px var(--f)}
+  .dot{width:10px;height:10px;border-radius:3px;background:currentColor;opacity:.6;flex:none}
+  .bar{height:6px;border-radius:3px;background:var(--bg-4)}
+  .kbd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;font:500 10px var(--m);color:var(--text-2);background:var(--bg-3);border:1px solid var(--hair)}
+  footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--hair);display:grid;gap:6px}
+  @media (max-width:860px){header,.grid{grid-template-columns:1fr}.key{justify-self:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="meta">Neboolyte admin · reference board · 24 Dec 2026</p>
+      <h1>Admin design ideas worth taking</h1>
+      <p class="lead">What the most praised products are doing right now, read from their own writing and shipped screens, plus what the 2026 roundups agree on. Each idea has a sketch in our palette and what it would change in the Neboolyte admin.</p>
+    </div>
+    <div class="key">
+      <div><span class="pill adopt">Adopt</span> worth building next</div>
+      <div><span class="pill try">Try</span> test before committing</div>
+      <div><span class="pill have">Have it</span> already in the admin</div>
+      <div><span class="pill avoid">Avoid</span> praised, wrong for us</div>
+    </div>
+  </header>
+
+  <h2>Calm hierarchy · from Linear's own write-up of its latest design refresh</h2>
+  <div class="grid">
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">01</div><h3>Navigation recedes once you've arrived</h3></div><span class="pill adopt">Adopt</span></div>
+        <p>Linear dimmed its sidebar "a few notches" so the work area leads. Orientation parts stay quiet, task parts stay in focus.</p></div>
+      <div class="sketch"><div class="row" style="gap:16px;align-items:stretch">
+        <div class="nav" style="opacity:.55"><i style="color:var(--text-2)"><span class="dot"></span>Today</i><i style="color:var(--text-3)"><span class="dot"></span>Inbox</i><i style="color:var(--text-3)"><span class="dot"></span>Pipeline</i><i style="color:var(--text-3)"><span class="dot"></span>Billing</i></div>
+        <div class="col" style="flex:1;padding:10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--hair)"><b style="font:500 13px var(--f-d)">Reply to a new lead</b><div class="bar" style="width:80%"></div><div class="bar" style="width:60%"></div><div class="bar" style="width:70%"></div></div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>Drop sidebar text one step (labels to muted, icons fainter); the active row keeps its lemon filament so you still know where you are.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">02</div><h3>Fewer, smaller icons and softer lines</h3></div><span class="pill adopt">Adopt</span></div>
+        <p>The refresh cut icon use, scaled icons down, removed coloured icon backgrounds, and softened borders that had "quietly proliferated".</p></div>
+      <div class="sketch"><div class="col" style="gap:0">
+        <div class="row" style="justify-content:space-between;padding:8px 4px"><span>QA Motors</span><span class="meta">Starter</span><span style="font-family:var(--m);font-size:12px">US$1,200</span></div>
+        <div class="row" style="justify-content:space-between;padding:8px 4px"><span>QA Clinic</span><span class="meta">Business</span><span style="font-family:var(--m);font-size:12px">US$2,200</span></div>
+        <div class="row" style="justify-content:space-between;padding:8px 4px;border-top:1px solid var(--hair)"><span class="meta">Total</span><span style="font-family:var(--m);font-size:12px">US$3,400</span></div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>Remove row hairlines in short tables and group with spacing; keep one line only above totals. No icon in front of panel titles.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">03</div><h3>A warmer, less blue grey</h3></div><span class="pill try">Try</span></div>
+        <p>Linear moved its default dark theme from a cool blue-ish grey toward a warmer, less saturated grey that still feels crisp, warning that too warm turns muddy.</p></div>
+      <div class="sketch"><div class="row" style="gap:8px">
+        <div style="flex:1;height:92px;border-radius:8px;background:#0E1320;display:grid;place-items:end start;padding:8px"><span class="meta">Now · ink #0E1320</span></div>
+        <div style="flex:1;height:92px;border-radius:8px;background:#121318;display:grid;place-items:end start;padding:8px"><span class="meta">Test · #121318</span></div>
+        <div style="flex:1;height:92px;border-radius:8px;background:#141412;display:grid;place-items:end start;padding:8px"><span class="meta">Too warm</span></div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>Our surfaces lean blue, and with indigo on top the screen can feel all-blue. Test a neutral charcoal card (your #0C0D11 family) so indigo stands out more.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">04</div><h3>Compact tabs instead of full-width bars</h3></div><span class="pill have">Have it</span></div>
+        <p>Linear's tab bar became compact with rounded corners and smaller icon and text sizes, instead of spanning the screen.</p></div>
+      <div class="sketch"><div class="row"><div style="display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--bg-1);border:1px solid var(--hair)">
+        <span style="padding:3px 10px;border-radius:6px;background:rgba(70,80,245,.2);box-shadow:inset 0 0 0 1px rgba(70,80,245,.45);font-size:12px">Pages</span><span style="padding:3px 10px;font-size:12px;color:var(--text-3)">Blog</span><span style="padding:3px 10px;font-size:12px;color:var(--text-3)">Offer</span><span style="padding:3px 10px;font-size:12px;color:var(--text-3)">Changes</span></div></div></div>
+      <div class="apply"><b>For our admin</b><span>Our segmented controls already work this way. Keep them; don't add page-wide tab strips.</span></div>
+    </article>
+  </div>
+
+  <h2>Lead with what matters · Stripe, Mercury, Baremetrics, Height, Intercom</h2>
+  <div class="grid">
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">05</div><h3>One north-star number, three times larger</h3></div><span class="pill adopt">Adopt</span></div>
+        <p>The strongest finance and billing dashboards open on one number (balance, MRR, runway) clearly bigger than everything else. Size is the hierarchy.</p></div>
+      <div class="sketch"><div class="row" style="align-items:flex-end;gap:28px">
+        <div><div class="meta">Monthly recurring revenue</div><div style="font:500 44px/48px var(--f-d);letter-spacing:-.02em">US$3,400</div><div class="meta">+US$1,200 vs November</div></div>
+        <div class="col" style="gap:10px"><div><div class="meta">Outstanding</div><div style="font:500 16px var(--f-d)">US$1,200</div></div><div><div class="meta">Open pipeline</div><div style="font:500 16px var(--f-d)">US$5,600/mo</div></div></div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>On the Today cover, make MRR the one big figure, with pipeline, outstanding and next post as small supporting numbers.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">06</div><h3>Home as a prioritised inbox</h3></div><span class="pill have">Have it</span></div>
+        <p>Height's home "feels like a prioritized inbox, not a project tool"; Intercom leads with unresolved conversations. The question answered is "what do I do next".</p></div>
+      <div class="sketch"><div class="col" style="gap:4px">
+        <div class="row" style="position:relative;padding:8px 10px;border-radius:8px;background:var(--bg-3)"><span style="position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--lemon)"></span><span style="width:6px;height:6px;border-radius:50%;background:var(--lemon)"></span><span style="flex:1">Reply to Test A</span><span class="meta">waiting 3 days</span></div>
+        <div class="row" style="padding:8px 10px"><span style="width:6px;height:6px;border-radius:50%;background:var(--warn)"></span><span style="flex:1">Chase QA Gym · NB-0002</span><span class="meta">12 days late</span></div>
+        <div class="row" style="padding:8px 10px"><span style="width:6px;height:6px;border-radius:50%;background:var(--text-3)"></span><span style="flex:1">Schedule P9</span><span class="meta">Tue 29 Dec</span></div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>"Needs you" is this. Next step: give it more width than the growth loop when it has items, and add a one-line summary under each (see 07).</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">07</div><h3>AI inside the work, not in a chat box</h3></div><span class="pill adopt">Adopt</span></div>
+        <p>Attio added suggested actions to Ask Attio (Sept 2026 changelog); Intercom puts AI summaries on each conversation card. AI output is a surface, not a widget.</p></div>
+      <div class="sketch"><div class="col" style="padding:12px;border-radius:8px;background:var(--bg-2);border:1px solid var(--hair);gap:8px">
+        <div class="row" style="justify-content:space-between"><b style="font-weight:500">Test B · QA Pharmacy</b><span class="meta">Contacted · 1d</span></div>
+        <div style="padding:8px 10px;border-radius:6px;background:rgba(70,80,245,.1);border:1px solid rgba(70,80,245,.25);font-size:12.5px;color:var(--text-2)"><span style="color:var(--indigo-ink)">Suggested next step</span> · Send the pharmacy system demo they asked for on 23 Dec. <span class="meta">From their email</span></div>
+        <div class="row"><span style="height:24px;padding:0 10px;border-radius:6px;background:var(--indigo);display:inline-grid;place-items:center;font-size:12px">Draft reply</span><span style="height:24px;padding:0 10px;border-radius:6px;background:var(--bg-3);border:1px solid var(--hair);display:inline-grid;place-items:center;font-size:12px">Dismiss</span></div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>Use Neboolyte AI to write one suggested next step per lead and per email, always naming its source, never inventing facts (your real-data rule). It drafts; you send.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">08</div><h3>Money shown calmly and exactly</h3></div><span class="pill adopt">Adopt</span></div>
+        <p>Mercury, Ramp and Brex earn trust by leading with one balance-type number and a clean, exact transaction list, never a wall of charts.</p></div>
+      <div class="sketch"><div class="col" style="gap:0;font-size:13px">
+        <div class="row" style="justify-content:space-between;padding:7px 2px"><span>QA Gym</span><span class="meta">NB-0002 · due 12 Dec</span><span style="font-family:var(--m)">US$1,200.00</span></div>
+        <div class="row" style="justify-content:space-between;padding:7px 2px"><span style="color:var(--text-2)">QA Gym</span><span class="meta">NB-0001 · paid 10 Nov</span><span style="font-family:var(--m);color:var(--text-2)">US$1,200.00</span></div>
+        <div class="row" style="justify-content:space-between;padding:7px 2px"><span style="color:var(--text-2)">QA Cafe</span><span class="meta">NB-0003 · due 2 Jan</span><span style="font-family:var(--m);color:var(--text-2)">US$1,200.00</span></div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>Billing: one figure on top (collected this month), then invoices as a ledger with exact cents in mono, the late one in coral.</span></div>
+    </article>
+  </div>
+
+  <h2>Speed and depth · Linear, Notion, Vercel, Raycast, Supabase</h2>
+  <div class="grid">
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">09</div><h3>Command palette that knows what you want</h3></div><span class="pill adopt">Adopt</span></div>
+        <p>Command palettes are now expected in any product with 10+ features; the best show recent items by default, so common tasks need zero typing.</p></div>
+      <div class="sketch"><div style="border-radius:10px;background:var(--bg-2);border:1px solid var(--hair-2);overflow:hidden">
+        <div style="padding:10px 12px;border-bottom:1px solid var(--hair);color:var(--text-3)">Search or run a command</div>
+        <div class="col" style="padding:6px;gap:2px;font-size:13px">
+          <div class="meta" style="padding:4px 8px">Recent</div>
+          <div class="row" style="justify-content:space-between;padding:6px 8px;border-radius:6px;background:var(--bg-4)"><span>Test A · QA Motors</span><span class="meta">Lead</span></div>
+          <div class="row" style="justify-content:space-between;padding:6px 8px"><span>NB-0002 · QA Gym</span><span class="meta">Invoice</span></div>
+          <div class="meta" style="padding:4px 8px">Suggested</div>
+          <div class="row" style="justify-content:space-between;padding:6px 8px"><span>Mark P8 scheduled</span><span><span class="kbd">↵</span></span></div>
+        </div></div></div>
+      <div class="apply"><b>For our admin</b><span>Our ⌘K lists sections first. Change it to Recent (last opened records) and Suggested (the top "Needs you" actions) when it opens empty.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">10</div><h3>Attention lives on the data</h3></div><span class="pill adopt">Adopt</span></div>
+        <p>Vercel's alert chart is a grey line on black with one red region exactly where the error rate spiked. The problem is marked where it happens, not in a banner.</p></div>
+      <div class="sketch"><svg viewBox="0 0 420 120" style="width:100%;height:auto">
+        <rect x="250" y="8" width="90" height="92" fill="rgba(240,138,100,.10)"/>
+        <line x1="10" y1="100" x2="410" y2="100" stroke="rgba(238,242,246,.08)"/>
+        <polyline fill="none" stroke="#5D6578" stroke-width="2" points="10,90 60,88 110,89 160,86 210,88 250,86 270,60 290,30 310,34 330,70 340,86 380,88 410,87"/>
+        <polyline fill="none" stroke="#F08A64" stroke-width="2" points="250,86 270,60 290,30 310,34 330,70 340,86"/>
+        <text x="256" y="22" fill="#F08A64" font-size="11" font-family="Inter">2 invoices late</text>
+        <text x="10" y="116" fill="#7C8599" font-size="10" font-family="Geist Mono">Jul</text><text x="390" y="116" fill="#7C8599" font-size="10" font-family="Geist Mono">Dec</text>
+      </svg></div>
+      <div class="apply"><b>For our admin</b><span>Billing chart: shade the months with late invoices in coral. SEO table: tint the worst page's score cell instead of listing problems elsewhere.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">11</div><h3>Show the count, open the detail on demand</h3></div><span class="pill have">Have it</span></div>
+        <p>Progressive disclosure (Linear, Notion, Intercom) is named in every 2026 roundup as the strongest pattern: answer "is everything okay?" first, then drill in.</p></div>
+      <div class="sketch"><div class="row" style="gap:10px">
+        <div style="flex:1;padding:12px;border-radius:8px;background:var(--bg-2);border:1px solid var(--hair)"><div class="meta">Late invoices</div><div style="font:500 22px var(--f-d);color:var(--warn)">2</div></div>
+        <div style="color:var(--text-3)">→</div>
+        <div style="flex:1.4;padding:10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--hair);font-size:12px;color:var(--text-2)">NB-0002 · QA Gym · 12d<br>NB-0004 · QA Cafe · 3d</div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>Already: counts in the sidebar and stats, drawers for detail. Keep every number clickable to the list behind it.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">12</div><h3>Different views for different people</h3></div><span class="pill try">Try</span></div>
+        <p>Role-aware interfaces are the clearest 2026 shift in the roundups: owners see money and pipeline, team members see their own work.</p></div>
+      <div class="sketch"><div class="row" style="gap:10px;align-items:stretch">
+        <div style="flex:1;padding:10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--hair)"><div class="meta">Owner</div><div style="font-size:12px;color:var(--text-2);margin-top:4px">Today · Inbox · Pipeline · Clients · Billing · SEO · Website · Settings</div></div>
+        <div style="flex:1;padding:10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--hair)"><div class="meta">Team member</div><div style="font-size:12px;color:var(--text-2);margin-top:4px">My tasks · My clients' delivery · Content</div></div>
+      </div></div>
+      <div class="apply"><b>For our admin</b><span>When the offshore team joins, give them logins that show only their tasks and delivery checklists, with no prices or invoices.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">13</div><h3>Dark first, one accent, strict contrast</h3></div><span class="pill have">Have it</span></div>
+        <p>Developer tools used all day (Raycast, Sentry, Supabase, Linear) design dark mode first; one accent colour and strict contrast matter more than the theme toggle.</p></div>
+      <div class="sketch"><div class="row" style="gap:6px">
+        <div style="flex:6;height:64px;border-radius:8px;background:#0A0F16;border:1px solid var(--hair)"></div>
+        <div style="flex:3;height:64px;border-radius:8px;background:var(--indigo)"></div>
+        <div style="flex:1;height:64px;border-radius:8px;background:var(--lemon)"></div>
+      </div><p class="meta" style="margin:8px 0 0">60 black and navy · 30 indigo · 10 lemon</p></div>
+      <div class="apply"><b>For our admin</b><span>This is your confirmed balance. Keep checking it on screenshots so indigo never disappears again.</span></div>
+    </article>
+
+    <article class="card">
+      <div><div class="card-top"><div><div class="no">14</div><h3>Pastel 3D concept dashboards</h3></div><span class="pill avoid">Avoid</span></div>
+        <p>Much of what's "praised" in 2026 roundups (Muzli, Dribbble) is concept work: inflatable 3D shapes, pastel cards, "Good morning" greetings. Popular as shots, rarely shipped.</p></div>
+      <div class="sketch"><div class="col" style="gap:8px;color:var(--text-3);font-size:13px">
+        <div>✕ Greeting headline instead of the page name</div><div>✕ Rainbow pastel cards, all the same size</div><div>✕ Floating 3D props around the screen</div></div></div>
+      <div class="apply"><b>For our admin</b><span>Use concepts for small ideas only. Our richness stays in one place: the cover photo and the growth loop.</span></div>
+    </article>
+  </div>
+
+  <footer>
+    <p class="meta">Sources</p>
+    <p class="src"><a href="https://linear.app/now/behind-the-latest-design-refresh">Linear · Behind the latest design refresh</a> (primary) · <a href="https://www.saasui.design/blog/7-saas-ui-design-trends-2026">SaaSUI · 7 SaaS UI design trends for 2026</a> · <a href="https://www.925studios.co/blog/saas-dashboard-design-examples-2026">925 Studios · 35 SaaS dashboard examples (2026)</a> · <a href="https://vercel.com/products/observability">Vercel Observability</a> (shipped screen, seen 24 Dec 2026) · <a href="https://muz.li/blog/best-dashboard-design-examples-inspirations-for-2026/">Muzli · 50 dashboard examples for 2026</a> · <a href="https://adminlte.io/blog/admin-dashboard-design/">AdminLTE · Admin dashboard design (2026)</a></p>
+    <p class="src">Roundup claims (925 Studios, SaaSUI, AdminLTE, Muzli) come from agency and vendor blogs and are directional. Linear's article and Vercel's live screen are primary. Sketches are original drawings in the Neboolyte palette with placeholder test names; no product's screens are reproduced.</p>
+  </footer>
+</div>
+</body>
+</html>

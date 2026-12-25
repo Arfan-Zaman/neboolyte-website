@@ -22,5 +22,5 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://neboolyte.com',
   redirects: { '/yesko': '/#products' },
   devToolbar: { enabled: false },
-  integrations: [sitemap({ filter: (page) => !page.includes('/lab') }), dropLab],
+  integrations: [sitemap({ filter: (page) => !page.includes('/lab') && !page.includes('/admin') }), dropLab],
 });
